@@ -21,6 +21,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { Person, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The by-hand run on Test after batch AI, run I (10 Nov, SF-26-01233: coffee and tea makers by sea from Ningbo, FOB, open
 // account; the forwarder sends the bill of lading and its freight invoice from a link, the file goes to the Gulf of Finland's
@@ -65,8 +66,8 @@ describe("run I", () => {
   it("under a forwarder's house bill the supplier hands the originals for the forwarder's agent, and surrenders them at the forwarder's office", () => {
     const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
     const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["9403208009"], share: true, broker: "tpartner", payment: "open", billKind: "paper" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
+      codes: ["9403208009"], share: true, broker: "tpartner", payment: "open", billKind: "paper" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const file = () => st.shipments.find((x) => x.id === id)!;
     const item = (t: string) => file().checklist.find((x) => x.type === t)!;
@@ -173,8 +174,8 @@ describe("run I", () => {
   // customs' notice of their release)
   it("run J: the forwarder sending its own house bill is asked for its own agent at the port, not the line's", () => {
     const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", billKind: "swb", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["6911100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", billKind: "swb", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
+      codes: ["6911100000"], share: true, broker: "tpartner", payment: "open" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const s = st.shipments.find((x) => x.id === id)!;
     expect(s.checklist.find((x) => x.type === "BL")?.owner).toBe("severput");

@@ -16,6 +16,7 @@ import type { Doc, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { REGISTRY } from "../src/core/registry";
 import { rulesCoo } from "./coo";
+import { withProducts } from "./products";
 
 // The checks on a file's documents, as the real product runs them: each document holds only what its own sender
 // stated, each check passes when the documents agree and fails on the one that doesn't, and sending one document never
@@ -73,7 +74,7 @@ describe("the checks on a file's documents", () => {
   // (QA DCT-08, DCT-04: both were read under a credit only, and an invoice made out to another company, insured for EUR 100
   // under CIF at USD 23,520, passed on an open account)
   it("the invoice made out to the importer, and under CIF or CIP its insurance for 110 % in its currency, whatever the payment", () => {
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = (k: string) => runChecks(st, s()).find((x) => x.key === k);
     const imp = st.orgs.gorizont.name.en;
@@ -104,7 +105,7 @@ describe("the checks on a file's documents", () => {
   // (QA DCT-03: the contract's amount, currency, term and Incoterms rule were kept and read by no check: an invoice of USD
   // 23,520 under CIF, dated after a contract of EUR 1,000 under FOB had run out, passed)
   it("the invoice against the contract: within its term, in its currency, its amount and its Incoterms rule; a flag", () => {
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = () => runChecks(st, s()).find((x) => x.key === "contract");
     const key = (t: string) => s().checklist.find((i) => i.type === t)!.key;
@@ -142,7 +143,7 @@ describe("the checks on a file's documents", () => {
   // (QA RC-11: an import contract of 3 million roubles or more is registered with the authorised bank, and box 44 states
   // its unique number with it; the registration is the bank's, so Sila only flags a missing number)
   it("a contract of 3 million roubles or more at the day's rate asks its unique number (УНК); a smaller one asks nothing", () => {
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = () => runChecks(st, s()).find((x) => x.key === "unk");
     FORM.submitDocument(st, importer, id, s().checklist.find((i) => i.type === "CONTRACT")!.key, { name: "contract.pdf", size: 1000 }, "member", undefined,
@@ -161,7 +162,7 @@ describe("the checks on a file's documents", () => {
   it("a sugar line declared under another period's or band's code is flagged with the code of the day", () => {
     // (a day before the arrivals it names: a passed arrival is read as today, and the code of the day with it)
     setEnv({ now: () => Date.parse("2026-12-07T09:00:00.000Z") });
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["1701131011"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["1701131011"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = () => runChecks(st, s()).find((x) => x.key === "sugar");
     s().eta = "2026-12-10T08:00:00.000Z";
@@ -179,7 +180,7 @@ describe("the checks on a file's documents", () => {
 
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from the EAEU tariff: a fungicide; the supplier's invoice prints an insecticide's code
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const inv = s().checklist.find((i) => i.type === "INV")!;
     const fungicide = { desc: { en: "Fungicide, azoxystrobin 250 g/L SC" }, qty: 8000, unit: "l", unitPrice: 14.2, value: 113600, netKg: 8800, grossKg: 9520, packages: 400, origin: "DE" };
@@ -195,7 +196,7 @@ describe("the checks on a file's documents", () => {
     expect(c.detail.en).toContain("380891");
     expect(c.detail.en).toContain("380892");
     // the same invoice on another file too: it goes back for that alone, the code staying a flag
-    const again = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
+    const again = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] })) as string;
     const it2 = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, again, it2.key, { name: "inv2.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-1", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "3808918000" }] });
     const reason = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!.reason!.en;
@@ -599,7 +600,7 @@ describe("a transport document's references, by their own check digits", () => {
 
   it("an air waybill whose serial fails its check digit is flagged, never held: the next digit to look at is named", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
-    const id = COMMANDS.createShipment(st, importer, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT", payment: "open", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const awb = () => s().checklist.find((i) => i.type === "AWB")!;
     const refs = () => runChecks(st, s()).find((c) => c.key === "references");
@@ -624,7 +625,7 @@ describe("a transport document's references, by their own check digits", () => {
   it("containers on any transport document, each read whole: four letters, the fourth U, J or Z, seven digits, the last the check digit", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ fabricate: false }); st = seed(AT);
     // by rail (QA DCT-01): the note's containers are checked as a bill's are, its wagons' eight digits left alone
-    const id = COMMANDS.createShipment(st, importer, { mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const cim = s().checklist.find((i) => i.type === "CIM")!;
     FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
@@ -642,7 +643,7 @@ describe("a transport document's references, by their own check digits", () => {
     expect(refs!.detail.en).toMatch(/wagon 9501234 on the rail consignment note isn't eight digits/i);
     expect(refs!.detail.en).not.toContain("TGHU8120442");
     // by road (QA DCT-05): the tractor's and the trailer's plates apart, each a registration number, and the day of loading
-    const road = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const road = COMMANDS.createShipment(st, importer, withProducts({ mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] })) as string;
     const r = () => st.shipments.find((x) => x.id === road)!;
     expect(docFields("CMR").map((f) => f.key)).toEqual(expect.arrayContaining(["plate", "trailer", "onBoard", "attached"]));
     FORM.submitDocument(st, supplier, road, r().checklist.find((i) => i.type === "CMR")!.key, { name: "CMR.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-05" } },
@@ -662,7 +663,7 @@ describe("a transport document's references, by their own check digits", () => {
   it("a sea bill's shipper, notify party, freight and day on board are asked, and the freight is read against the delivery terms", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
     expect(docFields("BL").map((f) => f.key)).toEqual(expect.arrayContaining(["shipper", "notify", "freight", "onBoard"]));
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = () => runChecks(st, s()).find((x) => x.key === "freight");
     const swb = s().checklist.find((i) => i.type === "BL")!;
@@ -684,7 +685,7 @@ describe("a transport document's references, by their own check digits", () => {
   it("the delivery order against the bill it is issued against: its number, consignee, containers and packages", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
     expect(docFields("DO").map((f) => f.key)).toEqual(expect.arrayContaining(["against", "consignee", "container", "packages"]));
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = () => runChecks(st, s()).find((x) => x.key === "delivery-order");
     FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "BL")!.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
@@ -701,7 +702,7 @@ describe("a transport document's references, by their own check digits", () => {
   // (QA DCT-07: what a temporary-storage warehouse accepted was kept nowhere, so a shortage on acceptance had nothing to be read against)
   it("a warehouse's DO-1 report is weighed with the transport document: a shortage or an excess on acceptance fails the check", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const weights = () => runChecks(st, s()).find((x) => x.key === "weights")!;
     FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "BL")!.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
@@ -713,7 +714,7 @@ describe("a transport document's references, by their own check digits", () => {
   // (В-29: the seals are customs' means of identification, ТК ЕАЭС ст. 341, 143; a number that differs between the documents is a flag)
   it("seals: the same numbers on every document that names them; a CMR's and the warehouse report's that differ are flagged, never held", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
-    const id = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const seals = () => runChecks(st, s()).find((x) => x.key === "seals");
     expect(docFields("CMR").map((f) => f.key)).toContain("seal");
@@ -732,7 +733,7 @@ describe("a transport document's references, by their own check digits", () => {
   // (QA RL-09: the importer's contract with its supplier, held from an earlier file, was asked for again on every file)
   it("the importer's contract on an earlier file with the same supplier fills this file's contract row, while it runs", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ now: () => Date.parse("2026-10-05T09:00:00.000Z") }); st = seed(AT);
-    const open = () => COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const open = () => COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] })) as string;
     const first = open(), second = open();
     const row = (id: string) => st.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "CONTRACT")!;
     expect(() => COMMANDS.reuseContract(st, importer, second)).toThrow(/contract on an earlier file/);

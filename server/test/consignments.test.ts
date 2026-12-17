@@ -10,6 +10,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // One declaration per consignment (QA CF-07): goods from one consignor to one consignee under one contract are one
 // consignment, declared in one ДТ (Решение КТС № 257, Инструкция, п. 2). A file whose transport document carries two
@@ -30,8 +31,8 @@ const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }
 
 /** Two suppliers' goods under one sea waybill, each on its own invoice and packing list, FOB: the freight on the importer. */
 const twoSuppliers = () => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-09-15", eta: "2026-09-30" } as never) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-09-15", eta: "2026-09-30" }) as never) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, actor("tpartner"), id);
   COMMANDS.addInvoice(st, imp, id, { name: "Foshan Gaoming Tiles", email: "export@gaoming.example", country: "CN" });
   send(id, "INV", { number: "CZ-1", date: "2026-09-20", currency: "USD", incoterm: "FOB Ningbo", packages: 50, grossKg: 600, lines: [lamp(20000, 600)] });

@@ -8,6 +8,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // After the declaration the file goes on to the goods free to sell (docs/build/STAGE-B-PLAN.md §4.3): each
 // body's decision, customs' release and the gate pass, the goods received, then the holds that outlast the release and
@@ -22,8 +23,8 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, declared and filed in the customs system, arriving in ten days. */
 const filed = (codes: string[]) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes, payment: "open", billKind: "paper", etd: day(-10), eta: day(10), share: true, broker: "tpartner" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    codes, payment: "open", billKind: "paper", etd: day(-10), eta: day(10), share: true, broker: "tpartner" })) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
   s.declaration = { ...s.declaration, state: "filed", approvedAt: AT, approvedBy: "p-orlov", tempNo: "T-26-0001", filedAt: AT, duty: { amount: 120 } };
@@ -40,8 +41,8 @@ const BEEF = ["0201300004"];
 
 describe("the file's ending", () => {
   it("is nothing before the declaration, and goes on to the goods free to sell once it is filed", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: BEEF, payment: "open", billKind: "paper", share: true, broker: "tpartner" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: BEEF, payment: "open", billKind: "paper", share: true, broker: "tpartner" })) as string;
     expect(endingOf(st, file(id))).toEqual([]);
     // beef: Rosselkhoznadzor's decision at the border post (on Sila), then customs' release
     const f = filed(BEEF);

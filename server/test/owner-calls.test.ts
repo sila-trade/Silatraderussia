@@ -9,6 +9,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { bankSpace, seesDoc, toRelease, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // the bank's advice to the importer: its own document, uploaded with what it asks (the documents' amount)
 const advise = (a: Parameters<typeof COMMANDS.sendAdvice>[1], file: string, setId: string, number: string) => {
@@ -234,7 +235,7 @@ describe("a question from customs is a conversation on the file", () => {
 describe("the file's goods are named by the tariff", () => {
   it("the invoice's own words stay on the invoice: the file keeps the tariff's name, for every party", () => {
     setEnv({ fabricate: false });
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["1006302100"], share: false, broker: "tpartner", forwarder: "severput", payment: "open" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Mundra", codes: ["1006302100"], share: false, broker: "tpartner", forwarder: "severput", payment: "open" })) as string;
     const tariffName = file(id).goods;
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const line = { desc: { en: "1121 Basmati rice, golden sella" }, hs: "1006302100", qty: 1000, unit: "bag", unitPrice: 30, value: 30000, netKg: 25000, grossKg: 25200, packages: 1000, origin: "IN" };

@@ -8,6 +8,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { Shipment, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // Every kind of import, walked from opening to the declaration through Sila's core, the way its parties work it: each
 // document comes from its owner when practice asks for it. At every step, for every party on the file: nobody is asked
@@ -65,8 +66,8 @@ beforeEach(() => { resetEnv(); setRates({ USD: 80, EUR: 92 }, { date: "2026-10-0
 describe("A7-04 several suppliers in one truck, each on its own Incoterm", () => {
   it("toros sells FCA Istanbul, izmir sells DAP Verkhny Lars: each invoice is checked against its own sale's terms", () => {
     st.orgs.izmir.verified = "verified";
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "toros", currency: "USD", post: "verkhny_lars", mode: "land", country: "TR", incoterm: "FCA Istanbul", codes: [TYRES], payment: "open",
-      others: [{ exporter: "izmir", codes: [LAMPS], origin: "TR", incoterm: "DAP Verkhny Lars" }], etd: iso(AT + 5 * DAY), eta: iso(AT + 12 * DAY) } as unknown as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ share: true, broker: "tpartner", exporter: "toros", currency: "USD", post: "verkhny_lars", mode: "land", country: "TR", incoterm: "FCA Istanbul", codes: [TYRES], payment: "open",
+      others: [{ exporter: "izmir", codes: [LAMPS], origin: "TR", incoterm: "DAP Verkhny Lars" }], etd: iso(AT + 5 * DAY), eta: iso(AT + 12 * DAY) }) as unknown as NewShipment) as string;
     let n = 300;
     for (const it of file(id).checklist.filter((i) => i.type === "INV")) {
       const e = entered(file(id), "INV", n++) as Entered & { lines: { hs: string }[] };

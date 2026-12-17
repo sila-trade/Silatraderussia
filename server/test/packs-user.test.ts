@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
+import { withProducts } from "./products";
 
 // The user account's two collection shipments (scripts/packs/demo-3.cjs, 4 and 5; its first three are the broker
 // account's, replayed in packs-broker.test.ts) through Sila's rules: each opened as its select sheet says, the pack
@@ -37,9 +38,9 @@ const terms = (f: F) => `${f.incoterm} ${f.place}`;
 const send = (id: string, a: { org: string; person: string }, t: string, tag: string, e: F, via: "member" | "link" = "member", confirmed?: F) =>
   FORM.submitDocument(st, a, id, row(id, t).key, pdf(`${id}-${tag}`), via, confirmed as never, e as never);
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker) COMMANDS.acceptShipment(st, who(s.awaitingBroker), id); return id; };
-const open = (f: F, exporter: string, more: Partial<NewShipment>) => take(COMMANDS.createShipment(st, imp, {
+const open = (f: F, exporter: string, more: Partial<NewShipment>) => take(COMMANDS.createShipment(st, imp, withProducts({
   country: f.lines[0].origin, exporter, currency: f.currency, incoterm: terms(f), codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[],
-  value: total(f), share: true, broker: "tpartner", payment: "cad", ...more } as NewShipment) as string);
+  value: total(f), share: true, broker: "tpartner", payment: "cad", ...more }) as NewShipment) as string);
 const asks = (id: string) => [...new Set(file(id).checklist.map((x) => x.type).filter((t) => t !== "MANDATE"))].sort();
 const sent = (id: string) => file(id).checklist.filter((x) => x.type !== "MANDATE" && !x.doc).map((x) => x.type);
 const trade = (f: F) => ({ currency: f.currency, incoterm: terms(f), total: total(f), lines: goods(f), ...sup(f) });
@@ -61,7 +62,7 @@ describe("the user account's collection shipments through Sila's rules", () => {
       "member", { dates: { etd: day(f.dates.cmr), eta: day(NOW) } });
     send(id, imp, "CONTRACT", "contract", { number: `ГТ-TGS/26-${f.n}`, date: "2026-11-01" });
     // (the row of ТР ТС 027/2012's list the code doesn't settle: herbal instant teas, which dried apricots are not)
-    for (const q of listQuestions(st, file(id))) COMMANDS.notListed(st, imp, id, q.hs, q.row.key);
+    for (const q of listQuestions(st, file(id)).filter((x) => !x.said)) COMMANDS.notListed(st, imp, id, q.hs, q.row.key);
     expect(asks(id)).toEqual(["CMR", "CONTRACT", "COO", "INV", "PHYTO", "PL", "PROFORMA"]);
     expect(sent(id)).toEqual([]);
     expect(failing(id)).toEqual([]);

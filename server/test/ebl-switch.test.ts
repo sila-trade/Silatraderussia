@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // eBLs issued in Sila stay off in production until Sila's eBL rulebook is in force (EBL=off): no file asks for one, no
 // line issues one, none comes in from another platform or a carrier's system, and a bill is on paper or a sea waybill.
@@ -22,7 +23,7 @@ describe("the eBL switch", () => {
   it("on (the default): a file asks for an eBL, and an open-account bill is suggested as one", () => {
     expect(billChoices().map((k) => k.k)).toEqual(["ebl", "paper", "swb"]);
     expect(suggestKind({ payment: "open" })).toBe("ebl");
-    expect(() => COMMANDS.createShipment(st, imp, { ...OPEN, billKind: "ebl" })).not.toThrow();
+    expect(() => COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, billKind: "ebl" }))).not.toThrow();
   });
 
   it("off: no file asks for an eBL, none is suggested or offered, and a file can't be changed to one", () => {
@@ -32,8 +33,8 @@ describe("the eBL switch", () => {
     expect(billChoices("ebl").map((k) => k.k)).toContain("ebl");
     expect(suggestKind({ payment: "open" })).toBe("swb");
     expect(suggestKind({ payment: "lc", bank: "nbk" }, () => true)).toBe("paper");
-    expect(() => COMMANDS.createShipment(st, imp, { ...OPEN, billKind: "ebl" })).toThrow(expect.objectContaining({ code: "ebl_off" }));
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, billKind: "paper" }) as string;
+    expect(() => COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, billKind: "ebl" }))).toThrow(expect.objectContaining({ code: "ebl_off" }));
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, billKind: "paper" })) as string;
     expect(() => COMMANDS.correctDetails(st, imp, id, { billKind: "ebl" })).toThrow(expect.objectContaining({ code: "ebl_off" }));
   });
 

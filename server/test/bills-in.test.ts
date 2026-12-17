@@ -12,6 +12,7 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { observe } from "@core/workflow/trace";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Outside the banks (paid in advance, on open account, or nothing paid), a paper bill's originals come to the importer by
 // courier from whoever holds them; the shipping agent issues the delivery order against one handed in, endorsed by the
@@ -27,10 +28,10 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const by = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-06", eta: "2026-10-21", ...more,
-  }) as string;
+  })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   COMMANDS.setDistribution(st, imp, id, true);

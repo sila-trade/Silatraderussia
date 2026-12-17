@@ -7,6 +7,7 @@ import { OPERATOR } from "@core/gov";
 import { seed } from "@core/seed";
 import type { Rule, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A change to the document rules reaches the files running where it applies: a document now asked is added unless the declaration is approved, one no longer asked
 // leaves while nothing was sent for it, and one whose rule changed takes the change while its document isn't in. The
@@ -20,10 +21,10 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const told = (org: string, id: string) => st.notices.filter((n) => n.org === org && n.title.en === `Documents needed changed · ${id}`);
 const said = (id: string, what: RegExp) => file(id).events.some((e) => what.test(e.action.en));
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "paper",
     share: true, broker: "tpartner", codes: ["9403301100"],
-  }) as string;
+  })) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };

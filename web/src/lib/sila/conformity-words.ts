@@ -1,10 +1,32 @@
 import { fragment, msg } from "./msg";
 import type { Bi } from "../i18n";
 import type { ListedRow } from "./tariff";
+import type { CodeChoice } from "./engine";
+import { TECH_REGS } from "./regulation/tech-regs";
+import { INSTRUMENT } from "./law";
 import type { Purpose } from "./types";
 
 /** A regulation as the lists name it: the Customs Union's to 035, the EAEU's from 036 ("ТР ТС 017/2011", "ТР ЕАЭС 043/2017"). */
 export const regName = (reg: string): Bi => fragment(msg(Number(reg.slice(0, 3)) < 36 ? "conformity.reg.cu" : "conformity.reg.eaeu", { reg: { code: reg } }));
+
+/** One choice of what the goods under a code are (engine.ts codeChoices), by the document it brings: the regulation's
+ * title and its certificate or declaration, or the medical device's registration certificate. */
+export const choiceName = (c: Pick<CodeChoice, "reg" | "doc">): Bi => {
+  const doc = fragment(msg(`choice.doc.${c.doc}` as "choice.doc.certificate"));
+  if (!c.reg) return fragment(msg("choice.device", { doc: { text: doc } }));
+  const law = TECH_REGS.find(([no]) => no === c.reg)?.[1];
+  return fragment(msg("check.place.same", { doc: { text: (law && INSTRUMENT[law]?.title) || regName(c.reg) }, here: { text: doc } }));
+};
+/** The words around a code's choices: its question, the pick of none, the rows a choice stands for, and the goods step's note. */
+export const CHOICE_WORDS = {
+  title: (code: string): Bi => fragment(msg("choice.title", { code: { code } })),
+  none: (): Bi => fragment(msg("choice.none")),
+  rows: (): Bi => fragment(msg("choice.rows")),
+  needed: (): Bi => fragment(msg("choice.needed")),
+};
+/** The picks of a code's choices, as the file's history names them. */
+export const picksName = (hs: string, picks: string[], choices: CodeChoice[]): Bi[] =>
+  picks.includes("none") ? [fragment(msg("choice.none"))] : choices.filter((c) => picks.includes(c.key)).map(choiceName);
 
 /** A list row as a file names it: its regulation's list, its item, and the products it names, their first words (the
  * whole of them on the row, ListedRow.name). */

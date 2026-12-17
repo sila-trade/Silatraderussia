@@ -7,6 +7,7 @@ import { canPrepare, prepareBlockers } from "@core/procedure";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { CUSTOMS, seesDoc, toRelease, viewFor } from "@core/view";
+import { withProducts } from "./products";
 
 // Documents reach the importer first; the importer releases them to the parties it tags (docs/adr/0014).
 
@@ -225,7 +226,7 @@ describe("the shipping agent's delivery order", () => {
 
 describe("the importer's answer on sending the file to customs before arrival", () => {
   const NEW = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], payment: "open", broker: "tpartner" } as const;
-  const open = (share: boolean) => COMMANDS.createShipment(st, imp, { ...NEW, share } as never) as string;
+  const open = (share: boolean) => COMMANDS.createShipment(st, imp, withProducts({ ...NEW, share }) as never) as string;
   const customs = (id: string) => st.shipments.find((s) => s.id === id)!.customs;
   it("a no, at opening or since, is kept on the file, and a signature for the file's appointment gives its own", () => {
     // asked as it opened the file with its broker named: no

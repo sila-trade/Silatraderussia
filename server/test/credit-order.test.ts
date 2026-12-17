@@ -15,6 +15,7 @@ import { seesDoc, viewFor } from "@core/view";
 import { planFor } from "@core/plan";
 import { prepareBlockers, submitBlockers } from "@core/procedure";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Under a letter of credit the order is the trade's: the supplier's proforma first, the importer applies to its bank
 // with it, the bank issues the credit, and only then is the supplier asked for what it ships and presents under it. A
@@ -29,10 +30,10 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
 const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to === "ningbo");
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
-const open = () => COMMANDS.createShipment(st, imp, {
+const open = () => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
-}) as string;
+})) as string;
 /** the importer's bank, from the seed, sends the credit in on its link */
 const fromBank = (id: string, number: string) => {
   COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key]);

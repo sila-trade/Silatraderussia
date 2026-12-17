@@ -15,6 +15,7 @@ import { needed, SEES, SHAPES, type Shape } from "./spec/core";
 import { LICENSING } from "./spec/goods";
 import { DECLARATION } from "./spec/declaration";
 import { sheetRows } from "@core/filing";
+import { withProducts } from "./products";
 
 // The app against the core's spec (spec/core.ts, MVP-PLAN Step 2): for every shape of shipment, the documents the file
 // holds (from whom, by when), and who among the broker and customs each one goes to. A difference is listed under GAPS
@@ -52,11 +53,11 @@ beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(
 function open(x: Shape, codes = x.origin === "preference" ? ["9603401000"] : ["9405911000"]): Shipment {
   const s = SELLER[x.origin], buyer = ["EXW", "FCA", "FAS", "FOB"].includes(x.incoterm);
   const place = buyer ? s.place : x.mode === "land" ? "Pogranichny" : x.mode === "rail" ? "Zabaikalsk" : x.mode === "air" ? "Moscow" : "Saint Petersburg";
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: x.mode, ...(x.bill ? { billKind: x.bill } : {}), post: POST[x.mode], country: s.country, exporter: s.exporter, currency: "USD", incoterm: `${x.incoterm} ${place}`,
     codes, payment: x.payment === "dp" || x.payment === "da" ? "cad" : x.payment, ...(x.payment === "dp" || x.payment === "da" ? { collection: x.payment } : {}),
     ...(buyer ? { forwarder: "severput" } : {}), share: true, broker: "tpartner", etd: "2026-10-10T09:00:00.000Z", eta: "2026-10-30T09:00:00.000Z",
-  } as NewShipment) as string;
+  }) as NewShipment) as string;
   const f = st.shipments.find((y) => y.id === id)!;
   if (f.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
   return f;

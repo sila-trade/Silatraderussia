@@ -6,6 +6,7 @@ import { seed } from "@core/seed";
 import { signalsOf } from "@core/signals";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // When customs and a desk get a file (docs/build/STAGE-B-PLAN.md §7.2). Customs gets it with the supplier's invoice and
 // packing list, and before the goods ship ranks it on risk alone: a document still being corrected is the trade's. A
@@ -21,8 +22,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const person = (org: string) => Object.values(st.people).find((p) => p.org === org && !p.left)!.id;
 /** Frozen chickens to Saint Petersburg, cleared by the importer's broker, documents going out as they come in. */
 const open = (x: { etd?: number; eta?: number; auto?: boolean } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["0207121001"], payment: "open", billKind: "paper", etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    codes: ["0207121001"], payment: "open", billKind: "paper", etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" })) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: person(s.awaitingBroker) }, id);
   if (x.auto !== false) COMMANDS.setDistribution(st, imp, id, true);

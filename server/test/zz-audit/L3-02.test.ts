@@ -10,6 +10,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // Audit L3 (temporary): a free trade agreement's certificate issued after the goods were shipped, and the agreement's
 // direct consignment, as the origin claim checks them.
@@ -21,8 +22,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (country: string, code: string, from?: string) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as never) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;

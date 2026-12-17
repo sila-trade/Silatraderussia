@@ -82,7 +82,9 @@ def tables(rows):
 
 
 # medical devices (ФЗ № 323-ФЗ ст. 38: registered by Росздравнадзор before they circulate): their headings
-MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "300610", "300620", "300630", "300640", "300650", "300670", "300691", "401511", "401512", "630790980"]
+MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "300610", "300620", "300630", "300640", "300650", "300670", "300691", "401511", "401512", "630790980",
+                   # in vitro diagnostics: diagnostic reagents on a backing and kits (not the reference materials, 3822 90)
+                   "382211", "382212", "382213", "382219"]
 # medicines (ФЗ № 61-ФЗ ст. 13, 47: registered medicines only are imported for circulation)
 MEDICINES = ["3002", "3003", "3004"]
 

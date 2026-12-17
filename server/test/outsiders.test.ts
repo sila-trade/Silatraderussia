@@ -11,6 +11,7 @@ import { REGISTRY } from "../src/core/registry";
 import { parseArgs } from "../src/core/execute";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { outsiders } from "./outsiders";
+import { withProducts } from "./products";
 
 // The commands on a file the walks don't give (journeys-outsiders.test.ts tries those they do): each given first by the
 // party it is for, which must go through, then by every company with no part in the file, which must be refused and
@@ -70,7 +71,7 @@ const LAMPS = { mode: "sea" as const, country: "CN", post: "spb", exporter: "nin
 
 /** A new file of the importer's, its broker's answer given unless `waiting`. */
 function open(d: Record<string, unknown> = {}, waiting = false) {
-  const id = COMMANDS.createShipment(st, imp, { ...LAMPS, ...d } as never) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ ...LAMPS, ...d }) as never) as string;
   const s = file(id);
   if (!waiting && s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;

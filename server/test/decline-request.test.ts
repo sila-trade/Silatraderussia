@@ -14,6 +14,7 @@ import { AT_ONCE, MAIL } from "@core/mail";
 import { linesFor } from "@core/parties";
 import { sheetWords } from "@core/sheet-words";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The forwarder, the shipping line and the agent at arrival may each turn down what they are asked for on a file, with
 // their reason, while they have sent nothing on it: a forwarder a booking, a line a bill for goods it doesn't carry, an
@@ -31,10 +32,10 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 // the broker takes on the shipment, and the importer signs its appointment for it
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id); COMMANDS.appointBroker(st, imp, file(id).broker!, true, id); return id; };
-const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
+const open = (more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more,
-}) as string);
+})) as string);
 function planOf(id: string, org: string) {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org];
   const p = Object.values(v.people).find((x) => x.org === org)!;
@@ -187,8 +188,8 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(() => COMMANDS.declineRequest(st, actor("severput"), id, "Too late")).toThrow(expect.objectContaining({ code: "not_asked" }));
   });
   it("the broker the forwarder named declines the shipment: the forwarder is told and names another, and the importer reads why (R15)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["1006302100"], share: false,
-      payment: "open", billKind: "swb", forwarder: "severput", clearance: { as: "forwarder", org: "severput" } }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["1006302100"], share: false,
+      payment: "open", billKind: "swb", forwarder: "severput", clearance: { as: "forwarder", org: "severput" } })) as string;
     const severput = actor("severput"), tpartner = actor("tpartner");
     COMMANDS.nameBroker(st, severput, id, "tpartner");
     COMMANDS.appointBroker(st, imp, "tpartner", false, id);
@@ -212,7 +213,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   });
 
   it("an importer whose broker declines the shipment reads who declined and why on its file (R15)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" })) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", false, id);
     COMMANDS.declineShipment(st, actor("tpartner"), id, "No capacity this week");
     const p = planOf(id, "gorizont");
@@ -222,7 +223,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
   });
 
   it("the broker window says the brokerage declined this shipment, puts it last and doesn't choose it (manual run E2)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["6907211000"], share: false, payment: "open", billKind: "swb" })) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", false, id);
     COMMANDS.declineShipment(st, actor("tpartner"), id, "No capacity this week.");
     const w = brokerChoices(st, file(id));

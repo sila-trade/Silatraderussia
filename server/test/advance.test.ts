@@ -12,6 +12,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { seesDoc, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Paid in advance, as in practice: the seller's proforma first, which the buyer checks before
 // paying; the importer pays against it through its bank, never in Sila, and uploads its bank's transfer confirmation
@@ -25,10 +26,10 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb", ...more,
-  }) as string;
+  })) as string;
   // the broker's appointment for this shipment, signed as the file opens
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
@@ -50,8 +51,8 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 describe("advance payment, in the order practice runs it", () => {
   it("the importer that sent its transfer confirmation waits for the seller to confirm the money, even while its broker has yet to accept (W3)", () => {
     // (on Test, SF-26-01160: once the MT103 was in, the importer's file said only that it waited for the broker)
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" })) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.answerOrder(st, seller, id, true);
     send(id, "PROFORMA");

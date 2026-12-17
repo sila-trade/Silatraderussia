@@ -13,6 +13,7 @@ import type { State } from "@core/types";
 import { docsOn, seesDoc, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { originalsOwed } from "@core/originals";
+import { withProducts } from "./products";
 
 // Every way the goods are paid for, by every bill form by sea and by air and road, walked through Sila's commands. At each
 // step: who sees which document; the documents go to the importer's bank by themselves with the last of them, once, only
@@ -133,7 +134,7 @@ describe("payment and title, every combination", () => {
     const short = pay === "lc" && form === "land", refuse = pay === "lc" && !short;
     // a waybill under a collection names the bank as consignee, so the bank is named first; a bill to order, after
     const bankFirst = (pay === "dp" || pay === "da") && ["swb", "air", "land"].includes(form);
-    id = COMMANDS.createShipment(st, actor("gorizont"), { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", codes: ["6907211000"], autoRelease: true, etd: iso(AT + 10 * DAY), eta: iso(ETA), ...d } as NewShipment) as string;
+    id = COMMANDS.createShipment(st, actor("gorizont"), withProducts({ share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", codes: ["6907211000"], autoRelease: true, etd: iso(AT + 10 * DAY), eta: iso(ETA), ...d }) as NewShipment) as string;
     COMMANDS.appointBroker(st, actor("gorizont"), "tpartner", true, id);
     COMMANDS.acceptShipment(st, actor("tpartner"), id);
     check("opened");

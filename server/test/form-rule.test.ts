@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
+import { withProducts } from "./products";
 
 // The server holds every document to its form's own rule however it is sent (D591): what the form requires before it
 // lets the sender sign (entry-rules.ts entryProblem) is required of a command sent straight to the server too, with the
@@ -27,7 +28,7 @@ beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
 
 describe("a document sent to the server is held to its form's rule", () => {
   it("refuses an invoice with no goods lines, in the form's own words, and takes it once the form would", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false })) as string;
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const r = refusal(() => COMMANDS.submitDocument(st, imp, id, inv.key, PDF, "member", undefined, { number: "NB-INV-77" }));
     expect(r?.code).toBe("incomplete");
@@ -38,7 +39,7 @@ describe("a document sent to the server is held to its form's rule", () => {
   });
 
   it("refuses a bill of lading that names no consignee, and a line with no code, on an added document too", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false })) as string;
     const bl = refusal(() => COMMANDS.addDocument(st, imp, id, "BL", PDF, { number: "BL-1" }));
     expect(bl?.code).toBe("incomplete");
     expect(bl?.message).toBe("Pick the consignee the document names.");
@@ -48,7 +49,7 @@ describe("a document sent to the server is held to its form's rule", () => {
   });
 
   it("refuses a line whose gross weight is below its net weight, on any document that gives both (manual run E1 again)", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false })) as string;
     const line = (net: number, gross: number) => ({ desc: { en: "Floor tiles" }, hs: "", qty: 1, unit: "pcs", unitPrice: 0, value: 0, netKg: net, grossKg: gross, packages: 24, origin: "" });
     const pl = refusal(() => COMMANDS.addDocument(st, imp, id, "PL", PDF, { number: "PL-1", lines: [line(9600, 9984), line(14400, 13976)] }));
     expect(pl?.code).toBe("incomplete");
@@ -76,7 +77,7 @@ describe("a document sent to the server is held to its form's rule", () => {
 
   it("isn't held where Sila makes the documents up (the demo), which fills no form", () => {
     setEnv({ fabricate: true });
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false })) as string;
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     expect(refusal(() => COMMANDS.submitDocument(st, imp, id, inv.key, PDF, "member", undefined, { number: "NB-INV-77" }))).toBeUndefined();
   });

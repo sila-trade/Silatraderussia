@@ -8,6 +8,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A paper bill corrected once its originals were out: the full set goes back from whoever holds it to the bill's
 // sender, and the carrier issues the corrected bill against it, so no earlier original stays in circulation. Through the
@@ -19,10 +20,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const bill = (id: string) => file(id).checklist.find((i) => i.type === "BL")!;
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "paper",
     share: true, broker: "tpartner", codes: ["9403301100"],
-  }) as string;
+  })) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };

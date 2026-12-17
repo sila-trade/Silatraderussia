@@ -9,6 +9,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Under a forwarder's house bill (LCL, a shared container) the forwarder's agent at the port of discharge takes the goods
 // from the line against the master bill and releases them to the consignee against the house bill: the delivery order
@@ -20,10 +21,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
@@ -35,8 +36,8 @@ beforeEach(() => {
 
 describe("the delivery order under a forwarder's house bill", () => {
   it("is the carrier's agent's until a forwarder's bill is in, then the forwarder's agent's", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "nbcon", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30" } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", forwarder: "nbcon", currency: "USD", incoterm: "FOB Ningbo",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30" }) as NewShipment) as string;
     expect(underHouseBill(st, file(id))).toBe(false);
     // (the bill is the forwarder's to send: its own house bill is expected, and the agent it names is told so as it
     // comes in; run J, 10 November, where the agent was told "the airline's cargo agent")

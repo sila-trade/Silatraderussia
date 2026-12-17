@@ -11,6 +11,7 @@ import { viewFor } from "@core/view";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A body's circular in Sila: fixed rules read the codes, goods and countries it names
 // and what in Sila they touch; Sila's reviewer records the body's ban with its reference, every open file with those
@@ -19,7 +20,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const reviewer = { org: "sila", person: "p-grigorieva" }, importer = { org: "gorizont", person: "p-sokolova" };
 let st: State;
-const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
+const open = (codes: string[], country: string) => COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes })) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const ban = (over: object = {}) => COMMANDS.publishBan(st, reviewer, { body: "rsn", ref: "№ 31/2026", issued: "2026-03-31T09:00:00+03:00", product: { en: "Poultry and its products" }, hazard: { en: "avian influenza" }, hs: ["0207"], countries: ["CN"], ...over });
 

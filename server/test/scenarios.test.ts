@@ -14,6 +14,7 @@ import type { Shipment, State } from "@core/types";
 import { needsDoc, seesDoc, viewFor } from "@core/view";
 import { billAtBank } from "@core/procedure";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Every kind of import, walked from opening to the declaration through Sila's core, the way its parties work it: each
 // document comes from its owner when practice asks for it. At every step, for every party on the file: nobody is asked
@@ -210,8 +211,8 @@ beforeEach(() => { resetEnv(); setRates({ USD: 80, EUR: 92 }, { date: "2026-10-0
 
 describe("every kind of import, walked through", () => {
   for (const sc of SCENARIOS) it(sc.name, () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", post: sc.d.mode === "air" ? "airport" : "spb", ...sc.d,
-      etd: iso(AT + 10 * DAY), eta: iso(AT + (sc.d.mode === "sea" ? 30 : sc.d.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", post: sc.d.mode === "air" ? "airport" : "spb", ...sc.d,
+      etd: iso(AT + 10 * DAY), eta: iso(AT + (sc.d.mode === "sea" ? 30 : sc.d.mode === "air" ? 12 : 14) * DAY) }) as NewShipment) as string;
     // the broker's appointment for this shipment, signed as the file opens
     COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.acceptShipment(st, actor("tpartner"), id);

@@ -85,7 +85,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
   // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
   ...sentFrom(AT_FILE,
     "openedLink", "createShipment", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
-    "listedAgain", "setDevice", "setProformaServes", "setPurpose", "setParts", "deleteShipment", "setShared",
+    "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "setParts", "deleteShipment", "setShared",
     "releaseDocuments", "requestItems", "updateDates", "addInvoice", "chooseSender", "dropInvoice", "answerQuestion",
     "passOn", "askOptional", "takeTripDoc", "submitDocument", "addDocument", "resolveReview", "nameSupplier",
     "withdrawOrderChange", "declineRequest", "recordEarlyRelease", "openAsked", "sendOriginals", "returnOriginals",
@@ -1249,6 +1249,8 @@ export const canSetPurpose = (st: St, s: Shipment, a: Actor) => canAnswerListed(
 export const canSetParts = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 /** saying whether the goods under a code are medical devices (the registration certificate follows): the same declarant's word */
 export const canSetDevice = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
+/** What the goods under a code are, where the code doesn't settle their documents (actions.ts chooseProducts): the declarant's. */
+export const canChooseProducts = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>
   amends(st, s, a) && isOpen(it) && !docIn(it) && !isClosed(s) && !!exemptible(st, s, it);
 /** clearing every shipment file at once: Sila's staff, in a sandbox only (files elsewhere are records others keep) */

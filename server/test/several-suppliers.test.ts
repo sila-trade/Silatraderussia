@@ -12,6 +12,7 @@ import { originalsFor, originalsOwed, originalsSentBy } from "@core/originals";
 import { releasedDocWords } from "@core/link-words";
 import { contactsOf } from "@core/inbox";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Several suppliers in one shipment (docs/build/READY-PLAN.md step 5): goods bought from more than one supplier and
 // loaded together. Each other supplier joins the file through its own invoice and packing list (and certificate of
@@ -28,8 +29,8 @@ const req = (id: string, org: string) => st.requests.find((r) => r.shipment === 
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
 const open = (more: Partial<NewShipment> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more }) as NewShipment) as string;
   if (file(id).checklist.some((i) => i.type === "PROFORMA")) FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;
 };

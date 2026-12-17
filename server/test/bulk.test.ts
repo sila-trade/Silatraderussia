@@ -7,6 +7,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Bulk on a chartered vessel: grain, cement or steel carried in bulk, under
 // a charter party bill of lading (UCP 600 Art. 22) on paper, with no containers. The seller's weight certificate (draft
@@ -19,10 +20,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "open", billKind: "paper", bulk: true, etd: "2026-10-10", eta: "2026-10-30", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); st.orgs.severny = { ...st.orgs.severny, member: true }; });

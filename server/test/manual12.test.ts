@@ -39,6 +39,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Fixes from the by-hand runs of 12 and 13 November on Test (M1 to M12: every configuration, banks, lines,
 // forwarders and the customs posts acting), each held here (docs/build/RUN-PLAN.md, D506 on).
@@ -58,8 +59,8 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
 };
 const line = (l: Record<string, unknown>) => ({ desc: { en: "Ordinary Portland cement CEM I 42.5 N, in bulk" }, hs: "2523290000", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "IR", ...l });
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more })) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;
@@ -336,8 +337,8 @@ describe("a notice that asks for documents names each, as its e-mail says they a
 
 describe("who issues a row is said one way by every reader (engine.ts issuerOf; manual run 1, M3)", () => {
   it("before an agent is named, the broker's preview names the shipping agent for the delivery order, as the steps do", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper" })) as string;
     const s = file(id), dO = s.checklist.find((i) => i.type === "DO")!;
     expect(s.agent).toBeUndefined();
     expect(issuerOf(s, dO)).toBe(UNNAMED_AGENT);
@@ -402,8 +403,8 @@ describe("a forwarder that declined: the importer names another in a form of tha
 
 describe("the broker appointment a standing one covers isn't shown as the importer's to send (D529, M5/M6 F48)", () => {
   it("before the broker accepts, its row says the standing appointment covers it", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
     if (!st.mandates.some((m) => m.importer === "gorizont" && m.broker === "tpartner" && m.state === "active"))
       st.mandates.push({ id: "MD-T1", importer: "gorizont", broker: "tpartner", state: "active", from: AT } as never);
     const row = item(id, "MANDATE")!;
@@ -427,8 +428,8 @@ describe("the party naming the broker sees the importer's appointed brokerages f
 
 describe("the party the importer left the clearance to reads which broker it named (D531, M5 F51)", () => {
   it("its page's head says it named the brokerage, and when", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, payment: "open", billKind: "swb", clearance: { as: "forwarder", org: "severput" } } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: true, payment: "open", billKind: "swb", clearance: { as: "forwarder", org: "severput" } }) as never) as string;
     COMMANDS.nameBroker(st, actor("severput"), id, "tpartner");
     const head = linkHeadWords(st, file(id), st.orgs.severput, { now: Date.parse(AT) });
     expect(head.named?.en).toMatch(/^You named .+ to clear it · /);

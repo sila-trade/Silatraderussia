@@ -10,6 +10,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // One letter of credit over several shipments: a credit allows partial
 // shipments unless it says otherwise (field 43P; UCP 600 Art. 31 a). A further shipment under a credit already on
@@ -24,10 +25,10 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
 const asked = (id: string) => st.requests.find((r) => r.shipment === id && r.to === "ningbo");
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb", ...more,
-}) as string;
+})) as string;
 /** the first file: its credit issued by the importer's bank, on its link */
 const first = (credit: Record<string, unknown> = {}) => {
   const id = open();

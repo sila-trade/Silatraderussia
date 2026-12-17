@@ -5,6 +5,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
 import { FORM } from "../form";
+import { withProducts } from "../products";
 
 // A1-08. A consignee may change the station of destination within the country of destination while the goods are at its
 // entry border station (СМГС ст. 25 § 1, 3: переадресовка); a sea consignment is diverted to another port the same way,
@@ -21,7 +22,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 
 describe("A1-08: the train re-forwarded at the border station", () => {
   it("the importer re-forwards the wagons from Zabaikalsk to a Moscow station once the СМГС note is in", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open" }) as never) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", true, id); COMMANDS.acceptShipment(st, broker, id);
     const s = () => st.shipments.find((x) => x.id === id)!;
     FORM.submitDocument(st, seller, id, s().checklist.find((i) => i.type === "CIM")!.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-11-20", eta: "2026-12-10" } } as never,

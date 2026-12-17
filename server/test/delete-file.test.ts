@@ -14,6 +14,7 @@ import { projection } from "../src/core/projection";
 import { checkLedger } from "../src/ledger/check";
 import { restorePartners } from "../src/ops/restore-partners";
 import { freshDb } from "./db";
+import { withProducts } from "./products";
 
 // Deleting a file: by the importer (or the broker who opened it), before the declaration, never with an eBL's title on
 // it. Everything on the file goes, for everyone, and nothing it alone used is left on the server; the company's papers,
@@ -54,7 +55,7 @@ describe("deleting a file, in the rules", () => {
 
   it("a later file whose check named it is checked again without it: an invoice number no longer used twice", () => {
     const id = "SF-26-0412";
-    const later = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" } as never) as string;
+    const later = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }) as never) as string;
     const inv = { number: "NB-INV-26-0091", currency: "USD" };
     FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("a"), "link", undefined, inv);
     FORM.submitDocument(st, supplier, later, item(st, later, "INV").key, pdf("b"), "link", undefined, inv);
@@ -67,7 +68,7 @@ describe("deleting a file, in the rules", () => {
 
   it("so is one whose check named a file since cancelled: a cancelled file's numbers count no more", () => {
     const id = "SF-26-0412";
-    const later = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" } as never) as string;
+    const later = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }) as never) as string;
     const inv = { number: "NB-INV-26-0091", currency: "USD" };
     FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("a"), "link", undefined, inv);
     FORM.submitDocument(st, supplier, later, item(st, later, "INV").key, pdf("b"), "link", undefined, inv);

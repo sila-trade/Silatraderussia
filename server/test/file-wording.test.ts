@@ -15,6 +15,7 @@ import type { BlKind, Mode, Payment, Shipment, State } from "@core/types";
 import type { Bi } from "../../web/src/lib/i18n";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What the importer chose when it opened the file (how the goods travel, the bill agreed by sea, how they are paid, the
 // terms) is what every text on the file follows, for every party: a sea waybill is never called a bill of lading, an
@@ -179,9 +180,9 @@ beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => n
 const hits: string[] = [];
 describe("every text on a file follows what the file is", () => {
   for (const c of CONFIGS) it(nameOf(c), () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", country: "CN",
+    const id = COMMANDS.createShipment(st, imp, withProducts({ share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", country: "CN",
       codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "pogranichny" : "spb", ...c,
-      etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
+      etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) }) as NewShipment) as string;
     const seen: { where: string; en: string; }[] = [...texts(id, "opened")];
     // a collection goes through the importer's bank, which the importer names; by sea the shipping agent at Saint Petersburg is
     // named when no forwarder delivers (by air and road, the forwarder or the carrier itself)

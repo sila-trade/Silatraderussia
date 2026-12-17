@@ -1,11 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { deviceQuestions, listQuestions, regsOnFile, rowsAsking, ruleNote } from "@core/engine";
+import { choicesPicked, codeChoices, deviceQuestions, listQuestions, NONE_CHOSEN, regsOnFile, rowsAsking, ruleNote } from "@core/engine";
 import { RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { canAnswerListed } from "@core/policy";
 import { seed } from "@core/seed";
-import { lineOf } from "@core/tariff";
+import { DEVICE_ROW, lineOf } from "@core/tariff";
 import { listedRowRef } from "@core/conformity-words";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -26,9 +26,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const asked = (id: string) => file(id).checklist.filter((i) => i.type === "COC" || i.type === "DOCONF").map((i) => i.type);
 const refusal = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
-const open = (code = SHOES) => {
+// (what the goods are, said with the code at opening: none of the lists' products unless `picks` says)
+const open = (code = SHOES, picks: string[] | null = [NONE_CHOSEN]) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "land", country: "TR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Moscow",
-    codes: [code], share: true, broker: "tpartner", payment: "advance" } as never) as string;
+    codes: [code], share: true, broker: "tpartner", payment: "advance", ...(picks ? { products: [{ hs: code, picks }] } : {}) } as never) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
@@ -52,13 +53,9 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(regsOnFile(st, file(id), "DOCONF")).toEqual(["037/2016", "048/2019"]);
     const coc = RULES.find((r) => r.id === "G-COC")!;
     expect(ruleNote(coc, file(id), st).ru).toMatch(/Технические регламенты: ТР ТС 004\/2011 и ТР ТС 020\/2011\.$/);
-    // the industrial laundry row of ТР ТС 010/2011 names the code «из»: the declarant's question, flagged until answered
-    expect(listQuestions(st, file(id)).map((x) => `${x.row.reg}#${x.row.item}`)).toEqual(["010/2011#49"]);
-    expect(file(id).checks.find((c) => c.key === "conformity-lists")).toMatchObject({ state: "warn" });
-    const laundry = listQuestions(st, file(id))[0];
-    COMMANDS.notListed(st, imp, id, laundry.hs, laundry.row.key);
+    // the industrial laundry row of ТР ТС 010/2011 names the code «из»: said with the code, here not the goods
+    expect(listQuestions(st, file(id)).map((x) => `${x.row.reg}#${x.row.item}:${x.said?.yes}`)).toEqual(["010/2011#49:false"]);
     expect(file(id).checks.some((c) => c.key === "conformity-lists")).toBe(false);
-    expect(regsOnFile(st, file(id), "DOCONF")).toEqual(["037/2016", "048/2019"]);
   });
 
   // one certificate to regulations of both forms, where the regulation of declaration lets certification replace it
@@ -78,76 +75,66 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(asked(id).sort()).toEqual(["COC", "DOCONF"]);
   });
 
-  // children's goods, protective and fire-fighting equipment are what they are for, not their code; «из» names a code in part
-  it("shoes: every row the declarant's question, nothing asked until it answers; ordinary shoes: the declaration to ТР ТС 017/2011", () => {
-    const id = open();
-    expect(asked(id)).toEqual([]);
-    const q = listQuestions(st, file(id));
-    expect(q.map((x) => x.row.reg).sort()).toEqual(["017/2011", "019/2011", "019/2011", "043/2017", "050/2021"]);
-    expect(file(id).checks.find((c) => c.key === "conformity-lists")!.detail.ru).toMatch(/по коду 6403 99 930 0 продукцию, которую код сам по себе не определяет/);
-    const ordinary = q.find((x) => x.row.reg === "017/2011")!;
-    COMMANDS.isListed(st, imp, id, ordinary.hs, ordinary.row.key);
+  // the ТН ВЭД sorts goods by what they are made of, the regulations and the device law by what they are for: where the code
+  // doesn't settle the documents, the declarant says what the goods are with the code, among what each would bring
+  it("a code whose documents it doesn't settle offers one choice per regulation's document (a device's registration too), each picked with the code; none where the answer changes nothing", () => {
+    expect(codeChoices(SHOES).map((c) => c.key)).toEqual(["017/2011#declaration", "019/2011#declaration", "019/2011#certificate", "043/2017#certificate", "050/2021#certificate"]);
+    expect(codeChoices("3005100000").map((c) => [c.key, c.doc])).toEqual([[DEVICE_ROW, "registration"]]);
+    // (the washer's 004/2011 certificate the code settles: no choice of its own)
+    expect(codeChoices(WASHER).map((c) => c.key)).toEqual(["010/2011#declaration"]);
+    expect(codeChoices("9405420039")).toEqual([]);
+    // the file opens only once each such code has its pick
+    expect(refusal(() => open(SHOES, null))).toBe("products_needed");
+    expect(refusal(() => open(SHOES, ["999/2099#certificate"]))).toBe("products_needed");
+    expect(refusal(() => open("9405420039", null))).toBe("none");
+  });
+
+  it("shoes: ordinary shoes ask the declaration to ТР ТС 017/2011, none of these asks nothing; what was said stays, with who said it", () => {
+    expect(asked(open())).toEqual([]);
+    const id = open(SHOES, ["017/2011#declaration"]);
     expect(asked(id)).toEqual(["DOCONF"]);
     expect(regsOnFile(st, file(id), "DOCONF")).toEqual(["017/2011"]);
-    // the rest, by the importer and its broker, as declarant
-    const rest = q.filter((x) => x !== ordinary);
-    rest.forEach((x, i) => COMMANDS.notListed(st, i ? imp : broker, id, x.hs, x.row.key));
-    expect(asked(id)).toEqual(["DOCONF"]);
+    expect(choicesPicked(file(id), SHOES)).toEqual(["017/2011#declaration"]);
     expect(file(id).checks.some((c) => c.key === "conformity-lists")).toBe(false);
-    // what was said stays on the file, with who said it, and in its history
-    expect(file(id).unlisted!.map((u) => [u.by, !!u.yes])).toEqual([["gorizont", true], ["tpartner", false], ["gorizont", false], ["gorizont", false], ["gorizont", false]]);
-    expect(file(id).events.some((e) => /^Указано, что товары по коду 6403 99 930 0 относятся к продукции позиции: перечень ТР ТС 017\/2011, п\. 7/.test(e.action.ru ?? ""))).toBe(true);
+    expect(file(id).unlisted!.map((u) => [u.by, !!u.yes])).toEqual([["gorizont", true], ["gorizont", false], ["gorizont", false], ["gorizont", false], ["gorizont", false]]);
+    // changed on the file by the broker, as declarant: firefighters' boots, the fire-safety certificate in place of the declaration
+    COMMANDS.chooseProducts(st, broker, id, SHOES, ["043/2017#certificate"]);
+    expect(asked(id)).toEqual(["COC"]);
+    expect(file(id).unlisted!.filter((u) => u.yes).map((u) => u.by)).toEqual(["tpartner"]);
+    expect(file(id).events.some((e) => /^Указано, что представляют собой товары по коду 6403 99 930 0: .*043\/2017/.test(e.action.ru ?? ""))).toBe(true);
   });
 
   // 323-ФЗ ст. 38: a medical device is what the goods are for, not their code (RG-08)
-  it("asks a medical device's registration certificate only once the declarant says the goods under the code are one", () => {
+  it("asks a medical device's registration certificate only where the declarant says the goods under the code are one", () => {
     const BANDAGE = "3005100000", regcert = (id: string) => file(id).checklist.some((i) => i.type === "REGCERT");
-    const id = open(BANDAGE);
-    expect(regcert(id)).toBe(false);
-    expect(deviceQuestions(st, file(id))).toEqual([{ hs: BANDAGE, device: false }]);
-    expect(refusal(() => COMMANDS.setDevice(st, sup, id, BANDAGE, true))).toBe("not_yours");
-    COMMANDS.setDevice(st, imp, id, BANDAGE, true);
+    const id = open(BANDAGE, [DEVICE_ROW]);
     expect(regcert(id)).toBe(true);
-    expect(refusal(() => COMMANDS.setDevice(st, imp, id, BANDAGE, true))).toBe("already_said");
-    COMMANDS.setDevice(st, broker, id, BANDAGE, false);
+    expect(deviceQuestions(st, file(id))).toEqual([{ hs: BANDAGE, device: true, said: true }]);
+    COMMANDS.chooseProducts(st, broker, id, BANDAGE, [NONE_CHOSEN]);
     expect(regcert(id)).toBe(false);
-    expect(file(id).unlisted).toBeUndefined();
-    expect(refusal(() => COMMANDS.setDevice(st, imp, open(SHOES), SHOES, true))).toBe("no_row");
+    expect(deviceQuestions(st, file(id))).toEqual([{ hs: BANDAGE, device: false, said: true }]);
+    expect(regcert(open(BANDAGE))).toBe(false);
   });
 
-  it("taken back, a row the code settles asks its document again, and a question is the declarant's again", () => {
+  it("only the declarant says what the goods are, among the code's own choices", () => {
+    const id = open();
+    expect(canAnswerListed(st, file(id), sup)).toBe(false);
+    expect(refusal(() => COMMANDS.chooseProducts(st, sup, id, SHOES, ["043/2017#certificate"]))).toBe("not_yours");
+    expect(refusal(() => COMMANDS.chooseProducts(st, imp, id, SHOES, ["999/2099#certificate"]))).toBe("bad_request");
+    expect(refusal(() => COMMANDS.chooseProducts(st, imp, id, SHOES, [NONE_CHOSEN, "043/2017#certificate"]))).toBe("bad_request");
+    expect(refusal(() => COMMANDS.chooseProducts(st, imp, id, "9405420039", [NONE_CHOSEN]))).toBe("no_row");
+  });
+
+  it("a row the code settles: the declarant says the goods aren't its products, and takes it back; it is no question to answer yes to", () => {
     const id = open(WASHER);
     const lv = rowsAsking(st, file(id), "COC").asking.find((x) => x.row.reg === "004/2011")!;
+    expect(refusal(() => COMMANDS.isListed(st, imp, id, lv.hs, lv.row.key))).toBe("no_row");
     COMMANDS.notListed(st, imp, id, lv.hs, lv.row.key);
     expect(regsOnFile(st, file(id), "COC")).toEqual(["020/2011"]);
     expect(rowsAsking(st, file(id), "COC").said.map((x) => x.row.reg)).toEqual(["004/2011"]);
+    expect(refusal(() => COMMANDS.notListed(st, imp, id, lv.hs, lv.row.key))).toBe("already_said");
     COMMANDS.listedAgain(st, imp, id, lv.hs, lv.row.key);
     expect(regsOnFile(st, file(id), "COC")).toEqual(["004/2011", "020/2011"]);
-    expect(file(id).unlisted).toBeUndefined();
-    const shoes = open(), ordinary = listQuestions(st, file(shoes)).find((x) => x.row.reg === "017/2011")!;
-    COMMANDS.isListed(st, imp, shoes, ordinary.hs, ordinary.row.key);
-    COMMANDS.listedAgain(st, broker, shoes, ordinary.hs, ordinary.row.key);
-    expect(asked(shoes)).toEqual([]);
-    expect(listQuestions(st, file(shoes)).find((x) => x.row.key === ordinary.row.key)!.said).toBeUndefined();
-  });
-
-  it("only the declarant says it, of a row that names the goods, once; a question it said yes to it may still say no to", () => {
-    const id = open();
-    const fire = listQuestions(st, file(id)).find((x) => x.row.reg === "043/2017")!;
-    expect(canAnswerListed(st, file(id), sup)).toBe(false);
-    expect(refusal(() => COMMANDS.notListed(st, sup, id, fire.hs, fire.row.key))).toBe("not_yours");
-    expect(refusal(() => COMMANDS.isListed(st, sup, id, fire.hs, fire.row.key))).toBe("not_yours");
-    expect(refusal(() => COMMANDS.notListed(st, imp, id, fire.hs, "999/2099##certificate"))).toBe("no_row");
-    COMMANDS.isListed(st, imp, id, fire.hs, fire.row.key);
-    expect(asked(id)).toEqual(["COC"]);
-    expect(refusal(() => COMMANDS.isListed(st, imp, id, fire.hs, fire.row.key))).toBe("already_said");
-    COMMANDS.notListed(st, imp, id, fire.hs, fire.row.key);
-    expect(asked(id)).toEqual([]);
-    expect(refusal(() => COMMANDS.notListed(st, imp, id, fire.hs, fire.row.key))).toBe("already_said");
-    expect(refusal(() => COMMANDS.listedAgain(st, imp, id, fire.hs, "017/2011#7#declaration"))).toBe("not_said");
-    // a row the code settles isn't the declarant's question: it says only that the goods aren't its products
-    const washer = open(WASHER), lv = rowsAsking(st, file(washer), "COC").asking[0];
-    expect(refusal(() => COMMANDS.isListed(st, imp, washer, lv.hs, lv.row.key))).toBe("no_row");
   });
 
   // Решение Совета ЕЭК № 130, п. 6, 7: what the goods are imported for lifts the proof of conformity (DOP-04)

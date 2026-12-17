@@ -9,6 +9,7 @@ import type { Entered } from "@core/actions";
 import type { State } from "@core/types";
 import { scalarsOf, toolFor } from "../src/reader/fields";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What goes into the proforma and what into the commercial invoice, as practice runs it (TRADE-FLOWS S3–S4, P1–P4; the
 // owner, 31 October): the proforma, asked first on every sale, states only what is done on it before shipment; the
@@ -22,8 +23,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000 });
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["8302419000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more } as never) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    codes: ["8302419000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more }) as never) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;

@@ -13,6 +13,7 @@ import type { Shipment, State } from "@core/types";
 import { needsDoc, seesDoc, viewFor } from "@core/view";
 import { billAtBank } from "@core/procedure";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // Every kind of import, walked from opening to the declaration through Sila's core, the way its parties work it: each
 // document comes from its owner when practice asks for it. At every step, for every party on the file: nobody is asked
@@ -146,8 +147,8 @@ function walk(id: string, until: (s: Shipment) => boolean, problems: string[]) {
 // appointment: it doesn't pass to the next broker". ТК ЕАЭС ст. 405: the representative acts under its own contract.
 describe("A7-02 broker replaced mid-file keeps the old broker's draft declaration", () => {
   it("D/A collection by sea: tpartner prepared, the importer moves the file to deklarant", () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", post: "spb", mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "cad", collection: "da", billKind: "paper",
-      etd: iso(AT + 10 * DAY), eta: iso(AT + 30 * DAY) } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", post: "spb", mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "cad", collection: "da", billKind: "paper",
+      etd: iso(AT + 10 * DAY), eta: iso(AT + 30 * DAY) }) as NewShipment) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.acceptShipment(st, actor("tpartner"), id);
     walk(id, () => false, []);

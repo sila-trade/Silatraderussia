@@ -9,6 +9,7 @@ import { seed } from "@core/seed";
 import { signalsOf } from "@core/signals";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Sila follows the instrument in force, the newest where several speak to the same thing (the owner, 29 October;
 // docs/build/RUSSIA-SOURCES-REVIEW.md): the signatory's authority as the company's own decision appointing its head or
@@ -20,8 +21,8 @@ const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = (codes: string[], more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "CIF Saint Petersburg",
-    codes, share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "CIF Saint Petersburg",
+    codes, share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;

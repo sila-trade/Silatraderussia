@@ -11,6 +11,7 @@ import { CUSTOMS, docsOn, seesDoc, toRelease, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 import { filingPackageWords } from "@core/broker-words";
+import { withProducts } from "./products";
 
 // Customs and each agency get the documents they use under Russia's import procedure, and nothing else: not the credit
 // or the bank's papers, not the agent's charges. They see the rest only when it answers a question they asked.
@@ -30,7 +31,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
 function opened(types = ["INV", "PL", "PHYTO"]) {
-  const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "tpartner", forwarder: "severput" }) as string);
+  const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, share: false, broker: "tpartner", forwarder: "severput" })) as string);
   const lc = file(id).checklist.find((i) => i.type === "LC")!;
   COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
   const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;

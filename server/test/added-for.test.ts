@@ -9,6 +9,7 @@ import { seed } from "@core/seed";
 import type { Doc, State } from "@core/types";
 import { seesDoc } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A party in the chain that won't use its link or register (the owner's call of 13 October): the importer, or its
 // broker, adds that party's document as it had it outside Sila. It is recorded as added for that party, signed by
@@ -30,7 +31,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("a document added for a party that won't use its link", () => {
   it("is added by the importer as received outside Sila: issued by the supplier, unsigned by it, and the checks say so", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     expect(inv.owner).toBe("ningbo");
     expect(addsFor(st, file(id), imp, inv)).toBe(true);
@@ -46,7 +47,7 @@ describe("a document added for a party that won't use its link", () => {
   });
 
   it("is the importer's or its broker's to add, never another link party's, and never an eBL or the appointment", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner", forwarder: "severput", incoterm: "FOB China" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner", forwarder: "severput", incoterm: "FOB China" })) as string);
     const s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput")!.id };
@@ -61,7 +62,7 @@ describe("a document added for a party that won't use its link", () => {
   });
 
   it("an eBL is issued in Sila only: on an eBL file the bill of lading isn't offered to add for the supplier", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, billKind: "ebl", share: false, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, billKind: "ebl", share: false, broker: "tpartner" })) as string);
     const s = file(id), bl = s.checklist.find((i) => i.type === "BL")!;
     expect(bl.owner).toBe("ningbo");
     for (const a of [imp, brokerOf(id)]) {
@@ -81,7 +82,7 @@ describe("a document its sender corrects of its own accord", () => {
   };
 
   it("sends a corrected version while the document can still change: the earlier one stays on the record", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string);
     send(id, supplier, "PROFORMA", "NB-PI-1");
     // (the invoice first: it gives no packages or weights, so the packing list is asked, графы 31, 35 и 38 ДТ, Решение
     // КТС № 257)
@@ -97,7 +98,7 @@ describe("a document its sender corrects of its own accord", () => {
   });
 
   it("the importer corrects what it added for the supplier, never what the supplier sent itself", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string);
     send(id, supplier, "INV", "NB-INV-1");
     const added = send(id, imp, "PL", "NB-PL-1");
     expect(correctable(st, file(id), imp, added)).toBe(true);
@@ -108,7 +109,7 @@ describe("a document its sender corrects of its own accord", () => {
   });
 
   it("not once it has left the file: in a bank's set, on a filed declaration, or a bill whose originals are out", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string);
     send(id, supplier, "INV", "NB-INV-1");
     const pl = send(id, supplier, "PL", "NB-PL-1");
     const s = file(id);

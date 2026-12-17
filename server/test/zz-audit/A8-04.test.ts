@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // A8-04 (regression of QA RC-05, part): goods of the Union from Kazakhstan. Besides the заявление о ввозе to the tax
 // authority, the Russian party must file the статистическая форма учета перемещения товаров with customs, through the
@@ -22,8 +23,8 @@ const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").
 const row = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.question);
 const send = (id: string, t: string, fields: Record<string, unknown>) =>
   FORM.submitDocument(st, actor(row(id, t)!.owner), id, row(id, t)!.key, pdf(`${t}-${id}`), "link", undefined, fields as never);
-const open = (country: string) => COMMANDS.createShipment(st, imp, { mode: "rail", country, post: "moscow_rail",
-  exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" } as never) as string;
+const open = (country: string) => COMMANDS.createShipment(st, imp, withProducts({ mode: "rail", country, post: "moscow_rail",
+  exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" }) as never) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); setRates({ USD: 80 }, { date: "2026-10-01", source: "Bank of Russia" }); });

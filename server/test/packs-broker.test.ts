@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
+import { withProducts } from "./products";
 
 // The broker account's run pack replayed through Sila's rules (scripts/packs/demo-3.cjs, PACK_SET=broker), as the owner's
 // packs are (scripts/packs/README.md): each shipment opened as its select sheet says; the pack holding exactly the
@@ -40,9 +41,9 @@ const terms = (f: F) => `${f.incoterm} ${f.place}`;
 const send = (id: string, a: { org: string; person: string }, t: string, tag: string, e: F, via: "member" | "link" = "member", confirmed?: F) =>
   FORM.submitDocument(st, a, id, row(id, t).key, pdf(`${id}-${tag}`), via, confirmed as never, e as never);
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker)!.id }, id); return id; };
-const open = (f: F, exporter: string, more: Partial<NewShipment>) => take(COMMANDS.createShipment(st, imp, {
+const open = (f: F, exporter: string, more: Partial<NewShipment>) => take(COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: f.lines[0].origin, post: "spb", exporter, currency: f.currency, incoterm: terms(f),
-  codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[], value: total(f), share: true, broker: "tpartner", ...more } as NewShipment) as string);
+  codes: [...new Set(f.lines.map((l: F) => l.hs))] as string[], value: total(f), share: true, broker: "tpartner", ...more }) as NewShipment) as string);
 // the documents Sila asks of the shipment, by type, beside those its pack holds (the appointment of the broker is on the
 // importer's account, never in a pack)
 const asks = (id: string) => [...new Set(file(id).checklist.map((x) => x.type).filter((t) => t !== "MANDATE"))].sort();

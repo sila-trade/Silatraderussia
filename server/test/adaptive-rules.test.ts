@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The verification plan's stage 2: the documents a file asks as the documents say more,
 // case by case, where one rule meets another: the credit's own calls, the importer's own ask, the origin or the
@@ -23,10 +24,10 @@ const item = (id: string, type: string) => file(id).checklist.find((i) => i.type
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 let n = 0;
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 const fans = { hs: "8414510000", desc: { en: "Table fans" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
 // (`stated`: each line gives its origin, which its sender's signature certifies; else the line's origin is left out)
 const invoice = (id: string, stated: boolean, origin = "CN") =>

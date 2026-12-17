@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS as ACTS, isSigned, type Entered, type NewParty, type NewShipment } from "@core/actions";
 import { HOME } from "@core/home";
 import { SIM, throughDocument } from "./sim-docs";
+import { productsFor, withProducts } from "./products";
 import { dtNo, formOf } from "./form";
 import { type EndStep, endingOf, stepNow } from "@core/ending";
 import { creditPending, actName, docsWithBank, againstTerms, bankSetDocs, creditOf, dueFrom, heldBack, importerAsk, maturityFrom, maturityOf, nextActs, notIn, presentationDue, presentBy, eblWithPresentation, returnFreeFrom, setFooter, setTransport, titleNextNow, unpaidInstruction } from "@core/bank";
@@ -12,7 +13,7 @@ import { EBL_RULEBOOK_VERSION } from "@core/parties";
 import { entryKind } from "@core/catalog";
 import { extrasFor } from "@core/library";
 import { kindOf } from "@core/entry-rules";
-import { listQuestions, deviceQuestions, askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, houseBillExpected, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
+import { askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, houseBillExpected, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
 import { DEVICE_ROW, FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { agenciesAct, clock, resetEnv, setEnv, withEnv } from "@core/env";
@@ -3090,12 +3091,6 @@ function moveOnce(): boolean {
     // as in practice, after its broker filed the declaration where the broker still has that to do
     if (p?.primary?.kind === "released" && org === importerSide(st, file()) && (file().declaration.state === "filed" || !file().broker || org === file().broker || planOf(file().broker!)?.tone !== "do")) { doing(org, "marks the goods released by customs", () => COMMANDS.recordRelease(st, actor(org), id, file().declaration.state === "filed" ? undefined : { no: dtNo(file(), "0000009") })); return true; }
     // the arrival date the transport document didn't give: the importer adds it from the carrier's notice
-    // (the declarant says whether the goods are the products the conformity lists' rows the code doesn't settle name: here,
-    // that they aren't, the file going on as before; a row that names them: conformity-rows.test)
-    if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#documents" && listQuestions(st, file()).some((x) => !x.said)) {
-      for (const x of listQuestions(st, file()).filter((q) => !q.said)) doing(org, `says the goods under ${x.hs} aren't the products of the ${x.row.reg} list's row`, () => COMMANDS.notListed(st, actor(org), id, x.hs, x.row.key));
-      return true;
-    }
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#dates" && org === importerSide(st, file())) { doing(org, "adds when the goods arrive", () => COMMANDS.updateDates(st, actor(org), id, undefined, field(Math.max(ETA, Date.parse(file().etd ?? iso(ETD)) + 20 * DAY)))); return true; }
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#originals") {
       // (or has the bill released by telex at origin, in place of a courier)
@@ -3469,7 +3464,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   // a further shipment under the credit on the importer's earlier file to the same supplier: its bank issued it there,
   // and the supplier drew on it (partial shipments, UCP 600 Art. 31 a)
   if (p === "drawn-under-credit" || p === "draws-later") {
-    id = COMMANDS.createShipment(st, actor("gorizont"), { ...o, importer: undefined, exporter: o.exporter ?? supplier, share: false, broker: undefined, awaitingBroker: undefined, clearance: undefined, autoRelease: undefined } as NewShipment) as string;
+    id = COMMANDS.createShipment(st, actor("gorizont"), withProducts({ ...o, importer: undefined, exporter: o.exporter ?? supplier, share: false, broker: undefined, awaitingBroker: undefined, clearance: undefined, autoRelease: undefined }) as NewShipment) as string;
     const lc = file().checklist.find((i) => i.type === "LC")!, ex = file().exporter;
     COMMANDS.shareWithBank(st, actor("gorizont"), id, "severny", [], [lc.key]);
     FORM.submitDocument(st, actor("severny"), id, lc.key, { name: "LC.pdf", size: 1000, sha256: (n++).toString(16).padStart(64, "0") }, st.orgs.severny.member ? "member" : "link", undefined, { ...entered("LC"), number: "ILC-26-0410" });
@@ -3477,13 +3472,15 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
     FORM.submitDocument(st, actor(ex), id, inv.key, { name: "INV.pdf", size: 1000, sha256: (n++).toString(16).padStart(64, "0") }, st.orgs[ex].member ? "member" : "link", undefined, { number: "INV-FIRST", currency: "USD", total: 40_000 });
     if (p === "drawn-under-credit") o.credit = id; else earlier = id;
   }
-  id = COMMANDS.createShipment(st, actor(by), o as NewShipment) as string;
+  // (what the goods are, where the code doesn't settle it, said with the codes: each device-coded line a medical device, as
+  // the registration walks need, RG-08; none of the lists' products elsewhere, a row's products: conformity-rows.test)
+  const named = [...((o.lines as { hs: string }[] | undefined)?.map((l) => l.hs) ?? (o.codes as string[] | undefined) ?? []), ...((o.others as { codes: string[] }[] | undefined) ?? []).flatMap((x) => x.codes)];
+  if (!o.products) o.products = productsFor(named, true);
+  id = COMMANDS.createShipment(st, actor(by), withProducts(o) as NewShipment) as string;
   if (p === "drawn-under-credit" && file().drawnUnder) turned = true;
   if (p === "bulk" && file().bulk) turned = true;
   if (p === "multimodal" && file().multimodal) turned = true;
   if (p === "opened-arrived" || p === "opened-shipped") { askedAtOnce(); turned = !!file().shippedAtOpening; }
-  // (the importer says each device-coded line is a medical device, as the registration walks need, RG-08)
-  for (const x of deviceQuestions(st, file())) COMMANDS.setDevice(st, actor(by), id, x.hs, true);
   handsOver();
   if (setup.broker === "signed") COMMANDS.chooseBroker(st, actor("gorizont"), id, "tpartner", setup.share);
   log.push(`# ${name}`, `checklist: ${file().checklist.map((i) => `${i.type}(${nm(i.owner)})`).join(", ")}`);
@@ -3663,7 +3660,7 @@ on("picked")("every configuration, walked by whoever Sila tells to act", () => {
       freeZone: "seller", post: "post", etd: "dates", eta: "dates", exporter: "supplier", forwarder: "books", broker: "broker",
       awaitingBroker: "broker", importer: "broker", clearance: "broker", currency: "seller", incoterm: "term", termsCode: "details",
       invoice: "details", share: "share", transportRef: "details", payment: "pay", collection: "collect", credit: "pace:drawn-under-credit",
-      financing: "pace:trust-receipt", autoRelease: "release", asked: "agencies", others: "pace:two-suppliers",
+      financing: "pace:trust-receipt", autoRelease: "release", asked: "agencies", others: "pace:two-suppliers", products: "goods",
       fee: "why: the price the wizard showed; the file opens only at it, and no step reads it after",
     };
     const shape = (REGISTRY.createShipment!.args as unknown as { _zod: { def: { items: { _zod: { def: { shape: object } } }[] } } })._zod.def.items[0]._zod.def.shape;
@@ -3761,7 +3758,7 @@ const titleOf = (org: string) => planOf(org)?.title ?? "";
 const bodyOf = (org: string) => planOf(org)?.body ?? "";
 function openFile(pay: Pay, form: Form) {
   const { label: _l, ...d } = FORMS[form];
-  id = COMMANDS.createShipment(st, actor("gorizont"), { share: true, broker: "tpartner", currency: "USD", autoRelease: true, etd: iso(AT + 10 * DAY), eta: iso(ETA), ...PAYS[pay], ...d } as NewShipment) as string;
+  id = COMMANDS.createShipment(st, actor("gorizont"), withProducts({ share: true, broker: "tpartner", currency: "USD", autoRelease: true, etd: iso(AT + 10 * DAY), eta: iso(ETA), ...PAYS[pay], ...d }) as NewShipment) as string;
   // the importer's broker takes the shipment on, under its appointment in force
   COMMANDS.acceptShipment(st, actor("tpartner"), id);
   // and the importer has the goods' document of conformity in hand as it opens the file (its own, as the applicant in

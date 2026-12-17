@@ -10,6 +10,7 @@ import { setRates } from "@core/tariff";
 import { customsValue, valuationUses } from "@core/value";
 import type { Doc, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // L5 audit probes: the customs value by hand for every Incoterms 2020 rule (ТК ЕАЭС ст. 39, 40).
 const AT = "2026-10-01T09:00:00.000Z";
@@ -20,8 +21,8 @@ const actor = (org: string) => ({ org, person: Object.values(st.people).find((p)
 const b = (en: string) => ({ en });
 let n = 0;
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more })) as string;
   const s = file(id);
   if (typeof id !== "string" || !s) throw new Error(`createShipment refused: ${JSON.stringify(id)}`);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);

@@ -9,6 +9,7 @@ import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A body whose registration, licence or document of conformity the goods need has no desk on Sila: the importer
 // obtains it in the body's own system and puts it on the file, and Sila checks it against the consignment (in force on
@@ -21,8 +22,8 @@ const imp = { org: "gorizont", person: "p-sokolova" };
 const day = (n: number) => new Date(Date.parse(AT) + n * 86_400_000).toISOString();
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const open = (codes: string[]) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-  codes, payment: "open", billKind: "paper", etd: day(10), eta: day(30), share: false }) as string;
+const open = (codes: string[]) => COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+  codes, payment: "open", billKind: "paper", etd: day(10), eta: day(30), share: false })) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });

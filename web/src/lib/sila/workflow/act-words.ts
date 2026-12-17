@@ -26,8 +26,7 @@ import { brokerDeclinedOf, cancellationOf, clearanceParty, isCancelled, lastTurn
 import { eblReady, kybStatus } from "../kyb";
 import { awaitsVerification, bankJoined, bankKeepsGoods, byLink, canReclassify, papersMissing, remindable } from "../policy";
 import { fmtDate, homeDay, sentences } from "../../format";
-import { amendmentWaiting, listQuestions, shippedOn, shipped as transportIn } from "../engine";
-import { dotted } from "../tariff";
+import { amendmentWaiting, shippedOn, shipped as transportIn } from "../engine";
 import { datesInOrder, departureCome } from "../arrival";
 import { isAsk, agentOf, agentRoleOf, issuerOf, UNNAMED_AGENT, AGENT_ISSUES, reusedHere, suppliersOf, deliveredAgainst, askedRecently, CHECK, dueOf, isActionable, rowSender, isDeclared, isDueSoon, isOpen, isOverdue, momentPassed, namedParties, openedSinceAsked, releaseOf, remindedToday, transportDoc, underHouseBill, partiesOf } from "../engine";
 import { atCustoms } from "../policy";
@@ -528,10 +527,7 @@ export type LeadWords = { tone: "do" | "fix" | "wait" | "done"; title: Msg; body
    * or a document its company declined, asked again: another agent, the line or forwarder named, or it uploaded itself */
   fix?: "supplier" | "broker" | "details" | "codes" | "agent" | "carrier" | "forwarder"; row?: string;
   /** a condition on the file, not one of the party's acts: no act's button goes with it */
-  cond?: true;
-  /** the declarant to say whether the goods are the products the conformity lists name: its button opens the documents,
-   * where the question is (checklist.tsx ListQuestion) */
-  listed?: true };
+  cond?: true };
 
 /**
  * A bar on the goods a check states (a ban by its body's circular, an origin the law bars, the vehicle age limit), the
@@ -1008,14 +1004,6 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   if (l.tone === "done") return honouredWords(st, s, org) ?? { tone: "done", title: l.finished ? msg("lead.planOf.451") : msg("lead.planOf.757") };
   // (its papers given, Sila's reviewer verifies it: it waits)
   if (l.tone === "do" && verifyingNow(st, l.act)) return { tone: "wait", title: msg("lead.planOf.9") };
-  // (the declaration to prepare or sign while the lists' rows the code doesn't settle are unanswered: what the goods are is
-  // the declarant's to say first, as a row that names them asks its certificate or declaration of conformity, which the
-  // declaration states; flagged, never held: engine.ts CHECK.listed, QA RG-07; broker run, sunscreen, 17 December)
-  if (l.tone === "do" && ["declaration.prepare", "declaration.approve"].includes(l.act.act.id) && (org === s.importer || org === s.broker)) {
-    const open = [...new Set(listQuestions(st, s).filter((x) => !x.said).map((x) => x.hs))];
-    if (open.length) { const codes = { list: open.map((hs) => ({ code: dotted(hs) })), join: "and" as const };
-      return { tone: "do", title: msg("lead.listed.1", { codes }), body: msg("engine.listed.open", { codes }), listed: true }; }
-  }
   if (l.tone === "do") {
     // (taken up ahead of the time it waits for: the act, once that time comes)
     const time = l.act.on.length && l.act.on.every((e) => ["loaded", "arrived", "maturing", "matured"].includes(e)) ? l.act.on[0] : undefined;

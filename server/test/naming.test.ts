@@ -5,6 +5,7 @@ import { isOpen } from "@core/engine";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A company named on a file by its id is one the screens could offer for that role: a supplier, a forwarder, a
 // shipping line or agent, a bank. Customs, the agencies, Sila, a brokerage or another importer is never one, whatever a
@@ -62,7 +63,7 @@ describe("the delivery order", () => {
   const asked = (id: string, org: string) => st.requests.filter((r) => r.shipment === id && r.to === org && r.state === "open").flatMap((r) => r.keys);
 
   it("the line the supplier names for the bill is asked for the delivery order too, on the same request", () => {
-    const id = COMMANDS.createShipment(st, imp, OPEN) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts(OPEN)) as string;
     expect(order(id).owner).not.toBe("pearl");
     COMMANDS.askLine(st, supplier, id, "pearl");
     const s = st.shipments.find((x) => x.id === id)!;
@@ -71,7 +72,7 @@ describe("the delivery order", () => {
   });
 
   it("the importer or its broker asks another agent for it; the line stops being asked; nobody else may", () => {
-    const id = COMMANDS.createShipment(st, imp, OPEN) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts(OPEN)) as string;
     COMMANDS.askLine(st, supplier, id, "pearl");
     expect(() => COMMANDS.askForOrder(st, supplier, id, "gma")).toThrow(/importer or its broker/);
     for (const x of ["fts", "sila", "gorizont"]) expect(() => COMMANDS.askForOrder(st, imp, id, x)).toThrow(/Name the agent at arrival/);

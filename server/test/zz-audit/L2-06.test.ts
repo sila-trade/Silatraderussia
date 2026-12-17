@@ -10,6 +10,7 @@ import { setRates } from "@core/tariff";
 import type { Line, State } from "@core/types";
 import { FORM } from "../form";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // Audit L2 (7 December 2026): amounts worked out by hand from the ЕТТ ЕАЭС, ПП РФ № 2240, the FTA decisions, the
 // system of preferences, the anti-dumping decisions, НК РФ ст. 160/164 and ПП РФ № 1637 (ред. № 1638), then compared
@@ -26,10 +27,10 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 let n = 0;
 const pdf = () => ({ name: `d${++n}.pdf`, size: 1000, sha256: n.toString(16).padStart(64, "0") });
-const open = (code: string, eta = "2026-10-30") => COMMANDS.createShipment(st, imp, {
+const open = (code: string, eta = "2026-10-30") => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 const invoice = (id: string, l: Partial<Line> & { hs: string; value: number }) => FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined,
   { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: l.value,
     lines: [{ desc: { en: "Goods" }, qty: 1000, unit: "PCE", unitPrice: l.value / 1000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800, ...l }] } as Entered);

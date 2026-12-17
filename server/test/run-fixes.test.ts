@@ -36,6 +36,7 @@ import { viewFor } from "@core/view";
 import { checklistCard } from "@core/checklist-card";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { placeOn } from "@core/places";
+import { withProducts } from "./products";
 
 // Fixes from the by-hand runs of 5 November whose rule is in the core, each held here (docs/build/RUN-PLAN.md, D206,
 // D207, D217, D232 to D236): what a party that declined reads, who another company sends documents for, what a weight
@@ -55,8 +56,8 @@ const PI_LAMPS = (qty = 10, price = 10) => ({ number: "PI-1", currency: "USD", t
   lines: [{ desc: b("LED lamps"), hs: "", qty, unit: "pcs", unitPrice: price, value: qty * price, netKg: 0, grossKg: 0, packages: 0, origin: "" }] });
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more })) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   COMMANDS.appointBroker(st, imp, file(id).broker!, true, id);
@@ -308,8 +309,8 @@ describe("a shipment asked of a broker after it sailed or arrived (W4)", () => {
 describe("a busy broker's requests, the first to arrive first (W6)", () => {
   // thirty shipments asked at once read the latest asked first, with no date: one whose goods had arrived came eighth
   it("orders them by arrival, those with none last, and says the arrival under each", () => {
-    const ask = (eta?: string) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) }) as string;
+    const ask = (eta?: string) => COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...(eta ? { etd: "2026-09-01T00:00:00.000Z", eta } : {}) })) as string;
     const far = ask("2026-10-20T00:00:00.000Z"), none = ask(), came = ask("2026-09-28T00:00:00.000Z"), near = ask("2026-10-03T00:00:00.000Z");
     const asked = shipmentsAskedOf(st, "tpartner").filter((x) => [far, none, came, near].includes(x.id));
     expect(asked.map((x) => x.id)).toEqual([came, near, far, none]);
@@ -992,8 +993,8 @@ describe("declining a shipment says whom it tells (manual run E2)", () => {
 describe("an order the supplier declined (manual run E2)", () => {
   beforeEach(() => { resetEnv(); setEnv({ sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   it("its step stays open with no day of its own: the day is the acceptance's, never the decline's", async () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["8414510000"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["8414510000"], share: false, payment: "open", billKind: "swb" })) as string;
     const order = () => stepsOf(st.shipments.find((x) => x.id === id)!, Date.parse(AT)).find((x) => x.key === "order")!;
     COMMANDS.answerOrder(st, supplier, id, false, "Our line is booked until February");
     expect(order().state).toBe("now");

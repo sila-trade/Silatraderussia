@@ -3,11 +3,12 @@ import { useState } from "react";
 import { ArrowRightLeft, BellRing, Check, ChevronDown, Eye, FilePlus, FileUp, Handshake, MessageSquareText, Plus, RotateCcw, ScanText, Send, Share2, ShieldQuestion, Wrench } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
-import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, rowsAsking, deviceQuestions, listQuestions, ruleNote } from "@/lib/sila/engine";
+import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, choicesPicked, codeChoices, goodsLines, validPicks, ruleNote, rowsAsking } from "@/lib/sila/engine";
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
-import { listedRowRef } from "@/lib/sila/conformity-words";
+import { listedRowRef, picksName } from "@/lib/sila/conformity-words";
+import { ProductChoice } from "./product-choice";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, setParts, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, chooseProducts, notListed, listedAgain, setProformaServes, setPurpose, setParts, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -16,7 +17,7 @@ import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import { askedOnly, earlierContract, isDeclared, suppliersOf, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
-import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetParts, canSetCarriage, canSetDevice, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canChooseProducts, canSetPurpose, canSetParts, canSetCarriage, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -108,9 +109,8 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
         </div>
       </div>
 
-      <DeviceQuestion s={s} me={me} readOnly={readOnly} />
       <CarriageQuestion s={s} me={me} readOnly={readOnly} />
-      <ListQuestion s={s} me={me} readOnly={readOnly} />
+      <ProductsSaid s={s} me={me} readOnly={readOnly} />
 
       {toConfirm.length > 0 && (
         <section>
@@ -588,56 +588,27 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
 }
 
 /**
- * The technical regulations' list rows the goods' code doesn't settle (named «из», or of a regulation whose products are
- * what they are for): the declarant says whether the goods are each row's products, and a row they are asks its
- * certificate or declaration (actions.ts isListed, notListed). What it said stays here, to take back (QA RG-07).
+ * What the goods are under each code whose documents the code alone doesn't settle (engine.ts codeChoices). The opening
+ * form asks it with the code, so here it is one line of what was said, with who said it, to change on request; asked here
+ * only for a code that came on the file later, where it is added (actions.ts chooseProducts).
  */
-function ListQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
+function ProductsSaid({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
   const say = useSay();
-  const asked = listQuestions(me.st, s);
-  if (!asked.length || !canAnswerListed(me.st, s, me.actor)) return null;
+  const [open, setOpen] = useState<string>();
+  const codes = [...new Set(goodsLines(me.st, s).map((l) => l.hs))].filter((hs) => codeChoices(hs).length);
+  if (!codes.length || !canChooseProducts(me.st, s, me.actor)) return null;
   return (
     <div className="space-y-1.5 border-b border-line bg-surface-2 px-5 py-2.5">
-      <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.listQuestion)}</div>
-      {asked.map((x) => (
-        <div key={`${x.hs}${x.row.key}`} className={cx("flex flex-wrap items-start justify-between gap-2 text-[12.5px]", x.said && "text-muted")}>
-          <div className="min-w-0 flex-1 basis-64">
-            <details>
-              <summary className="cursor-pointer"><span className="ltr font-mono text-[12px] text-fg">{dotted(x.hs)}</span> · {say(listedRowRef(x.row))}</summary>
-              <p className="mt-1 text-[12px] text-muted">{say(CHECKLIST_UI.theWholeRow)}: {x.row.name}</p>
-            </details>
-            {x.said && <div className="text-[12px]">{say(x.said.yes ? CHECKLIST_UI.saidListed : CHECKLIST_UI.saidNotListed)}</div>}
+      {codes.map((hs) => {
+        const picks = choicesPicked(s, hs);
+        if (!picks || open === hs) return <ProductChoice key={hs} hs={hs} picks={picks} readOnly={readOnly} onPick={(p) => { if (validPicks(hs, p)) { chooseProducts(me.actor, s.id, hs, p); setOpen(undefined); } }} />;
+        return (
+          <div key={hs} className="flex flex-wrap items-start justify-between gap-2 text-[12.5px] text-muted">
+            <span className="min-w-0 flex-1 basis-64"><span className="ltr font-mono text-[12px] text-fg">{dotted(hs)}</span> · {picksName(hs, picks, codeChoices(hs)).map((x) => say(x)).join("; ")}</span>
+            {!readOnly && <button onClick={() => setOpen(hs)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.change)}</button>}
           </div>
-          {!readOnly && (x.said
-            ? <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>
-            // (the pair wraps, and each button's words with it, at phone width: PS-05)
-            : <div className="flex min-w-0 max-w-full flex-wrap gap-1.5">
-                <button onClick={() => isListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "max-w-full whitespace-normal px-2.5 py-1 text-left text-[12.5px]")}>{say(CHECKLIST_UI.theseAreTheGoods)}</button>
-                <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "max-w-full whitespace-normal px-2.5 py-1 text-left text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>
-              </div>)}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/**
- * The goods whose code is where medical devices are found: the registration certificate is asked only once the declarant
- * says the goods are devices, a device being what the goods are for, not their code (actions.ts setDevice).
- */
-function DeviceQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
-  const say = useSay();
-  const asked = deviceQuestions(me.st, s);
-  if (!asked.length || !canSetDevice(me.st, s, me.actor)) return null;
-  return (
-    <div className="space-y-1.5 border-b border-line bg-surface-2 px-5 py-2.5">
-      <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.deviceQuestion)}</div>
-      {asked.map((x) => (
-        <div key={x.hs} className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-          <span className="ltr font-mono text-[12px]">{dotted(x.hs)}</span>
-          {!readOnly && <button onClick={() => setDevice(me.actor, s.id, x.hs, !x.device)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(x.device ? CHECKLIST_UI.notDevice : CHECKLIST_UI.isDevice)}</button>}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

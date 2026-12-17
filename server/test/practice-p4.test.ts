@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The banks' side as practice has it: a credit binds its bank from issue and its terms stand until the beneficiary
 // accepts an amendment (UCP 600 Art. 7, 10); a collection against acceptance needs the seller's draft (URC 522 Art. 7);
@@ -18,10 +19,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
-const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb", ...more,
-}) as string;
+})) as string;
 const bankOn = (id: string) => {
   COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
   const bank = file(id).bank!;

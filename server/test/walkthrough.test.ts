@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { CUSTOMS, releasePlan, seesDoc, toRelease } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What the owner's walkthrough of a new import found (a letter of credit, a forwarder, a broker who accepts later):
 // the next step is what can be done now, a broker who accepts takes what is the broker's, the importer's consent to
@@ -39,7 +40,7 @@ beforeEach(() => { resetEnv(); setEnv({ agenciesAct: true }); st = seed(AT); });
 describe("the walkthrough's file", () => {
   it("consent to share with customs, given as the file opens, holds until the broker accepts; Rosselkhoznadzor's permit stays the importer's", () => {
     expect(COMMANDS.appointBroker(st, imp, "deklarant", true)).toBe("requested");
-    const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: true, awaitingBroker: "deklarant" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SHEEP, share: true, awaitingBroker: "deklarant" })) as string);
     const s = file(id);
     expect(s.customs).toMatchObject({ shared: false, shareOnAccept: true });
     // the appointment waits on the broker: the importer has nothing to send for it
@@ -54,7 +55,7 @@ describe("the walkthrough's file", () => {
   });
 
   it("the arrival notice and the delivery order wait for the goods to be loaded while the arrival date isn't known", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, share: false, broker: "tpartner" })) as string);
     const s = file(id);
     expect(s.eta).toBeUndefined();
     for (const t of ["ARRIVAL", "DO"]) {
@@ -64,7 +65,7 @@ describe("the walkthrough's file", () => {
   });
 
   it("the bank is asked only for what a bank issues; under the credit, the eBL may be made out to the bank's order", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...SHEEP, share: false, broker: "tpartner", forwarder: "severput", billKind: "ebl" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SHEEP, share: false, broker: "tpartner", forwarder: "severput", billKind: "ebl" })) as string);
     const s = file(id);
     const food = s.checklist.find((i) => i.type === "IMPPERMIT")!;
     const lc = s.checklist.find((i) => i.type === "LC")!;
@@ -94,7 +95,7 @@ describe("the walkthrough's file", () => {
   it("each release goes to the parties its documents are for: the credit never to customs; the agencies get the trade documents", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, ...SAILS, share: false, broker: "tpartner", forwarder: "severput" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, ...SAILS, share: false, broker: "tpartner", forwarder: "severput" })) as string);
     const lc = file(id).checklist.find((i) => i.type === "LC")!, inv = file(id).checklist.find((i) => i.type === "INV")!;
     COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
@@ -117,7 +118,7 @@ describe("the walkthrough's file", () => {
   it("a certificate sent again in answer to an agency's question is the one the checks read", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, ...SAILS, share: true, broker: "tpartner", payment: "open" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, ...SAILS, share: true, broker: "tpartner", payment: "open" })) as string);
     const pc = file(id).checklist.find((i) => i.type === "PHYTO")!;
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, file(id).checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000 }, "link", undefined, { number: "INV-1" });
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, pc.key, { name: "pc.pdf", size: 1000 }, "link", undefined, { number: "PC-1", date: "2026-09-28" });
@@ -136,7 +137,7 @@ describe("the walkthrough's file", () => {
   });
 
   it("a document dated after today is refused", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...RICE, share: false, broker: "tpartner", payment: "open" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, share: false, broker: "tpartner", payment: "open" })) as string);
     setEnv({ fabricate: false });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const ahead = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);

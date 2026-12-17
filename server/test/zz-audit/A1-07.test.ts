@@ -5,6 +5,7 @@ import { stepDetail } from "@core/process";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // A1-07. By air the file asks no delivery order (catalog.ts M-DO: sea only), the goods being delivered to the consignee
 // the air waybill names on payment of the charges due (Montreal Convention 1999 art. 13 п. 1) and handed out by the
@@ -21,7 +22,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 
 describe("A1-07: the delivery order by air", () => {
   it("what the guide says of the delivery order matches what the file asks", () => {
-    const id = COMMANDS.createShipment(st, IMP, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, IMP, withProducts({ mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", payment: "open", share: true, codes: ["9405420039"] })) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     const asksOrder = s.checklist.some((i) => i.type === "DO");
     expect(asksOrder).toBe(false);

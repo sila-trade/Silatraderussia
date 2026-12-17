@@ -4,6 +4,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // A5-02: a party on a link with no request yet (a forwarder the supplier named, before anything is asked of it) is
 // e-mailed the file's news ("New dates"), and the e-mail has neither its link nor a page: notify() writes the mail with
@@ -22,8 +23,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("A5-02: every e-mail to a party on a link opens its file", () => {
   it("the forwarder the supplier named hears of new dates with a way into the file", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-20", eta: "2026-11-20" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-20", eta: "2026-11-20" })) as string;
     const s = file(id);
     if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
@@ -38,8 +39,8 @@ describe("A5-02: every e-mail to a party on a link opens its file", () => {
 
   it("but a forwarder whose documents wait for the credit gets no link from the news, nor the e-mail (release run of 8 December)", () => {
     const fwd = COMMANDS.inviteOrg(st, imp, "Ningbo Ocean Link Logistics", "CN", "ops@oceanlink.example", "forwarder") as string;
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "FOB",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "lc", billKind: "paper", forwarder: fwd }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "FOB",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "lc", billKind: "paper", forwarder: fwd })) as string;
     const s = file(id);
     if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
     COMMANDS.updateDates(st, imp, id, "2026-10-22", "2026-11-25");

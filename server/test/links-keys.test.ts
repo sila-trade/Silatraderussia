@@ -7,6 +7,7 @@ import type { State } from "@core/types";
 import { addEvent } from "@core/engine";
 import { linkLive, released, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Who a file still has: a link opens its file while its party is on it, a party taken off a file keeps nothing of it,
 // a broker changes a file only while it is its broker, and a verified supplier's changed details are checked again and
@@ -61,7 +62,7 @@ describe("a broker", () => {
 
 describe("a brokerage invited from a file", () => {
   it("withdrawn before it registers: the file waits for no broker, and the importer chooses another", () => {
-    const later = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" } as never) as string;
+    const later = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }) as never) as string;
     const neva = COMMANDS.inviteBroker(st, imp, "Neva Customs Brokerage", "ops@neva-brokerage.example", later)!;
     const s = () => st.shipments.find((x) => x.id === later)!;
     expect(s().awaitingBroker).toBe(neva);

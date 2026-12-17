@@ -288,20 +288,7 @@ function matrix(k) {
         const ok2 = p.locator("#draft").getByRole("button", { name: T(/^Approve the draft$/) });
         if (await ok2.count()) { await ok2.first().click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, "approves the eBL's draft"); return true; }
       }
-      // the declarant says whether the goods are the products the conformity lists' rows name, row by row, as the cast
-      // knows its goods (f.listed: the rows they are; every other row, not), and the file asks what the rows that are ask
-      if (href === "#documents") {
-        const yesB = p.getByRole("button", { name: T("The goods are these products"), exact: true });
-        let said = 0;
-        for (let i = 0; i < 20 && await yesB.count(); i++) {
-          const btn = yesB.first(), row = btn.locator("xpath=ancestor::div[contains(@class,'justify-between')][1]");
-          const text = (await row.locator("summary").innerText().catch(() => "")).trim();
-          const yes = (R.f.listed ?? []).some((re) => re.test(text));
-          await (yes ? btn : row.getByRole("button", { name: T("The goods aren't these products"), exact: true })).click(); await p.waitForTimeout(700);
-          R.log(who, `says the goods ${yes ? "are" : "aren't"} the products of ${text.replace(/\s+/g, " ")}`); said++;
-        }
-        if (said) return true;
-      }
+      if (href === "#collection" && await giveInstruction(R, who)) return true;
       if (href !== "#questions") { R.gap(`${who.name}: "${label}" leads to ${href} on the page, where the matrix doesn't know what to do`); return false; }
     }
     // a question customs asked: the importer answers it on the file, in words
@@ -438,6 +425,25 @@ function matrix(k) {
     return true;
   }
 
+  /** a collection: the seller's collection instruction (URC 522 Art. 4), on its link or in its account: where the proceeds
+   * are paid and the bank it banks with, signed */
+  async function giveInstruction(R, who) {
+    const p = who.page;
+    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: T(/^Give the instruction$/) });
+    if (await terms.count() && await terms.isEditable() && await give.count()) {
+      // (a seller with accounts Sila verified names one of them, already chosen: only an unverified one is typed)
+      if ((await terms.evaluate((e) => e.tagName)) !== "SELECT") await terms.fill(R.f.supplier.account ?? "SA03 8000 0000 6080 1016 7519");
+      if (await p.locator("#ct-bank").count()) await p.fill("#ct-bank", R.f.supplier.bank?.name ?? `${R.f.supplier.name} bank`);
+      // (documents against acceptance: the bill of exchange's tenor, in days)
+      if (await p.locator("#ct-days").count()) await p.fill("#ct-days", String(R.f.tenorDays ?? 60));
+      await give.click(); await p.waitForTimeout(400);
+      await signIfAsked(p, who);
+      R.log(who, "gives its collection instruction, signed");
+      return true;
+    }
+    return false;
+  }
+
   /** the forwarder or line issues the eBL in Sila: drafted, the shipper approves (its turn), issued to order */
   async function issueBill(R, who) {
     const p = who.page, f = R.f;
@@ -449,8 +455,9 @@ function matrix(k) {
     const ids = await p.locator("main input, main select, main textarea").evaluateAll((xs) => xs.map((x) => x.id).filter(Boolean));
     const pk = f.lines.reduce((a, l) => a + l.packages, 0), kg = f.lines.reduce((a, l) => a + l.gross, 0);
     for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${f.importer.name.split(" ")[0].toUpperCase()} / RUSSIA`]])
-      if (v && ids.includes(sel.slice(1))) await p.fill(sel, v);
-    await k.blPort(p, f.pol).catch(() => {});
+      // (an approved draft's fields are its own: only what is still open to fill)
+      if (v && ids.includes(sel.slice(1)) && await p.locator(sel).isEditable().catch(() => false)) await p.fill(sel, v);
+    if (await p.locator("#e-pol").isEditable().catch(() => false)) await k.blPort(p, f.pol).catch(() => {});
     const toShipper = p.getByRole("button", { name: T(/^Send to /) });
     if (await toShipper.count() && await toShipper.isEnabled()) { await toShipper.click(); await p.waitForTimeout(1500); R.log(who, "drafts the eBL and sends it to the shipper to check"); return true; }
     // approved: issue it to order, naming the agent at the port
@@ -495,18 +502,7 @@ function matrix(k) {
     // a collection: the seller's documents go to the bank with its collection instruction (URC 522 Art. 4), given on
     // its link and signed: where the proceeds are paid, and the bank it banks with
     // (once given, the block stays open to change it, "Save the instruction": the seller has nothing more to do there)
-    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: T(/^Give the instruction$/) });
-    if (await terms.count() && await terms.isEditable() && await give.count()) {
-      // (a seller with accounts Sila verified names one of them, already chosen: only an unverified one is typed)
-      if ((await terms.evaluate((e) => e.tagName)) !== "SELECT") await terms.fill(R.f.supplier.account ?? "SA03 8000 0000 6080 1016 7519");
-      if (await p.locator("#ct-bank").count()) await p.fill("#ct-bank", R.f.supplier.bank?.name ?? `${R.f.supplier.name} bank`);
-      // (documents against acceptance: the bill of exchange's tenor, in days)
-      if (await p.locator("#ct-days").count()) await p.fill("#ct-days", String(R.f.tenorDays ?? 60));
-      await give.click(); await p.waitForTimeout(400);
-      await signIfAsked(p, who);
-      R.log(who, "gives its collection instruction, signed");
-      return true;
-    }
+    if (await giveInstruction(R, who)) return true;
     // the originals go to the bank by courier: the seller records the courier and its tracking number
     const sendOrig = p.getByRole("button", { name: T(/^Record sending them$/) });
     if (await sendOrig.count() && await p.locator('input[id^="oc-"]').count()) {
@@ -898,7 +894,7 @@ function matrix(k) {
         if (!org || typeof k.mail !== "function") continue;
         let who = R.parties[key] ?? Object.values(R.parties).find((x) => x.email === org.email);
         if (who?.token) continue;
-        const m = await k.mail(org.email, new RegExp(R.id)).catch(() => null);
+        const m = await k.mail(org.email, undefined, new RegExp(R.id)).catch(() => null);
         const t = (m?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
         if (!t) continue;
         if (!who) { who = R.parties[key] = R.linkParty(key, org.name.en, org.contact?.name ?? "Authorised officer", org.email, { country: org.country }); who.page = await k.page(org.email); }

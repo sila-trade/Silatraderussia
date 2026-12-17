@@ -9,6 +9,7 @@ import type { State } from "@core/types";
 import { stepRank, stepsOf } from "@core/process";
 import { seesDoc, toRelease, usersOf } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The importer asks its bank for a credit with what the file already holds: the supplier's pro-forma, its own import
 // licence and the credit's details. The bank asks for anything else it needs as every party asks (bank-asks.test.ts).
@@ -21,10 +22,10 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
-const open = (incoterm = "CFR Saint Petersburg") => take(COMMANDS.createShipment(st, imp, {
+const open = (incoterm = "CFR Saint Petersburg") => take(COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm,
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "paper",
-}) as string);
+})) as string);
 // the supplier's pro-forma in, then the importer names its bank and asks for the credit with it
 const asked = (incoterm?: string) => {
   const id = open(incoterm);
@@ -41,10 +42,10 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true }); st =
 
 describe("goods that need an import permit before they ship, under a credit", () => {
   // live turkeys: Rosselkhoznadzor's import permit, applied for with the proforma; the bank opens the credit against it
-  const turkeys = () => take(COMMANDS.createShipment(st, imp, {
+  const turkeys = () => take(COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Dammam",
     codes: ["0105120000"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
-  }) as string);
+  })) as string);
 
   it("the permit comes after the proforma and before the credit, in the importer's order of work and in the steps", () => {
     const id = turkeys();
@@ -143,10 +144,10 @@ describe("the request for a credit", () => {
   });
 
   it("in bulk, calls for the weight certificate and the charter party bill's freight marking, never packages or marks (manual run 18)", () => {
-    const id = take(COMMANDS.createShipment(st, imp, {
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({
       mode: "sea", country: "IN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "FOB Kandla",
       codes: ["1003900000"], share: true, broker: "tpartner", payment: "lc", billKind: "paper", bulk: true,
-    } as never) as string);
+    }) as never) as string);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-B", currency: "USD", total: 684000, incoterm: "FOB Kandla" });
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
     const calls = creditDetails(st, file(id)).find((r) => r.k.en === "Documents required (field 46A)")?.v.en ?? "";

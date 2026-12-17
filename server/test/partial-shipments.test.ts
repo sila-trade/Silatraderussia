@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { customsValue } from "@core/value";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // One invoice shipped in parts, each part on a file of its own (decided 26 October, docs/build/MVP-PLAN.md §5): the
 // supplier marks the invoice a partial shipment, the part a file carries is what its own packing list lists at the
@@ -21,10 +22,10 @@ const fans = { hs: "8414510000", desc: { en: "Table fans" }, unit: "PCE", origin
 const open = () => {
   // each part's file opened a day after the last
   setEnv({ fabricate: false, now: () => Date.parse("2026-10-01T09:00:00.000Z") + day++ * 86_400_000 });
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb",
-  }) as string;
+  })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;

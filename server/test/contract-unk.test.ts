@@ -7,6 +7,7 @@ import { setRates, setRatesByDay } from "@core/tariff";
 import type { Doc, State } from "@core/types";
 import { FORM } from "./form";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The contract the bank registers (Инструкция Банка России № 181-И, п. 4.1, 4.3, 5.7, 5.7.4): from 3 million roubles, the
 // amount at the rate of the day it was signed; a contract with no amount once its deliveries reach it, each invoice at the
@@ -17,8 +18,8 @@ let st: State, n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   COMMANDS.appointBroker(st, imp, file(id).broker!, true, id);

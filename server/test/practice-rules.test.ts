@@ -7,6 +7,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { Doc, DocType, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The owner's practice questions of 20 Oct, decided from the trade's practice: paid in advance, the importer's
 // transfer is checked against the proforma (amount, currency, account), a flag only.
@@ -15,7 +16,7 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State, n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
-const open = (x: Record<string, unknown>) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open", billKind: "paper", share: false, ...x }) as string;
+const open = (x: Record<string, unknown>) => COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "open", billKind: "paper", share: false, ...x })) as string;
 // a document on the file as its sender stated it: the checks read what the file holds
 const put = (id: string, type: DocType, fields: Partial<Doc>) => {
   const s = file(id), d = { id: `D-${type}-${++n}`, type, shipment: id, number: `${type}-${n}`, issuer: "ningbo", submittedBy: "ningbo", person: "p-chen", at: AT, date: AT, version: 1, fingerprint: "x", source: "link", ...fields } as Doc;

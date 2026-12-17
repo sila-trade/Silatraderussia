@@ -12,6 +12,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The by-hand review on Test after batch AC (9 Nov, run A, SF-26-01225: open account by sea on a sea waybill, the
 // importer sending each document on by hand). What the screens read wrongly, held here.
@@ -31,8 +32,8 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 const SHELVES = { hs: "9403202009", desc: { en: "Fixed steel shelving units for shops" }, qty: 400, unit: "PCE", unitPrice: 46, value: 18_400, origin: "CN", packages: 160, grossKg: 9600, netKg: 8960 };
 /** Run A's file: shipping the day it opens, so the supplier's documents fall due before it accepts the order. */
 function runA() {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: [SHELVES.hs], share: false, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-01", eta: "2026-10-20" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    codes: [SHELVES.hs], share: false, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-01", eta: "2026-10-20" })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   now += 6 * HOUR;
@@ -96,8 +97,8 @@ describe("review after batch AC, run A", () => {
   });
 
   it("a credit its bank sent in names that bank as the bank names itself, not as the credit printed it (run B, D318)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: [SHELVES.hs], share: true, broker: "tpartner", payment: "lc", billKind: "paper" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: [SHELVES.hs], share: true, broker: "tpartner", payment: "lc", billKind: "paper" })) as string;
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";

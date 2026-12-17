@@ -5,6 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The verification plan's stage 3 (CHECK-PLAN 2.5): every refusal of who may act, provoked, with its code. These are the
 // ones no test provoked before (31 October); each acts as the party that may not, on a file it may not touch.
@@ -15,10 +16,10 @@ const as = (person: string) => ({ org: Object.values(st.people).find((p) => p.id
 const imp = () => as("p-sokolova"), seller = () => as("p-chen"), broker = () => as("p-orlov"), other = () => as("p-belov");
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp(), {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp(), withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 const text = { en: "Hello" };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

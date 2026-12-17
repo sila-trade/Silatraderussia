@@ -19,6 +19,7 @@ import { sheetRows } from "@core/filing";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // ТК ЕАЭС ст. 29 and the rules of origin (Решения Совета ЕЭК № 49, п. 23, and № 60): a certificate of origin goes with an
 // import declaration only for a tariff preference (goods of a developing or least developed country on the Commission's
@@ -37,8 +38,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (o: { country?: string; codes?: string[] } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: o.codes ?? ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: o.country ?? "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: o.codes ?? ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;

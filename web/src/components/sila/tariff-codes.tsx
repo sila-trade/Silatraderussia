@@ -1,4 +1,5 @@
 "use client";
+import { ProductChoice } from "./product-choice";
 import { agenciesOn } from "@/lib/sila/env";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ChevronRight, Plus, Search, X } from "lucide-react";
@@ -42,7 +43,10 @@ export function useLineFacts(union = false) {
  * by one. Each line shows its duty and the authorities that release it, so what the file needs follows from what is
  * picked; a line Russia prohibits can't be picked.
  */
-export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab, union }: { id?: string; codes: string[]; onChange: (codes: string[]) => void; label: string; union?: boolean }) {
+// (`products`: what the goods are under each code whose documents the code doesn't settle, asked under the code as it is
+// picked: product-choice.tsx)
+export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab, union, products, onProducts }: { id?: string; codes: string[]; onChange: (codes: string[]) => void; label: string; union?: boolean;
+  products?: { hs: string; picks: string[] }[]; onProducts?: (products: { hs: string; picks: string[] }[]) => void }) {
   const { L } = useT();
   const say = useSay();
   const ready = useTariff();
@@ -69,8 +73,9 @@ export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab, 
                   <span className="ltr font-mono text-[12.5px] text-fg">{dotted(c)}</span> <span className="font-medium">{l ? L(lineName(l)) : ready ? say(TARIFF_CODES_UI.notInTnved) : ""}</span>
                   {l && !banned(l) && <span className="block text-[12px] text-muted">{facts(l)}</span>}
                   {l && banned(l) && <span className="block text-[12px] font-medium text-bad">{say(TARIFF_CODES_UI.importProhibited)} ({barredBy(l).map(L).join(say(TARIFF_CODES_UI.text2))})</span>}
+                  {l && !banned(l) && onProducts && <ProductChoice hs={c} picks={products?.find((x) => x.hs === c)?.picks} onPick={(picks) => onProducts([...(products ?? []).filter((x) => x.hs !== c), { hs: c, picks }])} />}
                 </span>
-                <button type="button" onClick={() => onChange(codes.filter((x) => x !== c))} className="rounded-lg p-1 text-muted hover:bg-surface-2 hover:text-fg" aria-label={say(removeCodeWords(dotted(c)))}><X className="size-4" /></button>
+                <button type="button" onClick={() => { onChange(codes.filter((x) => x !== c)); if (onProducts && products?.some((x) => x.hs === c)) onProducts(products.filter((x) => x.hs !== c)); }} className="rounded-lg p-1 text-muted hover:bg-surface-2 hover:text-fg" aria-label={say(removeCodeWords(dotted(c)))}><X className="size-4" /></button>
               </li>
             );
           })}

@@ -13,6 +13,7 @@ import { NEVER } from "@core/workflow/sees";
 import { wcoDataset } from "@core/wco";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { CUSTOMS, DESKS, type DeskCard, MILESTONE, POSTS } from "./spec/bodies";
+import { withProducts } from "./products";
 
 // The app against the spec cards (spec/bodies.ts), every desk the same way: what reaches it, what the trade must have,
 // Sila's checks, when the file reaches it, what it reads and never sees, its plans, suggested tests and decisions, and
@@ -31,8 +32,8 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, cleared by the importer's broker and shared with customs, its documents going out as they come in (the importer's consent). */
 const open = (codes: string[], x: { post?: string; mode?: "sea" | "air" | "land"; from?: string; etd?: number; eta?: number } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: x.from ?? "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: (x.mode ?? "sea") === "sea" ? "CFR Saint Petersburg" : "CPT Saint Petersburg",
-    codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: x.mode ?? "sea", country: x.from ?? "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: (x.mode ?? "sea") === "sea" ? "CFR Saint Petersburg" : "CPT Saint Petersburg",
+    codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" })) as string;
   // the broker takes it on, and with it the file is shared with customs
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id);

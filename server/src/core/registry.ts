@@ -182,6 +182,8 @@ export const TYPED = {
     currency, incoterm: text(80), termsCode: locode.optional(), invoice: text(80).optional(), lines: z.array(line).max(500).optional(), codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(),
     value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
+    // (what the goods are under each code whose documents the code doesn't settle: the picks among its choices)
+    products: z.array(z.object({ hs: z.string().regex(TARIFF_CODE), picks: z.array(text(200)).min(1).max(20) })).max(200).optional(),
     // (Sila's fee the wizard showed: the file opens only at it)
     fee: z.number().int().min(0).max(1_000_000).optional(),
     // further suppliers in the same shipment, each with its goods' lines in the ТН ВЭД
@@ -218,6 +220,7 @@ export const TYPED = {
   listedAgain: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile),
   // whether the goods under a code are medical devices, asking Roszdravnadzor's registration (323-ФЗ ст. 38)
   setDevice: spec(t(id, z.string().regex(TARIFF_CODE), z.boolean()), onFile),
+  chooseProducts: spec(t(id, z.string().regex(TARIFF_CODE), z.array(text(200)).min(1).max(20)), onFile),
   // the goods are paid on the supplier's proforma, which serves as their invoice (and taking it back)
   setProformaServes: spec(t(id, z.boolean()), onFile),
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back

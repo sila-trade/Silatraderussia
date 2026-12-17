@@ -15,6 +15,7 @@ import { valuationOf } from "@core/valuation";
 import { cifUplift, signalsOf, weighedLines } from "@core/signals";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
+import { withProducts } from "./products";
 
 // Fixed rules on what documents say, as the live runs found them wanting.
 
@@ -131,8 +132,8 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
   const make = (o: { from?: string; value?: number; coo?: Record<string, unknown> | false; lines?: ReturnType<typeof brushes>[] } = {}) => {
     resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); installServerEnv(); loadTariffFile(tariffPath());
     const st = seed(AT);
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "EG", ...(o.from ? { from: o.from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9603401000"], share: true, broker: "tpartner", payment: "open", billKind: "swb", eta: "2026-10-30T09:00:00.000Z" } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "EG", ...(o.from ? { from: o.from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9603401000"], share: true, broker: "tpartner", payment: "open", billKind: "swb", eta: "2026-10-30T09:00:00.000Z" }) as NewShipment) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     const item = (t: string) => s.checklist.find((i) => i.type === t && !i.part && !i.question)!;
     const lines = o.lines ?? [brushes("EG", o.value)];

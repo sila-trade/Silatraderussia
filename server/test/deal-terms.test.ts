@@ -11,6 +11,7 @@ import { CUSTOMS, govShare, releasePlan, seesDoc } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { setRates } from "@core/tariff";
 import { rulesCoo } from "./coo";
+import { withProducts } from "./products";
 
 // The owner's calls of 7 October, second round: the Incoterm's named place is optional when the file opens and comes
 // from the supplier's invoice; an invoice off the deal's terms is flagged; the value customs charges duty on is the
@@ -32,10 +33,10 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false, agencie
 
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
-const open = (incoterm: string, termsCode?: string, more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, {
+const open = (incoterm: string, termsCode?: string, more: Record<string, unknown> = {}) => take(COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm, ...(termsCode ? { termsCode } : {}),
   codes: ["1006302100"], share: false, broker: "tpartner", payment: "open", ...more,
-}) as string);
+})) as string);
 const invoice = (id: string, incoterm: string, total = 30000) =>
   FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, { name: "inv.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", incoterm, total, lines: [{ ...RICE, value: total }] });
 const terms = (id: string) => runChecks(st, file(id)).find((c) => c.key === "terms")!;
@@ -160,8 +161,8 @@ describe("the value customs charges duty on", () => {
   it("each item's: the freight shared by gross weight, the insurance by price; no item's value while one states no gross weight (DT-02)", () => {
     // (FOB Ningbo: lamps USD 20,000 at 600 kg, steel structures USD 5,000 at 9,400 kg; freight USD 3,000, insurance USD 100)
     setRates({ USD: 83.0415 }, { date: "2026-10-04", source: "Bank of Russia" });
-    const id = take(COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
-      codes: ["9405420039", "7308909809"], share: false, broker: "tpartner", payment: "open" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
+      codes: ["9405420039", "7308909809"], share: false, broker: "tpartner", payment: "open" })) as string);
     const line = (hs: string, desc: string, value: number, grossKg: number) => ({ desc: { en: desc }, hs, qty: 1, unit: "set", unitPrice: value, value, netKg: grossKg - 50, grossKg, packages: 10, origin: "CN" });
     const lines = [line("9405420039", "LED ceiling panels 600x600, 40 W", 20000, 600), line("7308909809", "Steel structures", 5000, 9400)];
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, { name: "inv.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", incoterm: "FOB Ningbo", total: 25000, lines });

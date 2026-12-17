@@ -8,6 +8,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The carrier's side as practice has it: a paper bill's originals travel by courier, through the banks, or are
 // surrendered at origin (a telex release), as the file's terms have it, and the bill states how many were issued
@@ -25,10 +26,10 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
-const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB",
   codes: ["1006302100"], share: false, broker: "tpartner", payment: "open", billKind: "paper", ...more,
-}) as string;
+})) as string;
 // the forwarder uploads the bill as it issued it: its number, its dates, and how many originals it issued
 const uploaded = (id: string, originals?: Confirmed["originals"]) => {
   const it = file(id).checklist.find((i) => i.type === "BL")!;
@@ -124,8 +125,8 @@ describe("one truck for several buyers (QA RD-07)", () => {
   const broker = { org: "tpartner", person: "p-orlov" }, other = { org: "dalprodukt", person: "p-slebedev" };
   const WHEN = { dates: { etd: "2026-09-28T06:00:00.000Z", eta: "2026-10-03T06:00:00.000Z" } };
   const road = (by: typeof imp) => {
-    const id = COMMANDS.createShipment(st, by, { mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
-      incoterm: "DAP", codes: ["1006302100"], share: false, broker: "tpartner", payment: "open" } as never) as string;
+    const id = COMMANDS.createShipment(st, by, withProducts({ mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
+      incoterm: "DAP", codes: ["1006302100"], share: false, broker: "tpartner", payment: "open" }) as never) as string;
     COMMANDS.acceptShipment(st, broker, id);
     const cmr = file(id).checklist.find((i) => i.type === "CMR")!;
     FORM.submitDocument(st, supplier, id, cmr.key, { name: "cmr.pdf", size: 900 }, "member", WHEN,

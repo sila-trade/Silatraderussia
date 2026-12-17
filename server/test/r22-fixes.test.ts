@@ -20,6 +20,7 @@ import { versionChanges } from "@core/doc-words";
 import { consigneeBox } from "@core/ebl-words";
 import { submitBlockers } from "@core/procedure";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 
 // Fixes from the by-hand eBL runs of 6 November (docs/build/RUN-PLAN.md, R22), each held here.
@@ -49,8 +50,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("a credit's documents go to the bank, whatever it calls for (R22a)", () => {
   it("a credit's documents are presented once those it calls for are in", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc", billKind: "paper" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc", billKind: "paper" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-11-01", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank")!.id;
@@ -72,8 +73,8 @@ describe("a credit's documents go to the bank, whatever it calls for (R22a)", ()
 
 describe("a place prints as documents write it, not UN/LOCODE's abbreviation (R22a)", () => {
   it("a file leaving Nansha reads Nansha Port, and the abbreviation still finds it", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", locode: "CNNSA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", locode: "CNNSA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance" }) as never) as string;
     expect(file(id).origin.place?.en).toBe("Nansha Port");
     expect(placeOf("KRICN")?.name).toBe("Incheon International Airport, Seoul");
     // (the town UNECE puts after a slash, after a comma: manual run 5, M74)
@@ -85,8 +86,8 @@ describe("a place prints as documents write it, not UN/LOCODE's abbreviation (R2
 
 describe("a file whose eBL the line is drafting on a vessel reads booked on it (R22a)", () => {
   it("the desk and the seller's page say Booked on the vessel, not Not booked yet", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "ebl" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "ebl" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     expect(whereNow(file(id), Date.parse(AT)).en).toBe("Not booked yet");
     COMMANDS.askLine(st, sup, id, "pearl");
@@ -102,8 +103,8 @@ describe("a file whose eBL the line is drafting on a vessel reads booked on it (
 describe("the eBL draft keeps the port of loading picked from the list, with its code (Y12)", () => {
   it("the draft's save sends the place's code with its name, and the bill keeps both", () => {
     // (the line picked Ningbo, CNNBO, from the list; the draft saved the name alone, and the issued eBL carried no code, 8 November)
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "ebl" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "advance", billKind: "ebl" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     COMMANDS.askLine(st, sup, id, "pearl");
     const line = actor("pearl");
@@ -138,8 +139,8 @@ describe("the eBL's holder not verified sees why it can't pass it on (R22e)", ()
 
 describe("a holder not verified is asked for its verification, not to pass the eBL on (R22e)", () => {
   it("the supplier holding an eBL whose verification is on hold: its step is its verification", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-11-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, sup, "INV", { number: "INV-1", date: "2026-11-04", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -182,8 +183,8 @@ describe("the eBL to order's line on every path the file's banks give (R22a, eve
 
 describe("a refused surrender: the holder reads who refused it and why, and surrenders again (R22e)", () => {
   it("the line refuses with its reason; the importer's step says so; surrendered again, it is accepted", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, sup, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -227,8 +228,8 @@ describe("a holder on its link that hasn't registered is asked to register, not 
   it("its step is to register, its buttons greyed say why; registered, it passes the eBL on; a straight eBL's shipper too", () => {
     for (const toOrder of [true, false]) {
       st = seed(AT);
-      const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-        codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
+      const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+        codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" }) as never) as string;
       COMMANDS.answerOrder(st, sup, id, true);
       send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
       send(id, sup, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -278,8 +279,8 @@ describe("an eBL to order says so in its consignee box, as the draft the shipper
 
 describe("an eBL switched to paper says who issued the originals, and to whom (R22b)", () => {
   it("the holder that asked reads they come to it; the others, to whom", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     send(id, sup, "INV", { number: "INV-1", date: "2026-10-15", currency: "USD", incoterm: "CFR", total: 312000, lines, payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6201 0122 0000 1234" });
@@ -307,8 +308,8 @@ describe("an eBL switched to paper says who issued the originals, and to whom (R
 
 describe("the documents the seller is asked for once its proforma is in, by when they are due (run L9, D464)", () => {
   it("the bill, issued at loading, is due before arrival: not counted as due before the goods ship", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "paper" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "paper" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-8", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
     const n = st.notices.filter((x) => x.org === "ningbo" && /has your proforma/.test(x.title.en)).at(-1)!;
@@ -341,7 +342,7 @@ describe("Sila's reviewer sending a supplier's application back is between Sila 
 describe("a supplier's address mistyped when the file was opened: the importer that typed it corrects it (the owner, 6 November)", () => {
   it("the old link stops working and the order goes to the new address with a new one; another importer can't; a supplier on Sila can't be redirected", () => {
     const other = COMMANDS.inviteOrg(st, imp, "Real Lamps Co.", "CN", "sales@real-lamps.exmaple", "exporter") as string;
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["9403301100"], share: false, payment: "open" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["9403301100"], share: false, payment: "open" }) as never) as string;
     const was = st.requests.find((r) => r.shipment === id && r.to === other)!.token;
     expect(() => COMMANDS.changeEmail(st, { org: "kap", person: Object.values(st.people).find((p) => p.org === "kap")!.id }, other, "x@else.example")).toThrow();
     COMMANDS.changeEmail(st, imp, other, "sales@real-lamps.example");
@@ -356,8 +357,8 @@ describe("a supplier's address mistyped when the file was opened: the importer t
 
 describe("the importer booking its own carriage is offered the booking's dates (manual run 11, M143)", () => {
   it("EXW by air, no forwarder: its step adds the dates, and names a forwarder on its own", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "EXW Ningbo",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "EXW Ningbo",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" }) as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, sup, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "EXW", total: 312000, lines });
     const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
@@ -399,8 +400,8 @@ describe("a tariff preference names what it gives and the goods' country before 
 
 describe("the insurance certificate's first step says each act once (manual run 13, M147)", () => {
   it("the supplier insures the goods, gets the certificate and submits it", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open" }) as never) as string;
     const it = file(id).checklist.find((i) => i.type === "INSCERT")!;
     const w = sheetWords(st, file(id), it, imp, Date.parse(AT));
     const first = w.steps[0].text;
@@ -419,8 +420,8 @@ describe("money is written by one formatter, prices to their own decimals (manua
     expect(fmtMoney(3166.4, undefined, "en")).toBe("3,166.40");
   });
   it("the credit application and a corrected version write the proforma's money that way", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "TR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "lc" }) as never) as string;
     const s = file(id), row = s.checklist.find((i) => i.type === "PROFORMA")!;
     const pf = { id: "pf-m148", type: "PROFORMA", number: "PI-2026-0418", currency: "USD", total: 17280, at: AT, submittedBy: "ningbo",
       lines: [{ desc: { en: "Dried apricots" }, qty: 1800, unit: "carton", unitPrice: 9.6, value: 17280 }] } as never;

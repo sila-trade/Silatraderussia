@@ -5,6 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // A5-01: an e-mail about a customs question (the officer's question to the importer and its broker, the answer back to
 // the officer) is written without the file it is about: notify() reads the file's id from the link with
@@ -23,8 +24,8 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
-    share: true, broker: "tpartner", billKind: "paper", codes: ["1006302100"], payment: "open" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB",
+    share: true, broker: "tpartner", billKind: "paper", codes: ["1006302100"], payment: "open" })) as string;
   COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   for (const t of ["INV", "PL"]) FORM.submitDocument(st, supplier, id, item(id, t).key, pdf(t), "link", undefined, { number: `${t}-${id}` });
   COMMANDS.setDistribution(st, imp, id, true);

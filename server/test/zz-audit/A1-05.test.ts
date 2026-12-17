@@ -7,6 +7,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
 import { wagonOk } from "../../src/reader/rules";
 import { FORM } from "../form";
+import { withProducts } from "../products";
 
 // A1-05. A 1520 mm railway's wagon number is eight digits, the eighth the check digit of the seven before it (weights
 // 2-1-2-1-2-1-2, the products' digits summed, the digit that makes the sum a multiple of ten: OSJD/UIC leaflet О 913,
@@ -27,7 +28,7 @@ describe("A1-05: a wagon number's check digit on the rail consignment note", () 
   });
 
   it("the file's check says the mistyped wagon, as it says a mistyped container", () => {
-    const id = COMMANDS.createShipment(st, importer, { mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open", share: true, codes: ["9405420039"] })) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const cim = s().checklist.find((i) => i.type === "CIM")!;
     FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-11-20", eta: "2026-12-10" } } as never,

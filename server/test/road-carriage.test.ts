@@ -12,6 +12,7 @@ import { workbookSheets } from "../src/lib/xlsx";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
+import { withProducts } from "./products";
 
 // Анжелика's points of 14 December (docs/NEXT-STEPS.md TR-01 to TR-04): the road carrier's documents under customs
 // transit, a change of truck on the way and its chain of carriers, one item in parts under its classification decision,
@@ -23,8 +24,8 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const rules = (id: string) => file(id).checklist.map((i) => i.rule);
 const pdf = () => ({ name: "doc.pdf", size: 900 });
-const road = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, { mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
-  incoterm: "DAP", codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", ...more } as NewShipment) as string;
+const road = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({ mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
+  incoterm: "DAP", codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", ...more }) as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
@@ -54,7 +55,7 @@ describe("the road carriage's documents (TR-01, TR-02)", () => {
     // (at a border crossing the vehicle's papers are good to add, not asked; by sea no truck changes)
     const border = road({ country: "GE", post: "verkhny_lars" });
     expect(rules(border)).not.toContain("M-VEHDOC-TRANSIT");
-    const sea = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["8414510000"], share: true, payment: "open", billKind: "paper" } as NewShipment) as string;
+    const sea = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["8414510000"], share: true, payment: "open", billKind: "paper" }) as NewShipment) as string;
     expect(() => COMMANDS.setCarriage(st, imp, sea, { handover: true })).toThrow(/change of truck/);
   });
 

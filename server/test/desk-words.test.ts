@@ -16,6 +16,7 @@ import { bankCredit, fromBank, openFor } from "@core/policy";
 import { seed } from "@core/seed";
 import type { Me, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What the screens decided and said for themselves until 9 November, now in the rules core: the broker's desk card for
 // each client file (broker-words.ts), what each Incoterms 2020 rule means on the new-shipment form (incoterm-words.ts),
@@ -33,7 +34,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("the broker's desk", () => {
   it("lists the brokerage's client files and says each one's next step: who it waits for, and for how many documents", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string;
     const s = file(id);
     if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     expect(brokerFiles(st, "tpartner").map((x) => x.id)).toContain(id);
@@ -55,7 +56,7 @@ describe("the broker's desk", () => {
   // whether a file is still open takes policy.ts openFor: the home lists, the file list, the client cards.
   it("holds a file open on every reader until its goods are released or it is cancelled", () => {
     const ids = ["approved", "filed", "released", "cancelled", "moving"].map((k) => {
-      const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
+      const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string;
       const s = file(id);
       if (s.awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
       if (k === "approved" || k === "filed" || k === "released") Object.assign(s.declaration, { state: k === "approved" ? "approved" : "filed", approvedAt: AT, ...(k !== "approved" ? { filedAt: AT, ref: "SVO-26-123" } : {}) });
@@ -77,7 +78,7 @@ describe("the broker's desk", () => {
   });
 
   it("says what to fix and from whom, or that a body's ban holds the goods with nothing on the file to fix", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string;
     const s = file(id);
     const inv = s.checklist.find((i) => i.type === "INV")!;
     const wrong = { ...s, checklist: s.checklist.map((i) => i.key === inv.key ? { ...i, state: "needs_correction" as const } : i), checks: [] };
@@ -136,7 +137,7 @@ describe("a credit its bank issued", () => {
 
 describe("who a document goes to as it is signed into the file", () => {
   it("names the parties that use the importer's own document; nothing for another party's", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string;
     if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     const mine = sharedWithWords(st, imp, file(id), "INV");
     expect(mine).toHaveLength(1);

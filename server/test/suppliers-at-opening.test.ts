@@ -7,6 +7,7 @@ import type { State } from "@core/types";
 import { goodsSeenBy, viewFor } from "@core/view";
 import { codesAt } from "@core/engine";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Several suppliers at opening, each with its goods from ТН ВЭД ЕАЭС; one added later picks its goods the same way
 // (the owner, 6 November: "when you add a new supplier you select the goods hs code etc in a similar way"). The
@@ -30,7 +31,7 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 
 describe("several suppliers at opening", () => {
   it("opens with each supplier's goods, each asked for its own invoice at once", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] })) as string;
     const s = file(id);
     expect(s.suppliers).toEqual(["jebel"]);
     expect(item(id, "INV", 2).owner).toBe("jebel");
@@ -52,7 +53,7 @@ describe("several suppliers at opening", () => {
   });
 
   it("keeps each supplier's goods in place until its invoice states them, and the importer's code where six digits agree", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] })) as string;
     if (item(id, "PROFORMA")) FORM.submitDocument(st, ningbo, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 100 });
     // the second supplier's invoice first, its own code agreeing on six digits: the first's goods stay as the importer gave them
     FORM.submitDocument(st, jebel, id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "JA-1", currency: "USD", total: 100, lines: [line("95030010", "Tricycles")] });
@@ -68,15 +69,15 @@ describe("several suppliers at opening", () => {
   });
 
   it("only where the deal allows several suppliers, each named once", () => {
-    expect(code(() => COMMANDS.createShipment(st, imp, { ...base, payment: "lc", others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }))).toBe("not_now");
-    expect(code(() => COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "ningbo", codes: [TRIKES] }] }))).toBe("not_a_supplier");
-    expect(code(() => COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }, { exporter: "jebel", codes: [LAMPS], origin: "CN" }] }))).toBe("not_a_supplier");
+    expect(code(() => COMMANDS.createShipment(st, imp, withProducts({ ...base, payment: "lc", others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] })))).toBe("not_now");
+    expect(code(() => COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "ningbo", codes: [TRIKES] }] })))).toBe("not_a_supplier");
+    expect(code(() => COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }, { exporter: "jebel", codes: [LAMPS], origin: "CN" }] })))).toBe("not_a_supplier");
   });
 });
 
 describe("a supplier added later", () => {
   it("is added with its goods from the tariff, the same way", () => {
-    const id = COMMANDS.createShipment(st, imp, base) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts(base)) as string;
     COMMANDS.addInvoice(st, imp, id, "jebel", [TRIKES], "CN");
     expect(item(id, "INV", 2).owner).toBe("jebel");
     expect(file(id).lines.map((l) => [l.hs, l.part])).toEqual([[LAMPS, undefined], [TRIKES, 2]]);
@@ -89,7 +90,7 @@ describe("a supplier added later", () => {
 describe("each supplier's own part (owner's question, 6 November: are the fixes solid)", () => {
   const req = (id: string, org: string) => st.requests.find((r) => r.shipment === id && r.to === org && r.state === "open")?.keys ?? [];
   it("a certificate only one supplier's goods call for is asked of that supplier, never of the first", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [RICE], origin: "TH" }] }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "jebel", codes: [RICE], origin: "TH" }] })) as string;
     for (const t of ["PHYTO"]) {
       expect(item(id, t).owner).toBe("jebel");
       expect(req(id, "jebel")).toContain(item(id, t).key);
@@ -98,20 +99,20 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
   });
 
   it("goods of both calling for it: each supplier sends its own, read together as the certificates of origin are", () => {
-    const both = COMMANDS.createShipment(st, imp, { ...base, codes: [RICE], others: [{ exporter: "jebel", codes: [RICE], origin: "TH" }] }) as string;
+    const both = COMMANDS.createShipment(st, imp, withProducts({ ...base, codes: [RICE], others: [{ exporter: "jebel", codes: [RICE], origin: "TH" }] })) as string;
     expect(item(both, "PHYTO").owner).toBe("ningbo");
     expect(item(both, "PHYTO", 2)).toMatchObject({ owner: "jebel", part: 2, label: { en: item(both, "PHYTO").label.en } });
     expect(req(both, "jebel")).toContain(item(both, "PHYTO", 2).key);
     expect(req(both, "ningbo")).not.toContain(item(both, "PHYTO", 2).key);
     // (and a supplier added later whose goods call for one the first's do too)
-    const later = COMMANDS.createShipment(st, imp, { ...base, codes: [RICE] }) as string;
+    const later = COMMANDS.createShipment(st, imp, withProducts({ ...base, codes: [RICE] })) as string;
     COMMANDS.addInvoice(st, imp, later, "jebel", [RICE], "TH");
     expect(item(later, "PHYTO", 2)?.owner).toBe("jebel");
     expect(req(later, "jebel")).toContain(item(later, "PHYTO", 2).key);
   });
 
   it("a supplier added later is asked for what only its goods call for, and the first is never told of it", () => {
-    const id = COMMANDS.createShipment(st, imp, base) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts(base)) as string;
     const before = st.notices.length;
     COMMANDS.addInvoice(st, imp, id, "jebel", [RICE], "TH");
     expect(item(id, "PHYTO").owner).toBe("jebel");
@@ -121,8 +122,8 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
 
   it("the origin of a supplier in a country using the EAEU's tariff preferences is stated, never assumed: it would be a claim to them", () => {
     st.orgs.jebel = { ...st.orgs.jebel, country: "EG" };
-    expect(code(() => COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES] }] }))).toBe("origin_needed");
-    const id = COMMANDS.createShipment(st, imp, base) as string;
+    expect(code(() => COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "jebel", codes: [TRIKES] }] })))).toBe("origin_needed");
+    const id = COMMANDS.createShipment(st, imp, withProducts(base)) as string;
     expect(code(() => COMMANDS.addInvoice(st, imp, id, "jebel", [TRIKES]))).toBe("origin_needed");
     // a supplier from elsewhere: its own country, as the first supplier's
     COMMANDS.addInvoice(st, imp, id, "mumbai", [TRIKES]);
@@ -130,7 +131,7 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
   });
 
   it("each supplier sees only its own goods, the first too", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] })) as string;
     expect(viewFor(st, "ningbo").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS]);
     expect(viewFor(st, "gorizont").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS, TRIKES]);
     // the company the first supplier handed its documents to: neither the other's goods, lines nor prices (manual pass 09.12 E-01)
@@ -143,7 +144,7 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
   });
 
   it("a file opened with its own lines keeps the further suppliers' goods too", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...base, codes: undefined, lines: [line(LAMPS, "LED lamps")], others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...base, codes: undefined, lines: [line(LAMPS, "LED lamps")], others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }) as NewShipment) as string;
     expect(file(id).lines.map((l) => [l.hs, l.part])).toEqual([[LAMPS, undefined], [TRIKES, 2]]);
   });
 });
@@ -151,7 +152,7 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
 describe("the shipping guarantee still out keeps the file on the desks (the owner, 6 November)", () => {
   it("the importer's until the bank records it cancelled, the agent's until the original is in, released or not", async () => {
     const { guaranteeKeeps } = await import("@core/policy");
-    const id = COMMANDS.createShipment(st, imp, base) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts(base)) as string;
     const s = file(id);
     s.agent = "gma";
     s.declaration = { ...s.declaration, state: "filed", release: { on: AT, at: AT, by: "p-sokolova", org: "gorizont" } };

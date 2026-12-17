@@ -192,7 +192,7 @@ const TRANSFORMERS = {
 
 /** M13: blood glucose test strips from Germany by air under a letter of credit, carriage and insurance paid (CIP) */
 const STRIPS = {
-  key: "strips", goods: "Blood glucose test strips", importer: SHIFA, payment: /Letter of credit/, mode: /^Air$/, incoterm: "CIP Sheremetyevo Airport", currency: "RUB", post: "airport",
+  key: "strips", goods: "Blood glucose test strips", device: true, importer: SHIFA, payment: /Letter of credit/, mode: /^Air$/, incoterm: "CIP Sheremetyevo Airport", currency: "RUB", post: "airport",
   supplier: supplier({ name: "Rhein-Diagnostik GmbH", email: "export@rheindiagnostik.example", country: "DE", contact: "Anna Schneider", addr: ["Industriestraße 40", "68169 Mannheim, Germany"], reg: "HRB 718204 (Amtsgericht Mannheim)",
     bank: { name: "Kurpfälzische Handelsbank AG, Mannheim", bic: "KPHBDEMM", account: "DE59 6705 0505 0038 1277 00" } }),
   forwarder: { name: "Main Air Cargo GmbH", email: "export@mainaircargo.example", country: "DE", contact: "Tobias Wolf", role: "Air export", color: "#3a4a6b", addr: ["Cargo City Süd, Building 532", "60549 Frankfurt am Main, Germany"], reg: "HRB 99120 (Amtsgericht Frankfurt)" },

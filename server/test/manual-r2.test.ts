@@ -8,6 +8,7 @@ import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
 import { initialsOf } from "../../web/src/lib/i18n";
+import { withProducts } from "./products";
 
 // The fixes from the second round of by-hand runs on the local copy (22 November on): each finding held here
 // (runs2 logs; docs/build/MANUAL-RUNS-LOG.md, round 2).
@@ -18,8 +19,8 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more })) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;

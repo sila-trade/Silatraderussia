@@ -10,6 +10,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 const AT = "2026-10-01T09:00:00.000Z";
 let st: State;
@@ -18,10 +19,10 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true }); st =
 
 describe("A8-08: direct consignment of Iran's goods arriving by road", () => {
   it("is not said to be met when the crossing faces another country", () => {
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, {
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({
       mode: "land", country: "IR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz",
       codes: ["0804100000"], share: true, broker: "tpartner", payment: "open",
-    } as never) as string;
+    }) as never) as string;
     const claim = originClaim(st, st.shipments.find((s) => s.id === id)!)!;
     expect(claim.deal?.agreement).toBe("eaeu-ir-fta-2023");
     expect(claim.proofs.find((p) => p.key === "direct")?.state).not.toBe("ok");

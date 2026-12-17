@@ -28,7 +28,7 @@ function flows(k) {
     await origin();
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the goods: their lines in the EAEU tariff, as on the supplier's pro forma (or as the importer knows them)
-    await pickGoods(p, opts.codes ?? f.lines.map((l) => l.hs));
+    await pickGoods(p, opts.codes ?? f.lines.map((l) => l.hs), undefined, { listed: f.listed, device: f.device });
     await origin();
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the deal, as on the pro forma: how the goods travel, the terms, how the supplier is paid (a bank works through the
@@ -76,7 +76,8 @@ function flows(k) {
     // the supplier sends its proforma invoice first: it is asked for its shipping documents, and says who carries the goods,
     // once the proforma is in (TRADE-FLOWS S3–S4); paid in advance, the stage sends it itself, with its bank's details
     let theirs;
-    const proTok = st.requests.find((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.supplier?.name)?.token;
+    const proTok = st.requests.find((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.supplier?.name)?.token
+      ?? (f.supplier && opts.url?.includes("client=") ? await mailedToken(f.supplier.email, id) : undefined);
     if (proTok && opts.proforma !== false && !/advance/i.test(String(opts.payment))) {
       // (a cast that gives the goods in one line, and no buyer, is printed with the file's own)
       const buyer = st.orgs[fileOf(st, id)?.importer]?.name?.en ?? "The buyer";
@@ -109,7 +110,7 @@ function flows(k) {
    * link, with the forwarder's e-mail; the forwarder's link comes from the supplier */
   async function supplierForwarder(p, id, f, supTok) {
     // (a file the broker runs for a client off Sila asks the supplier in the client's name: its link is in the e-mail only)
-    if (!supTok && typeof k.mail === "function") supTok = ((await k.mail(f.supplier.email, undefined, new RegExp(id)).catch(() => null))?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
+    if (!supTok) supTok = await mailedToken(f.supplier.email, id);
     const sp = await k.page(f.supplier.email); sp.link = supTok;
     await viaLink(sp, supTok, f.supplier.email);
     await sp.getByRole("button", { name: T("Your forwarder") }).first().click();
@@ -121,6 +122,12 @@ function flows(k) {
     ok(st.requests.some((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.forwarder.name), `${f.supplier.name} books the transport: it names its forwarder, ${f.forwarder.name}, from its link`);
     const fwd = Object.values(st.orgs).find((o) => o.name.en === f.forwarder.name);
     return { st, theirs, fwdTok: theirs?.requests.find((r) => r.shipment === id && r.to === fwd?.id)?.token ?? st.requests.find((r) => r.shipment === id && r.to === fwd?.id)?.token };
+  }
+
+  /** a party's link where only the e-mail carries it (a file the broker runs for a client off Sila) */
+  async function mailedToken(email, id) {
+    if (typeof k.mail !== "function") return undefined;
+    return ((await k.mail(email, undefined, new RegExp(id)).catch(() => null))?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
   }
 
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -150,6 +157,8 @@ function flows(k) {
   /** the supplier accepts the importer's order the first time it opens the file, before anything else on it */
   async function acceptOrder(p) {
     const accept = p.getByRole("button", { name: T(/^Accept the order$/) });
+    // (the link's page renders after it loads: the order, where there is one, shows within moments)
+    await accept.first().waitFor({ timeout: 6000 }).catch(() => {});
     if (!(await accept.count())) return;
     await accept.first().click(); await p.waitForTimeout(1500);
     ok(!(await accept.count()), "the supplier accepts the importer's order on its first visit to the file");

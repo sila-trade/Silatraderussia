@@ -9,6 +9,7 @@ import type { State } from "@core/types";
 import { invoiceIn, toRelease } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { rulesCoo } from "./coo";
+import { withProducts } from "./products";
 
 // When a file reaches customs and the agencies. The importer's consent is given at opening; the file reaches the post
 // with the supplier's invoice and packing list, and each agency whose goods it is when the goods ship, its documents are
@@ -42,7 +43,7 @@ beforeEach(() => { resetEnv(); setEnv({ agenciesAct: true }); st = seed(AT); });
 describe("when a file reaches customs and the agencies", () => {
   it("consent at opening tells nobody: no desk lists the file, no officer or agency is notified", () => {
     const notices = st.notices.length, mails = st.mails.length;
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SALMON, share: true, broker: "tpartner" })) as string);
     expect(file(id).customs.shared).toBe(true);
     expect(atCustoms(file(id))).toBe(false);
     expect(customsSees(st, seat("fts"), file(id))).toBe(false);
@@ -53,7 +54,7 @@ describe("when a file reaches customs and the agencies", () => {
   });
 
   it("before the supplier's invoice and packing list, nothing goes to customs or the agencies, by hand or automatically", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SALMON, share: true, broker: "tpartner" })) as string);
     askCoo(id);
     send(id, "COO", { issuedIn: "SA", issuingBody: "Asharqia Chamber", form: "general", lines: [{ ...line, hs: "030311" }] });
     expect(invoiceIn(file(id))).toBe(false);
@@ -70,7 +71,7 @@ describe("when a file reaches customs and the agencies", () => {
   it("the invoice and packing list sent on reach the post, the shipped goods the food agency, with one notice each; later documents add none", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SALMON, share: true, broker: "tpartner" })) as string);
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     send(id, "PL", { lines: [{ ...line, batch: "ES-VGO-2609-041", produced: "2026-09-18", expires: "2028-09-17" }] });
     expect(invoiceIn(file(id))).toBe(true);
@@ -98,7 +99,7 @@ describe("when a file reaches customs and the agencies", () => {
   it("customs and the agencies are never e-mailed about a file: it is on their desk; only the officer who asked hears the answer", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner", eta: new Date(Date.parse(nowIso()) + 2 * 864e5).toISOString().slice(0, 10) }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SALMON, share: true, broker: "tpartner", eta: new Date(Date.parse(nowIso()) + 2 * 864e5).toISOString().slice(0, 10) })) as string);
     for (const p of ["p-ivanova", "p-vasiliev", "p-petrov", "p-belova", "p-pkuznetsov"]) COMMANDS.setDigest(st, { org: st.people[p].org, person: p }, true);
     COMMANDS.setPostConfig(st, { org: "fts", person: "p-petrov" }, "spb", { notice: 5 });
     const mails = st.mails.length;
@@ -124,7 +125,7 @@ describe("when a file reaches customs and the agencies", () => {
   });
 
   it("goods re-exported from another country are no claim to the tariff preference", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...SALMON, share: true, broker: "tpartner" }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SALMON, share: true, broker: "tpartner" })) as string);
     expect(file(id).checklist.some((i) => i.rule === "O-COO-A")).toBe(false);
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     askCoo(id);

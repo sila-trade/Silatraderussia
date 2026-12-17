@@ -5,6 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The owner's answers of 13 November to the questions from the by-hand runs M1-M11 (docs/build/RUN-PLAN.md D585 on).
 
@@ -20,8 +21,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("the goods' name is read whole on the file's own page (owner, 13 November, Q5)", () => {
   it("lists keep the short name; the file's title has it whole", () => {
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405110011"], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405110011"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as never) as string;
     const s = file(id);
     expect(s.goods.ru).toMatch(/…$/);
     expect(s.goodsWhole?.ru).toMatch(/^Люстры и прочее электрическое осветительное оборудование/);
@@ -88,8 +89,8 @@ describe("a document the importer asked for goes on like its others, where custo
     const { releasePlan, seesDoc } = await import("@core/view");
     const { shareTargets } = await import("@core/policy");
     const imp = { org: "gorizont", person: "p-sokolova" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", autoRelease: true } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", autoRelease: true }) as never) as string;
     const s0 = file(id);
     if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
     COMMANDS.addInvoice(st, imp, id, { name: "Foshan Gaoming Tiles", email: "export@gaoming.example", country: "CN" });
@@ -120,8 +121,8 @@ describe("samples of no commercial value: the EAEU's tariff sets them no exempti
     setRates({ USD: 0.307, SAR: 0.0818 }, { date: "2026-09-30", source: "Bank of Russia" });
     const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     const samples = (value: number) => {
-      const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
-        codes: ["9405420039"], share: true, broker: "tpartner", payment: "ncv" } as never) as string;
+      const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD", incoterm: "CPT Sheremetyevo Airport",
+        codes: ["9405420039"], share: true, broker: "tpartner", payment: "ncv" }) as never) as string;
       const s0 = file(id);
       if (s0.awaitingBroker && s0.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s0.awaitingBroker), id);
       FORM.submitDocument(st, actor(item(id, "INV").owner), id, item(id, "INV").key, pdf(`inv-${value}`), "link", undefined, { number: `PI-${value}`, date: "2026-09-29", currency: "USD", incoterm: "CPT Sheremetyevo Airport",

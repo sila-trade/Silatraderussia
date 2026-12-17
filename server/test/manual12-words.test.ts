@@ -20,6 +20,7 @@ import { namedAgain } from "@core/workflow/text-props";
 import { signalsOf } from "@core/signals";
 import { setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The wording fixes from the by-hand runs of 12 and 13 November on Test (M1 to M11), each held here
 // (docs/build/RUN-PLAN.md, D565 on).
@@ -36,8 +37,8 @@ const send = (id: string, t: string, fields: Record<string, unknown>) => {
   FORM.submitDocument(st, actor(it.owner), id, it.key, pdf(`${t}-${id}`), "link", undefined, fields as never);
 };
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more })) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   return id;
@@ -90,8 +91,8 @@ describe("the eBL held: its holder reads \"you\", its charges are the line's own
   it("the importer holding the eBL reads \"you still hold it\"; the delivery order's row says \"its charges\"", () => {
     setEnv({ fabricate: false, sandbox: true, now: () => Date.parse("2026-10-20T09:00:00.000Z") });
     const sup = actor("ningbo"), lines = [{ desc: { en: "Water heaters" }, hs: "8516101100", qty: 1200, unit: "PCE", unitPrice: 260, value: 312000, origin: "CN", packages: 1200, grossKg: 24000, netKg: 22000 }];
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", billKind: "ebl" }) as never) as string;
     COMMANDS.acceptShipment(st, actor("tpartner"), id);
     COMMANDS.answerOrder(st, sup, id, true);
     send(id, "PROFORMA", { number: "PI-1", date: "2026-10-01", currency: "USD", incoterm: "CFR", total: 312000, lines });
@@ -135,8 +136,8 @@ describe("the walks' page check: a heading naming a company, its line naming it 
 
 describe("the leads name the company their title names once (D571, M1 F2)", () => {
   it("the importer after opening: the supplier in the title alone", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["6907211000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
     const p = planOf("gorizont", id);
     expect(p.title).toMatch(/^Waiting for Ningbo Everbright Lighting to accept your order$/);
     expect(p.body).toMatch(/The file moves on once it is accepted\.$/);
@@ -147,8 +148,8 @@ describe("the broker's delivery order on a paper bill the importer's bank releas
   it("\"… endorsed by Gorizont Trade, and the delivery order is issued. The importer's bank has released the originals to it.\"", () => {
     const day = (d: string) => setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(`${d}T09:00:00.000Z`) });
     const lamps = { hs: "9405420039", desc: { en: "LED lamps" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" }) as never) as string;
     COMMANDS.acceptShipment(st, actor("tpartner"), id); COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, lines: [lamps] });
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, marks: "GULF / RUSSIA / 1-100", lines: [lamps] });

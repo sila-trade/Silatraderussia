@@ -8,6 +8,7 @@ import { seed } from "@core/seed";
 import { seesDoc } from "@core/view";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Any agency the tariff names works on Sila by the body it is, never by its record's id: Sila's staff put it on the
 // platform; with no scheme of its own written here it sees its files, asks for what it needs and records the release
@@ -35,7 +36,7 @@ beforeEach(() => { setEnv({ agencies: true, afterFiling: true }); });
 
 /** A file whose goods have shipped: the invoice, the packing list and the bill of lading in, sent as they come. */
 function sentIn(codes: string[]) {
-  const id = take(COMMANDS.createShipment(st, imp, { ...BASE, codes }) as string);
+  const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...BASE, codes })) as string);
   // (the invoice first: it gives no packages or weights, so the packing list is asked after it, графы 31, 35 и 38 ДТ,
   // Решение КТС № 257)
   for (const t of ["INV", "PL", "BL"]) {
@@ -87,7 +88,7 @@ describe("an agency on Sila", () => {
 
 describe("a body the lists name that isn't on Sila", () => {
   it("is named to the importer as deciding on the declaration in its own system", () => {
-    const id = take(COMMANDS.createShipment(st, imp, { ...BASE, codes: ["3004900008"] }) as string);
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...BASE, codes: ["3004900008"] })) as string);
     const named = deciders(st, file(id));
     expect(named.map((d) => d.id)).toContain("ru-minzdrav");
     expect(agencyDecides(st, file(id)).en).toMatch(/Ministry of Health .*decides on the declaration in its own system/);

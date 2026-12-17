@@ -10,6 +10,7 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import type { Bi } from "../../web/src/lib/i18n";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What a party's screen says of a document's day and of the order, as stage 3 of the finish plan read it on screen
 // (docs/build/FINDINGS.md 19, 21, 22): the proforma has no day of its own, documents due on different days each carry
@@ -35,7 +36,7 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ fabricate: false, 
 describe("the proforma's day (finding 19)", () => {
   it("is said nowhere: the seller issues it on accepting the order (the owner's decision A1)", () => {
     for (const pay of [{ payment: "open" }, { payment: "cad", collection: "dp" }, { payment: "cad", collection: "da" }, { payment: "advance" }, { payment: "lc" }] as const) {
-      const id = COMMANDS.createShipment(st, imp, { ...BASE, ...pay, etd: day(10), eta: day(30) }) as string;
+      const id = COMMANDS.createShipment(st, imp, withProducts({ ...BASE, ...pay, etd: day(10), eta: day(30) })) as string;
       COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
       COMMANDS.appointBroker(st, imp, "tpartner", true, id);
       expect(dueWords(item(id, "PROFORMA")), JSON.stringify(pay)).toBeUndefined();
@@ -48,14 +49,14 @@ describe("the proforma's day (finding 19)", () => {
   });
 
   it("every other document keeps its milestone in words", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, payment: "open", etd: day(10), eta: day(30) }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...BASE, payment: "open", etd: day(10), eta: day(30) })) as string;
     expect(dueWords(item(id, "INV"))?.en).toBe("Before shipping");
   });
 });
 
 describe("a party waited on for documents due on different days (finding 21)", () => {
   it("names each day with its own documents", () => {
-    const id = COMMANDS.createShipment(st, imp, { ...BASE, payment: "open", etd: day(10), eta: day(30) }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...BASE, payment: "open", etd: day(10), eta: day(30) })) as string;
     COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
     COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA").key, { name: "pi.pdf", size: 1000 }, "link", undefined, { number: "PI-1" });
@@ -73,12 +74,12 @@ describe("a party waited on for documents due on different days (finding 21)", (
 
 describe("an order on a file opened after the goods shipped (finding 22)", () => {
   it("isn't put to the supplier to accept: the sale stands; it may still decline the file with its reason", () => {
-    const late = COMMANDS.createShipment(st, imp, { ...BASE, payment: "open", etd: new Date(now - 10 * DAY).toISOString().slice(0, 10), eta: day(10) }) as string;
+    const late = COMMANDS.createShipment(st, imp, withProducts({ ...BASE, payment: "open", etd: new Date(now - 10 * DAY).toISOString().slice(0, 10), eta: day(10) })) as string;
     expect(file(late).shippedAtOpening).toBe(true);
     expect(canAcceptOrder(file(late), supplier)).toBe(false);
     expect(canDeclineOrder(file(late), supplier)).toBe(true);
     expect(() => COMMANDS.answerOrder(st, supplier, late, true)).toThrow(expect.objectContaining({ code: "shipped" }));
-    const usual = COMMANDS.createShipment(st, imp, { ...BASE, payment: "open", etd: day(10), eta: day(30) }) as string;
+    const usual = COMMANDS.createShipment(st, imp, withProducts({ ...BASE, payment: "open", etd: day(10), eta: day(30) })) as string;
     expect(canAcceptOrder(file(usual), supplier)).toBe(true);
   });
 });

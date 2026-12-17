@@ -12,6 +12,7 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import type { Bi } from "../../web/src/lib/i18n";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The readiness sweep's findings fixed in the core and the screens' words (docs/build/FINDINGS.md 39, 41, 45, 46, 47,
 // 50): by road the goods arrive at the border, with no delivery order; a file held by a body's ban reads as held; the
@@ -27,8 +28,8 @@ const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.ty
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const lamps = { hs: "9405420039", desc: { en: "LED lamps" }, unit: "PCE", origin: "CN" };
 const open = (more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "swb", ...more })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;

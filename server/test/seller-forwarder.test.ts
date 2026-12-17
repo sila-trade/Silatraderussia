@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { linkLive, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Another company sending a party's documents for it (READY-PLAN step 3): the
 // supplier hands its documents to its forwarder at origin, all of them or some, the importer its own to its broker; the
@@ -26,8 +27,8 @@ function planOf(org: string, id: string) {
   return planFor(s, me, now, words as never);
 }
 const open = (o: { incoterm?: string; forwarder?: string } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CIF Saint Petersburg", ...(o.forwarder ? { forwarder: o.forwarder } : {}),
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CIF Saint Petersburg", ...(o.forwarder ? { forwarder: o.forwarder } : {}),
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30" })) as string;
   FORM.submitDocument(st, sup, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 9000 });
   return id;
 };

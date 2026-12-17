@@ -10,7 +10,7 @@ import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { carriageBooker } from "./incoterms";
 import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
-import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -558,13 +558,56 @@ export const regsOnFile = (st: Pick<State, "docs">, s: Shipment, type: DocType):
  * says so the row asks nothing (QA RG-07).
  */
 export function listQuestions(st: Pick<State, "docs">, s: Shipment): { hs: string; row: ListedRow; said?: { yes: boolean; by: string; at: string } }[] {
-  // (none for a wheeled vehicle, whose conformity is its type approval; goods imported for a purpose that lifts the proof
-  // are asked all the same: the purpose's conditions are the list's products', Решение Совета ЕЭК № 130, п. 6)
-  return [...new Set(goodsLines(st, s).map((l) => l.hs))].filter((hs) => !onList(ROAD_VEHICLES, hs)).flatMap((hs) => (lineOf(hs)?.listed ?? []).filter(rowQuestion).map((row) => {
+  return [...new Set(goodsLines(st, s).map((l) => l.hs))].flatMap((hs) => codeChoices(hs).flatMap((c) => c.rows).map((row) => {
     const u = s.unlisted?.find((x) => x.hs === hs && x.row === row.key);
     return { hs, row, ...(u ? { said: { yes: !!u.yes, by: u.by, at: u.at } } : {}) };
   }));
 }
+
+/**
+ * What the goods under a code may be, where the code alone doesn't settle the documents they need: the ТН ВЭД sorts goods by
+ * what they are made of, the technical regulations and the medical devices' registration by what they are for, so the
+ * Commission's lists name part of a code («из») or products by their purpose (regulation/rows.ts rowQuestion), and a code
+ * where devices are found holds goods that aren't (323-ФЗ ст. 38). Each choice is one document the goods would need: a
+ * regulation's certificate or declaration (its rows grouped), or the registration certificate (`DEVICE_ROW`). A row whose
+ * regulation and document the code asks anyway is no choice: the answer would change nothing. The declarant picks among
+ * them as it picks the code (the opening form; a code added later, where it is added), and the pick decides what the file
+ * asks (choicesSaid).
+ */
+export type CodeChoice = { key: string; reg?: string; doc: ListedRow["doc"] | "registration"; rows: ListedRow[] };
+export function codeChoices(hs: string): CodeChoice[] {
+  const l = lineOf(hs);
+  if (!l) return [];
+  // (none for a wheeled vehicle, whose conformity is its type approval; goods imported for a purpose that lifts the proof
+  // are asked all the same: the purpose's conditions are the list's products', Решение Совета ЕЭК № 130, п. 6)
+  const rows = onList(ROAD_VEHICLES, hs) ? [] : l.listed ?? [];
+  const settled = new Set(rows.filter((r) => !rowQuestion(r)).map((r) => `${r.reg}#${r.doc}`));
+  const by = new Map<string, ListedRow[]>();
+  for (const r of rows.filter(rowQuestion)) { const k = `${r.reg}#${r.doc}`; if (!settled.has(k)) by.set(k, [...(by.get(k) ?? []), r]); }
+  return [...[...by].map(([key, rs]): CodeChoice => ({ key, reg: rs[0].reg, doc: rs[0].doc, rows: rs })),
+    ...(l.agencies.includes(DEVICE_AGENCY) ? [{ key: DEVICE_ROW, doc: "registration" as const, rows: [] }] : [])];
+}
+/** The pick that says the goods are none of a code's choices. */
+export const NONE_CHOSEN = "none";
+/** A code's choices picked, as the declarant's word on the file (Shipment.unlisted): each row of a picked choice "is", every
+ * other row "isn't", and the device's yes or no; `picks` the choices' keys, or `NONE_CHOSEN` alone. */
+export function choicesSaid(hs: string, picks: string[], by: string, at: string): Unlisted[] {
+  return codeChoices(hs).flatMap((c) => c.key === DEVICE_ROW ? [{ hs, row: picks.includes(DEVICE_ROW) ? DEVICE_ROW : NOT_DEVICE_ROW, by, at }]
+    : c.rows.map((r) => ({ hs, row: r.key, by, at, ...(picks.includes(c.key) ? { yes: true as const } : {}) })));
+}
+/** A code's choices as the file holds them: the keys picked (`NONE_CHOSEN` where it said none), or undefined while one is unanswered. */
+export function choicesPicked(s: Pick<Shipment, "unlisted">, hs: string): string[] | undefined {
+  const cs = codeChoices(hs);
+  const said = (row: string) => s.unlisted?.find((u) => u.hs === hs && u.row === row);
+  if (cs.some((c) => c.key === DEVICE_ROW ? !said(DEVICE_ROW) && !said(NOT_DEVICE_ROW) : c.rows.some((r) => !said(r.key)))) return undefined;
+  const picks = cs.filter((c) => c.key === DEVICE_ROW ? !!said(DEVICE_ROW) : c.rows.some((r) => said(r.key)?.yes)).map((c) => c.key);
+  return picks.length ? picks : [NONE_CHOSEN];
+}
+/** Whether every code with choices has its pick: the opening form's goods step and createShipment ask it of every code. */
+export const choicesAnswered = (codes: string[], products: { hs: string; picks: string[] }[] | undefined) =>
+  codes.every((hs) => !codeChoices(hs).length || validPicks(hs, products?.find((p) => p.hs === hs)?.picks));
+/** Picks that say something: `NONE_CHOSEN` alone, or choices of the code. */
+export const validPicks = (hs: string, picks?: string[]) => !!picks?.length && (picks.length === 1 && picks[0] === NONE_CHOSEN || picks.every((k) => codeChoices(hs).some((c) => c.key === k)));
 
 /** The supplier's proforma or its invoice is already in (the proforma can no more be said to serve as the invoice, RL-09). */
 export const saleDocIn = (s: Pick<Shipment, "checklist">) => s.checklist.some((i) => (i.type === "INV" || i.type === "PROFORMA") && !!i.doc);
@@ -574,9 +617,13 @@ export const saleDocIn = (s: Pick<Shipment, "checklist">) => s.checklist.some((i
  * the declarant said the goods are devices: the code is only a proxy, a device is what the goods are for (323-ФЗ ст. 38),
  * so the registration certificate is asked only once it says so (actions.ts setDevice; tariff.ts tariffLines).
  */
-export function deviceQuestions(st: Pick<State, "docs">, s: Shipment): { hs: string; device: boolean }[] {
-  return [...new Set(goodsLines(st, s).map((l) => l.hs))].filter((hs) => lineOf(hs)?.agencies.includes(DEVICE_AGENCY))
-    .map((hs) => ({ hs, device: !!s.unlisted?.some((u) => u.hs === hs && u.row === DEVICE_ROW) }));
+export function deviceQuestions(st: Pick<State, "docs">, s: Shipment): { hs: string; device: boolean; said?: true }[] {
+  return [...new Set(goodsLines(st, s).map((l) => l.hs))].filter((hs) => codeChoices(hs).some((c) => c.key === DEVICE_ROW))
+    .map((hs) => {
+      const device = !!s.unlisted?.some((u) => u.hs === hs && u.row === DEVICE_ROW);
+      // (unanswered until the declarant says yes or no: the opening form asks it with the code, codeChoices)
+      return { hs, device, ...(device || s.unlisted?.some((u) => u.hs === hs && u.row === NOT_DEVICE_ROW) ? { said: true as const } : {}) };
+    });
 }
 
 /**

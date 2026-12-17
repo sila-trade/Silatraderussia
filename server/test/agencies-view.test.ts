@@ -7,6 +7,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // In the MVP the agencies only view (docs/build/MVP-PLAN.md §1): each desk gets its files at their time and shows them as
 // the product will, and every act of an agency is refused, so nothing in the trade's or the broker's path can wait on
@@ -26,7 +27,7 @@ beforeEach(() => { setEnv({ agencies: true, afterFiling: true }); });
 
 /** Rice, its documents in and the goods shipped, sent on as they come: the file reaches Rosselkhoznadzor's desk. */
 function sentIn() {
-  const id = COMMANDS.createShipment(st, imp, { ...RICE, share: true, broker: "tpartner" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ ...RICE, share: true, broker: "tpartner" })) as string;
   const s = file(id);
   if (s.awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
   for (const t of ["INV", "PL", "PHYTO", "BL"]) {

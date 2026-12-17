@@ -12,6 +12,7 @@ import { guideBy, guideSteps } from "@core/file-page";
 import { laterWords } from "@core/item-words";
 import { homeStart } from "../../web/src/lib/format";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The import's steps on a file (process.ts stepsOf) in the order the trade runs the file's own choices in
 // (workflow/flows.ts): the broker's appointment where it was signed or is due, never first by default; what each step
@@ -25,8 +26,8 @@ const steps = (id: string) => stepsOf(file(id), now, true, st.bankSets ?? [], st
 const keys = (id: string) => steps(id).map((x) => x.key);
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-  incoterm: "FOB Ningbo", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more } as NewShipment) as string;
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
+  incoterm: "FOB Ningbo", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-10-10", eta: "2026-10-30", ...more }) as NewShipment) as string;
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
 // (the broker accepts the shipment, then the importer signs its appointment for it)
 const sign = (id: string) => { COMMANDS.acceptShipment(st, as("tpartner"), id); COMMANDS.appointBroker(st, imp, "tpartner", true, id); };

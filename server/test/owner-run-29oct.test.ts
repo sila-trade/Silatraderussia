@@ -10,6 +10,7 @@ import type { Bi } from "../../web/src/lib/i18n";
 import { REGISTRY } from "../src/core/registry";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { flightsIn } from "../src/reader/fields";
+import { withProducts } from "./products";
 
 // The owner's run on hosted, 29 October (Vas & co buying routers from Tawfiq & co by air): an appointment named on a file
 // and never signed went on asking to be signed after the file was gone (1); the importer couldn't add the supplier's
@@ -22,8 +23,8 @@ const EN = { L: (b: Bi) => b.en, lang: "en" as const, tx: (en: string) => en };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 // a file with no broker yet: the importer names one on it
-const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD",
-  incoterm: "CPT Sheremetyevo Airport", codes: ["8517620003"], share: true, payment: "open", ...more }) as string;
+const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, withProducts({ mode: "air", country: "CN", post: "airport", exporter: "ningbo", currency: "USD",
+  incoterm: "CPT Sheremetyevo Airport", codes: ["8517620003"], share: true, payment: "open", ...more })) as string;
 const unsigned = () => st.mandates.filter((m) => m.importer === "gorizont" && m.broker === "deklarant");
 const planOf = (org: string, id: string) => {
   const v = viewFor(st, org), p = Object.values(v.people).find((x) => x.org === org)!;

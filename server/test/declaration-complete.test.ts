@@ -21,6 +21,7 @@ import { filingPdf } from "../src/pdf/filing";
 import { pdfText } from "../src/reader/text";
 import fs from "node:fs";
 import path from "node:path";
+import { withProducts } from "./products";
 const law = (n: string) => Object.fromEntries((JSON.parse(fs.readFileSync(path.join(__dirname, `../../web/public/law/${n}.json`), "utf8")).provisions as { id: string; text: { ru: string } }[]).map((x) => [x.id, x.text.ru]));
 
 // A declaration is signed only once it states what customs requires of every item and of the file (the EAEU Common
@@ -50,8 +51,8 @@ const doc = (id: string, t: string) => (item(id, t)?.doc ? st.docs[item(id, t).d
 const held = (id: string) => approveBlockers(st, file(id), actor(file(id).broker!)).find((b) => b.code === "incomplete")?.reason.en;
 const cement = (l: Record<string, unknown>) => ({ desc: { en: "Ordinary Portland cement CEM I 42.5 N, in bulk" }, hs: "2523290000", qty: 0, unit: "tne", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "IR", ...l });
 const bulkFile = (l: Record<string, unknown> = { qty: 25000, unitPrice: 46, value: 1_150_000 }) => {
-  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "IR", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
-    codes: ["2523290000"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "IR", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+    codes: ["2523290000"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", bulk: true, etd: "2026-09-28", eta: "2026-10-20" }) as never) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
   send(id, "INV", { number: "HCC-CI-1405-3116", date: "2026-09-30", currency: "USD", incoterm: "CFR Port of Novorossiysk", lines: [cement(l)] });
@@ -189,8 +190,8 @@ describe("signing waits for a declaration that states what customs requires", ()
 // summed: the weights an item's, never asked of each line (Решение КТС № 257, п. 6; графа 16 «Разные», п. 15; RL-05)
 describe("the declaration's items, by code and origin (RL-05)", () => {
   it("three lines of one code from one country are one item; another country, another item; box 16 says «Разные»", () => {
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "CN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" }) as never) as string;
     const s = file(id);
     if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
     const lamp = (desc: string, origin: string, w: Record<string, number>) => ({ desc: { en: desc }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 10, value: 1000, origin, packages: 10, ...w });
@@ -305,8 +306,8 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
   // the bill states 140 packages and 3 500 kg, the invoice and the packing list 150 and 3 750: the weights check sends it
   // back, and only flags the approval (the broker decides)
   const shortBill = () => {
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "CN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" }) as never) as string;
     const s = file(id);
     if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
     const line = { desc: { en: "LED lamps" }, hs: "9405420039", qty: 1500, unit: "pcs", unitPrice: 2, value: 3000, netKg: 3500, grossKg: 3750, packages: 150, origin: "CN" };
@@ -358,8 +359,8 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
   const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
   it("dispatched from where the bill was loaded, the seller's country trading, each company with its address, box 54 with the broker's own contract", () => {
     // Vietnamese goods loaded at Ningbo: box 15 is China, from the bill's port of loading, the file's country said beside it
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "VN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
-      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "VN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" }) as never) as string;
     const s = file(id);
     if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
     send(id, "BL", { number: "COSU6345678901", date: "2026-09-28", vessel: "COSCO TAURUS", voyage: "045W", pol: "Ningbo", polCode: "CNNGB", container: "CSNU1234567", eta: "2026-10-20" });

@@ -353,6 +353,7 @@ export const notListed = (a: Actor, ...args: Args<"notListed">) => { command("no
 export const isListed = (a: Actor, ...args: Args<"isListed">) => { command("isListed", a, ...args); };
 export const listedAgain = (a: Actor, ...args: Args<"listedAgain">) => { command("listedAgain", a, ...args); };
 export const setDevice = (a: Actor, ...args: Args<"setDevice">) => { command("setDevice", a, ...args); };
+export const chooseProducts = (a: Actor, ...args: Args<"chooseProducts">) => { command("chooseProducts", a, ...args); };
 export const setProformaServes = (a: Actor, ...args: Args<"setProformaServes">) => { command("setProformaServes", a, ...args); };
 export const setPurpose = (a: Actor, ...args: Args<"setPurpose">) => { command("setPurpose", a, ...args); };
 export const setParts = (a: Actor, ...args: Args<"setParts">) => { command("setParts", a, ...args); };

@@ -108,13 +108,33 @@ async function enrolImpl(p, pw) {
 
 /** The goods of a new shipment, picked as a user does: each line found in the EAEU tariff by its code, then added. */
 const dotted = (hs) => hs.replace(/^(\d{4})(\d{2})(\d{3})(\d)$/, "$1 $2 $3 $4");
-async function pickGoodsImpl(p, codes, id = "goods-search") {
+async function pickGoodsImpl(p, codes, id = "goods-search", say = {}) {
   for (const c of codes) {
     await p.fill(`#${id}`, c);
     const row = p.locator("ul[aria-label] button").filter({ hasText: T(dotted(c))}).first();
     await row.waitFor({ timeout: 20000 });
     await row.click(); await p.waitForTimeout(150);
+    await sayProductsImpl(p, c, say);
   }
+}
+
+/**
+ * What the goods under a code are, where the code alone doesn't settle their documents (product-choice.tsx), as the
+ * declarant knows its goods: `say.listed` the regulations or rows they are (matched against each choice with its rows),
+ * `say.device` a medical device; none of these otherwise. Asked with the code, so nothing asks it later.
+ */
+async function sayProductsImpl(p, c, say = {}) {
+  const set = p.locator("fieldset").filter({ has: p.locator("legend", { hasText: dotted(c) }) }).last();
+  if (!(await set.count())) return [];
+  const boxes = set.locator("li > label"), n = await boxes.count(), picked = [];
+  for (let i = 0; i < n - 1; i++) {
+    const text = ((await boxes.nth(i).textContent()) ?? "").replace(/\s+/g, " ");
+    const device = /medical device|Медицинское изделие/.test(text);
+    if (device ? say.device : (say.listed ?? []).some((re) => re.test(text))) { await boxes.nth(i).locator("input").check(); picked.push(text); }
+  }
+  if (!picked.length) await boxes.nth(n - 1).locator("input").check();
+  await p.waitForTimeout(100);
+  return picked;
 }
 
 /**
@@ -596,7 +616,7 @@ async function start() {
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);
     ok(!!done?.shipments.find((x) => x.id === fileId)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
   };
-  return { bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
+  return { bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
 }
 
 /**

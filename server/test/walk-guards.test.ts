@@ -5,6 +5,7 @@ import { seed } from "@core/seed";
 import type { Doc, Mail, Notice, Shipment, State } from "@core/types";
 import { leaks } from "@core/workflow/sees";
 import { messageProblems } from "@core/workflow/messages";
+import { withProducts } from "./products";
 
 // The guards every journey walk runs at each step (journeys.test.ts snapshot): they must catch what they are there
 // for, or a clean walk proves nothing. Each is shown a planted defect and must name it.
@@ -18,7 +19,7 @@ const mail = (to: string, subject: string): Mail => ({ id: `M-${Math.random()}`,
 beforeEach(() => {
   resetEnv(); setEnv({ fabricate: false });
   st = seed(AT);
-  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, codes: ["9403301100"] }) as string;
+  const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, codes: ["9403301100"] })) as string;
   s = st.shipments.find((x) => x.id === id)!;
 });
 

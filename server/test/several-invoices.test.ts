@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A transport document covering several invoices (decided 26 October, docs/build/MVP-PLAN.md §5): the next invoice and
 // its packing list are added to the file, owed by the supplier like the first; the checks read them together (weights
@@ -20,10 +21,10 @@ const keyOf = (id: string, type: string, part?: number) => file(id).checklist.fi
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs: "8414510000", desc: "Table fans", qty, unit: "PCE", unitPrice, value });
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, {
+  const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
     codes: ["8414510000"], share: true, broker: "tpartner", payment: "open", billKind: "swb",
-  }) as string;
+  })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
@@ -94,8 +95,8 @@ describe("a transport document covering several invoices", () => {
   });
 
   it("a groupage truck: each supplier's lot on a CMR of its own, the notes added up for the weights (QA RD-06)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "land", country: "TR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Moscow",
-      codes: ["8414510000"], share: true, broker: "tpartner", payment: "open" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "land", country: "TR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Moscow",
+      codes: ["8414510000"], share: true, broker: "tpartner", payment: "open" })) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.acceptShipment(st, broker, id);
     COMMANDS.addInvoice(st, imp, id);

@@ -4,6 +4,7 @@ import { GROUPS, groupFor, groupsOn, standingOf } from "@core/conformity";
 import { loadTariffFile, tariffPath } from "../src/core/env";
 import { seed } from "@core/seed";
 import type { Line, State } from "@core/types";
+import { withProducts } from "./products";
 
 // Proof of conformity at the border: each kind of controlled goods is matched to the way Россельхознадзор takes proof
 // for it (food of animal origin: the exporting country's veterinary certificate, laboratory control by risk; animals,
@@ -46,8 +47,8 @@ describe("on the files", () => {
   const AT = "2026-10-01T09:00:00.000Z";
   const beef = (st: State, country = "BR") => {
     loadTariffFile(tariffPath());
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "tpartner" }) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "tpartner" })) as string;
     return st.shipments.find((x) => x.id === id)!;
   };
 

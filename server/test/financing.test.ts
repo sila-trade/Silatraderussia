@@ -12,6 +12,7 @@ import { renderBi } from "@core/msg";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { ownFilePage } from "@core/own-page";
+import { withProducts } from "./products";
 
 
 
@@ -94,8 +95,8 @@ describe("financing by the importer's bank", () => {
   });
 
   it("under a collection, the bank named decides the financing before it takes the collection on", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "TH", post: "spb", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
-      codes: ["9405420039"], share: false, billKind: "paper", payment: "cad", collection: "dp", financing: "trust_receipt" } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "TH", post: "spb", exporter: "siam", currency: "USD", incoterm: "FOB Bangkok",
+      codes: ["9405420039"], share: false, billKind: "paper", payment: "cad", collection: "dp", financing: "trust_receipt" }) as NewShipment) as string;
     COMMANDS.nameBank(st, imp, id, "severny");
     expect(planOf("severny", id)).toMatchObject({ tone: "do", title: "Grant or decline the financing Avtodetal Import asked for" });
     const desk = { org: "severny", person: Object.values(st.people).find((p) => p.org === "severny")!.id };

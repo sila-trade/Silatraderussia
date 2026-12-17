@@ -2,7 +2,7 @@ import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { HOME } from "./home";
 import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, POSTS, postTakes, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
-import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion } from "./engine";
+import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, choicesAnswered, choicesSaid, validPicks, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion } from "./engine";
 import { buyerCarries } from "./incoterms";
 import { incotermChoices } from "./incoterm-words";
 import { goodsName, tariffLines } from "./tariff";
@@ -55,6 +55,9 @@ export type WizardForm = {
   /** paid through a credit or a collection against payment: financed by the importer's bank, or not ("") */
   financing?: Financing | "";
   codes: string[]; value: string; currency: string; mode: Mode | ""; post: string; incoterm: string;
+  /** what the goods are under each code whose documents the code alone doesn't settle (engine.ts codeChoices): asked with
+   * the code on the goods step */
+  products?: { hs: string; picks: string[] }[];
   /** the optional documents (their rules' ids) to ask the supplier for too */
   asked?: string[];
   // the broker: one appointed ("<id>"), one invited and awaited ("wait:<id>"), one of its own to sign ("sign:<id>"), one to add by e-mail ("invite"), or later;
@@ -144,7 +147,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // the goods are their lines in the ТН ВЭД: the tariff decides their kind and the approvals they need
   const kw = tariffLines(f.codes.map((hs) => ({ hs })));
   // goods Russia prohibits can't be imported, so no file opens for them
-  const codesOk = !!kw && !kw.some((l) => l.prohibited.length);
+  // (and each code whose documents the code alone doesn't settle, with what the goods are: the file opens asking them)
+  const codesOk = !!kw && !kw.some((l) => l.prohibited.length) && choicesAnswered([...f.codes, ...(f.others ?? []).flatMap((o) => o.codes)], f.products);
   // further suppliers: each named once, besides the first, with its goods from the tariff
   const others = f.others ?? [];
   // (a supplier in a country using the EAEU's tariff preferences: its goods' origin is a claim, stated as for the first)
@@ -202,6 +206,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     ...(agentAtOpening(mode ?? "sea", fwdPick === "__new" ? "__new_forwarder" : fwdPick || undefined, fwdPick === "__new" ? f.fwdCountry : st.orgs[fwdPick]?.country) ? { agent: fwdPick === "__new" ? "__new_forwarder" : fwdPick } : {}),
     currency: f.currency, incoterm, lines: kw ? standInLines("draft", goods, country, f.codes) : [], refs: {}, checklist: [], docs: [], checks: [], declaration: { state: "not_ready" },
     customs: { shared: false, questions: [], notes: [], views: [] }, events: [], createdAt: "", createdBy: opener ?? importer, asked: f.asked ?? [],
+    // (what the goods are, as picked with their codes: the preview asks the documents the picks do)
+    ...(f.products?.length ? { unlisted: f.products.filter((p) => validPicks(p.hs, p.picks)).flatMap((p) => choicesSaid(p.hs, p.picks, "", "")) } : {}),
     // a further shipment under a credit already issued: no proforma of its own (engine.ts wanted)
     ...(f.payment === "lc" && f.credit && credits.some((k) => k.file === f.credit) ? { drawnUnder: { file: f.credit, ref: credits.find((k) => k.file === f.credit)!.ref } } : {}),
   };

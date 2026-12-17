@@ -22,6 +22,7 @@ import type { Line, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { SOURCES, staleRegimes } from "../src/regulation/sources";
 import { contentOf, fileLinks, pageLines, regulationState } from "../src/regulation/watch";
+import { withProducts } from "./products";
 
 // The Union's free trade agreements on goods of a partner's origin (Договор о ЕАЭС ст. 35; each Board decision on the
 // agreement's rates and its list, ru-tariff.json "fta"): the agreement's rate on the line where it is below the ЕТТ's
@@ -39,8 +40,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (country: string, code: string) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-    codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
@@ -237,8 +238,8 @@ describe("the trigger and the checklist", () => {
   });
 
   it("asks one certificate per regime the file claims: СТ-3 for the dates the agreement prefers, form A for the beef the system of preferences does (CA-01)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
     const coos = file(id).checklist.filter((i) => i.type === "COO");
     expect(coos.map((i) => i.rule).sort()).toEqual(["O-COO-A", "O-COO-IR"]);
     expect(new Set(coos.map((i) => i.key)).size).toBe(2);
@@ -252,8 +253,8 @@ describe("the trigger and the checklist", () => {
   });
 
   it("both certificates in, СТ-3 and form A side by side: each row takes its own, and neither fails the other's (CA-01)", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     COMMANDS.acceptShipment(st, broker, id);
     const line = (hs: string) => ({ hs, desc: { en: "Goods" }, qty: 100, unit: "KGM", unitPrice: 20, value: 2000, origin: "IR", packages: 10, grossKg: 1100, netKg: 1000 });
@@ -315,11 +316,11 @@ describe("the trigger and the checklist", () => {
   });
 
   it("reads the crossing a truck came in at: Iran's goods at Verkhny Lars came through Georgia, by sea to Astrakhan they didn't (A8-08)", () => {
-    const road = COMMANDS.createShipment(st, imp, { mode: "land", country: "IR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz",
-      codes: ["0804100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
+    const road = COMMANDS.createShipment(st, imp, withProducts({ mode: "land", country: "IR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz",
+      codes: ["0804100000"], share: true, broker: "tpartner", payment: "open" }) as never) as string;
     expect(direct(road)).toMatchObject({ state: "open", detail: { en: expect.stringContaining("Georgia") } });
-    const sea = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "astrakhan", exporter: "ningbo", currency: "USD", incoterm: "CIF Astrakhan",
-      codes: ["0804100000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
+    const sea = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IR", post: "astrakhan", exporter: "ningbo", currency: "USD", incoterm: "CIF Astrakhan",
+      codes: ["0804100000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as never) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", true, sea);
     COMMANDS.acceptShipment(st, broker, sea);
     bill(sea, loaded("IRBND", "Bandar Abbas"));

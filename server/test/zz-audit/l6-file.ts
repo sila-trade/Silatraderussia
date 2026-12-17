@@ -8,6 +8,7 @@ import { FORM } from "../form";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
 import { filingPdf } from "../../src/pdf/filing";
 import { pdfText } from "../../src/reader/text";
+import { withProducts } from "../products";
 
 export const AT = "2026-10-01T09:00:00.000Z";
 export const RU = { L: (b: { en: string; ru?: string }) => b.ru ?? b.en, tx: (en: string, ru?: string) => ru ?? en, lang: "ru" as const };
@@ -29,7 +30,7 @@ export function fresh() {
 export function build(tag: string, ns: Partial<NewShipment> & { mode: NewShipment["mode"]; country: string; post: string; exporter: string; incoterm: string; currency: string },
   lines: L[], docs: Record<string, Record<string, unknown>> = {}) {
   const st = world.st;
-  const id = COMMANDS.createShipment(st, imp, { codes: [...new Set(lines.map((l) => l.hs))], share: true, broker: "tpartner", payment: "open", etd: "2026-09-20", eta: "2026-10-10", ...ns } as NewShipment) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ codes: [...new Set(lines.map((l) => l.hs))], share: true, broker: "tpartner", payment: "open", etd: "2026-09-20", eta: "2026-10-10", ...ns }) as NewShipment) as string;
   const s = file(id);
   if (s.awaitingBroker) try { COMMANDS.acceptShipment(st, as(s.awaitingBroker), id); } catch { /* already accepted */ }
   const inv = s.checklist.find((i) => i.type === "INV" && !i.part && !i.question)!;

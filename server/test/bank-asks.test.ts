@@ -11,6 +11,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { seesDoc, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The importer's bank asks the importer for a document the way every party on a file asks another, "Request a
 // document" (the owner, 31 October: one way to ask): the bank decides what it needs. What its ask must keep, as the
@@ -26,8 +27,8 @@ const item = (id: string, t: string) => file(id).checklist.find((i) => i.type ==
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
 const take = (id: string) => { const s = file(id); if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker)!.id }, id); return id; };
 const asked = (payment: "lc" | "cad" = "lc") => {
-  const id = take(COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-    codes: ["1006302100"], share: true, broker: "tpartner", payment, ...(payment === "cad" ? { collection: "dp" as const } : {}), billKind: "paper" }) as string);
+  const id = take(COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+    codes: ["1006302100"], share: true, broker: "tpartner", payment, ...(payment === "cad" ? { collection: "dp" as const } : {}), billKind: "paper" })) as string);
   if (payment === "lc") {
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);

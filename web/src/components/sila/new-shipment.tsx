@@ -160,7 +160,7 @@ function Wizard({ client }: { client: string }) {
     const id = await createShipment(me.actor, {
       ...(byBroker ? { importer } : {}), mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
-      currency: f.currency, incoterm, codes: f.codes, value: amount || undefined, ...(due ? { fee: due.rub } : {}),
+      currency: f.currency, incoterm, codes: f.codes, ...(f.products?.length ? { products: f.products } : {}), value: amount || undefined, ...(due ? { fee: due.rub } : {}),
       // with a broker still to accept, the file is shared once they do
       // (a broker invited now: its appointment, signed once it registers, carries the consent)
       // (the clearance left to another party: the importer's own answer, for the broker it names)
@@ -319,7 +319,7 @@ function Wizard({ client }: { client: string }) {
                 <h2 className="text-[17px] font-semibold">{say(byBroker ? WIZARD_UI.whatIsTheClientImporting : WIZARD_UI.whatAreYouImporting)}</h2>
                 <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInTnved)}</p>
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
-                <div className="mt-3"><GoodsPicker union={union} codes={f.codes} onChange={(codes) => set({ codes })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
+                <div className="mt-3"><GoodsPicker union={union} codes={f.codes} onChange={(codes) => set({ codes })} products={f.products} onProducts={(products) => set({ products })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
                 {conditions.map((r) => <p key={r.id} role={r.kind === "prohibition" ? "alert" : undefined} className={cx("mt-2 text-[12px]", r.kind === "prohibition" ? "text-bad" : "text-fg")}>{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
               </div>
               {/* goods from further suppliers, loaded together: each supplier with its goods from the tariff (the owner, 6 November) */}
@@ -346,7 +346,7 @@ function Wizard({ client }: { client: string }) {
                         {countriesBy(L, [HOME.country]).map(([c, n]) => <option key={c} value={c}>{L(n)}</option>)}
                       </Select>
                     </div>
-                    <div className="mt-3"><GoodsPicker id={`goods-search-${k + 2}`} codes={o.codes} onChange={(codes) => setOther(k, { codes })} label={say(o.codes.length ? ow.moreGoods : ow.goods)} /></div>
+                    <div className="mt-3"><GoodsPicker id={`goods-search-${k + 2}`} codes={o.codes} onChange={(codes) => setOther(k, { codes })} products={f.products} onProducts={(products) => set({ products })} label={say(o.codes.length ? ow.moreGoods : ow.goods)} /></div>
                   </div>
                 ))}
                 {others.length < MAX_OTHER_SUPPLIERS && <button onClick={() => set({ others: [...others, { exporter: "", newName: "", newEmail: "", newCountry: "", codes: [] }] })} className={cx(btn.secondary, "px-3 py-1.5")}>{say(ow.add)}</button>}

@@ -9,6 +9,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Fixes from the live run of 14 December on sila-ru (demo shipments 4 and 5, the user login at every seat), each held at
 // its fact: a released file off the bank's desk, an arrival a supplier's document gave kept and said, who lets the goods
@@ -21,8 +22,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const actor = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const meOf = (org: string) => { const v = viewFor(st, org), p = Object.values(v.people).find((x) => x.org === org && !x.left)!;
   return { ws: "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof deskPage>[0]; };
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
-  incoterm: "CFR Saint Petersburg", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more } as NewShipment) as string;
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD",
+  incoterm: "CFR Saint Petersburg", codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", ...more }) as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });

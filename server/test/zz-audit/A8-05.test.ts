@@ -6,6 +6,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // A8-05 (regression of QA CW-06, part): Armenian brandy by road reaches Russia only through Georgia (Verkhny Lars).
 // Goods of the Union carried from one part of the Union's territory to another through a non-member state are placed
@@ -20,8 +21,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("A8-05: goods of the Union through Georgia", () => {
   it("Armenian brandy by road at Verkhny Lars comes under customs transit: the transit declaration is asked", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "land", country: "AM", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz",
-      codes: ["2208201200"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "land", country: "AM", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz",
+      codes: ["2208201200"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" }) as never) as string;
     const s = st.shipments.find((x) => x.id === id)!;
     expect(withinUnion(s)).toBe(true);
     // the crossing it comes in at, and the transit declaration

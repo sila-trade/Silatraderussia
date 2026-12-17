@@ -6,6 +6,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { CUSTOMS, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // While the agencies have no desks on Sila, customs is the one government party on the file: it gets the documents the
 // goods' own rules ask for (the tests and certificates a body checks), and a short note of the control a body still
@@ -34,8 +35,8 @@ describe("customs, while the agencies aren't on Sila", () => {
 
   /** chilled beef from Brazil, opened by the importer with its broker */
   const beef = () => {
-    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD",
-      incoterm: "CFR Saint Petersburg", codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "tpartner" }) as string;
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, withProducts({ mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD",
+      incoterm: "CFR Saint Petersburg", codes: ["0201300004"], payment: "open", billKind: "paper", share: true, broker: "tpartner" })) as string;
     return st.shipments.find((x) => x.id === id)!;
   };
 

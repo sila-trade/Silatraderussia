@@ -6,6 +6,7 @@ import { seed } from "@core/seed";
 import type { Doc, DocType, State } from "@core/types";
 import { seesDoc, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Any company on the file sends any document it sees to any other company on it (the owner, 8 November: "anyone should
 // be able to send any document or request any document from anyone"). The recipient sees it from then, its later
@@ -17,7 +18,7 @@ const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo",
 let st: State, n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const open = () => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, broker: "tpartner", codes: ["9403301100"] }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB", payment: "advance", billKind: "paper", share: false, broker: "tpartner", codes: ["9403301100"] })) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
   return id;
 };

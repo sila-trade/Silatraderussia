@@ -4,6 +4,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // R16 by hand: a supplier declines the order and the importer names another, by the e-mail of someone who works at a
 // company already on Sila (a colleague added to its account). That company is the one named, and it reads the order
@@ -30,8 +31,8 @@ describe("a supplier declines, and the importer names another (R16)", () => {
   });
 
   it("the supplier named in place of one that declined is sent the order, not a request for documents", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" })) as string;
     COMMANDS.answerOrder(st, { org: "ningbo", person: adminOf("ningbo").id }, id, false, "No capacity before February");
     COMMANDS.correctDetails(st, imp, id, { exporter: "mumbai" });
     expect(file(id).exporter).toBe("mumbai");
@@ -41,23 +42,23 @@ describe("a supplier declines, and the importer names another (R16)", () => {
   });
 
   it("a supplier in another country named in place of one that declined takes where the goods ship from with it", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" })) as string;
     COMMANDS.answerOrder(st, { org: "ningbo", person: adminOf("ningbo").id }, id, false, "No capacity");
     COMMANDS.correctDetails(st, imp, id, { exporter: "mumbai", origin: "IN" });
     expect(file(id).origin.country).toBe("IN");
     expect(file(id).origin.from).toBeUndefined();
     // made where the new supplier is not: made there, shipped from the new supplier's country
-    const id2 = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id2 = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" })) as string;
     COMMANDS.answerOrder(st, { org: "ningbo", person: adminOf("ningbo").id }, id2, false, "No capacity");
     COMMANDS.correctDetails(st, imp, id2, { exporter: "mumbai" });
     expect(file(id2).origin).toMatchObject({ country: "CN", from: "IN" });
   });
 
   it("Sila suspends the supplier mid-file: the importer and its broker are told, and again when it is reinstated", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IN", post: "spb", exporter: "mumbai", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" }) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "mumbai", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["9405420039"], share: false, payment: "open", billKind: "swb" })) as string;
     COMMANDS.appointBroker(st, imp, "tpartner", false, id);
     COMMANDS.suspendOrg(st, { org: "sila", person: "p-grigorieva" }, "mumbai", "Its commercial registration expired.");
     const told = (org: string, re: RegExp) => st.notices.some((n) => n.org === org && re.test(n.title.en) && n.title.en.includes(id));

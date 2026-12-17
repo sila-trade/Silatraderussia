@@ -13,6 +13,7 @@ import { originalsOwed } from "@core/originals";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // One multimodal transport document: goods from China by sea to Dammam, then
 // by truck to Russia's border at Pogranichny, under one multimodal bill of lading the forwarder issues at origin (FIATA
@@ -25,10 +26,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", multimodal: true, etd: "2026-10-05", eta: "2026-11-02", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); });

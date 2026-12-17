@@ -18,6 +18,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Goods of the Union from another member state (QA CW-06, RC-05): they move to Russia without a customs declaration and
 // without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3), so no broker and no ДТ; the importer files its
@@ -39,8 +40,8 @@ const send = (id: string, t: string, fields: Record<string, unknown>) =>
 const knit = (origin: string) => ({ desc: { en: "Cotton knitted T-shirts" }, hs: "6109100000", qty: 1000, unit: "pce", unitPrice: 10, value: 10000, netKg: 200, grossKg: 220, packages: 20, origin });
 const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" } as never;
 /** Knitwear by rail to Moscow, made in `country` and shipped from `from`. */
-const open = (country: string, from?: string, more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "rail", country, ...(from ? { from } : {}), post: "moscow_rail",
-  exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15", ...more } as never) as string;
+const open = (country: string, from?: string, more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, withProducts({ mode: "rail", country, ...(from ? { from } : {}), post: "moscow_rail",
+  exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15", ...more }) as never) as string;
 function planOf(org: string, id: string) {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
   const me = { ws: "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];

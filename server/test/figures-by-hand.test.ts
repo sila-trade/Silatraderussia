@@ -8,6 +8,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The verification plan's stage 2: files whose customs value and duty were worked out by hand first,
 // from the law, then compared with the declaration sheet. The customs value is the transaction value carried to Russia's
@@ -24,10 +25,10 @@ const item = (id: string, type: string) => file(id).checklist.find((i) => i.type
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 let n = 0;
 const pdf = () => ({ name: `d${++n}.pdf`, size: 1000, sha256: n.toString(16).padStart(64, "0") });
-const open = (incoterm: string, country = "CN") => COMMANDS.createShipment(st, imp, {
+const open = (incoterm: string, country = "CN") => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm,
   codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30",
-} as NewShipment) as string;
+}) as NewShipment) as string;
 const invoice = (id: string, incoterm: string, origin = "CN") => FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined,
   { number: `INV-${n}`, currency: "USD", incoterm, total: 10000,
     lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin, packages: 100, grossKg: 2000, netKg: 1800 }] } as Entered);
@@ -105,8 +106,8 @@ describe("the customs value and the duty, worked out by hand", () => {
 
 describe("excise and the recycling fee on the sheet: the excise estimated at the Tax Code's rates where the lines say enough (DT-11), the recycling fee said", () => {
   const opened = (code: string, desc: string, extra: Record<string, unknown> = {}) => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" }) as NewShipment) as string;
     FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined, { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000,
       lines: [{ hs: code, desc: { en: desc }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800, ...extra }] } as Entered);
     return id;
@@ -136,8 +137,8 @@ describe("excise and the recycling fee on the sheet: the excise estimated at the
   it("wine estimated and a car not yet: the VAT, said without the excise, holds none of the wine's either", () => {
     const vatOf = (row: Record<string, string>) => row["Import VAT, Sila's estimate"];
     const two = (wine: Record<string, unknown>) => {
-      const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-        codes: ["2204210600", "8703231983"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+      const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+        codes: ["2204210600", "8703231983"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" }) as NewShipment) as string;
       const line = (hs: string, desc: string, x: Record<string, unknown>) => ({ hs, desc: { en: desc }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800, ...x });
       FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined, { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 20000,
         lines: [line("2204210600", "Red wine in bottles", { unit: "L", ...wine }), line("8703231983", "Passenger cars", { year: 2026, model: "GZ-16" })] } as Entered);

@@ -6,6 +6,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Each person's morning e-mail is about their own work (the owner, 7 November): the files they worked on in Sila, and
 // those nobody at their company has touched yet; a company of one gets all of its own. It leads with what is theirs to do
@@ -33,7 +34,7 @@ beforeEach(() => {
 
 describe("each person's morning e-mail, about their own work", () => {
   it("records who worked a file, by the file their act names, each company seeing only its own", () => {
-    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
     expect(file(a).workers).toEqual({ gorizont: ["p-sokolova"] });
     as(volkov, () => COMMANDS.updateDates(st, volkov, a, "2026-10-05T09:00:00.000Z", "2026-10-25T09:00:00.000Z"), a);
     expect(file(a).workers).toEqual({ gorizont: ["p-sokolova", "p-volkov"] });
@@ -49,9 +50,9 @@ describe("each person's morning e-mail, about their own work", () => {
   });
 
   it("tells each person of their own files, and everyone of a file nobody at the company has worked yet", () => {
-    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
-    const b = as(volkov, () => COMMANDS.createShipment(st, volkov, FILE) as string);
-    const c = COMMANDS.createShipment(st, sokolova, FILE) as string;
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
+    const b = as(volkov, () => COMMANDS.createShipment(st, volkov, withProducts(FILE)) as string);
+    const c = COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string;
     delete file(c).workers;
     news("gorizont", a, "On Elena's file"); news("gorizont", b, "On Dmitry's file"); news("gorizont", c, "On nobody's file");
     const ms = morning();
@@ -69,13 +70,13 @@ describe("each person's morning e-mail, about their own work", () => {
   it("a company of one: its one person hears of all of its files", () => {
     const one = Object.values(st.people).filter((p) => p.org === "gorizont" && p.id !== "p-sokolova");
     for (const p of one) p.left = AT;
-    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
     news("gorizont", a, "On the file");
     expect(of(morning(), "p-sokolova")!.lines!.map((l) => l.en)).toContain(`On the file: ${a}`);
   });
 
   it("leads with what is the person's to do today, then what is new", () => {
-    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, FILE) as string);
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
     // a document the importer owes, overdue, and the goods arriving today
     // (one the importer was sent back to correct: something it can do now)
     const it = file(a).checklist.find((i) => i.owner === "gorizont" && isOpen(i) && i.type !== "MANDATE")!;

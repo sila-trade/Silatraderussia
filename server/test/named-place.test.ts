@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The named place an order states when the importer names none, as Incoterms 2020 sets each rule's place (catalog.ts
 // openingPlace): under E and F rules the seller's invoice gives where it hands the goods over; under CFR and CIF the
@@ -21,10 +22,10 @@ let n = 0;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const as = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
 const pdf = (tag: string) => ({ name: `${tag}.pdf`, size: 1000, sha256: (++n).toString(16).padStart(64, "0") });
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: "2026-12-05", eta: "2026-12-30", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 const premises = () => st.orgs.gorizont.city;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });

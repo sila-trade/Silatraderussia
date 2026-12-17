@@ -8,6 +8,7 @@ import { COUNTED, MESSAGES, type MsgEntry, type MsgKind } from "@core/msg-catalo
 import { countOf, edged, msg, render, renderBi } from "@core/msg";
 import { DOC } from "@core/catalog";
 import type { State } from "@core/types";
+import { withProducts } from "./products";
 
 // The message catalogue's contract (docs/build/WORDING-ARCHITECTURE.md): every sentence Sila says is an entry in
 // web/src/lib/sila/msg-catalogue.ts, and every entry holds to the rules below, so a sentence can't reach a screen with
@@ -193,8 +194,8 @@ describe("a notice said as messages", () => {
 
   it("keeps its message and values, and reads from them for its reader: a word the catalogue corrects reads corrected on notices already sent", () => {
     const imp = { org: "gorizont", person: "p-sokolova" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
-      codes: ["7323930000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+      codes: ["7323930000"], share: true, broker: "tpartner", payment: "advance", billKind: "swb" }) as never) as string;
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-28T06:00:00.000Z");
     const n = st.notices.find((x) => x.title.en === `New dates · ${id}`)!;
     expect(n.say?.title?.id).toBe("dates.new.title");

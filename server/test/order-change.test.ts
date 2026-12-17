@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The order the supplier accepted changes only as it agrees (the owner's decision A, 31 October; a contract changes as
 // both parties agree): a change by the importer's side to the goods, the delivery terms, the payment or the transport
@@ -19,10 +20,10 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const code = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code ?? String(e); } };
 /** what a company heard about a file: its notices' titles and its e-mails' subjects */
 const heard = (org: string, id: string) => [...st.notices.filter((n) => n.org === org).map((n) => n.title.en), ...st.mails.filter((m) => m.to === org).map((m) => m.subject.en)].filter((t) => t.includes(id));
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-10-20", eta: "2026-11-10", ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 /** the file with its broker on it, and the order accepted */
 const accepted = (more: Partial<NewShipment> = {}) => { const id = open(more); COMMANDS.acceptShipment(st, broker, id); COMMANDS.answerOrder(st, seller, id, true); return id; };
 

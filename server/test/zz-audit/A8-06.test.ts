@@ -5,6 +5,7 @@ import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
+import { withProducts } from "../products";
 
 // A8-06 (regression of QA CW-06, part): German laptops released for domestic consumption in Kazakhstan are goods of the
 // Union (ТК ЕАЭС ст. 134: goods placed under release for domestic consumption acquire the status of goods of the Union)
@@ -21,8 +22,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("A8-06: foreign goods already released in another member state", () => {
   it("German laptops shipped from Kazakhstan ask no broker and no ДТ of ours: the заявление о ввозе and the ДТ of release instead", () => {
-    const id = COMMANDS.createShipment(st, imp, { mode: "rail", country: "DE", from: "KZ", post: "moscow_rail", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
-      codes: ["8471300000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" } as never) as string;
+    const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "rail", country: "DE", from: "KZ", post: "moscow_rail", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
+      codes: ["8471300000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" }) as never) as string;
     const types = st.shipments.find((x) => x.id === id)!.checklist.map((i) => i.type);
     expect(types, "a broker's mandate asked for goods of the Union").not.toContain("MANDATE");
     expect(types, "no заявление о ввозе").toContain("TAXAPP");

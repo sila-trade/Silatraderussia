@@ -8,6 +8,7 @@ import { fmtDate } from "../../web/src/lib/format";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What the agency's desk says, from the rules core (agency-words.ts): where a file stands for the agency at each turn,
 // what it asks for a document found wrong, and what a refusal does to the supplier. The desk lays these out and composes
@@ -25,7 +26,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ agenciesAct: true, agencies: true, afterFiling: true }); st = seed(AT); });
 
 function sentIn() {
-  const id = COMMANDS.createShipment(st, imp, { ...RICE, share: true, broker: "tpartner", etd: "2027-02-20", eta: "2027-03-15" }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ ...RICE, share: true, broker: "tpartner", etd: "2027-02-20", eta: "2027-03-15" })) as string;
   const s = file(id);
   if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, broker, id);
   // (the phytosanitary certificate dated after the goods shipped: a problem Rosselkhoznadzor's check finds)

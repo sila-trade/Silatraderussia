@@ -376,6 +376,8 @@ export const saidOf = (hs: string, rows: ListedRow[], unlisted?: Unlisted[]): Li
  * the `Unlisted` row that says, for a code, that the declarant confirmed the goods are medical devices (actions.ts setDevice). */
 export const DEVICE_AGENCY = 9;
 export const DEVICE_ROW = "device";
+/** the `Unlisted` row that says the declarant stated the goods under a code are not medical devices: the question is answered */
+export const NOT_DEVICE_ROW = "not-device";
 /** A conformity list's row the declarant said a line's goods aren't the products of, or, with `yes`, are (a row the code
  * doesn't settle, regulation/rows.ts): the line's code, the row's key, who said it and when (Shipment.unlisted); or, with `DEVICE_ROW`, the declarant's word that the goods under the code are medical devices. */
 export type Unlisted = { hs: string; row: string; by: string; at: string; /** of a row the code doesn't settle: the goods are its products */ yes?: true };

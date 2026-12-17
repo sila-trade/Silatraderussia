@@ -9,6 +9,7 @@ import { OPERATOR } from "@core/gov";
 import type { State } from "@core/types";
 import type { Seller } from "@core/finance";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Sila's fee for opening a shipment file (decision В-41): switched on by Sila's administrator in «Финансы» once Sila's
 // details are whole; one charge from the importer's balance when the file opens, at the fee the wizard showed; none
@@ -20,8 +21,8 @@ const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const admin = () => ({ org: OPERATOR, person: Object.values(st.people).find((p) => p.org === OPERATOR && p.admin && !p.left)!.id });
-const open = (value?: number, fee?: number) => COMMANDS.createShipment(st, imp, { mode: "rail", country: "CN", post: "moscow_rail", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
-  codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15", ...(value ? { value } : {}), ...(fee !== undefined ? { fee } : {}) } as never) as string;
+const open = (value?: number, fee?: number) => COMMANDS.createShipment(st, imp, withProducts({ mode: "rail", country: "CN", post: "moscow_rail", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
+  codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15", ...(value ? { value } : {}), ...(fee !== undefined ? { fee } : {}) }) as never) as string;
 const paid = (rub: number, order = "PP-1") => ({ order, paidOn: "2026-10-01", rub });
 const topUp = (rub: number) => { const inv = COMMANDS.requestInvoice(st, imp, rub) as string; COMMANDS.recordTopUp(st, admin(), inv, paid(rub)); return inv; };
 const SELLER: Seller = {

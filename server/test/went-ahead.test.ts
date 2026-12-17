@@ -12,6 +12,7 @@ import { viewFor } from "@core/view";
 import { WENT_AHEAD, wentKind } from "@core/went-ahead";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { FORM } from "./form";
+import { withProducts } from "./products";
 
 // A step taken while something was still open is kept on the file (docs/adr/0018), and every kind of it is in one table
 // (went-ahead.ts WENT_AHEAD): its name, who reads it, and the block each party's page lists it in. Before 18 November
@@ -68,10 +69,10 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.charCodeAt(0).toString(16).padStart(2, "0").repeat(32) });
-const open = () => COMMANDS.createShipment(st, imp, {
+const open = () => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
-}) as string;
+})) as string;
 /** what a party's pages for the file say, in English, as the walks read them */
 const said = (org: string, id: string, a: { org: string; person: string }) => {
   const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!;

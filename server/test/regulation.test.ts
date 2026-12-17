@@ -15,6 +15,7 @@ import { lineOf } from "@core/tariff";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // The requirements registry (web/src/lib/sila/regulation) holds: every document asked of the goods comes from a
 // requirement, every requirement a party answers with a document is asked, and across the whole tariff each rule asks
@@ -239,10 +240,10 @@ describe("a file's checklist from its goods and choices", () => {
   beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
   const open = (codes: string[], o: { mode?: "sea" | "air" | "land"; country?: string; post?: string; incoterm?: string } = {}) => {
-    const id = COMMANDS.createShipment(st, imp, {
+    const id = COMMANDS.createShipment(st, imp, withProducts({
       mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: o.incoterm ?? "CFR Saint Petersburg",
       codes, share: true, broker: "tpartner", payment: "open",
-    }) as string;
+    })) as string;
     return st.shipments.find((s) => s.id === id)!;
   };
   const types = (s: { checklist: { type: string }[] }) => s.checklist.map((i) => i.type);

@@ -11,6 +11,7 @@ import { setRates, toRub } from "@core/tariff";
 import type { Doc, State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // Customs' value and the duty at stake on it, as the file pays duty (findings 58, 59, 60 and 49; coverage G4, G5): a
 // line's price against imports of the product carries the duty a file would pay on the gap, so none under its
@@ -25,8 +26,8 @@ const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.ty
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, unit: "PCE", origin });
 const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string; codes?: string[] } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
-    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: o.codes ?? ["8516101100"], share: true, broker: "tpartner", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
+    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: o.codes ?? ["8516101100"], share: true, broker: "tpartner", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) })) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
@@ -83,8 +84,8 @@ describe("the duty at stake, as the file pays duty", () => {
   it("a tariff preference: what it takes off the duty is at stake (on a least developed country's goods the whole duty, a developing one's a quarter of it)", () => {
     const brushes = (origin: string) => ({ hs: "9603401000", desc: { en: "Paint brushes" }, unit: "PCE", origin, qty: 1000, unitPrice: 10, value: 10000, netKg: 1800, grossKg: 2000, packages: 100 });
     const claim = (country: string) => {
-      const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["9603401000"],
-        share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+      const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", codes: ["9603401000"],
+        share: true, broker: "tpartner", payment: "open", billKind: "swb" })) as string;
       send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 10000, grossKg: 2000, packages: 100, lines: [brushes(country)] });
       return originClaim(st, file(id))!;
     };
@@ -248,8 +249,8 @@ describe("what the customs value adds to the price", () => {
   });
 
   it("each supplier of a groupage truck sells on its own terms: freight is added for the goods whose price leaves it out, by gross weight", () => {
-    const id = COMMANDS.createShipment(st, { org: "yugstroy", person: "p-akuznetsov" }, { share: true, broker: "tpartner", exporter: "toros", currency: "USD", post: "verkhny_lars", mode: "land", country: "TR", incoterm: "FCA Istanbul",
-      codes: ["4011100003"], payment: "open", others: [{ exporter: "izmir", codes: ["9405420039"], origin: "TR", incoterm: "DAP Verkhny Lars", currency: "RUB" }] } as never) as string;
+    const id = COMMANDS.createShipment(st, { org: "yugstroy", person: "p-akuznetsov" }, withProducts({ share: true, broker: "tpartner", exporter: "toros", currency: "USD", post: "verkhny_lars", mode: "land", country: "TR", incoterm: "FCA Istanbul",
+      codes: ["4011100003"], payment: "open", others: [{ exporter: "izmir", codes: ["9405420039"], origin: "TR", incoterm: "DAP Verkhny Lars", currency: "RUB" }] }) as never) as string;
     expect(file(id).supplierTerms).toEqual({ izmir: { incoterm: "DAP Verkhny Lars", currency: "RUB" } });
     const sup = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
     const lot = (hs: string, v: number, kg: number) => [{ desc: { en: "Goods" }, hs, qty: 10, unit: "kg", unitPrice: v / 10, value: v, netKg: kg, grossKg: kg, packages: 1, origin: "TR" }];

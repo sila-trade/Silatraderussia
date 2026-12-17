@@ -13,6 +13,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { readRows, wagonOk } from "../src/reader/rules";
 import type { TextLine } from "../src/reader/text";
+import { withProducts } from "./products";
 
 // An import by rail, as docs/build/RAIL.md sets it from the law: the СМГС consignment note (ст. 15, 22), the goods handed
 // out at the station of destination on it (ст. 26), no delivery order; a crossing facing the neighbour the train comes
@@ -27,8 +28,8 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const open = (post = "zabaikalsk", more: Record<string, unknown> = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: "rail", country: "CN", post, exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk",
-    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", ...more } as never) as string;
+  const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "rail", country: "CN", post, exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", ...more }) as never) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;

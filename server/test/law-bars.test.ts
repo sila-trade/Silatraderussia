@@ -13,6 +13,7 @@ import { meets } from "@core/regulation";
 import { seed } from "@core/seed";
 import type { Doc, Measure, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // What Russia's and the EAEU's law bars on a file's goods: the bans and restrictions of the EAEU's single list
 // (Решение Коллегии ЕЭК № 30), which name their goods mostly as part of a code and so stand on the file as conditions
@@ -22,7 +23,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const AT = "2026-10-01T09:00:00.000Z";
 const importer = { org: "gorizont", person: "p-sokolova" };
 let st: State;
-const open = (codes: string[], country = "CN") => COMMANDS.createShipment(st, importer, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
+const open = (codes: string[], country = "CN") => COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes })) as string;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const check = (id: string, key: string) => runChecks(st, file(id)).find((c) => c.key === key);
 
@@ -109,7 +110,7 @@ describe("a payment through the banks of a country on Распоряжение �
 
 describe("the places UN/LOCODE lists under Ukraine that Russia's law holds its own", () => {
   it("send no import: Crimea, the Donetsk and the Luhansk People's Republics, the Zaporozhye and the Kherson regions are Russia's subjects (RC-13)", () => {
-    const from = (locode: string) => () => COMMANDS.createShipment(st, importer, { mode: "land", country: "UA", locode, post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz", payment: "open", share: true, codes: ["8414510000"] });
+    const from = (locode: string) => () => COMMANDS.createShipment(st, importer, withProducts({ mode: "land", country: "UA", locode, post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz", payment: "open", share: true, codes: ["8414510000"] }));
     // Simferopol, Donetsk, Mariupol, Lugansk, which UN/LOCODE lists without its region, Melitopol and Skadovsk
     for (const code of ["UASIP", "UADOK", "UAMPW", "UAVSG", "UAZZO", "UASKD"]) expect(from(code), code).toThrow(expect.objectContaining({ code: "not_import" }));
     expect(from("UAODS")).not.toThrow(expect.objectContaining({ code: "not_import" }));
@@ -146,7 +147,7 @@ describe("the triggers on the goods' country and the day an instrument comes int
 
 describe("the goods of Ukraine's origin or dispatch Government Decree 1716-83 bans (QA4)", () => {
   it("bars the list's line by its code and the goods' origin or dispatch, never held; its named rows stand as a condition; its exceptions don't", () => {
-    const at = (codes: string[], country: string, from?: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
+    const at = (codes: string[], country: string, from?: string) => COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes })) as string;
     // chocolate of Ukraine's origin, and of Poland's dispatched from Ukraine: barred, naming the decree
     for (const id of [at(["1806321000"], "UA"), at(["1806321000"], "PL", "UA")]) {
       const c = check(id, "origin")!;
@@ -165,7 +166,7 @@ describe("the goods of Ukraine's origin or dispatch Government Decree 1716-83 ba
 
 describe("the goods Russia's decrees bar buying from the DPRK, whatever their origin (QA RC-04)", () => {
   it("bars coal and arms of the DPRK's origin or dispatch by their code, never held; copper stands as a condition; seafood isn't barred", () => {
-    const at = (codes: string[], country: string, from?: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
+    const at = (codes: string[], country: string, from?: string) => COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes })) as string;
     // coal of the DPRK's origin, and of China's dispatched from the DPRK: barred, naming the decree
     for (const id of [at(["2701121000"], "KP"), at(["2701121000"], "CN", "KP")]) {
       const c = check(id, "origin")!;
@@ -244,7 +245,7 @@ describe("a bar on the goods is the check's to say: every reader takes it from t
   });
 
   it("an embargo bar on the origin shows on the broker's view of its client's file as it does on the importer's", () => {
-    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "NL", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, broker: "tpartner", codes: ["0406901300"] } as never) as string;
+    const id = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "NL", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, broker: "tpartner", codes: ["0406901300"] }) as never) as string;
     file(id).checks = runChecks(st, file(id));
     // asked of the broker, not yet answered: «Запросы» says it
     const asked = requestsPage(viewFor(st, "tpartner"), "tpartner").find((b) => b.id === "shipments asked")?.rows?.find((r) => r.key === id);

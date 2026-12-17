@@ -13,6 +13,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { withProducts } from "./products";
 
 // A fact about a file is one function every reader calls, and what a kind of check means is the check's to say (the
 // owner, 9 November): server/scripts/check-facts.mjs holds the copies left; these hold the facts themselves.
@@ -21,10 +22,10 @@ const imp = { org: "gorizont", person: "p-sokolova" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const ahead = (d: number) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10);
-const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, {
+const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
   codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", billKind: "paper", etd: ahead(10), eta: ahead(40), ...more,
-} as NewShipment) as string;
+}) as NewShipment) as string;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(new Date().toISOString()); });
