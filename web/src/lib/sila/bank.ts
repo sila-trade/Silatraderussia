@@ -8,7 +8,7 @@ import { nowIso } from "./env";
 import { PERIODS } from "./periods";
 import { closedOn, isHome } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
-import { collectingAnswer, releasedToImporter } from "./money";
+import { bankReleaseOf, collectingAnswer, releasedToImporter } from "./money";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 /** The transport documents a file's carriage is shown by, any of which a credit's call for one accepts (UCP 600, Art. 19–25). */
@@ -916,7 +916,10 @@ export function docsWithBank(st: { bankSets?: Pick<BankSet, "shipment" | "to" | 
 }
 
 /** Whether a set is before its bank: the originals to receive, or its next act to record. */
-export function bankOpen(s: Parameters<typeof nextActs>[0], set: Parameters<typeof nextActs>[1], all: Parameters<typeof nextActs>[2] = [], at = nowIso()): boolean {
+export function bankOpen(s: Parameters<typeof nextActs>[0] & Partial<Pick<Shipment, "bankRelease">>, set: Parameters<typeof nextActs>[1], all: Parameters<typeof nextActs>[2] = [], at = nowIso()): boolean {
+  // (a bank not on Sila released the documents in its own system, and the importer recorded it with the bank's
+  // reference: nothing is left open on its sets, the originals it waited for included)
+  if (bankReleaseOf(s)) return false;
   if (nextActs(s, set, all, at).length) return true;
   const later = (all ?? []).some((x) => x.id !== set.id && x.shipment === set.shipment && x.to === set.to && (x.presentedAt ?? "") > (set.presentedAt ?? ""));
   return awaitingOriginals(set) && !later;

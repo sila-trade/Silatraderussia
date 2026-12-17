@@ -108,6 +108,18 @@ describe("the supplier's answer to the order", () => {
     expect(file(id).exporter).toBe(other);
     expect(orderOf(file(id))).toBeUndefined();
   });
+
+  it("declined on a file the broker runs for a client off Sila: the broker is told to name another supplier, and does", () => {
+    const broker = { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner" && !p.left)!.id };
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234560", kpp: "780101001", ogrn: "1027800000014", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
+    const id = COMMANDS.createShipment(st, broker, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["1006302100"], importer: client, broker: "tpartner", payment: "open", billKind: "swb", share: true })) as string;
+    COMMANDS.answerOrder(st, supplier, id, false, "We can't ship this rice before December");
+    expect(st.notices.some((n) => n.org === "tpartner" && n.shipment === id && /declined the order/.test(n.title.en) && /Name another supplier/.test(n.body.en))).toBe(true);
+    const other = Object.values(st.orgs).find((o) => o.kind === "trading" && o.profile === "exporter" && o.id !== "ningbo" && !o.removed)!.id;
+    COMMANDS.correctDetails(st, broker, id, { exporter: other });
+    expect(file(id).exporter).toBe(other);
+  });
 });
 
 describe("the collecting bank named before the supplier answered the order (manual run 26)", () => {

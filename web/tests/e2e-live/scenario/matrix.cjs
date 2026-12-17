@@ -299,6 +299,8 @@ function matrix(k) {
     if (!step) return false;
     R.view(who, `${step.tone} | ${step.title} | ${step.body}`);
     if (step.tone !== "do" && step.tone !== "fix") return false;
+    // the supplier declined the order: the importer's side names another supplier
+    if (R.declined && !R.renamed && T(/declined the order$/).test(step.title)) return await anotherSupplier(R, who, step);
     // the action that moves the file (the primary is the last button; a message or a reminder only waits on someone)
     const btns = step.card.locator("a, button").filter({ hasNotText: T(/^(Message|Remind|Send a message|Share the link|Copy)/) });
     const n = await btns.count();
@@ -510,6 +512,8 @@ function matrix(k) {
     const p = who.page;
     if (!who.token) return false;
     p.link = who.token;
+    // (a file whose supplier declines: it does so the first time it reads the order; else it goes on as any supplier)
+    if (who.key === "supplier" && R.f.declines && !R.declineTried) { R.declineTried = true; if (await declineOrder(R, who)) return true; }
     await go(p, `/request/?t=${who.token}`, 2000);
     // a company with an account opens the file there: it signs in from its link (a supplier who registered for the eBL)
     const signIn = p.getByRole("link", { name: T("Sign in") });
@@ -628,10 +632,11 @@ function matrix(k) {
     const party = { name: who.name, email: who.email, contact: who.signer, addr: who.addr ?? [] };
     const p = await F.claim(who.token, party);
     who.page = p; who.claimed = true;
-    // its company's papers: a Russia company adds them on its account's papers page; a foreign one gives its details on
-    // the file
+    // its company's papers: a foreign supplier gives its details on the verification form (its kyb); any other company,
+    // a Russian one or a line or forwarder abroad, adds them on its account's papers page (act-plan.ts issuer.verify)
     const russian = (who.country ?? R.f[who.key]?.country) === "RU" || /^(ООО|АО|ПАО|ЗАО|ОАО)\s/.test(who.name);
-    if (russian) await k.papers(p, PW, "/trade/papers").catch(() => 0);
+    const kyb = !!Object.values((await k.state(p).catch(() => null))?.orgs ?? {}).find((o) => o.name?.en === who.name)?.kyb;
+    if (russian || !kyb) await k.papers(p, PW, "/trade/papers").catch(() => 0);
     else {
       // (its account as its bank holds it: an IBAN where banks use them, else the account number with its bank's SWIFT code;
       // each run's company its own account and its own papers, as Sila refuses SWIFT's example IBAN and a paper another
@@ -749,11 +754,168 @@ function matrix(k) {
     return acted;
   }
 
+  // ------------------------------------------------------------------ problems along the way (a file's `declines`, `delay`)
+
+  /** the transport documents: the goods have shipped once one is in */
+  const TRANSPORT = ["BL", "EBL", "SWB", "AWB", "CMR", "FBL", "CIM"];
+  /** the day in Russia of a moment the file holds; a day n days after another; the days from one day to another */
+  const homeDay = (iso) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(iso)) : undefined);
+  const plusDays = (d, n) => new Date(Date.parse(`${d}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
+  const daysFrom = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 864e5);
+  /** who stands for the importer on the file: the importer, or the broker running the file for a client off Sila (view.ts importerSide) */
+  const importerSide = (R) => R.parties.importer ?? R.parties.broker;
+
+  /**
+   * The supplier reads the order on its link and declines it, with its reason (actions.ts answerOrder, policy.ts
+   * canDeclineOrder). What Sila does with it: the file holds the order declined with the reason; the supplier's link says
+   * it declined and asks nothing more of it; the importer and its broker are told; the importer's side is to name another
+   * supplier or cancel the file, and a broker that isn't the importer's side waits for that (act-words.ts fileCondition).
+   */
+  async function declineOrder(R, who) {
+    const p = who.page, why = R.f.declines.why;
+    // (straight to its link: go() accepts an order it finds there, as every other file's supplier does, lib.cjs acceptOrder)
+    const open = async () => { await p.goto("about:blank"); await p.goto(`${k.B}/request/?t=${who.token}`); await p.waitForTimeout(2000); };
+    await open();
+    const order = p.locator("#order"), decline = order.getByRole("button", { name: T(/^Decline it$/) });
+    if (!(await decline.count())) { R.gap(`${who.name}: its link shows no order to decline: ${(await main(p).catch(() => "")).split("\n").filter(Boolean).slice(0, 10).join(" / ")}`); return false; }
+    R.view(who, `the order: ${(await order.innerText()).split("\n").filter(Boolean).join(" / ").slice(0, 600)}`);
+    await decline.first().click(); await p.waitForTimeout(400);
+    await p.fill("#order-why", why);
+    await order.getByRole("button", { name: T(/^Decline the order$/) }).click(); await p.waitForTimeout(1500);
+    const st = await until(R.watch.page, (x) => F.fileOf(x, R.id)?.order?.answer === "declined");
+    const s = F.fileOf(st, R.id);
+    if (s?.order?.answer !== "declined") { R.gap(`${who.name} declined the order on its link, but the file doesn't hold it declined (${s?.order?.answer ?? "no answer"})`); return false; }
+    R.declined = true;
+    R.log(who, `reads the order and declines it: ${why}`);
+    // (the reason as the supplier gave it, its last full stop aside: actions.ts answerOrder)
+    R.check(s.order.reason === why.trim().replace(/[.\s]+$/, "") && s.events.some((e) => /declined the order/.test(e.action?.en ?? "")), `the file holds the order declined by ${who.name}, with its reason, in its history`);
+    // its link: nothing more asked of it
+    await open();
+    const left = await main(p).catch(() => "");
+    R.view(who, left.split("\n").filter(Boolean).slice(0, 10).join(" / "));
+    R.check(T(/You declined this order/).test(left) && !(await p.getByRole("button", { name: T(/^(Upload|Accept the order|Decline it)$/) }).count()), `${who.name}'s link says it declined the order, and asks nothing more of it`);
+    // the importer and its broker are told; the importer's side names another supplier or cancels the file, the broker
+    // where it isn't the importer's side waits for that
+    const side = importerSide(R);
+    for (const seat of [R.parties.importer, R.parties.broker].filter(Boolean)) {
+      const told = await until(seat.page, (x) => (x.notices ?? []).some((n) => n.shipment === R.id && /declined the order/.test(n.title?.en ?? "")), 10000);
+      R.check(told?.notices?.some((n) => n.shipment === R.id && /declined the order/.test(n.title?.en ?? "")), `${seat.name} is told ${who.name} declined the order`);
+      await go(seat.page, seat.url(R), 2000);
+      const step = await stepOf(seat.page), text = step ? await step.card.innerText() : "";
+      R.view(seat, `${step?.tone} | ${text.split("\n").filter(Boolean).join(" / ")}`);
+      if (seat === side) R.check(step?.tone === "fix" && T(/declined the order$/).test(step.title) && text.includes(s.order.reason) && (await step.card.getByRole("button", { name: T(/^Name another supplier$/) }).count()) > 0,
+        `${seat.name}'s next step: ${who.name} declined the order, with its reason; name another supplier or cancel the file`);
+      else R.check(step?.tone === "wait" && T(/declined the order$/).test(step.title) && T(/names another supplier or cancels the file/).test(text), `${seat.name} waits for ${side.name} to name another supplier or cancel the file`);
+    }
+    return true;
+  }
+
+  /**
+   * The supplier declined: the importer's side names another in the file's details (actions.ts correctDetails, policy.ts
+   * canChangeSupplier), as a new company by its name, e-mail and country. The declined one leaves the file, and the new
+   * one reads the order first, as the first did (actions.ts orderSent); from then on the file is the new supplier's, its
+   * documents printed in its name.
+   */
+  async function anotherSupplier(R, who, step) {
+    const p = who.page, next = R.f.declines.by;
+    R.renamed = true;
+    await step.card.getByRole("button", { name: T(/^Name another supplier$/) }).first().click(); await p.waitForTimeout(800);
+    const dlg = p.getByRole("dialog").last(), pick = dlg.locator("#cd-supplier");
+    // (the rule lets whoever stands for the importer change the supplier: on a client's file the broker runs off Sila, the broker)
+    if (!(await pick.count())) { R.gap(`${who.name} is told to name another supplier, but the details it opens have no supplier to change: ${(await dlg.innerText().catch(() => "")).split("\n").filter(Boolean).slice(0, 8).join(" / ")}`); await p.keyboard.press("Escape").catch(() => {}); return false; }
+    await pick.selectOption("__new");
+    await dlg.locator("#cd-sup-name").fill(next.name); await dlg.locator("#cd-sup-email").fill(next.email);
+    await dlg.locator("#cd-sup-country").selectOption(next.country);
+    const save = dlg.getByRole("button", { name: T(/^Save the corrections$/) });
+    if (!(await save.count()) || await save.isDisabled()) { R.gap(`${who.name}: the details won't save with ${next.name} named as the supplier: ${(await dlg.innerText().catch(() => "")).split("\n").filter(Boolean).slice(-6).join(" / ")}`); await p.keyboard.press("Escape").catch(() => {}); return false; }
+    await save.click(); await p.waitForTimeout(1500);
+    const st = await until(p, (x) => x.orgs?.[F.fileOf(x, R.id)?.exporter]?.name?.en === next.name, 20000);
+    const s = F.fileOf(st, R.id);
+    if (st?.orgs?.[s?.exporter]?.name?.en !== next.name) { R.gap(`${who.name} named ${next.name} as the supplier, but the file's supplier is still ${st?.orgs?.[s?.exporter]?.name?.en ?? s?.exporter}`); return false; }
+    R.log(who, `names another supplier, ${next.name}, in the file's details`);
+    // its link, from the importer's side's request to it, or from the e-mail Sila sent it
+    let token = st.requests.find((r) => r.shipment === R.id && r.to === s.exporter && r.token)?.token;
+    if (!token && typeof k.mail === "function") token = ((await k.mail(next.email, undefined, new RegExp(R.id)).catch(() => null))?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
+    // the declined one stays in the run, off the file (its link closed: it takes no more turns)
+    R.parties.declined = R.parties.supplier; R.parties.declined.key = "declined";
+    const bank = next.bank ? { ...next.bank, account: runAccount(next.bank.account, R.n) } : undefined;
+    R.f = { ...R.f, supplier: { ...next, ...(bank ? { bank } : {}) } };
+    R.fx = { ...R.f, marks: undefined };
+    R.docs = docs(R);
+    R.parties.supplier = R.linkParty("supplier", next.name, next.contact, next.email, { token, reg: next.reg, addr: next.addr, bankName: bank?.name, iban: bank?.account?.replace(/\s/g, "") });
+    R.parties.supplier.page = await k.page(next.email);
+    if (!token) { R.gap(`${next.name} was named the supplier, but has no link to the file`); return true; }
+    // the new supplier reads the order first, as the first one did
+    const q = R.parties.supplier.page; q.link = token;
+    await q.goto("about:blank"); await q.goto(`${k.B}/request/?t=${token}`); await q.waitForTimeout(2000);
+    R.check((await q.locator("#order").getByRole("button", { name: T(/^Accept the order$/) }).count()) > 0, `${next.name} is sent the order to read and accept, as the first supplier was`);
+    return true;
+  }
+
+  /**
+   * The arrival moves after the goods shipped (the flight rebooked, the vessel late): the carrier's side gives the new
+   * date on its link, else the importer's side in the file's dates (actions.ts updateDates). What Sila does with it: the
+   * file's arrival is the new day, its history says it moved and from what; every document due before arrival falls due
+   * as many days later (engine.ts ruleDueAt, from the arrival, never before the goods ship or the document was asked),
+   * what is due before shipping stays; the importer and its broker are told (actions.ts tellParties).
+   */
+  async function moveArrival(R) {
+    if (R.delayed || R.arrived) return false;
+    const s0 = F.fileOf(await k.state(R.watch.page), R.id);
+    if (!s0?.eta || !s0.checklist.find((i) => TRANSPORT.includes(i.type))?.doc) return false;
+    R.delayed = true;
+    const { days, why } = R.f.delay, was = homeDay(s0.eta), to = plusDays(was, days);
+    const before = Object.fromEntries(s0.checklist.map((i) => [i.key, i.dueAt]));
+    // the carrier's side on its link (the forwarder, the line, the agent at arrival), as arrive() finds it
+    let by;
+    for (const who of [R.parties.forwarder, R.parties.line, R.parties.agent, ...Object.values(R.parties)].filter((x, i, xs) => x?.token && x.page && xs.indexOf(x) === i)) {
+      const p = who.page; p.link = who.token;
+      await go(p, /\/trade\//.test(p.url()) ? `/trade/shipment/?id=${R.id}` : `/request/?t=${who.token}`, 1600);
+      const field = p.getByLabel(T("New arrival date"));
+      if (!(await field.count())) continue;
+      await field.fill(to); await p.getByRole("button", { name: T(/^Update$/) }).click(); await p.waitForTimeout(1500);
+      by = who; break;
+    }
+    // nobody on a link moves it: the importer's side does, in the file's dates
+    if (!by) {
+      const who = importerSide(R), p = who.page;
+      await go(p, who.url(R), 1800);
+      const ch = p.getByRole("button", { name: T(/^Change dates$/) });
+      if (await ch.count()) {
+        await ch.first().click(); await p.waitForTimeout(300);
+        const dates = p.getByRole("dialog");
+        await dates.locator("input[data-day]").nth(1).fill(to);
+        await dates.getByRole("button", { name: T(/^Save the new dates$/) }).click(); await p.waitForTimeout(1200);
+        by = who;
+      }
+    }
+    if (!by) { R.gap(`the goods have shipped, and nobody's screen offers to move their arrival to ${to}`); return false; }
+    const st = await until(R.watch.page, (x) => homeDay(F.fileOf(x, R.id)?.eta) === to);
+    const s = F.fileOf(st, R.id);
+    if (homeDay(s?.eta) !== to) { R.gap(`${by.name} moved the arrival to ${to}, but the file has it on ${homeDay(s?.eta)}`); return true; }
+    R.log(by, `moves the arrival from ${was} to ${to}: ${why}`);
+    // (among what the file's history gained since: the opening set its dates already)
+    R.check(s.events.slice(s0.events.length).some((e) => /^Dates changed/.test(e.action?.en ?? "") && /arrives/.test(e.action.en)), `the file's history says the arrival moved, ${to} in place of ${was}`);
+    // the deadlines that hang off the arrival follow it; those off the shipping stay
+    const hung = s.checklist.filter((i) => i.addedBy === "rules" && i.type !== "PROFORMA" && i.due === "before_arrival" && before[i.key] && i.dueAt);
+    const off = hung.filter((i) => daysFrom(homeDay(before[i.key]), homeDay(i.dueAt)) !== days && ![homeDay(s.etd), homeDay(i.owedSince)].includes(homeDay(i.dueAt)));
+    R.check(!off.length, hung.length ? `what is due before arrival falls due ${days} days later with it: ${(off.length ? off : hung).map((i) => `${i.label.en} ${homeDay(before[i.key])} → ${homeDay(i.dueAt)}`).join("; ")}`
+      : "no document on the file is due before arrival");
+    const kept = s.checklist.filter((i) => i.addedBy === "rules" && i.due === "before_shipping" && before[i.key] && homeDay(before[i.key]) !== homeDay(i.dueAt));
+    R.check(!kept.length, `what is due before shipping keeps its day${kept.length ? `, but moved: ${kept.map((i) => `${i.label.en} ${homeDay(before[i.key])} → ${homeDay(i.dueAt)}`).join("; ")}` : ""}`);
+    // the importer and its broker are told (whoever moved it isn't told its own act)
+    for (const seat of [R.parties.importer, R.parties.broker].filter((x) => x && x !== by)) {
+      const told = await until(seat.page, (x) => (x.notices ?? []).some((n) => n.shipment === R.id && /^New dates/.test(n.title?.en ?? "")), 10000);
+      R.check(told?.notices?.some((n) => n.shipment === R.id && /^New dates/.test(n.title?.en ?? "")), `${seat.name} is told of the new arrival date`);
+    }
+    return true;
+  }
+
   /** the vessel berths (or the flight lands, or the truck reaches the border): the transport document's sender updates the arrival on its screen */
   async function arrive(R) {
     if (R.arrived) return false;
     // goods arrive once they have shipped: the transport document is in
-    const tr = F.fileOf(await k.state(R.watch.page), R.id)?.checklist.find((i) => ["BL", "EBL", "SWB", "AWB", "CMR", "FBL", "CIM"].includes(i.type));
+    const tr = F.fileOf(await k.state(R.watch.page), R.id)?.checklist.find((i) => TRANSPORT.includes(i.type));
     if (tr && !tr.doc) return false;
     for (const who of Object.values(R.parties)) {
       if (!who.token || !who.page) continue;
@@ -876,6 +1038,8 @@ function matrix(k) {
       log: (who, what) => { J.push(`- ${who.name}: ${what}`); ok(true, `${f.key}: ${who.name} ${what}`); if (process.env.SHOTS === "every" && who.page) void shot(who.page, `${f.key}-${who.key}-did-${what.slice(0, 50)}`); },
       view: (who, what) => { if (views[who.key] !== what) { views[who.key] = what; J.push(`  - (${who.name} sees) ${what.slice(0, 900)}`); if (process.env.SHOTS === "every" && who.page) void shot(who.page, `${f.key}-${who.key}-sees`); } },
       gap: (what) => { gaps.push(what); J.push(`- GAP: ${what}`); },
+      // what a turn along the way checks Sila did (the file's `declines`, `delay`): in the journal, a gap where it didn't
+      check: (yes, what) => { ok(!!yes, `${f.key}: ${what}`); J.push(`- ${yes ? "Checked" : "GAP"}: ${what}`); if (!yes) gaps.push(what); },
       linkParty: (key, name, signer, email, extra = {}) => ({ key, name, signer, email, kind: "link", ...extra }),
       parties: {},
       answer: `The price is the one agreed in the proforma ${f.key.toUpperCase()}-PI-${n}; the supplier's price list and the contract will be handed to the inspecting officer.`,
@@ -958,6 +1122,8 @@ function matrix(k) {
         } catch (e) { R.gap(`${who.name}: ${e.message.split("\n")[0]}`); }
       };
       for (const who of [R.parties.importer, R.parties.supplier, R.parties.forwarder, ...Object.values(R.parties).filter((x) => /^party-|^agent$|^line$/.test(x.key)), R.parties.bank].filter(Boolean)) await turn(who);
+      // (a file whose arrival moves: once the goods have shipped, the carrier's side gives the new date)
+      if (R.f.delay) acted = (await moveArrival(R).catch((e) => { R.gap(`moving the arrival: ${e.message.split("\n")[0]}`); return false; })) || acted;
       // customs and the agencies look at what reached them, then the broker works the declaration
       acted = (await government(R).catch((e) => { R.gap(`government: ${e.message.split("\n")[0]}`); return false; })) || acted;
       // (goods of the Union: no broker on the file, and no declaration; done once the importer's application for the

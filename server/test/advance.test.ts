@@ -185,6 +185,24 @@ describe("advance payment, in the order practice runs it", () => {
     expect(asked(id, "ningbo")).not.toContain("PROFORMA");
   });
 
+  it("confirmed by the seller before the buyer said it paid: the buyer is no longer asked to pay (matrix run, sheep, 17 December)", () => {
+    const id = open();
+    send(id, "PROFORMA");
+    COMMANDS.confirmPayment(st, seller, id);
+    expect(planOf("gorizont", id).title).not.toMatch(/advance|аванс|предоплат/i);
+    expect(planOf("gorizont", id).primary?.kind).not.toBe("payment");
+  });
+
+  it("a transfer to another account than the proforma's: the new transfer is asked for until the seller confirms the money (matrix run, medicine, 17 December)", () => {
+    const id = open();
+    send(id, "PROFORMA", seller, { payAccount: "6222 0210 0998 7654" });
+    send(id, "SETTLE", imp, { number: "MT103-2", payAccount: "7182 5560 3301 4497" });
+    const label = (p: ReturnType<typeof planOf>) => [p.primary, p.secondary].map((x) => String((x as { label?: string } | undefined)?.label ?? ""));
+    expect(label(planOf("gorizont", id))).toContain("Send the new transfer's confirmation");
+    COMMANDS.confirmPayment(st, seller, id);
+    expect(label(planOf("gorizont", id))).not.toContain("Send the new transfer's confirmation");
+  });
+
   it("FOB with the importer's forwarder: the forwarder waits for the payment, then is asked for its transport document", () => {
     const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
     expect(asked(id, "severput")).toEqual([]);
@@ -296,5 +314,20 @@ describe("the buyer says it has paid, with no document", () => {
       expect(v.advanceSent, `${org} sees what the buyer said`).toBeUndefined();
       expect(v.advancePending).toBe(true);
     }
+  });
+});
+
+describe("the supplier's part, once the goods are released", () => {
+  it("is done, never open 'in case more is asked' on a file that is closed (matrix run, fish, 17 December)", () => {
+    const id = open({ payment: "open" });
+    COMMANDS.answerOrder(st, seller, id, true);
+    for (const i of file(id).checklist.filter((x) => x.owner === "ningbo"))
+      FORM.submitDocument(st, seller, id, i.key, pdf(`${i.type}-${id}`), "link", { dates: { etd: "2026-10-02T06:00:00.000Z", eta: "2026-10-30T06:00:00.000Z" } }, { number: `${i.type}-1`, currency: "USD", total: 48_000 });
+    // (its documents in, the goods not yet released: the file stays open for it, in case more is asked)
+    expect(planOf("ningbo", id)).toMatchObject({ title: "Nothing needed from you right now", body: expect.stringMatching(/stays open/) });
+    file(id).declaration = { ...file(id).declaration, state: "released" };
+    const p = planOf("ningbo", id);
+    expect(p.title).toBe("Your part on this file is done");
+    expect(p.body ?? "").not.toMatch(/stays open/);
   });
 });

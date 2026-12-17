@@ -768,7 +768,7 @@ const vagueWords = (x?: string) => !x || /^others?\b/i.test(x) || onlyUse(x) || 
 const RU_END = "(?=[\\s,:;.()]|$)";
 // (nor does a rate's season name the goods, "с 1 ноября по 20 декабря" of the tomatoes of 0702: QA A5-08)
 const RU_VAGUE = new RegExp(`^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части|с \\d{1,2} [а-яё]+ по)${RU_END}`, "i");
-const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)${RU_END}`, "i");
+const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|объёмом|емкостью|ёмкостью|вместимостью|грузоподъемностью|производительностью|напряжением|площадью|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)${RU_END}`, "i");
 /** one word that only qualifies the goods above it: an adjective ("короткозерный", "женская") */
 // (or a list of them, "настольные, настенные, напольные…", "расфасованные в формы…"; or a size, "24 см или более")
 // (or one with the words that qualify it after a preposition, «очищенный от скорлупы» of 0802 22: manual run 11)
@@ -799,7 +799,9 @@ const ruBalanced = (x: string) => {
 const ruCap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
 function ruLineName(l: TnvedLine, whole = false): string {
   // (a rate's season at its end is no part of the goods' name, "молодой, с 1 января по 30 июня"; QA A5-08)
-  const own = ruClause(l.desc.ru ?? l.desc.en).replace(/,?\s*с \d{1,2} [а-яё]+ по (?:\d{1,2} [а-яё]+|конец [а-яё]+)\s*$/i, "");
+  const own = ruClause(l.desc.ru ?? l.desc.en).replace(/,?\s*с \d{1,2} [а-яё]+ по (?:\d{1,2} [а-яё]+|конец [а-яё]+)\s*$/i, "")
+    // (a line that is a trade name in quotes alone, «"сплит-системы"» of 8415 10 900 0, is that name without them)
+    .replace(/^["«„]([^"«»„“]+)["»“]$/, "$1");
   // (a Latin name alone, "Mytilus spp", is the species of the goods above it)
   // (a relative clause qualifies the goods of the level above, «наибольший наружный диаметр которых не более 30 мм» of
   // 8482 10: manual run 16)

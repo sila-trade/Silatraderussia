@@ -477,7 +477,7 @@ function withoutRefusals(st: State, org: string): State {
  */
 // (the importer's side: the importer, or its broker running the file for its client off Sila, which pays its supplier
 // for it or sends what the client paid, view.ts importerSide; walk of an advance on a client's file off Sila, 17 December)
-const banking = (st: Pick<State, "orgs" | "mandates">, s: Shipment, org: string, e?: LedgerEvent) => {
+export const banking = (st: Pick<State, "orgs" | "mandates">, s: Shipment, org: string, e?: LedgerEvent) => {
   const buyer = org === s.importer || (org === s.broker && runsForClient(st, s));
   return e?.audience === "applicant" ? buyer || (st.orgs[org]?.kind === "bank" && (org === s.bank || (e.by ? e.by === org : e.actor.en === st.orgs[org]?.short.en)))
     : buyer || org === s.exporter || st.orgs[org]?.kind === "bank" || (e?.audience === "release" && org === s.agent);

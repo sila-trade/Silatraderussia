@@ -5,8 +5,10 @@ import { blDraft, deliveredAgainst, docOf, tripFiles } from "@core/engine";
 import { tripDocFor } from "@core/policy";
 import type { Confirmed } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
+import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
+import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
 
@@ -151,5 +153,21 @@ describe("one truck for several buyers (QA RD-07)", () => {
     FORM.submitDocument(st, supplier, c, cmr.key, { name: "cmr.pdf", size: 900 }, "member", WHEN,
       { number: `CMR-${c}`, plate: "34 TR 0417", trailer: "34 AB 220", onBoard: "2026-10-05" });
     expect(tripFiles(st, file(c)).map((s) => s.id)).toEqual([]);
+  });
+});
+
+describe("the line that issues an eBL, before Sila has verified it", () => {
+  const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
+  const planOf = (org: string, id: string) => {
+    const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, p = Object.values(v.people).find((x) => x.org === org)!;
+    return planFor(s, { ws: "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never, Date.parse(AT), words as never);
+  };
+  it("registered from its link, gives its papers on its account, never on the supplier's verification form it has none of", () => {
+    // (fridges run, 17 December: a line abroad that had registered was sent back to its link, which opened no form)
+    const id = open({ billKind: "ebl" });
+    COMMANDS.answerOrder(st, supplier, id, true);
+    st.orgs.severput = { ...st.orgs.severput, verified: "unverified", kyb: undefined };
+    st.requests.push({ ...st.requests.find((r) => r.shipment === id)!, id: "RQ-LINE", to: "severput", token: "tok-line" });
+    expect(planOf("severput", id).primary).toMatchObject({ kind: "link", href: "/trade/papers/", label: "Give the papers" });
   });
 });

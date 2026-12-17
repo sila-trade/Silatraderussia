@@ -274,7 +274,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     const where = sent ? msg("lead.planOf.215", { name: { org: from, role: true }, courier: { code: sent.courier ?? "" }, day: { date: sent.at } }) : msg("lead.planOf.216", { name: { org: from, role: true } });
     return msg("lead.planOf.219", { agent: { org: s.agent, role: true }, bank: { text: guaranteeBankFor(st, s, s.importer), owns: true }, ref: { code: g.ref }, where: { msg: where } }); },
   // (the goods delivered against the bank's guarantee and the original bills free: one handed in for it; bills.ts)
-  "guarantee.handIn": (_st, s) => msg("plan.guarantee.handIn.body", { ref: { code: guaranteeOf(s)?.ref ?? "" }, bank: { org: guaranteeBank(s) ?? s.bank ?? s.importer }, why: { key: originalsReceived(s) ? "in" : "released" } }),
+  "guarantee.handIn": (st, s) => msg("plan.guarantee.handIn.body", { ref: { code: guaranteeOf(s)?.ref ?? "" }, bank: { text: guaranteeBankFor(st, s, s.importer) }, why: { key: originalsReceived(s) ? "in" : "released" } }),
   "guarantee.toBank": (st, s) => { const line = guaranteeLine(st, s, s.importer); return [...(line ? [say(line)] : []), msg("lead.planOf.222")]; },
   "guarantee.cancel": (st, s) => { const bank = guaranteeBank(s), line = bank ? guaranteeLine(st, s, bank) : undefined; return [...(line ? [say(line)] : []), msg("lead.planOf.316")]; },
   // (what the bank does in its own system and what releases the documents, then the record of it here: the declaration
@@ -435,7 +435,10 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "bank.settle": (s) => ({ kind: { key: s.payment === "lc" ? "lc" : s.collection === "da" ? "da" : "other" }, bank: { org: s.bank ?? s.importer } }),
   // (what the importer sends on, and to whom, where every document goes to the same parties: named as the step's title;
   // else the parties that use them; view.ts releasePlan)
-  "documents.sendOn": (s, st) => { const g = st?.orgs ? releasePlan(st as Parameters<typeof releasePlan>[0], s) : undefined;
+  // (read only where the importer's documents are seen: a party they are held from (view.ts heldItem) would name what it
+  // sees instead, the broker reading "waiting for the importer to send the broker appointment to the customs post":
+  // matrix run, fridges, 17 December)
+  "documents.sendOn": (s, st) => { const g = st?.orgs && !s.checklist.some(keptByImporter) ? releasePlan(st as Parameters<typeof releasePlan>[0], s) : undefined;
     if (!g || !g.to.length || !g.plan.every((x) => x.to.length === g.to.length)) return { named: { key: "no" }, what: { list: [] }, to: { list: [] } };
     const types = g.docs.map((id) => st!.docs[id]?.type).filter((x): x is DocType => !!x), kinds = [...new Set(types)];
     return { named: { key: "yes" }, what: { list: kinds.map((k) => { const n = docsNamed(s, k, types.filter((x) => x === k).length); return { text: { en: lowerFirst(n.en), ru: lowerFirstRu(ruOf(n)) } }; }) },
@@ -954,7 +957,7 @@ const anOriginal = (): Msg => msg("plan.anOriginal", { bill: { docType: "BL" } }
 /** The agent's delivery order under the bank's shipping guarantee: who collects it (the importer its title names, as "it",
  * or its broker by name), against whose guarantee, in place of an original; the old lead says it the same (plan.ts). */
 export const guaranteeDoLine = (s: Shipment, ref: string): Msg => { const bank = guaranteeBank(s);
-  return msg("plan.do.issue.sg", { who: { key: s.broker ? "broker" : "it" }, broker: { org: s.broker ?? s.importer, role: true }, bank: { key: bank ? "named" : "its" },
+  return msg("plan.do.issue.sg", { who: { key: s.broker ? "broker" : "it" }, broker: { org: s.broker ?? s.importer, role: true }, bank: { key: bank ? "named" : s.broker ? "importer" : "its" },
     bankOf: { org: bank ?? s.importer, owns: true }, ref: { code: ref }, original: { msg: anOriginal() } }); };
 
 /**

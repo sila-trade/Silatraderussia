@@ -14,6 +14,8 @@ describe("a line by its own words", () => {
     expect(ru("8517130000")).toBe("Смартфоны");
     expect(ru("0804100000")).toBe("Финики");
     expect(ru("8418102001")).toBe("Холодильники-морозильники бытовые");
+    // (a trade name in quotes alone is that name)
+    expect(ru("8415109000")).toBe("Сплит-системы");
   });
   it("\"прочие\" reads as the goods of its level, never alone", () => {
     expect(ru("9405420039")).toMatch(/^Светильники и осветительное оборудование/);
@@ -23,6 +25,8 @@ describe("a line by its own words", () => {
     expect(ru("1006302100")).toBe("Полуобрушенный рис: короткозерный");
     expect(ru("7306301100")).toBe("Прецизионные трубы с толщиной стенки: не более 2 мм");
     expect(ru("8414510000")).toMatch(/^Вентиляторы: настольные, настенные/);
+    // (a capacity is no name either: manual run 17 December)
+    expect(ru("8418211000")).toBe("Холодильники бытовые: емкостью более 340 л");
     // (a Latin species alone is the goods above it)
     expect(ru("0307311000")).not.toMatch(/^Mytilus/);
   });

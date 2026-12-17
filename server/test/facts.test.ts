@@ -8,7 +8,10 @@ import { accountsWorld } from "@core/demo-accounts";
 import { scenarioState } from "../src/core/fixtures";
 import { whereNow } from "@core/desk-card";
 import { readyByArrival, readinessWords } from "@core/readiness";
-import { participantsOf, toNameWords } from "@core/participants";
+import { participantsOf, stillToName, toNameWords } from "@core/participants";
+import { viewFor } from "@core/view";
+import { FORM } from "./form";
+import { planFor } from "@core/plan";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -117,6 +120,17 @@ describe("the file's participants, from its configuration", () => {
     expect(parts(lc)).toContain("bank:by gorizont");
     const bank = participantsOf(st, file(lc), Date.now()).find((p) => p.part === "bank")!;
     expect(toNameWords(st, file(lc), bank, "gorizont")).toMatchObject({ label: { en: "Issuing bank" }, line: { en: "Not named yet · you name it" } });
+    // (never to a party the sale's banks are hidden from: the broker read "Issuing bank: not named yet" on a credit already
+    // issued; matrix run, fridges, 17 December)
+    COMMANDS.appointBroker(st, imp, "tpartner", true, lc);
+    COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, lc);
+    COMMANDS.answerOrder(st, { org: "ningbo", person: "p-chen" }, lc, true);
+    FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, lc, file(lc).checklist.find((i) => i.type === "PROFORMA")!.key, { name: "pi.pdf", size: 1000, sha256: "2".padStart(64, "0") }, "link", undefined, { number: "PI-1", currency: "USD", total: 10000 } as never);
+    COMMANDS.shareWithBank(st, imp, lc, "severny", [], [file(lc).checklist.find((i) => i.type === "LC")!.key]);
+    FORM.submitDocument(st, { org: "severny", person: "p-romanova" }, lc, file(lc).checklist.find((i) => i.type === "LC")!.key, { name: "lc.pdf", size: 1000, sha256: "1".padStart(64, "0") }, "link", undefined,
+      { number: "ILC-7", currency: "USD", total: 10000, validUntil: "2027-04-30", latestShipment: "2026-12-31", availableWith: "Any bank", calls: [] } as never);
+    const seen = (org: string) => stillToName(viewFor(st, org), viewFor(st, org).shipments.find((x) => x.id === lc)!, org).map((r) => r.label.en);
+    expect(seen("tpartner")).not.toContain("Issuing bank");
   });
 });
 
@@ -142,5 +156,30 @@ describe("the platform's accounts, each with parties of its own", () => {
     // a copy's appointment is between its own importer and broker
     const m = state.mandates.find((x) => x.importer === "broker-gorizont");
     expect(m?.broker).toBe("broker-tpartner");
+  });
+});
+
+describe("what the importer sends on, as a party it holds the documents from reads it", () => {
+  it("never names what that party sees in their place", () => {
+    // (the broker read "waiting for the importer to send the broker appointment to the customs post" while the importer
+    // held the invoice and packing list: matrix run, fridges, 17 December)
+    const seller = { org: "ningbo", person: "p-chen" };
+    const id = open({ incoterm: "CIF Saint Petersburg", payment: "lc", billKind: "ebl", codes: ["6907211000"] });
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+    COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
+    COMMANDS.answerOrder(st, seller, id, true);
+    let n = 0;
+    const key = (t: string) => file(id).checklist.find((i) => i.type === t)!.key, pdf = (t: string) => ({ name: `${t}.pdf`, size: 1000, sha256: String(++n).padStart(64, "0") });
+    const send = (by: typeof imp, t: string) => FORM.submitDocument(st, by, id, key(t), pdf(t), "link", { dates: { etd: ahead(10), eta: ahead(40) } } as never, { number: `${t}-1`, currency: "USD", total: 10000 } as never);
+    send(seller, "PROFORMA");
+    COMMANDS.shareWithBank(st, imp, id, "severny", [], [key("LC")]);
+    FORM.submitDocument(st, { org: "severny", person: "p-romanova" }, id, key("LC"), pdf("LC"), "link", undefined,
+      { number: "ILC-7", currency: "USD", total: 10000, validUntil: "2027-04-30", latestShipment: "2026-12-31", availableWith: "Any bank", calls: [] } as never);
+    for (const t of ["INV", "PL", "INSCERT"]) send(seller, t);
+    send(imp, "CONTRACT");
+    const v = viewFor(st, "tpartner");
+    const p = planFor(v.shipments.find((x) => x.id === id)!, { ws: "broker", org: v.orgs.tpartner, person: v.people["p-orlov"], actor: { org: "tpartner", person: "p-orlov" }, admin: true, licensed: true, st: v } as never,
+      Date.now(), { L: (b: { en: string }) => b.en, lang: "en", tx: (en: string) => en } as never);
+    expect(p.title).toBe("Waiting for Gorizont Trade to send the documents on");
   });
 });

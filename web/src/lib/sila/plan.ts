@@ -3,7 +3,7 @@ import { collectionDue, instructionWhat, maturityOf, unpaidInstruction, unpaidIn
 import { fmtDate, fmtWhen, homeDay } from "../format";
 import { customsAt } from "./catalog";
 import { tenorOff } from "./bank-words";
-import { isAsk, askedOnly, askersOf, cmpDate, collectingOf, fileParties, isOpen, orderOf } from "./engine";
+import { isAsk, askedOnly, askersOf, cmpDate, collectingOf, fileParties, isDone, isOpen, orderOf } from "./engine";
 import { addsFor, flags, refusals, sendsFor, submitBlockers } from "./procedure";
 import type { Blocker } from "./refuse";
 import { bankSpace, CUSTOMS } from "./view";
@@ -427,7 +427,9 @@ function planWith(s: Shipment, me: Me, now: number, words: Words): Plan {
   const atBank = me.org.id === s.exporter && (me.st.bankSets ?? []).some((x) => x.shipment === s.id && x.org === me.org.id && !!x.to && !replacementOf(x) && !!actsOf(x)?.length);
   // (the shipping agent an original was handed to against a bank's shipping guarantee reads that it gave it back)
   const guaranteeBack = me.org.id === s.agent && guaranteeGivenBack(s);
-  if (away && !atBank && !guaranteeBack && !isCancelled(s) && p.tone === "done" && partDone(s, me.org.id))
+  // (never on a file that is done: its part is over, not open "in case more is asked"; the supplier read it after the
+  // release, below "Your part on this file is done" it had read before: matrix run, fish, 17 December)
+  if (away && !atBank && !guaranteeBack && !isCancelled(s) && !isDone(s) && p.tone === "done" && partDone(s, me.org.id))
     return { tone: "done", title: words.tx("Nothing needed from you right now", "Сейчас от вас ничего не требуется"),
       // (true whatever stage the clearance is at: these parties' views don't carry customs' side, so the release isn't
       // theirs to be told here, and "until the goods are released" read on after it; D189)

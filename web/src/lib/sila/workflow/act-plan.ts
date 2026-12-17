@@ -14,7 +14,7 @@ import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiv
 import { eblHeldDoc, eblOf, guaranteeBank, handOverBy, lastEblStep } from "../bills";
 import { UNNAMED_BROKER } from "../engine";
 import { brokerAwaited } from "../stage";
-import { advanceSentOf, holdInstruction, holdingBank } from "../money";
+import { advanceReceivedOf, advanceSentOf, holdInstruction, holdingBank } from "../money";
 import { setAtBank } from "./act-rules";
 import { bankToLink, leadAct, orgIn, stepsNow, type ActNow } from "./acts";
 import { leadWords } from "./act-words";
@@ -124,7 +124,8 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // (its transfer to another account than the proforma's: the new transfer's confirmation, one click away; manual run 9,
   // M132)
   const sent = s.checklist.find((i) => i.type === "SETTLE" && docIn(i));
-  const resend: Action | undefined = org === s.importer && !!sent && s.checks.some((c) => c.key === "transfer" && c.state !== "pass") && correctable(st, s, me.actor, sent)
+  // (never once the seller has confirmed the money reached it: nothing to recall; matrix run, medicine, 17 December)
+  const resend: Action | undefined = org === s.importer && !!sent && !advanceReceivedOf(s) && s.checks.some((c) => c.key === "transfer" && c.state !== "pass") && correctable(st, s, me.actor, sent)
     ? { kind: "submit", key: sent.key, label: label(msg("lead.transferOff.send")) } : undefined;
   // (its documents handed to another company to send for it: it may take them back)
   const hand = w.title.id === "lead.planOf.638" ? handOverBy(s, org) : undefined;
@@ -213,7 +214,15 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
       if (!o?.member) return req ? { primary: { kind: "link", href: `/request/?t=${req.token}#register`, label: label(msg("lead.planOf.228")) } } : {};
       return { primary: { kind: "link", href: "/trade/papers/", label: label(msg("lead.planOf.229")) } };
     }
-    case "issuer.verify": case "shipper.verify": return { primary: { kind: "link", href: req ? `/request/?t=${req.token}#verify` : "/trade/papers/", label: label(msg("lead.planOf.231")) } };
+    // (a foreign supplier gives its details on the verification form, on its link or its account's settings; any other
+    // company, a line or a forwarder abroad among them, registers and gives its papers on its account, as the holder does:
+    // a line that had registered was sent to its link's form, which it has none of: fridges run, 17 December)
+    case "issuer.verify": case "shipper.verify": {
+      const o = st.orgs[me.org.id];
+      if (o?.kyb) return { primary: { kind: "link", href: o.member ? "/trade/settings/" : req ? `/request/?t=${req.token}#verify` : "/trade/settings/", label: label(msg("lead.planOf.231")) } };
+      if (!o?.member) return req ? { primary: { kind: "link", href: `/request/?t=${req.token}#register`, label: label(msg("lead.planOf.228")) } } : {};
+      return { primary: { kind: "link", href: "/trade/papers/", label: label(msg("lead.planOf.229")) } };
+    }
     case "line.name": return { primary: { kind: "link", href: req ? `/request/?t=${req.token}#line` : "#line", label: label(msg("lead.planOf.712")) } };
     case "bl.draft": case "bl.issue": case "bl.amend": return { primary: { kind: "link", href: req ? `/request/bl/?t=${req.token}` : `/trade/bl/?id=${s.id}`, label: label(msg(id === "bl.issue" ? "lead.planOf.730" : "lead.planOf.722")) } };
     case "bl.check": return { primary: { kind: "link", href: req ? `/request/?t=${req.token}#draft` : `/trade/bl/?id=${s.id}`, label: label(msg("lead.planOf.138")) } };

@@ -43,8 +43,7 @@ const FISH = {
 /** M2 (planted defects): laptops and split air conditioners from China by sea, documents against acceptance, the
  * importer's forwarder issuing its house eBL in Sila (FOB) */
 const TECH = {
-  // the conformity lists' rows the goods are the products of, as the declarant says (the code alone doesn't settle them)
-  listed: [/037\/2016/],
+  // (the codes alone settle the conformity lists: nothing asks what the goods are)
   key: "tech", goods: "Laptops and split air conditioners", importer: C.PROSTOR, payment: /^Documentary collection/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "FOB Shenzhen", currency: "RUB", post: "spb",
   supplier: supplier({ name: "Shenzhen Huaxin Digital Technology Co., Ltd.", email: "export@huaxindigital.example", country: "CN", contact: "Zhang Wei", addr: ["Building 6, Bao'an Tech Park", "Shenzhen, Guangdong 518101, China"], reg: "91440300MA5EQ2K81R",
     bank: { name: "South China Merchants Bank, Shenzhen branch", bic: "SCMBCNSZ", account: "7559 1234 5678 0012" } }),
@@ -342,4 +341,40 @@ const IVD = {
 
 const PACK = [LINEN, LED, UNIONFRIDGES, COSMETICS, IVD];
 
-module.exports = { AGENCIES, RIMAL, SHIFA, FISH, TECH, PESTICIDE, SHEEP, MEDICINE, PRODUCE, CHICKEN, PEPPER, FRIDGES, SUNSCREEN, FILES, MORE, LINEN, LED, UNIONFRIDGES, COSMETICS, IVD, PACK };
+// ---------------------------------------------------------------- problems along the way, run when named (MATRIX=declined,delayed)
+// Each is a field any file may carry, which the driver turns on (matrix.cjs): `declines`, the supplier declines the order
+// with its reason and the importer's side names another supplier in its place (actions.ts answerOrder, correctDetails);
+// `delay`, the arrival moves by `days` once the goods have shipped (actions.ts updateDates). The two files here are the
+// drones file's kind (M17), each with its own companies, so they run beside it.
+
+/** T1: camera drones from China by air, CPT: the supplier declines the order, and the importer names another, which ships
+ * them. Paid in advance, as the first supplier is asked nothing before it answers the order (an open-account file's
+ * opening sends its proforma, and with it accepts the order: flows.cjs openFile) */
+const DECLINED = {
+  key: "declined", goods: "Camera drones", importer: C.PROSTOR, payment: /^Advance payment/, mode: /^Air$/, incoterm: "CPT Sheremetyevo Airport", currency: "RUB", post: "airport", etdDays: 0,
+  supplier: supplier({ name: "Shenzhen Lanque Aviation Technology Co., Ltd.", email: "export@lanque-aviation.example", country: "CN", contact: "Zhou Min", addr: ["Floor 5, Building C, Xili Tech Park", "Shenzhen, Guangdong 518055, China"], reg: "91440300MA5GK2R47N",
+    bank: { name: "South China Merchants Bank, Xili branch", bic: "SCMBCNSZ", account: "7559 4410 2286 0175" } }),
+  // what the supplier says, and the supplier the importer names in its place
+  declines: { why: "Our production line is booked until the end of the quarter, so we can't make this order in time",
+    by: supplier({ name: "Dongguan Hengfeng UAV Manufacturing Co., Ltd.", email: "export@hengfeng-uav.example", country: "CN", contact: "Chen Hao", addr: ["No. 26 Keji Road, Songshan Lake", "Dongguan, Guangdong 523808, China"], reg: "91441900MA4WX8C63J",
+      bank: { name: "Pearl River Commercial Bank, Dongguan branch", bic: "PRCBCNGS", account: "4419 3307 2215 8846" } }) },
+  forwarder: { name: "Shenzhen Pengcheng Air Freight Co., Ltd.", email: "air@pengcheng-airfreight.example", country: "CN", contact: "Xu Lei", role: "Air export", color: "#5a2e4e", addr: ["Shenzhen Airport Logistics Park, Block 3", "Shenzhen, Guangdong 518128, China"], reg: "91440300MA5DQ7T28B" },
+  pol: "Shenzhen (SZX)", place: "Dongguan", flight: "CZ 6047", awb: "784-30417262",
+  lines: [{ desc: "Quadcopter drone with 4K camera, 249 g, with remote controller", hs: "8806210001", qty: 200, unit: "pcs", price: 20800, origin: "CN", model: "HF-AIR4K", packages: 40, net: 140, gross: 260 }],
+};
+
+/** T2: camera drones from China by air, open account, CPT: the cargo is offloaded and rebooked once the air waybill is
+ * in, and the arrival moves four days on */
+const DELAYED = {
+  key: "delayed", goods: "Camera drones", importer: C.PROSTOR, payment: /open account/i, mode: /^Air$/, incoterm: "CPT Sheremetyevo Airport", currency: "RUB", post: "airport", etdDays: 0,
+  supplier: supplier({ name: "Zhuhai Haiwing Drone Systems Co., Ltd.", email: "export@haiwing-drones.example", country: "CN", contact: "Liang Jun", addr: ["No. 9 Jinhai Road, Jinwan District", "Zhuhai, Guangdong 519040, China"], reg: "91440400MA55P3K19D",
+    bank: { name: "Pearl River Commercial Bank, Zhuhai branch", bic: "PRCBCNGS", account: "4404 1182 6630 2271" } }),
+  forwarder: { name: "Zhuhai Jinwan Air Cargo Co., Ltd.", email: "air@jinwan-aircargo.example", country: "CN", contact: "He Yan", role: "Air export", color: "#2e5a4e", addr: ["Zhuhai Airport Cargo Terminal, Unit 12", "Zhuhai, Guangdong 519040, China"], reg: "91440400MA54L8W36F" },
+  pol: "Guangzhou (CAN)", place: "Zhuhai", flight: "CZ 3211", awb: "784-30528836",
+  lines: [{ desc: "Quadcopter drone with 4K camera and obstacle sensing, 249 g, with remote controller", hs: "8806210001", qty: 250, unit: "pcs", price: 22400, origin: "CN", model: "HW-SKY4K", packages: 50, net: 175, gross: 320 }],
+  delay: { days: 4, why: "the cargo was offloaded at Guangzhou and rebooked on a later flight" },
+};
+
+const TURNS = [DECLINED, DELAYED];
+
+module.exports = { AGENCIES, RIMAL, SHIFA, FISH, TECH, PESTICIDE, SHEEP, MEDICINE, PRODUCE, CHICKEN, PEPPER, FRIDGES, SUNSCREEN, FILES, MORE, LINEN, LED, UNIONFRIDGES, COSMETICS, IVD, PACK, DECLINED, DELAYED, TURNS };

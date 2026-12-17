@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { docsWithBank } from "@core/bank";
+import { presentedCard } from "@core/bank-card";
 import { resetEnv, setEnv } from "@core/env";
 import { planFor } from "@core/plan";
 import { canRecordBankRelease, canRecordBankReleaseFromNotice } from "@core/policy";
@@ -141,6 +142,9 @@ describe("the release by a bank not on Sila", () => {
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     expect(planOf().title).not.toMatch(/Settle with|Waiting for the (originals|presentation)|examining/);
     expect(bankPlan().title).not.toMatch(/presented to you|Record the originals/);
+    // nor does its presentation still wait for the originals there (fish run, 17 December)
+    const v = viewFor(st, s.bank!);
+    expect(presentedCard(v as never, v.shipments.find((x) => x.id === FILE)!, s.bank!)?.sets.map((x) => x.todo)).toEqual([undefined]);
   });
 
   it("isn't offered while a document of the seller's is still owed", () => {

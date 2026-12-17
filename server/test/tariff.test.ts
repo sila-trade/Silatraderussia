@@ -55,8 +55,8 @@ afterAll(async () => { await close(); });
 describe("the supplier's invoice decides the approvals", () => {
   it("the invoice's codes for dried apricots add the plant releases the importer's line didn't call for", async () => {
     // the importer picked the pomegranate juice line: no plant quarantine, and no certificate of the exporting country
-    const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [{ mode: "land", country: "TR",
-      locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["2009891100"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [withProducts({ mode: "land", country: "TR",
+      locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["2009891100"], share: false })])).result as string;
     const before = await fileOf(id);
     expect(types(before)).not.toContain("HEALTH");
     expect(types(before)).not.toContain("FOOD");
@@ -187,7 +187,7 @@ describe("where the goods leave from is a place of UN/LOCODE's", () => {
 
 describe("an invoice's incoterm is one of Incoterms 2020's rules", () => {
   it("takes the rule and its place, and refuses a term that isn't a rule", async () => {
-    const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP Pogranichny", codes: ["2009891100"], share: false }])).result as string;
+    const id = (await run(seat("trade", "dalprodukt", "p-slebedev"), "createShipment", [withProducts({ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP Pogranichny", codes: ["2009891100"], share: false })])).result as string;
     const inv = (await fileOf(id)).checklist.find((i) => i.type === "INV")!;
     const supplier = await supplierOf(id, "toros", "p-demir");
     const lines = [line("Pomegranate juice, 1 L bottles", "2009891100", 4000, "kg", 7, 4000, 4900, 400, "TR")];

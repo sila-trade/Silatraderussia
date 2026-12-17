@@ -245,4 +245,21 @@ describe("once the guarantee frees the goods, the bank's release no longer holds
     expect(p.body).toMatch(/QB-SG-79/);
     expect(codes(broker)).not.toContain("bank_documents");
   });
+  it("names its bank as the guarantor where the file carries none (paid in advance, the bank not on Sila)", () => {
+    setEnv({ now: () => ARRIVED });
+    file().agent = "gma"; file().broker = "deklarant";
+    file().checklist.find((i) => i.type === "DO")!.owner = "gma";
+    COMMANDS.recordGuarantee(st, imp, FILE, "NBK-SG-26");
+    file().guarantee!.bank = undefined;
+    // the agent's delivery order: the broker collects it against the importer's bank's guarantee, never "its" (the broker's)
+    expect(planOf("gma").body).toMatch(/collects it against the importer's bank's shipping guarantee NBK-SG-26/);
+    const dlv = file().checklist.find((i) => i.type === "DO")!;
+    dlv.doc = "doc-do-test"; dlv.state = "checked"; file().guarantee!.delivered ??= AT;
+    COMMANDS.recordBankRelease(st, imp, FILE, "NBK-REL-1");
+    file().bank = undefined;
+    // the importer hands an original in for its bank's guarantee: never named as the guarantor itself
+    const p = planOf("kap");
+    expect(p.primary?.kind).toBe("guaranteeBack");
+    expect(p.body).toMatch(/shipping guarantee NBK-SG-26 from your bank\./);
+  });
 });

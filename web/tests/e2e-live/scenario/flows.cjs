@@ -135,7 +135,12 @@ function flows(k) {
   /** a party's link where only the e-mail carries it (a file the broker runs for a client off Sila) */
   async function mailedToken(email, id) {
     if (typeof k.mail !== "function") return undefined;
-    return ((await k.mail(email, undefined, new RegExp(id)).catch(() => null))?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
+    // (the outbox sends a moment after the act: up to a minute)
+    for (let i = 0; i < 3; i++) {
+      const t = ((await k.mail(email, undefined, new RegExp(id)).catch(() => null))?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
+      if (t) return t;
+    }
+    return undefined;
   }
 
   const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

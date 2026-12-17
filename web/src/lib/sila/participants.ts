@@ -7,6 +7,7 @@ import type { Bi } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { clock } from "./env";
 import { isReleased } from "./engine";
+import { banking } from "./view";
 
 // The file's participants (the owner's point 2, 22 November: "система … выдает запросы на назначения перевозчика, брокера и
 // других необходимых в зависимости от конфигурации заказа лиц"): every party the file's own acts need, read from the act
@@ -75,5 +76,8 @@ export function toNameWords(st: Pick<State, "orgs" | "docs">, s: Shipment, p: Pa
 }
 
 /** Who's on the file's rows for the parts still to be named, as `viewer` reads them now. */
-export const stillToName = (st: Pick<State, "requests" | "notices" | "bankSets" | "docs" | "orgs">, s: Shipment, viewer?: string) =>
-  participantsOf(st, s, clock()).filter((p) => !p.org).map((p) => toNameWords(st, s, p, viewer));
+// (never the banks to a party the sale's banks are hidden from, view.ts banking: the broker read "Issuing bank: not named
+// yet" on a credit its importer's bank had issued; matrix run, fridges, 17 December)
+export const stillToName = (st: Pick<State, "requests" | "notices" | "bankSets" | "docs" | "orgs"> & Partial<Pick<State, "mandates">>, s: Shipment, viewer?: string) =>
+  participantsOf(st, s, clock()).filter((p) => !p.org && !(viewer && (p.part === "bank" || p.part === "sellerBank") && !banking({ orgs: st.orgs, mandates: st.mandates ?? [] }, s, viewer)))
+    .map((p) => toNameWords(st, s, p, viewer));
