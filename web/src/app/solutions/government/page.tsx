@@ -9,7 +9,7 @@ export default function Government() {
   return (
     <SolutionPage scene="customs"
       title={tx("The file, ready before the goods arrive", "Досье готово до прибытия товаров")}
-      sub={tx("With the importer's consent, signed and checked documents reach your post before the goods arrive. Nothing to integrate; every decision stays in your own system.", "С согласия импортера подписанные и проверенные документы поступают на ваш пост до прибытия товаров. Никакой интеграции; каждое решение остается в вашей собственной системе.")}
+      sub={tx("With the importer's consent, signed and checked documents reach your post before the goods arrive. Nothing to integrate, and every decision stays in your system.", "С согласия импортера подписанные и проверенные документы поступают на ваш пост до прибытия товаров. Интеграция не нужна, а каждое решение остается в вашей системе.")}
       action={{ href: "/contact/#government", label: tx("Arrange a briefing", "Договориться о презентации") }}
       compare={[
         [tx("Supporting documents arrive as scans attached to the declaration, at the last moment.", "Подтверждающие документы приходят сканами, приложенными к декларации, в последний момент."),
@@ -24,7 +24,7 @@ export default function Government() {
           tx("Questions and answers stay on the file's record.", "Вопросы и ответы сохраняются в истории досье.")],
       ]}
       items={[
-        { icon: MonitorSmartphone, title: tx("Nothing to integrate", "Никакой интеграции"), line: tx("Officers use Sila in the browser, beside the clearance system.", "Должностные лица таможни работают в Sila через браузер, наряду с системой таможенного оформления.") },
+        { icon: MonitorSmartphone, title: tx("Nothing to integrate", "Без интеграции"), line: tx("Officers use Sila in the browser, beside the clearance system.", "Должностные лица таможни работают в Sila через браузер, наряду с системой таможенного оформления.") },
         { icon: Search, title: tx("Look up a shipment", "Поиск поставки"), line: tx("By declaration, bill of lading, container or truck plate.", "По номеру ДТ, коносамента, контейнера или по госномеру автомобиля.") },
         { icon: ShieldCheck, title: tx("Verify any paper", "Проверка любого документа"), line: tx("By its number or the copy received: who sent it, when, and whether it has changed.", "По номеру или по полученной копии: кто отправил, когда и изменялся ли документ.") },
         { icon: FileSearch, title: tx("A filing package with the declaration", "Пакет для подачи вместе с декларацией"), line: tx("The check report and every document in one PDF the officer can verify.", "Отчет о проверке и все документы одним PDF-файлом, подлинность которого должностное лицо таможни может проверить.") },

@@ -34,7 +34,7 @@ export default function Analytics() {
       line: tx("Sila finds new patterns of violations and proposes risk profiles. Customs decides whether to apply them.", "Sila выявляет новые схемы нарушений и предлагает профили риска. Применять ли их, решает таможня.") },
     { icon: MessageCircle, title: tx("Answers with sources", "Ответы со ссылкой на источник"),
       line: tx("Officers ask about a shipment, a requirement or the law and get an answer that cites its source.", "Инспекторы спрашивают о партии, требовании или законе и получают ответ со ссылкой на источник.") },
-    { icon: BarChart3, title: tx("Reports and dashboards", "Отчеты и панели"),
+    { icon: BarChart3, title: tx("Reports and dashboards", "Отчеты и дашборды"),
       line: tx("For customs, the controlling bodies, ministries and banks, built from the data of every shipment.", "Для таможни, контролирующих органов, министерств и банков на данных каждой поставки.") },
   ];
   const business = [
@@ -72,15 +72,15 @@ export default function Analytics() {
         {grid(state)}
       </Section>
       <Section title={tx("For customs and the controlling bodies", "Для таможни и контролирующих органов")}
-        sub={tx("The same data, put to work on control.", "Те же данные для контроля.")}>
+        sub={tx("The same data, used for control.", "Те же данные — в работе таможни и контролирующих органов.")}>
         {grid(control)}
       </Section>
       <Section tone="white" title={tx("For business", "Для бизнеса")}
-        sub={tx("Better decisions on what to buy, where and from whom.", "Лучшие решения о том, что покупать, где и у кого.")}>
+        sub={tx("What to buy, where and from whom, based on real deals.", "Что, где и у кого покупать — по данным реальных сделок.")}>
         {grid(business)}
       </Section>
-      <CtaBand title={tx("See what the data shows for your organisation", "Узнайте, что данные показывают для вашей организации")}
-        sub={tx("We show you the analytics for your role.", "Мы покажем аналитику для вашей роли.")} />
+      <CtaBand title={tx("Analytics for your organisation", "Аналитика для вашей организации")}
+        sub={tx("We show you what is available for your role.", "Покажем, какие данные доступны в вашей роли.")} />
     </SitePage>
   );
 }

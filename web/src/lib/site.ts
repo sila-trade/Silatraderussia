@@ -27,14 +27,14 @@ export const SITE_NAV: NavMenu[] = [
       { href: "/solutions/exporters/", icon: Ship, title: b("Exporters and suppliers", "Экспортеры и поставщики"), desc: b("What the destination requires, checked before you ship", "Требования страны назначения проверяются до отгрузки") },
       { href: "/solutions/logistics/", icon: Truck, title: b("Forwarders and shipping agents", "Экспедиторы и морские агенты"), desc: b("Transport documents and delivery orders in the file", "Транспортные документы и деливери-ордера в досье поставки") },
       { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from checked documents", "Декларации на основе проверенных документов") },
-      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Documents signed at the source, sent by link", "Документы, подписанные выдавшей их стороной, передаются по ссылке") },
+      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Documents signed at the source, sent by link", "Подписанные документы по защищенной ссылке") },
       { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Shipment files reviewed before the goods arrive", "Досье поставок проверяются до прибытия товаров") },
       { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Regulated goods seen before they arrive", "Подконтрольные товары видны до прибытия") },
     ],
   },
   {
     key: "company", title: b("Company", "Компания"), items: [
-      { href: "/about/", icon: Info, title: b("About Sila", "О Sila"), desc: b("What we build, and the principles behind it", "Что мы создаем и на каких принципах") },
+      { href: "/about/", icon: Info, title: b("About Sila", "О Sila"), desc: b("Who we are and how we work", "Кто мы и как работаем") },
       { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Answers for every party on a shipment", "Ответы для каждого участника поставки") },
       { href: "/contact/", icon: Mail, title: b("Contact", "Контакты"), desc: b("Talk to the Sila team", "Свяжитесь с командой Sila") },
     ],

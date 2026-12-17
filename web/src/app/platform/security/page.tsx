@@ -14,7 +14,7 @@ export default function Security() {
   return (
     <SitePage>
       <PageHero
-        title={tx("A permanent record of every document", "Постоянная запись каждого документа")}
+        title={tx("A permanent record of every document", "Неизменная история каждого документа")}
         sub={tx("Every document and step on a shipment is kept for good, so anyone can check that a document is genuine and unchanged. No one, Sila included, can alter or remove a record without it showing.", "Каждый документ и каждый шаг поставки сохраняются навсегда, поэтому любой может проверить, что документ подлинный и не изменен. Никто, включая саму Sila, не может изменить или удалить запись незаметно.")}
         visual={<ScreenMini scene="history" />} />
       <Section tone="white" title={tx("How the record holds", "Как сохраняется запись")}>
@@ -22,7 +22,7 @@ export default function Security() {
           { title: tx("Fingerprinted when signed", "Цифровой отпечаток при подписании"), body: tx("Change one character and it no longer matches.", "Измените один символ — и отпечаток перестанет совпадать.") },
           { title: tx("Chained, step by step", "Цепочка шаг за шагом"), body: tx("Each step carries the fingerprint of the one before, so none can be removed unseen.", "Каждый шаг содержит отпечаток предыдущего, поэтому ни один нельзя удалить незаметно.") },
           { title: tx("Anchored to a public blockchain", "Закрепление в публичном блокчейне"), body: tx("Only fingerprints go on the chain, never trade data.", "В блокчейн попадают только отпечатки, никогда не торговые данные.") },
-          { title: tx("Provable by anyone", "Проверить может любой"), body: tx("On Sila Verify, without taking Sila's word for it.", "В сервисе проверки Sila, не полагаясь на слово самой Sila.") },
+          { title: tx("Provable by anyone", "Проверить может любой"), body: tx("On Sila Verify, without taking Sila's word for it.", "В сервисе проверки Sila, без необходимости верить нам на слово.") },
         ]} />
       </Section>
       <Section title={tx("Protection at every layer", "Защита на каждом уровне")}>
@@ -38,9 +38,9 @@ export default function Security() {
           <Card icon={UserCheck} title={tx("Signed by the sender", "Подписано отправителем")}>{tx("Each document is signed by the sending company's authorised signatory.", "Каждый документ подписывает уполномоченный подписант компании-отправителя.")}</Card>
           <Card icon={BadgeCheck} title={tx("Companies verified", "Компании верифицированы")}>{tx("Registration, register entries and signatories checked before a company shows as verified.", "Регистрация, записи в реестрах и подписанты проверяются до того, как компания отмечается как верифицированная.")}</Card>
           <Card icon={Radar} title={tx("Suppliers screened", "Поставщики проходят проверку")}>{tx("Against sanctions lists every morning.", "По санкционным спискам каждое утро.")}</Card>
-          <Card icon={Eye} title={tx("Only what is sent", "Только то, что отправлено")}>{tx("Each company sees its own shipments; customs sees only files sent to its post.", "Каждая компания видит свои поставки; таможня видит только досье, направленные на ее пост.")}</Card>
+          <Card icon={Eye} title={tx("Only what is yours", "Доступ только к своему")}>{tx("Each company sees its own shipments; customs sees only files sent to its post.", "Каждая компания видит свои поставки; таможня видит только досье, направленные на ее пост.")}</Card>
           <Card icon={ScrollText} title={tx("Every action logged", "Журнал всех действий")}>{tx("Who did what and when, including every time a file is opened.", "Кто, что и когда сделал, включая каждое открытие досье.")}</Card>
-          <Card icon={Server} title={tx("Data residency", "Место хранения данных")}>{tx("Data is stored in accordance with regional data residency requirements.", "Данные хранятся в соответствии с региональными требованиями к месту хранения данных.")}</Card>
+          <Card icon={Server} title={tx("Data residency", "Место хранения данных")}>{tx("The personal data of participants in Russia is stored in Russia, as Federal Law 152-FZ requires.", "Персональные данные участников из России хранятся в России, как требует 152-ФЗ.")}</Card>
         </div>
         <div className="mt-4">
           <Callout title={tx("Recognised in law", "Юридическая сила")}>
@@ -48,7 +48,7 @@ export default function Security() {
           </Callout>
         </div>
       </Section>
-      <CtaBand title={tx("Questions from your security team?", "Вопросы от вашей службы безопасности?")} sub={tx("We walk them through encryption, signing, access and hosting.", "Мы подробно расскажем о шифровании, подписании, доступе и хостинге.")}
+      <CtaBand title={tx("Questions from your security team?", "Есть вопросы у вашей службы безопасности?")} sub={tx("We walk them through encryption, signing, access and hosting.", "Мы подробно расскажем о шифровании, подписании, доступе и хостинге.")}
         primary={{ href: "/contact/#security", label: tx("Talk to us", "Связаться с нами") }} />
     </SitePage>
   );

@@ -8,7 +8,7 @@ export default function Exporters() {
   const tx = useTx();
   return (
     <SolutionPage scene="request"
-      title={tx("Get your documents right the first time", "Правильные документы с первого раза")}
+      title={tx("Your documents, checked before you ship", "Ваши документы проверены до отгрузки")}
       sub={tx("Your buyer requests your documents through Sila: you see what the destination requires, submit through a secure link, and each document is checked as you send it.", "Покупатель запрашивает ваши документы через Sila: вы видите требования страны назначения, подаете документы по защищенной ссылке, и каждый документ проверяется при отправке.")}
       action={{ href: "/contact/#exporters", label: tx("Talk to us", "Связаться с нами") }}
       items={[

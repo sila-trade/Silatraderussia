@@ -70,7 +70,7 @@ export default function Contact() {
                 <input id="c-email" type="email" required autoComplete="email" value={f.email} onChange={set("email")} className={cx(input, "ltr")} />
               </div>
               <div>
-                <label htmlFor="c-role" className={label}>{tx("You are", "Вы")}</label>
+                <label htmlFor="c-role" className={label}>{tx("You are", "Кто вы")}</label>
                 <Select id="c-role" required value={f.role} onChange={set("role")} className={input}>
                   <option value="" disabled>{tx("Choose one", "Выберите вариант")}</option>
                   {roles.map(([r, t]) => <option key={r} value={r}>{t}</option>)}

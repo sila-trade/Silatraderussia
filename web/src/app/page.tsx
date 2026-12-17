@@ -22,45 +22,45 @@ export default function Home() {
   /** one shipment, from the order to its arrival */
   const stops = [
     { icon: Package, when: tx("Order", "Заказ"),
-      title: tx("Know what you need before you buy", "Знайте, что нужно, еще до покупки"),
-      line: tx("Pick the goods and Sila tells you, by their commodity code, which documents, permits and payments apply.", "Выберите товар, и Sila по коду ТН ВЭД покажет, какие документы, разрешения и платежи к нему применяются.") },
+      title: tx("Know what you need before you buy", "Требования известны еще до покупки"),
+      line: tx("Pick the goods and Sila tells you, by their commodity code, which documents, permits and payments apply.", "Укажите товар, и Sila по коду ТН ВЭД покажет нужные документы, разрешения и таможенные платежи.") },
     { icon: Send, when: tx("Shipping", "Отгрузка"),
-      title: tx("Documents come from the companies that issue them", "Документы приходят от компаний, которые их выдают"),
-      line: tx("Your supplier uploads the invoice, the carrier the bill of lading, the SMGS waybill or the CMR, the bank its papers. Sila checks each one as it arrives.", "Поставщик загружает инвойс, перевозчик — коносамент, накладную СМГС или CMR, банк — свои документы. Sila проверяет каждый документ при поступлении.") },
+      title: tx("Each document comes from whoever issued it", "Каждый документ загружает тот, кто его выдал"),
+      line: tx("Your supplier uploads the invoice, the carrier the bill of lading, the SMGS waybill or the CMR, the bank its papers. Sila checks each one as it is uploaded.", "Поставщик загружает инвойс, перевозчик — коносамент, накладную СМГС или CMR, банк — свои документы. Sila проверяет каждый сразу при загрузке.") },
     { icon: TrainFront, when: tx("On the way", "В пути"),
-      title: tx("Problems get fixed while there is still time", "Ошибки исправляются, пока есть время"),
-      line: tx("If a weight or a value doesn't match, the company that issued the document corrects it. Customs and the controlling bodies can review the file early.", "Если вес или стоимость не совпадают, компания, выдавшая документ, исправляет его. Таможня и контролирующие органы могут заранее изучить досье.") },
+      title: tx("Errors are fixed before the goods arrive", "Ошибки исправляют до прибытия груза"),
+      line: tx("If a weight or a value doesn't match, whoever issued the document corrects it. Customs and the controlling bodies can review the file early.", "Если не сходятся вес или стоимость, документ исправляет тот, кто его выдал. Таможня и контролирующие органы могут изучить досье заранее.") },
     { icon: ShieldCheck, when: tx("Arrival", "Прибытие"),
       title: tx("Your customs broker files straight away", "Таможенный представитель сразу подает декларацию"),
-      line: tx("The declaration is prepared from data that has already been checked. Customs makes its decision in its own system.", "Декларация готовится по уже проверенным данным. Таможня принимает решение в своей системе.") },
+      line: tx("The declaration is prepared from data that has already been checked. Customs makes its decision in its own system.", "Декларацию готовят по уже проверенным данным, а решение таможня принимает в своей системе.") },
   ];
 
   /** each part of the work: a line, the screen that shows it, and its page */
   const parts: { scene: SceneId; href: string; title: string; line: string }[] = [
     { scene: "shipments", href: "/platform/shipment-files/",
       title: tx("All your shipments in one list", "Все ваши поставки в одном списке"),
-      line: tx("Importers, suppliers, forwarders and customs brokers work in the same file for each shipment, so nobody chases documents by email or in messengers. Everyone sees what they still need to do.",
-        "Импортеры, поставщики, экспедиторы и таможенные представители работают в одном досье по каждой поставке, и никому не нужно собирать документы по почте и в мессенджерах. Каждый видит, что ему еще осталось сделать.") },
+      line: tx("The importer, supplier, forwarder and customs broker work in one file per shipment, with no documents passed around by email or messenger. Each sees what is left for them to do.",
+        "Импортер, поставщик, экспедитор и таможенный представитель работают в одном досье поставки, без пересылки документов по почте и в мессенджерах. Каждый видит, что осталось сделать именно ему.") },
     { scene: "rail", href: "/solutions/logistics/",
       title: tx("By sea, rail, road or air", "Морем, по железной дороге, автомобилем или самолетом"),
-      line: tx("Each mode has its own documents in the file: the bill of lading, the SMGS rail waybill, the CMR and the TIR carnet, the air waybill. Goods that go on to a customs post inland travel under customs transit, with the transit declaration on the file.",
-        "Для каждого вида транспорта в досье свои документы: коносамент, железнодорожная накладная СМГС, CMR и книжка МДП, авианакладная. Товары, которые следуют до внутренней таможни, идут в таможенном транзите, и транзитная декларация хранится в досье.") },
+      line: tx("Each mode brings its own documents: the bill of lading, the SMGS waybill, the CMR and the TIR carnet, the air waybill. Goods cleared at an inland customs post travel there under customs transit, and the transit declaration is kept in the same file.",
+        "Для каждого вида транспорта — свои документы: коносамент, накладная СМГС, CMR и книжка МДП, авианакладная. Если товар оформляется на внутренней таможне, он следует туда в таможенном транзите, а транзитная декларация хранится в том же досье.") },
     { scene: "documents", href: "/platform/checks/",
       title: tx("Documents checked as they come in", "Документы проверяются при поступлении"),
-      line: tx("Sila knows which documents each shipment needs and asks the right company for each one. It compares them with each other and flags a mismatch as soon as a document is uploaded.",
-        "Sila знает, какие документы нужны для каждой поставки, и запрашивает каждый у нужной компании. Она сверяет их между собой и сообщает о расхождении сразу после загрузки документа.") },
+      line: tx("Sila works out which documents a shipment needs and requests each one from whoever issues it. The documents are compared with each other, and a mismatch shows as soon as a document is uploaded.",
+        "Sila определяет, какие документы нужны для поставки, и запрашивает каждый у того, кто его выдает. Документы сверяются между собой, и расхождение видно сразу после загрузки.") },
     { scene: "desk", href: "/solutions/brokers/",
       title: tx("Declarations prepared from checked data", "Декларации по проверенным данным"),
-      line: tx("Customs brokers get the declaration's boxes filled in from documents the senders have already confirmed. All of their clients' files are on one desk.",
-        "Таможенные представители получают графы декларации, заполненные по документам, уже подтвержденным отправителями. Досье всех их клиентов собраны на одном рабочем столе.") },
+      line: tx("The declaration's boxes are filled in from documents the senders have already confirmed, and every client's files are on one desk.",
+        "Графы декларации заполняются по документам, которые уже подтвердили отправители, а досье всех клиентов собраны на одном рабочем столе.") },
     { scene: "customs", href: "/solutions/government/",
       title: tx("Customs sees the file before the goods arrive", "Таможня видит досье до прибытия товаров"),
-      line: tx("With the importer's consent, customs can review the documents days before arrival, with the problems Sila found already listed. Every decision stays in the customs system.",
-        "С согласия импортера таможня может изучить документы за несколько дней до прибытия, вместе с уже найденными Sila проблемами. Каждое решение остается в таможенной системе.") },
+      line: tx("With the importer's consent, customs sees the documents days before arrival, together with the problems Sila has already found. Customs makes its decisions in its own system.",
+        "С согласия импортера таможня видит документы за несколько дней до прибытия, вместе с замечаниями, которые уже нашла Sila. Решения таможня принимает в своей системе.") },
     { scene: "agency-food", href: "/solutions/agencies/",
       title: tx("The controlling bodies see it too", "Контролирующие органы тоже видят досье"),
-      line: tx("When goods are under veterinary, phytosanitary or sanitary control, the controlling body gets the file with its certificates before arrival. Its inspectors can plan sampling or an inspection early, and the body decides in its own system.",
-        "Когда товары подлежат ветеринарному, фитосанитарному или санитарному контролю, контролирующий орган получает досье с сертификатами до прибытия. Его инспекторы заранее планируют отбор проб или досмотр, а решение орган принимает в своей системе.") },
+      line: tx("If the goods are under veterinary, phytosanitary or sanitary control, the controlling body gets the file with its certificates before arrival. Sampling and inspection can be planned early, and the body decides in its own system.",
+        "Если товар подлежит ветеринарному, фитосанитарному или санитарному контролю, контролирующий орган получает досье с сертификатами до прибытия. Отбор проб и досмотр можно спланировать заранее, а решение орган принимает в своей системе.") },
   ];
   const who = SITE_NAV.find((m) => m.key === "solutions")?.items ?? [];
 
@@ -73,8 +73,8 @@ export default function Home() {
           <div className="sm:text-center">
             <h1 className="hx-display mx-auto max-w-[52rem] text-fg">{tx("Your shipment's paperwork, ready before the goods arrive", "Документы вашей поставки готовы до прибытия товаров")}</h1>
             <p className="mx-auto mt-5 max-w-[46rem] text-[16px] leading-relaxed text-fg/75 sm:mt-6 sm:text-[17px]">
-              {tx("Sila collects every document for a shipment from the companies that issue it, checks them against each other, and gets them to your customs broker, your bank and customs while the goods are still on the way.",
-                "Sila собирает все документы поставки у компаний, которые их выдают, сверяет их между собой и передает таможенному представителю, банку и таможне, пока товар еще в пути.")}
+              {tx("Sila collects a shipment's documents from whoever issues them, checks them against each other and gets them to your customs broker, your bank and customs while the goods are still on the way.",
+                "Sila собирает документы поставки у тех, кто их выдает, сверяет между собой и передает таможенному представителю, банку и таможне, пока груз еще в пути.")}
             </p>
             <div className="mt-7 sm:mt-8"><Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}<ArrowRight className="size-4" /></Link></div>
           </div>
