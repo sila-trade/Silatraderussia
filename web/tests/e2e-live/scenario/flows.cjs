@@ -12,7 +12,8 @@ function flows(k) {
 
   /** the importer's colleague (or whoever) opens a file through the new-file steps; its id and the parties' links */
   async function openFile(p, f, opts) {
-    await go(p, "/trade/new/", 1500);
+    // (the importer's own new shipment, or its broker's for it: /broker/new/?client=<id>)
+    await go(p, opts.url ?? "/trade/new/", 1500);
     // a supplier already on Sila is chosen by name; anyone else is new, with a link
     const origin = async () => {
       // a EAEU or Arab supplier's country isn't taken for the origin (that origin is a duty-free claim): the importer

@@ -342,11 +342,11 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "carriage", "term", "broker"], (c) => c.pace !== "mode-moved" || (c.carriage.startsWith("sea") && !SEA_ONLY.includes(c.term) && c.broker !== "line-names")],
   [["pace", "carriage"], (c) => (c.pace !== "telex-agreed" && c.pace !== "telex-released") || c.carriage === "sea-paper"],
   [["pace", "supplier"], (c) => c.pace !== "draws-later" || c.supplier === "account"],
-  // (a brokerage running its client's file alone: the client pays its supplier itself, off Sila; the broker acts for it
-  // before customs, never with its bank (ТК ЕАЭС ст. 405), and title by an eBL passes only between companies Sila has
-  // verified: opened on open account under a paper bill or a waybill, as the opening holds (policy.ts opensOn,
-  // docs/build/CONSOLIDATION.md step 8))
-  [["pay", "broker"], (c) => c.broker !== "alone" || c.pay === "open"],
+  // (a brokerage running its client's file alone: the client pays its supplier itself, on open account or in advance,
+  // and the broker sends what it gives it; a credit or a collection is the client's with its bank, and title by an eBL
+  // passes only between companies Sila has verified, as the opening holds (policy.ts opensOn, docs/build/CONSOLIDATION.md
+  // step 8))
+  [["pay", "broker"], (c) => c.broker !== "alone" || ["open", "advance", "ncv"].includes(c.pay)],
   [["carriage", "broker"], (c) => c.broker !== "alone" || c.carriage !== "sea-ebl"],
   [["pace", "broker"], (c) => c.broker !== "alone" || !c.pace.includes("ebl")],
   [["pace", "broker"], (c) => c.pace !== "arranges-later" || c.broker === "later"],
@@ -3558,7 +3558,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (pace === "transfer-currency" || pace === "transfer-account") {
     const c = s.checks.find((x) => x.key === "transfer"), want = pace === "transfer-currency" ? /^The transfer is in EUR, but the proforma asks USD$/ : /^It went to account .+, not the proforma's .+$/;
     if (c?.state !== "warn" || !want.test(c.detail.en)) problems.push(`the transfer check reads ${c?.state ?? "nothing"}: ${c?.detail.en ?? ""}`);
-    for (const o of [s.importer, s.exporter]) if (!viewFor(st, o).shipments.find((x) => x.id === s.id)?.checks.some((x) => x.key === "transfer" && x.state === "warn")) problems.push(`${nm(o)} isn't shown the transfer that differs from the proforma`);
+    for (const o of [importerSide(st, s), s.exporter]) if (!viewFor(st, o).shipments.find((x) => x.id === s.id)?.checks.some((x) => x.key === "transfer" && x.state === "warn")) problems.push(`${nm(o)} isn't shown the transfer that differs from the proforma`);
   }
   // (filed, the file downloads on the WCO Data Model as a clearance system would take it: government page, wco.ts)
   if (!s.cancelled && ["filed", "audited", "released"].includes(s.declaration.state)) for (const x of wcoProblems(s)) problems.push(`the WCO dataset: ${x}`);

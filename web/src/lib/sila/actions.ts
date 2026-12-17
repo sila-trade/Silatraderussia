@@ -1118,7 +1118,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(opensFor(st, a, importer), "client_opens",
     "Open shipments for a client you represent: record its contract with you, or have it appoint you on Sila", "Открывайте поставки клиента, которого вы представляете: внесите договор с ним или попросите его назначить вас в Sila");
   need(opensOn(st, importer, d), "client_off_sila_terms",
-    "A client off Sila is opened on open account, under a paper bill or a waybill: a bank's steps and an eBL need the client on Sila", "Поставка клиента, не работающего в Sila, открывается на условиях оплаты по открытому счёту и с бумажным коносаментом или накладной: шаги с банком и электронный коносамент требуют участия клиента в Sila");
+    "A client off Sila is opened on open account, in advance or with nothing to pay, under a paper bill or a waybill: a letter of credit, a collection and an eBL need the client on Sila", "Поставка клиента, не работающего в Sila, открывается при оплате по открытому счёту, авансом или без оплаты, с бумажным коносаментом или накладной: аккредитив, инкассо и электронный коносамент требуют участия клиента в Sila");
   // registering is finished once the company's papers are on its account: the importer's, and a broker's opening it
   needPapers(st, importer);
   if (importer !== a.org) needPapers(st, a.org);
@@ -1811,7 +1811,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   if (type === "PROFORMA" && dealPending && !proformaPending(s)) askAfterProforma(st, s);
   // paid in advance: the importer's transfer confirmation goes to the seller it paid, which traces the payment with it
   // and confirms here once the money is in its account
-  if (type === "SETTLE" && s.payment === "advance" && a.org === s.importer && advancePending(s) && st.orgs[s.exporter])
+  if (type === "SETTLE" && s.payment === "advance" && a.org === importerSide(st, s) && advancePending(s) && st.orgs[s.exporter])
     notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.submitDocument.4", { proforma: { docType: "PROFORMA" }, org: { org: a.org, role: true } }),
       s.checks.some((c) => c.key === "transfer" && c.state !== "pass") ? msg("notice.submitDocument.5off", { part2: { code: `${doc.number ? ` ${doc.number}` : ""}` }, proforma: { docType: "PROFORMA" } }) : msg("notice.submitDocument.5", { part2: { code: `${doc.number ? ` ${doc.number}` : ""}` } }),
       fileHref(wsOf(st, s.exporter), s.id), { act: "advance.confirm", mail: "paid" });
@@ -4348,7 +4348,8 @@ export function setDistribution(st: State, a: Actor, shipId: string, auto: boole
  * automatically (docs/adr/0014).
  */
 function shareOwn(st: State, a: Actor, s: Shipment, id: string) {
-  if (a.org !== s.importer || s.cancelled) return;
+  // (whoever stands for the importer: its broker too, on its client's file it runs off Sila, view.ts importerSide)
+  if (a.org !== importerSide(st, s) || s.cancelled) return;
   const targets = releaseTargets(st, a, s);
   const to = (toRelease(st, s).find((x) => x.doc === id)?.to ?? []).filter((o) => targets.includes(o));
   if (to.length) releaseDocuments(st, a, s.id, to, [id]);

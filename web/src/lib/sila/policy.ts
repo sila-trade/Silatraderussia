@@ -221,14 +221,17 @@ export const recordsClients = (st: St, a: Actor) => kind(st, a) === "broker" && 
 export const opensFor = (st: St, a: Actor, importer: string) => !!person(st, a)
   && (importer === a.org ? kind(st, a) !== "broker" : kind(st, a) === "broker" && st.mandates.some((m) => m.importer === importer && m.broker === a.org && m.state === "active"));
 /**
- * What a file for `importer` may be opened on: anything; for a client its broker runs off Sila, open account and a bill
- * on paper or a waybill. The broker acts for its client before customs (ТК ЕАЭС ст. 405), not with its bank or its money,
- * so the client's own steps with a bank (a credit, a collection, a payment before shipping) have no one on Sila to take
- * them; and title by an eBL passes only between companies Sila has verified, endorsed by its holder on Sila
- * (docs/build/CONSOLIDATION.md, step 8). The opening and its form read this.
+ * What a file for `importer` may be opened on: anything; for a client its broker runs off Sila, a payment that runs
+ * between the client and its supplier alone (open account, in advance, or nothing to pay), under a bill on paper or a
+ * waybill. The broker acts for its client before customs (ТК ЕАЭС ст. 405) and sends what the client gives it, the
+ * transfer confirmation of an advance among it; a credit or a collection is the client's own with its bank (the
+ * applicant's, UCP 600 Art. 2; the principal's, URC 522 Art. 3), with no one on Sila to take it; and title by an eBL
+ * passes only between companies Sila has verified (docs/build/CONSOLIDATION.md, step 8). The opening and its form read
+ * this.
  */
 export const opensOn = (st: Pick<State, "orgs" | "mandates">, importer: string, d: { payment?: Payment; billKind?: string }) =>
-  !clientOffSila(st, importer) || ((d.payment ?? "open") === "open" && d.billKind !== "ebl");
+  !clientOffSila(st, importer) || (OFF_SILA_PAYMENTS.includes(d.payment ?? "open") && d.billKind !== "ebl");
+const OFF_SILA_PAYMENTS: Payment[] = ["open", "advance", "ncv"];
 /** Changes what a standing appointment consents to: its importer. */
 export const canSetMandateSharing = (m: { importer: string }, a: Actor) => m.importer === a.org;
 /** Ends a standing appointment, or withdraws or declines one asked: either side of it. */
@@ -1168,7 +1171,7 @@ export const canOpenAsked = (st: St, s: Shipment, a: Actor, key: string) =>
 export const canConfirmPriceChange = (st: St, s: Shipment, a: Actor) =>
   a.org === s.importer && !!person(st, a) && !isClosed(s) && !isCancelled(s) && !!priceDecision(s);
 export const canMarkPaid = (st: St, s: Shipment, a: Actor) =>
-  a.org === s.importer && !!person(st, a) && !isClosed(s) && s.payment === "advance" && advancePending(s) && !advanceSentOf(s)
+  a.org === importerSide(st, s) && !!person(st, a) && !isClosed(s) && s.payment === "advance" && advancePending(s) && !advanceSentOf(s)
   // (it pays against the proforma: until that is in there is nothing to have paid against)
   && !s.checklist.some((i) => i.rule === "P-PROFORMA" && !docIn(i))
   && s.checklist.some((i) => i.type === "SETTLE" && i.rule === "P-SETTLE" && isOpen(i) && !docIn(i));

@@ -215,7 +215,7 @@ function matrix(k) {
     if (!spec) { R.gap(`${who.name}: asked for "${name}", no printed document for it in the matrix`); await p.keyboard.press("Escape").catch(() => {}); return false; }
     // what the file holds for it now, to see the new one land
     const itemOf = (st) => F.fileOf(st, R.id)?.checklist.find((i) => [i.label.en, i.label.ru].some((x) => x === name || x === head));
-    const before = itemOf(await k.state(R.parties.importer.page)), was = before?.doc;
+    const before = itemOf(await k.state(R.watch.page)), was = before?.doc;
     const v = (R.versions[name] = (R.versions[name] ?? 0) + 1);
     const file = await k.pdf(`${R.f.key}-${name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-v${v}.pdf`, spec.pdf(v));
     await dlg.locator("input[type=file]").first().setInputFiles(file);
@@ -241,7 +241,7 @@ function matrix(k) {
     }
     await signIfAsked(p, who);
     // (a document that isn't on the checklist, a bank's own request, isn't tracked this way)
-    const landed = before ? await until(R.parties.importer.page, (st) => { const it = itemOf(st); return !!it?.doc && it.doc !== was; }, 12000) : undefined;
+    const landed = before ? await until(R.watch.page, (st) => { const it = itemOf(st); return !!it?.doc && it.doc !== was; }, 12000) : undefined;
     if (before && !(itemOf(landed)?.doc && itemOf(landed).doc !== was)) {
       const left = await p.getByRole("dialog").last().innerText().catch(() => "");
       R.gap(`${who.name}: sent the ${name}, but it didn't reach the file${left ? `: the form still shows ${left.split("\n").filter(Boolean).slice(-6).join(" / ")}` : ""}`);
@@ -526,8 +526,8 @@ function matrix(k) {
    * received it outside Sila, from its file's documents, once for each (on an eBL file the file then runs on paper).
    */
   async function addOutside(R) {
-    const who = R.parties.importer, p = who.page;
-    await go(p, `/trade/shipment/?id=${R.id}#documents`, 2200);
+    const who = R.parties.importer ?? R.parties.broker, p = who.page;
+    await go(p, `${who.url()}#documents`, 2200);
     const btn = /^Upload as received outside Sila$/;
     for (const row of await p.locator("li").filter({ has: p.getByRole("button", { name: T(btn)}) }).all()) {
       const label = (await row.innerText()).split("\n")[0].trim();
@@ -680,7 +680,7 @@ function matrix(k) {
   async function arrive(R) {
     if (R.arrived) return false;
     // goods arrive once they have shipped: the transport document is in
-    const tr = F.fileOf(await k.state(R.parties.importer.page), R.id)?.checklist.find((i) => ["BL", "EBL", "SWB", "AWB", "CMR"].includes(i.type));
+    const tr = F.fileOf(await k.state(R.watch.page), R.id)?.checklist.find((i) => ["BL", "EBL", "SWB", "AWB", "CMR"].includes(i.type));
     if (tr && !tr.doc) return false;
     for (const who of Object.values(R.parties)) {
       if (!who.token || !who.page) continue;
@@ -696,7 +696,68 @@ function matrix(k) {
     return false;
   }
 
-  // ------------------------------------------------------------------ one file, from opening to the approved declaration
+  /** approved: the broker files it in the customs system and records the registration number (ТК ЕАЭС ст. 111) */
+  async function fileIt(R) {
+    const p = R.parties.broker.page;
+    const no = `10216170/${new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "2-digit" }).format(new Date()).replace(/\./g, "")}/${String(R.n).padStart(7, "0")}`;
+    await go(p, `/broker/declaration/?id=${R.id}`, 2000);
+    if (!(await p.locator("#filed-no").count())) { R.gap(`the broker has nowhere to record the filing on the approved declaration: ${(await main(p)).split("\n").slice(0, 8).join(" / ")}`); return false; }
+    await p.fill("#filed-no", no);
+    await p.getByRole("button", { name: T("Record as filed") }).click(); await p.waitForTimeout(1500);
+    const st = await until(p, (s) => F.fileOf(s, R.id)?.declaration.state === "filed");
+    if (F.fileOf(st, R.id)?.declaration.state !== "filed") { R.gap("recording the filing didn't take"); return false; }
+    R.log(R.parties.broker, `files the declaration in the customs system and records its number ${no}`);
+    R.view(R.parties.broker, `declaration sheet after filing: ${(await main(p)).split("\n").filter(Boolean).slice(0, 25).join(" / ").slice(0, 900)}`);
+    R.declNo = no; return true;
+  }
+
+  /** customs released the goods in its own system: whoever stands in the importer's place marks it, with customs' reference */
+  async function markReleased(R) {
+    const seats = [R.parties.importer, R.parties.broker].filter(Boolean);
+    for (const who of seats) {
+      const p = who.page;
+      for (const url of [who.kind === "seat" && who.url ? who.url(R) : null, `/broker/declaration/?id=${R.id}`].filter(Boolean)) {
+        if (who !== R.parties.broker && url.startsWith("/broker/")) continue;
+        await go(p, url, 1800);
+        const rel = p.getByRole("button", { name: T(/^Mark as released$/) });
+        if (!(await rel.count())) continue;
+        await rel.first().click(); await p.waitForTimeout(600);
+        const dlg = p.getByRole("dialog");
+        R.view(who, `release dialog: ${(await dlg.innerText().catch(() => "")).split("\n").filter(Boolean).join(" / ").slice(0, 500)}`);
+        if (await dlg.locator("#rel-ref").count()) await dlg.locator("#rel-ref").fill(`REL-${R.declNo ?? R.id}`);
+        await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await p.waitForTimeout(1200);
+        await signIfAsked(p, who);
+        const st = await until(p, (s) => !!F.fileOf(s, R.id)?.declaration.release);
+        if (!F.fileOf(st, R.id)?.declaration.release) { R.gap(`${who.name}: marking the goods released didn't take`); return false; }
+        R.log(who, `marks the goods released by customs, under customs' reference (${url})`);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  // ------------------------------------------------------------------ one file, from opening to the release
+
+  /**
+   * The broker records a client off Sila from their contract (its desk, "Record a client"): the client's ИНН, КПП, ОГРН
+   * and address as its registry extract gives them, and the contract's number and date. Its id.
+   */
+  async function recordClient(R, imp) {
+    const p = R.parties.broker.page;
+    await go(p, "/broker/", 1800);
+    await p.getByRole("button", { name: T("Record a client") }).first().click(); await p.waitForTimeout(400);
+    const dlg = p.getByRole("dialog");
+    await p.fill("#rec-name", imp.name); await p.fill("#rec-inn", imp.inn); if (imp.kpp) await p.fill("#rec-kpp", imp.kpp);
+    await p.fill("#rec-ogrn", imp.ogrn); await p.fill("#rec-address", imp.addr.join(", "));
+    await p.fill("#rec-no", imp.contract); await p.fill("#rec-on", day(-60));
+    await shot(p, `${R.f.key}-broker-records-client`);
+    await dlg.getByRole("button", { name: T(/^Record$/) }).click(); await p.waitForTimeout(1500);
+    const st = await until(p, (s) => Object.values(s.orgs).some((o) => o.name.en === imp.name || o.name.ru === imp.name));
+    const id = Object.values(st?.orgs ?? {}).find((o) => o.name.en === imp.name || o.name.ru === imp.name)?.id;
+    if (id) R.log(R.parties.broker, `records its client ${imp.name} off Sila, from their contract ${imp.contract}`);
+    else R.gap(`the broker records ${imp.name}, but it isn't among its clients: ${(await main(p)).split("\n").slice(0, 12).join(" / ")}`);
+    return id;
+  }
 
   async function run(f, n) {
     // the run's own: the account its supplier prints on its invoices is the one its company verifies (claimFor makes the
@@ -712,6 +773,7 @@ function matrix(k) {
     f = { ...f, ...(f.bl ? { bl: own(f.bl) } : {}), ...(f.awb ? { awb: awb(f.awb) } : {}), ...(f.cmr ? { cmr: own(f.cmr) } : {}),
       ...(f.certs ? { certs: Object.fromEntries(Object.entries(f.certs).map(([k, v]) => [k, ["health", "vet", "phyto", "coo", "ins", "cites", "coa", "halal"].includes(k) ? own(v) : v])) } : {}) };
     const J = [], gaps = [], views = {};
+    if ((f.by ?? process.env.BY) === "alone") f = { ...f, importer: C.offSila(f.key, n) };
     const imp = f.importer;
     const value = Math.round(f.lines.reduce((a, l) => a + l.qty * l.price, 0) * 100) / 100;
     for (const l of f.lines) { if (l.producedDays !== undefined) l.produced = day(l.producedDays); if (l.expiresDays !== undefined) l.expires = day(l.expiresDays); }
@@ -738,20 +800,26 @@ function matrix(k) {
     const seat = async (key, name, email, home, url) => ({ key, name, kind: "seat", email, page: await k.as(email, home), url });
     const brokerUrl = () => `/broker/file/?id=${R.id}`;
     const tradeUrl = () => `/trade/shipment/?id=${R.id}`;
-    R.parties.importer = await seat("importer", imp.name, imp.personEmail, /\/trade\//, tradeUrl);
+    // BY=broker: the broker opens the file for its client on Sila, from its desk; BY=alone: for a client it records from
+    // their contract, off Sila, and runs the file alone (the owner, 17 December: the users are brokers)
+    const BY = f.by ?? process.env.BY ?? "importer";
+    if (BY !== "alone") R.parties.importer = await seat("importer", imp.name, imp.personEmail, /\/trade\//, tradeUrl);
     R.parties.broker = await seat("broker", C.BROKER.name, C.BROKER.personEmail, /\/broker\//, brokerUrl);
+    R.watch = R.parties.importer ?? R.parties.broker;
     R.parties.clerk = await seat("clerk", `${C.BROKER.name} (clerk)`, C.BROKER.clerk.email, /\/broker\//, brokerUrl);
     // customs at the post (every officer sees every file; one at the post acts); the bodies decide in their own systems
     const officer = { spb: C.CUSTOMS.spbOfficer, airport: C.CUSTOMS.airportOfficer, verkhny_lars: C.CUSTOMS.borderHead }[f.post] ?? C.CUSTOMS.spbOfficer;
     R.gov = [{ key: "customs", kind: "customs", name: `Customs (${officer.name})`, page: await k.as(officer.email, /\/customs\//) }];
 
-    // the file, opened by the importer (a broker opens no shipment for its client: the owner, 3 November)
-    const opener = R.parties.importer.page;
-    const o = await F.openFile(opener, f, { payment: f.payment, collect: f.collection?.da ? "da" : undefined, bill: f.bill, telex: f.originals === "telex", mode: f.mode, etd: day(f.etdDays ?? 0), eta: day((f.etdDays ?? 0) + (f.mode.test("Air") ? 3 : f.mode.test("Sea") ? 18 : 4)), incoterm: f.incoterm.split(" ")[0], tag: f.key, post: f.post });
+    // the file, opened by the importer, or by its broker for it (BY)
+    const opener = BY === "importer" ? R.parties.importer.page : R.parties.broker.page;
+    const client = BY === "alone" ? await recordClient(R, imp) : BY === "broker" ? Object.values((await k.state(opener)).orgs).find((o) => o.name.en === imp.name || o.name.ru === imp.name)?.id : undefined;
+    if (BY !== "importer" && !client) throw new Error(`the broker has no client ${imp.name} to open a file for`);
+    const o = await F.openFile(opener, f, { ...(client ? { url: `/broker/new/?client=${client}` } : {}), payment: f.payment, collect: f.collection?.da ? "da" : undefined, bill: f.bill, telex: f.originals === "telex", mode: f.mode, etd: day(f.etdDays ?? 0), eta: day((f.etdDays ?? 0) + (f.mode.test("Air") ? 3 : f.mode.test("Sea") ? 18 : 4)), incoterm: f.incoterm.split(" ")[0], tag: f.key, post: f.post });
     R.id = o.id; ctx.matrix = { ...(ctx.matrix ?? {}), [f.key]: o.id }; k.save();
     ok(!!R.id, `${f.key}: ${f.goods} from ${f.supplier.country}, ${f.incoterm}, ${String(f.payment).replace(/[/^$\\]|i$/g, "")}: file ${R.id} opened`);
     J.push(`# ${R.id}: ${f.goods}`, "", `${f.supplier.name} (${f.supplier.country}) to ${imp.name}, ${f.incoterm}, ${R.payText}; ${f.lines.map((l) => `${l.hs} ${l.desc}`).join("; ")}.`, "");
-    const st0 = await k.state(R.parties.importer.page);
+    const st0 = await k.state(R.watch.page);
     J.push(`Checklist at opening: ${F.fileOf(st0, R.id)?.checklist.map((i) => `${i.label.en} (${st0.orgs[i.owner]?.short?.en ?? i.owner})`).join(", ")}`, "");
     R.cooLabel = F.fileOf(st0, R.id)?.checklist.find((i) => i.type === "COO")?.label.en;
     R.parties.supplier = R.linkParty("supplier", f.supplier.name, f.supplier.contact, f.supplier.email, { token: o.supTok, reg: f.supplier.reg, addr: f.supplier.addr, bankName: f.supplier.bank?.name, iban: f.supplier.bank?.account?.replace(/\s/g, "") });
@@ -764,7 +832,7 @@ function matrix(k) {
       J.push(`\n## Round ${round}`);
       let acted = false;
       // links appear as the file asks new parties (the forwarder once the credit is in, the agent once named)
-      const st = await k.state(R.parties.importer.page);
+      const st = await k.state(R.watch.page);
       for (const r of st.requests.filter((x) => x.shipment === R.id && x.token)) {
         const org = st.orgs[r.to]; if (!org) continue;
         const known = Object.values(R.parties).find((x) => x.email === org.email);
@@ -799,17 +867,19 @@ function matrix(k) {
       acted = (await government(R).catch((e) => { R.gap(`government: ${e.message.split("\n")[0]}`); return false; })) || acted;
       await turn(R.parties.broker);
       const now = F.fileOf(await k.state(R.parties.broker.page), R.id);
-      if (now?.declaration?.state === "approved" || now?.declaration?.state === "filed") { J.push(`\nDeclaration ${now.declaration.state}.`); break; }
+      if (now?.declaration?.release) { J.push(`\nReleased by customs; the file closes.`); break; }
+      if (now?.declaration?.state === "approved" && !R.filedTried) { R.filedTried = true; J.push(`\nDeclaration approved.`); if (await fileIt(R)) { idle = 0; continue; } }
       if (!acted) {
         if (await arrive(R)) { idle = 0; continue; }
+        if (now?.declaration?.state === "filed" && R.arrived && await markReleased(R).catch((e) => { R.gap(`marking released: ${e.message.split("\n")[0]}`); return false; })) { idle = 0; continue; }
         // (a party that never came: the importer adds what it received from it outside Sila)
         if (idle >= 1 && await addOutside(R).catch((e) => { R.gap(`importer adding outside Sila: ${e.message.split("\n")[0]}`); return false; })) { idle = 0; continue; }
-        if (++idle >= 2) { R.gap(`nobody has anything to do and the declaration isn't approved: ${now?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.label.en} ${i.state}`).join(", ")}`); break; }
+        if (++idle >= 2) { R.gap(`nobody has anything to do and the file isn't released (declaration ${now?.declaration?.state}): ${now?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.label.en} ${i.state}`).join(", ")}`); break; }
       } else idle = 0;
     }
 
     // what each party's screen shows at the end, and Sila's checks on the file
-    const fin = await k.state(R.parties.importer.page);
+    const fin = await k.state(R.watch.page);
     const s = F.fileOf(fin, R.id);
     J.push("", "## At the end", `Checklist: ${s?.checklist.map((i) => `${i.label.en} ${i.state}`).join(", ")}`, `Checks: ${s?.checks.map((c) => `${c.key} ${c.state}${c.state !== "pass" ? ` (${c.detail.en})` : ""}`).join("; ")}`);
     for (const g of R.gov) {
@@ -817,10 +887,10 @@ function matrix(k) {
       const t = await main(g.page).catch(() => "");
       if (!T(/Not sent to/).test(t)) { J.push(`- ${g.name}: ${t.split("\n").filter(Boolean).slice(0, 40).join(" / ").slice(0, 1500)}`); await shot(g.page, `matrix-${f.key}-${g.key}`); }
     }
-    await shot(R.parties.importer.page, `matrix-${f.key}-importer`);
+    await shot(R.watch.page, `matrix-${f.key}-${R.watch.key}`);
     fs.writeFileSync(path.join(OUT, `${f.key}.md`), J.join("\n") + "\n");
     ok(!gaps.length, `${f.key}: ${gaps.length ? `${gaps.length} gap(s): ${gaps.join(" | ").slice(0, 1500)}` : "no gaps"}`);
-    ok(["approved", "filed"].includes(s?.declaration?.state), `${f.key}: the declaration is approved (${s?.declaration?.state})`);
+    ok(!!s?.declaration?.release, `${f.key}: the file ends at release (declaration ${s?.declaration?.state}${s?.declaration?.release ? ", released" : ", not released"})`);
     return R;
   }
 

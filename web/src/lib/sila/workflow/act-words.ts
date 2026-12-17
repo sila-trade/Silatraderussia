@@ -866,7 +866,7 @@ const WAIT_BODY: Record<string, (st: St, s: Shipment, org: string, now: number) 
     return msg("plan.order.wait", { buyer: { key: org === s.importer ? "yes" : "no" }, proforma: { docType: "PROFORMA" }, advance: { key: s.payment === "advance" ? "yes" : "no" },
       sent: { date: today ? undefined : s.createdAt } }); },
   // (the importer's payment with the seller: its transfer confirmation in, or its word that it paid)
-  "advance.confirm": (st, s, org) => { if (org !== s.importer) return undefined;
+  "advance.confirm": (st, s, org) => { if (org !== s.importer && org !== importerSide({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s)) return undefined;
     const mt = s.checklist.find((i) => i.type === "SETTLE" && docIn(i)), doc = rowDoc(st, mt), said = advanceSentOf(s);
     // (a transfer that differs from the proforma, into another account or currency: said first, as the money may have gone
     // where a forged e-mail sent it; B4 by hand on Test, 8 November)
@@ -1527,7 +1527,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
   "set.receive": (s, st, to, by) => originalsNews(st, s, to, by, "in"),
   "short.receive": (s, st, to, by) => originalsNews(st, s, to, by, "shortIn"),
   // (the payment is between the buyer and its seller: the forwarder hears only that its booking opens, NOTICE)
-  "advance.confirm": (s, st, to) => to === s.importer ? msg("notice.confirmPayment.1", { seller: { text: st.orgs?.[s.exporter]?.short ?? { en: s.exporter, ru: s.exporter } }, file: { code: s.id } }) : to === s.forwarder ? null : undefined,
+  "advance.confirm": (s, st, to) => to === s.importer || (!!st.orgs && to === importerSide({ orgs: st.orgs, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s)) ? msg("notice.confirmPayment.1", { seller: { text: st.orgs?.[s.exporter]?.short ?? { en: s.exporter, ru: s.exporter } }, file: { code: s.id } }) : to === s.forwarder ? null : undefined,
   // (the original bill handed in for the guarantee, as the importer records it: the agent told what it took and gave back;
   // the importer, as the agent records it, by the command's own words)
   "guarantee.handIn": (s, st, to, by) => { if (to !== s.agent || by !== s.importer) return null;

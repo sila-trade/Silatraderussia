@@ -202,4 +202,22 @@ function russiaPaper(co, { title, titleRu, number, date, validUntil, issuer, iss
   };
 }
 
-module.exports = { SILA, CUSTOMS, AGENCIES, BANKS, KOLOS, PROSTOR, BROKER, MAYAK, RICE, DESKS, DAIRY, BREAKERS, MERIDIAN, PAPER, LINE, CABLE, CANCELLED, invoice, packing, origin, certificate, russiaPaper, total };
+/**
+ * A client a brokerage runs off Sila (BY=alone in the matrix): an importer that signed its contract with the broker
+ * outside Sila and never registers. Named for the file it imports on; its ОГРН and ИНН are valid numbers made from the
+ * run (the ОГРН's check digit: the first twelve digits mod 11 mod 10; the ИНН's, the Federal Tax Service's weights).
+ */
+const OFF_SILA_NAMES = { fish: "ООО «Балтийский Улов»", tech: "ООО «Техноимпорт Северо-Запад»", pesticide: "ООО «АгроЗащита»", sheep: "ООО «Степной Двор»",
+  medicine: "ООО «ФармаЛинк»", produce: "ООО «Южный Урожай»", chicken: "ООО «Птица Опт»", pepper: "ООО «Пряности Востока»", fridges: "ООО «Холод Трейд»",
+  sunscreen: "ООО «Солнечный Берег»", chairs: "ООО «Офис Комфорт»", transformers: "ООО «ЭнергоСнаб»", strips: "ООО «ДиаМед»", water: "ООО «Чистый Источник»",
+  perfume: "ООО «Арома Импорт»", oliveoil: "ООО «Средиземье»", drones: "ООО «АэроВидео»" };
+function offSila(key, n) {
+  const twelve = `1${String(27_800_000_000 + (n % 99_999_999)).padStart(11, "0")}`.slice(0, 12);
+  const ogrn = twelve + String(Number(BigInt(twelve) % 11n) % 10);
+  const inn = (() => { const base = `78${ogrn.slice(-7)}`.padStart(9, "0"), w = [2, 4, 10, 3, 5, 9, 4, 6, 8]; return base + String(w.reduce((a, k, i) => a + k * Number(base[i]), 0) % 11 % 10); })();
+  const name = OFF_SILA_NAMES[key] ?? "ООО «Импорт Сервис»";
+  return { name, nameRu: name, mark: key.toUpperCase(), inn, kpp: `78${inn.slice(2, 4)}01001`, ogrn, contract: `ТП-${String(n).slice(-5)}/26`,
+    addr: ["ул. Заводская, д. 7", "Санкт-Петербург, Россия"], offSila: true };
+}
+
+module.exports = { offSila, SILA, CUSTOMS, AGENCIES, BANKS, KOLOS, PROSTOR, BROKER, MAYAK, RICE, DESKS, DAIRY, BREAKERS, MERIDIAN, PAPER, LINE, CABLE, CANCELLED, invoice, packing, origin, certificate, russiaPaper, total };

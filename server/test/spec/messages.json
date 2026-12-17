@@ -1263,6 +1263,24 @@
    "ru": "{name} запрашивает у вас документ «счет за фрахт» · {file}"
   },
   {
+   "en": "{name} needs your import permit ({name})",
+   "to": [
+    "broker"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «разрешение на ввоз ({name})»"
+  },
+  {
+   "en": "{name} needs your import permit ({name}) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "{name} запрашивает у вас документ «разрешение на ввоз ({name})» · {file}"
+  },
+  {
    "en": "{name} needs your multimodal bill of lading · {file}",
    "to": [
     "forwarder"
@@ -3919,6 +3937,7 @@
   {
    "en": "Packing list submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4499,6 +4518,7 @@
   {
    "en": "Veterinary certificate submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [

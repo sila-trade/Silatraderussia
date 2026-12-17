@@ -51,7 +51,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you for a document · {file} | {name} запрашивает у вас документ · {file} | documents_asked |
 
-## To the broker (144)
+## To the broker (148)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -78,6 +78,8 @@ for the file's particulars.
 | {name} needs your {name} contract · {file} | {name} запрашивает у вас документ «внешнеторговый контракт» · {file} | update |
 | {name} needs your delivery order | {name} запрашивает у вас документ «деливери-ордер» | notice only |
 | {name} needs your delivery order · {file} | {name} запрашивает у вас документ «деливери-ордер» · {file} | documents_asked |
+| {name} needs your import permit ({name}) | {name} запрашивает у вас документ «разрешение на ввоз ({name})» | notice only |
+| {name} needs your import permit ({name}) · {file} | {name} запрашивает у вас документ «разрешение на ввоз ({name})» · {file} | update |
 | {name} needs your sales contract | {name} запрашивает у вас документ «внешнеторговый контракт» | notice only |
 | {name} needs your sales contract · {file} | {name} запрашивает у вас документ «внешнеторговый контракт» · {file} | update |
 | {name} recorded goods returned after processing abroad · {file} | Компания {name} внесла в досье: товары после переработки вне таможенной территории · {file} | update |
@@ -188,6 +190,7 @@ for the file's particulars.
 | Multimodal bill of lading: {name} sends it · {file} | Мультимодальный коносамент: направляет {name} · {file} | update |
 | New dates · {file} | Новые даты · {file} | update |
 | Original bills of lading received · {file} | Оригиналы коносаментов получены · {file} | update |
+| Packing list submitted · {file} | Представлено: упаковочный лист · {file} | received |
 | Paper originals asked · {file} | Запрошены бумажные оригиналы · {file} | notice only |
 | Precautionary measure on the goods: {name} act {ref} · {file} | Мера предосторожности в отношении товаров: решение {name} {ref} · {file} | update |
 | Proforma invoice submitted · {file} | Представлено: проформа-инвойс · {file} | received |
@@ -199,6 +202,7 @@ for the file's particulars.
 | Sea waybill: {name} sends it | Морская накладная: направляет {name} | notice only |
 | Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | update |
 | The goods arrived: notify customs of their placement · {file} | Товары прибыли: уведомите таможню о размещении · {file} | reminder |
+| Veterinary certificate submitted · {file} | Представлено: ветеринарный сертификат · {file} | received |
 
 ## To the clearance (3)
 

@@ -149,7 +149,7 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
   // credit being the one its own bank advised (UCP 600, Art. 9)
   if (d.type === "LC" && s.payment === "lc" && org === s.exporter && creditConfirmed(st, s)) return true;
   // paid in advance, the importer's transfer confirmation, to the seller it paid: it traces the payment with it
-  if (d.type === "SETTLE" && s.payment === "advance" && org === s.exporter && d.submittedBy === s.importer) return true;
+  if (d.type === "SETTLE" && s.payment === "advance" && org === s.exporter && (d.submittedBy === s.importer || d.submittedBy === importerSide(st, s))) return true;
   // and to the seller's bank on the file, which advises it and presents under it (UCP 600, Art. 9, 12)
   if (d.type === "LC" && s.payment === "lc" && !!s.sellerBank && org === s.sellerBank && creditConfirmed(st, s)) return true;
   // the buyer's bank sees the documents its credit (or the collection) calls for as they come into the file: they are
@@ -475,9 +475,13 @@ function withoutRefusals(st: State, org: string): State {
  * Whether `org` reads what passed between the parties to the sale and their banks on a file; the broker, customs, the
  * agencies, the forwarder and the line never do (the agent reads a bank's release of the goods, which it delivers on).
  */
-const banking = (st: Pick<State, "orgs">, s: Shipment, org: string, e?: LedgerEvent) =>
-  e?.audience === "applicant" ? org === s.importer || (st.orgs[org]?.kind === "bank" && (org === s.bank || (e.by ? e.by === org : e.actor.en === st.orgs[org]?.short.en)))
-    : org === s.importer || org === s.exporter || st.orgs[org]?.kind === "bank" || (e?.audience === "release" && org === s.agent);
+// (the importer's side: the importer, or its broker running the file for its client off Sila, which pays its supplier
+// for it or sends what the client paid, view.ts importerSide; walk of an advance on a client's file off Sila, 17 December)
+const banking = (st: Pick<State, "orgs" | "mandates">, s: Shipment, org: string, e?: LedgerEvent) => {
+  const buyer = org === s.importer || (org === s.broker && runsForClient(st, s));
+  return e?.audience === "applicant" ? buyer || (st.orgs[org]?.kind === "bank" && (org === s.bank || (e.by ? e.by === org : e.actor.en === st.orgs[org]?.short.en)))
+    : buyer || org === s.exporter || st.orgs[org]?.kind === "bank" || (e?.audience === "release" && org === s.agent);
+};
 /**
  * The parties a company on the file only by what it was asked may know: itself and whoever asked it. Every other party's
  * place on the file is left empty, so its name never reaches that company's screen (the owner, 1 November).
