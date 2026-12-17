@@ -84,8 +84,9 @@ function flows(k) {
     // the supplier sends its proforma invoice first: it is asked for its shipping documents, and says who carries the goods,
     // once the proforma is in (TRADE-FLOWS S3–S4); paid in advance, the stage sends it itself, with its bank's details
     let theirs;
+    // (a request another company sent shows its link blanked: the broker's view of its client's request to the supplier)
     const proTok = st.requests.find((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.supplier?.name)?.token
-      ?? (f.supplier && opts.url?.includes("client=") ? await mailedToken(f.supplier.email, id) : undefined);
+      || (f.supplier && opts.url?.includes("client=") ? await mailedToken(f.supplier.email, id) : undefined);
     if (proTok && opts.proforma !== false && !/advance/i.test(String(opts.payment))) {
       // (a cast that gives the goods in one line, and no buyer, is printed with the file's own)
       const buyer = st.orgs[fileOf(st, id)?.importer]?.name?.en ?? "The buyer";

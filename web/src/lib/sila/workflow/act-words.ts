@@ -54,7 +54,11 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   if (a.row && a.act.doc === "DO" && form === "do" && !!a.org && a.org !== s.importer && ["agent", "line"].includes(a.act.by)) return msg("lead.planOf.692", { order: { docType: "DO" }, name: { org: s.importer } });
   // (the delivery order of a company not on Sila, which the broker or the importer collects at its counter and records:
   // collected, never issued; matrix run, laptops, 17 December)
-  if (row && a.act.doc === "DO" && a.offline && form !== "done" && !!a.org && a.org !== row.owner) return msg("plan.do.collect", { form: { key: form }, org: { org: a.org, role: true }, doc: { docType: "DO" }, agent: { org: row.owner } });
+  // (and the order still the broker's or the importer's own row, no agent named yet: collected all the same, never sent;
+  // matrix run, chicken, 17 December)
+  if (row && a.act.doc === "DO" && form !== "done" && !!a.org && (a.offline ? a.org !== row.owner : !["agent", "line", "forwarder"].includes(a.act.by))) {
+    const agent = row.owner !== a.org ? row.owner : s.agent;
+    return msg("plan.do.collect", { form: { key: form }, org: { org: a.org, role: true }, doc: { docType: "DO" }, from: { key: agent ? "yes" : "no" }, agent: { org: agent ?? a.org } }); }
   // (the carriers, the agents and the banks issue the documents they send; any other company sends what it was given)
   // (a document another company sends for its owner, handed to it: "Send the commercial invoice for Ningbo Everbright
   // Lighting"; seller-forwarder)
@@ -509,7 +513,7 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "declaration.approve": () => ({ doc: { docType: "DECL" } }),
   // (the same name the signing step gives it: «декларация на товары», never «декларация» beside it; demo, 1 December)
   "declaration.file": () => ({ doc: { docType: "DECL" } }),
-  "do.collect": (s) => ({ doc: { docType: "DO" }, agent: agent(s) }),
+  "do.collect": (s) => ({ doc: { docType: "DO" }, from: { key: s.agent || s.line ? "yes" : "no" }, agent: agent(s) }),
   // (to the carrier's agent at the port once it is on Sila, else to the line that issued the eBL; parties.ts surrenderee)
   "ebl.surrender": (s, st) => { const e = st ? eblOf(eblLive(st, s)) : undefined, to = e && st?.orgs ? surrenderee({ orgs: st.orgs }, s, e) : undefined;
     return { doc: { docType: "DO" }, agent: to ? { org: to } : agent(s) }; },
@@ -746,7 +750,9 @@ export function leadWords(st: St, s: Shipment, now: number, org: string): LeadWo
   const other = on.org && on.org !== org ? on.org : undefined;
   // (how the order reached a supplier asked by link goes first: the order's own words end on when the file moves on; its
   // sending day is said there already)
-  if (on.act.id === "order.accept") return { ...w, body: joined([...(other ? asking(st, s, org, other, now).filter((m) => m.id !== "plan.request.today") : []), WAIT_BODY["order.accept"](st, s, org, now)!]) };
+  // (not once the supplier declined it: then the file waits on the importer's new supplier, as its lead says; matrix
+  // run, the broker's file of a declined order, 17 December)
+  if (on.act.id === "order.accept" && orderAnswer(s) !== "declined") return { ...w, body: joined([...(other ? asking(st, s, org, other, now).filter((m) => m.id !== "plan.request.today") : []), WAIT_BODY["order.accept"](st, s, org, now)!]) };
   // (its own act next, said last in place of "nothing for you to do until then")
   const next = w.body?.id === "plan.next" ? w.body : undefined;
   if (w.body && !next) return w;
@@ -886,7 +892,7 @@ const WAIT_BODY: Record<string, (st: St, s: Shipment, org: string, now: number) 
     // (a transfer that differs from the proforma, into another account or currency: said first, as the money may have gone
     // where a forged e-mail sent it; B4 by hand on Test, 8 November)
     const off = s.checks.find((c) => c.key === "transfer" && c.state !== "pass"), differs = off ? msg("notice.applyRules.2", { note: { text: { en: off.detail.en.replace(/[.\s]+$/, ""), ru: ruOf(off.detail).replace(/[.\s]+$/, "") } } }) : undefined;
-    const line = mt ? msg("lead.asksOf.32", { part2: { code: doc?.number ? ` ${doc.number}` : "" } }) : said ? msg("lead.planOf.677", { day: { text: { en: fmtDate(said.on, "en"), ru: fmtDate(said.on, "ru") } } }) : undefined;
+    const line = mt ? msg("lead.asksOf.32", { part2: { code: doc?.number ? ` ${doc.number}` : "" }, client: { key: org === s.importer ? "no" : "yes" } }) : said ? msg("lead.planOf.677", { day: { text: { en: fmtDate(said.on, "en"), ru: fmtDate(said.on, "ru") } } }) : undefined;
     // (then what to do if the money went astray, and who has the confirmation, as before)
     const astray = differs ? msg("plan.two", { a: { msg: differs }, b: { msg: msg("lead.transferOff.do", { proforma: { docType: "PROFORMA" } }) } }) : undefined;
     return astray && line ? msg("plan.two", { a: { msg: astray }, b: { msg: line } }) : astray ?? line; },

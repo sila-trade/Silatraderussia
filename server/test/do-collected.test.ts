@@ -8,6 +8,9 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
+import { actsNow } from "@core/workflow/acts";
+import { actMsg } from "@core/workflow/act-words";
+import { render } from "@core/msg";
 
 // The delivery order of a forwarder that isn't on Sila: its broker collects it at the counter and records it, after the
 // bill and the goods' arrival, so it never reads that it issues the order, nor that the order waits on the proforma alone
@@ -38,5 +41,15 @@ describe("the delivery order of a forwarder not on Sila", () => {
     const pf = st.shipments.find((s) => s.id === id)!.checklist.find((i) => i.type === "PROFORMA")!;
     FORM.submitDocument(st, seller, id, pf.key, { name: "PF.pdf", size: 1000 }, "link", undefined, { number: "PF-1", currency: "RUB", total: 1000 });
     expect(lead(id)).toBe("Collect the delivery order from Severny Put Logistics once the goods arrive");
+  });
+
+  it("held by the broker before the agent is known, it is still collected, never sent (matrix run, chicken, 17 December)", () => {
+    const id = COMMANDS.createShipment(st, broker, withProducts({ importer: "gorizont", mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB",
+      incoterm: "CFR Saint Petersburg", codes: ["8471300000"], share: true, broker: "tpartner", payment: "cad", collection: "dp", billKind: "paper" })) as string;
+    COMMANDS.answerOrder(st, seller, id, true);
+    const s = st.shipments.find((x) => x.id === id)!, act = actsNow(st, s, Date.parse(AT)).find((a) => a.act.doc === "DO")!;
+    expect(act.org).toBe("tpartner");
+    expect(render(actMsg(s, act, "do", st), "en")).toBe("Collect the delivery order");
+    expect(render(actMsg(s, act, "other", st), "ru", {}, false)).toBe("получение документа «деливери-ордер»");
   });
 });

@@ -325,7 +325,7 @@ function asksOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Ask[]
         inLang(tx, msg("lead.asksOf.31", { on: { date: sent.on } })),
         on(sent.at, "marked paid"), s.exporter, seenPaid);
     else if (mt && s.payment === "advance" && !advanceReceivedOf(s)) add(mt.at, paidWait,
-        `${differs}${inLang(tx, msg("lead.asksOf.32", { part2: { code: `${mt.number ? ` ${mt.number}` : ""}` } }))}`,
+        `${differs}${inLang(tx, msg("lead.asksOf.32", { part2: { code: `${mt.number ? ` ${mt.number}` : ""}` }, client: { key: mine === s.importer ? "no" : "yes" } }))}`,
         on(mt.at, "sent"), s.exporter, seenPaid);
   }
   // a change to the order, made after the supplier accepted it, until the supplier answers it

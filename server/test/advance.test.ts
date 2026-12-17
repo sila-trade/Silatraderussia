@@ -214,6 +214,17 @@ describe("advance payment, in the order practice runs it", () => {
     expect(planOf("tpartner", lc).title).toBe("Waiting for the letter of credit");
   });
 
+  it("the broker that sent its client's transfer confirmation reads it came from its client's bank, not its own (matrix run, drones, 17 December)", () => {
+    const broker = { org: "tpartner", person: "p-orlov" };
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234560", kpp: "780101001", ogrn: "1027800000014", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
+    const id = COMMANDS.createShipment(st, broker, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["6907211000"], importer: client, broker: "tpartner", payment: "advance", billKind: "swb", share: true })) as string;
+    COMMANDS.answerOrder(st, seller, id, true);
+    send(id, "PROFORMA");
+    send(id, "SETTLE", broker, { number: "STB-MT103-26-2001" });
+    expect(planOf("tpartner", id).body).toMatch(/has your client's bank's transfer confirmation STB-MT103-26-2001/);
+  });
+
   it("FOB with the importer's forwarder: the forwarder waits for the payment, then is asked for its transport document", () => {
     const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
     expect(asked(id, "severput")).toEqual([]);
