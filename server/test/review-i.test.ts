@@ -140,9 +140,10 @@ describe("run I", () => {
     expect(Object.values(ENTRY_UI).some((x) => /^Place of delivery$/.test(x.en))).toBe(false);
   });
 
-  it("the importer's forwarder arranging the clearance collects a delivery order by sea and air only (manual run 27)", () => {
-    expect(forwarderArrangesWords("land").en).not.toMatch(/delivery order/);
-    for (const m of ["sea", "air"] as const) expect(forwarderArrangesWords(m).en).toMatch(/collects the delivery order/);
+  it("the importer's forwarder arranging the clearance collects a delivery order by sea only (manual run 27, RA-149)", () => {
+    // (a delivery order by sea only: by air the terminal releases the goods; RA-149)
+    for (const m of ["land", "rail", "air"] as const) expect(forwarderArrangesWords(m).en).not.toMatch(/delivery order/);
+    expect(forwarderArrangesWords("sea").en).toMatch(/collects the delivery order/);
   });
 
   it("the delivery order form's \"Issued by\" speaks the file's mode, the forwarder's agent among them: never the airline on a sea file", () => {

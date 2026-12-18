@@ -69,7 +69,7 @@ const NEW_ACTS: [id: string, body: string, word: string, publisher: Bi, title: B
   ["gov-recycling", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "утилизационного сбора", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
     { en: "New acts of the Government on the recycling fee", ru: "Новые акты Правительства об утилизационном сборе" }, ["recycling-passport"]],
   ["gov-marking", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "маркировки", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
-    { en: "New acts of the Government on goods marking", ru: "Новые акты Правительства о маркировке товаров" }, ["marking"]],
+    { en: "New acts of the Government on goods marking", ru: "Новые акты Правительства о маркировке товаров" }, ["marking", "marking-medicines"]],
   ["president-measures", "225698f1-cfbc-4e42-9caa-32f9f7403211", "экономических мер", { en: "President of the Russian Federation", ru: "Президент Российской Федерации" },
     { en: "New decrees of the President on special economic measures", ru: "Новые указы Президента о специальных экономических мерах" }, ["embargo", "rsn-unfriendly"]],
   // (who sets Russia's sanctions and how, RC-10: the President decides special economic measures by decree (281-ФЗ,

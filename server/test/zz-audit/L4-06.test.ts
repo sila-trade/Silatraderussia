@@ -35,7 +35,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("L4-06/07 medicines for human use", () => {
   it("a human vaccine carries the medicines' marking (ПП № 1556)", () => {
-    expect(conds(open(["3002410000"], "IN", { mode: "air", post: "airport", incoterm: "CPT Moscow" }))).toContain("marking");
+    expect(conds(open(["3002410000"], "IN", { mode: "air", post: "airport", incoterm: "CPT Moscow" }))).toContain("marking-medicines");
   });
 });
 

@@ -113,6 +113,9 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     // a desk (9403) and spare parts of engines (8409) aren't
     for (const code of LINES.filter((l) => /^(9403|8409)/.test(l.code)).slice(0, 4).map((l) => l.code)) expect(on(code), code).toBe(false);
     expect(marking).toMatchObject({ by: "importer", kind: "registration", stage: "before-import" });
+    // a medicine is labelled under its own rule, and the list's goods read nothing of medicines (RA-148: tea)
+    expect(on("3004900008")).toBe(false);
+    expect(marking.what.ru).not.toMatch(/лекарств/);
   });
 
   // Распоряжение № 792-р: the codes of an item are those it names outside its brackets, whatever the exceptions run to (L4-01)

@@ -99,10 +99,10 @@ export const railCarriageWords = (multimodal: boolean, seaBill: boolean): { now:
     ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от места отправления?") };
 
 /** An eBL's vessel and voyage, as its card lays them out (an eBL is a sea document: party-words.ts PARTY_UI.ebl). */
-/** What the importer's forwarder does when it arranges the clearance: by sea or air it collects the delivery order from
- * the carrier's agent too; by road there is none (manual run 27: a road file offered the forwarder "It collects the
- * delivery order"). */
-export const forwarderArrangesWords = (m?: Mode): Bi => m === "land" || m === "rail"
+/** What the importer's forwarder does when it arranges the clearance: by sea it collects the delivery order from the
+ * line's agent too; by air the terminal releases the goods, and by road or rail there is none (catalog.ts M-DO; manual
+ * run 27: a road file offered the forwarder "It collects the delivery order"; readiness audit RA-149: an air file). */
+export const forwarderArrangesWords = (m?: Mode): Bi => m && m !== "sea"
   ? b("It has the goods cleared and delivered: it names the broker", "Экспедитор организует таможенное оформление и доставку товаров и выбирает таможенного представителя")
   : b("It collects the delivery order and has the goods cleared and delivered: it names the broker", "Экспедитор получает деливери-ордер, организует таможенное оформление и доставку товаров и выбирает таможенного представителя");
 

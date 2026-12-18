@@ -38,7 +38,7 @@ describe("a body's registration or document of conformity is a document the impo
     for (const code of ["3004900008", "3002410000", "3002150000"]) {
       const c = lawConditions(file(open([code])));
       expect(c.find((r) => r.id === "medicine-importer")?.cite.some((x) => x.law === "ru-fz-61-2010" && x.art === "48"), code).toBe(true);
-      expect(c.find((r) => r.id === "marking")?.cite.some((x) => x.law === "ru-pp-1556-2018"), code).toBe(true);
+      expect(c.find((r) => r.id === "marking-medicines")?.cite.some((x) => x.law === "ru-pp-1556-2018"), code).toBe(true);
     }
     expect(lawConditions(file(open(["1001990000"]))).map((r) => r.id)).not.toContain("medicine-importer");
   });
