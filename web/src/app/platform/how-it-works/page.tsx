@@ -17,53 +17,53 @@ export default function HowItWorks() {
   const steps = [
     { icon: SlidersHorizontal, name: tx("The order", "Заказ"), who: [tx("Importer", "Импортер"), "Sila"],
       scene: "open" as SceneId, cap: tx("The importer's screen: a new shipment, and what it will need.", "Экран импортера: новая поставка и все, что для нее потребуется."),
-      line: tx("The importer opens the file: the supplier, the goods and their commodity codes, the terms of the deal, the transport and the customs broker. Sila at once shows the documents, permits and payments the shipment will need.",
-        "Импортер открывает досье: поставщик, товары и коды ТН ВЭД, условия сделки, транспорт и таможенный представитель. Sila сразу показывает, какие документы, разрешения и платежи понадобятся.") },
+      line: tx("The importer opens the file and names the supplier, the goods with their commodity codes, the Incoterms delivery terms, the mode of transport and the customs broker. Sila at once shows the documents, permits and customs payments the shipment needs.",
+        "Импортер открывает досье и указывает поставщика, товары с кодами ТН ВЭД, условия поставки по Инкотермс, вид транспорта и таможенного представителя. Sila сразу показывает необходимые документы, разрешения и таможенные платежи.") },
     { icon: CircleCheck, name: tx("Order acceptance", "Подтверждение заказа"), who: [tx("Supplier", "Поставщик"), tx("Customs broker", "Таможенный представитель")],
-      line: tx("The supplier receives the request through a link, accepts the order and issues its proforma invoice. The customs broker accepts the shipment.",
-        "Поставщик получает запрос по ссылке, принимает заказ и выставляет проформа-инвойс. Таможенный представитель принимает поставку.") },
+      line: tx("The supplier receives the request through a link, accepts the order and issues its proforma invoice. The customs broker takes the shipment on.",
+        "Поставщик получает запрос по ссылке, принимает заказ и выставляет проформа-инвойс. Таможенный представитель принимает поставку к оформлению.") },
     { icon: Banknote, name: tx("Permits and payment", "Разрешения и оплата"), who: [tx("Importer", "Импортер"), tx("Bank", "Банк")],
-      scene: "permits" as SceneId, cap: tx("The importer's screen: the document the commodity code calls for, and the step that is yours.", "Экран импортера: какой документ требует код ТН ВЭД и какой шаг за вами."),
-      line: tx("The importer obtains the import permit where the goods need one. The bank issues the letter of credit, or the importer pays in advance.",
-        "Импортер получает разрешение на ввоз, если товар его требует. Банк открывает аккредитив, или импортер платит аванс.") },
+      scene: "permits" as SceneId, cap: tx("The importer's screen: the document the commodity code calls for, and the importer's action.", "Экран импортера: документ, который требуется по коду ТН ВЭД, и действие импортера."),
+      line: tx("The importer obtains the permits the goods need. The bank issues the letter of credit, or the importer pays in advance.",
+        "Импортер получает разрешительные документы, если они нужны для товара. Банк открывает аккредитив, или импортер перечисляет аванс.") },
     { icon: FileText, name: tx("The supplier's documents", "Документы поставщика"), who: [tx("Supplier", "Поставщик"), "Sila"],
       scene: "documents" as SceneId, cap: tx("The importer's screen: which documents are in, which are expected, and from whom.", "Экран импортера: какие документы получены, какие ожидаются и от кого."),
-      line: tx("Before the goods ship, the supplier uploads the invoice, the packing list and the certificates. Sila checks each against the order and the other documents, and the sender corrects a discrepancy straight away.",
-        "До отгрузки поставщик загружает инвойс, упаковочный лист и сертификаты. Sila сверяет каждый документ с заказом и с другими документами, а расхождение сразу исправляет отправитель.") },
+      line: tx("Before the goods ship, the supplier uploads the invoice, the packing list and the certificates. Sila checks each against the order and the file's other documents, and the sender corrects any discrepancy.",
+        "До отгрузки поставщик загружает инвойс, упаковочный лист и сертификаты. Sila сверяет каждый документ с заказом и с остальными документами досье, а расхождение исправляет отправитель.") },
     { icon: Send, name: tx("Loading", "Погрузка"), who: [tx("Carrier", "Перевозчик"), tx("Bank", "Банк")],
       scene: "bankset" as SceneId, cap: tx("The importer's screen: the documents a letter of credit calls for, put together for the bank in one PDF.", "Экран импортера: документы по аккредитиву, собранные для банка в один PDF."),
-      line: tx("The carrier uploads the bill of lading, the SMGS or CMR consignment note or the air waybill. Under a letter of credit or a collection, the documents go to the bank.",
-        "Перевозчик загружает коносамент, накладную СМГС или CMR либо авианакладную. По аккредитиву и инкассо комплект документов поступает в банк.") },
+      line: tx("The carrier issues the transport document: the bill of lading, the SMGS or CMR consignment note or the air waybill. Under a letter of credit or a collection, the set of documents goes to the bank.",
+        "Перевозчик выдает транспортный документ: коносамент, накладную СМГС или CMR либо авианакладную. При аккредитиве и инкассо комплект документов направляется в банк.") },
     { icon: ScrollText, name: tx("On the way", "В пути"), who: [tx("Customs broker", "Таможенный представитель"), tx("Customs", "Таможня"), tx("Controlling bodies", "Контролирующие органы")],
       scene: "duty" as SceneId, cap: tx("The importer's screen: the customs value and the duty by the commodity code, before arrival.", "Экран импортера: таможенная стоимость и пошлина по коду ТН ВЭД до прибытия."),
-      line: tx("The customs broker files the declaration from verified data before the goods arrive. Customs and the controlling bodies see the file in advance and plan their control.",
-        "Таможенный представитель подает декларацию по проверенным данным до прибытия товаров. Таможня и контролирующие органы видят досье заранее и планируют контроль.") },
+      line: tx("The customs broker files the goods declaration from verified data before the goods arrive. Customs and the controlling bodies receive the file in advance and plan their control.",
+        "Таможенный представитель подает декларацию на товары по проверенным данным до их прибытия. Таможня и контролирующие органы получают досье заранее и планируют контроль.") },
     { icon: Anchor, name: tx("Arrival and release", "Прибытие и выпуск"), who: [tx("Customs", "Таможня"), tx("Carrier", "Перевозчик"), tx("Importer", "Импортер")],
       scene: "history" as SceneId, cap: tx("The importer's screen: the file's history, every step with its time.", "Экран импортера: история досье, каждый шаг с отметкой времени."),
-      line: tx("The controlling bodies carry out their control at the point of entry, customs releases the goods and the carrier hands them over. The whole history of the shipment stays in the file.",
-        "Контролирующие органы проводят контроль в пункте пропуска, таможня выпускает товары, перевозчик выдает груз. Вся история поставки остается в досье.") },
+      line: tx("The controlling bodies carry out their control at the point of entry, customs releases the goods and the carrier hands them to the consignee. The whole history of the shipment stays in the file.",
+        "Контролирующие органы проводят контроль в пункте пропуска, таможня выпускает товары, перевозчик выдает груз получателю. Вся история поставки остается в досье.") },
   ];
   const checks = [
     { icon: ListChecks, title: tx("Documents against each other", "Сверка документов"),
-      line: tx("Weights, packages, values, parties and dates across the file.", "Вес, места, стоимость, стороны и даты во всех документах досье.") },
+      line: tx("Gross and net weight, packages, value, the parties and the dates across the file.", "Вес брутто и нетто, количество мест, стоимость, стороны сделки и даты во всех документах досье.") },
     { icon: Scale, title: tx("Requirements for the goods", "Требования к товару"),
-      line: tx("Commodity code, rates, bans, permits and origin.", "Код ТН ВЭД, ставки, запреты, разрешения и происхождение.") },
-    { icon: Search, title: tx("Value and reuse", "Стоимость и повторное использование"),
-      line: tx("Price against import prices, reused invoices, sanctions lists.", "Цена против цен импорта, повторные инвойсы, санкционные списки.") },
+      line: tx("The commodity code, duty rates, prohibitions and restrictions, permits and origin.", "Код ТН ВЭД, ставки пошлин, запреты и ограничения, разрешительные документы и происхождение.") },
+    { icon: Search, title: tx("Value and repeated documents", "Стоимость и повторные документы"),
+      line: tx("The price compared with import prices for similar goods, documents already used in another file, sanctions lists.", "Сравнение цены с ценами импорта однородных товаров, документы, уже использованные в другом досье, санкционные списки.") },
   ];
   const covers = [
     { icon: TrainFront, title: tx("Any mode of transport", "Любой вид транспорта"),
-      line: tx("Sea, rail, road and air, including customs transit.", "Море, железная дорога, автомобиль и авиа, в том числе транзит.") },
+      line: tx("Sea, rail, road and air transport, including customs transit.", "Морской, железнодорожный, автомобильный и воздушный транспорт, в том числе таможенный транзит.") },
     { icon: Globe, title: tx("Any country", "Любая страна"),
-      line: tx("Suppliers, carriers and banks join through a link.", "Поставщики, перевозчики и банки работают по ссылке.") },
+      line: tx("Suppliers, carriers and banks abroad work through a secure link, with no account.", "Иностранные поставщики, перевозчики и банки работают по защищенной ссылке, без учетной записи.") },
     { icon: ShieldCheck, title: tx("Any payment terms", "Любые условия расчетов"),
-      line: tx("Advance, deferred payment, collection and letter of credit.", "Предоплата, отсрочка, инкассо и аккредитив.") },
+      line: tx("Advance payment, deferred payment, documentary collection and letter of credit.", "Предоплата, отсрочка платежа, документарное инкассо и аккредитив.") },
   ];
   return (
     <SitePage>
       <PageHero
         title={tx("How Sila works", "Как работает Sila")}
-        sub={tx("One shipment file carries the deal from the order to release. Each party does its part in it, in order.", "Одно досье поставки ведет сделку от заказа до выпуска товаров. Каждый участник делает в нем свою часть, по порядку.")}
+        sub={tx("One shipment file carries the deal from the order to release. Each party does its part of the work in it.", "Одно досье поставки ведет сделку от заказа до выпуска товаров. Каждый участник выполняет в нем свою часть работы.")}
         visual={<ScreenMini scene="file" />} />
       <Section tone="white" title={tx("From the order to release", "От заказа до выпуска")}>
         <ol className="relative mx-auto max-w-[1080px]">
@@ -102,8 +102,8 @@ export default function HowItWorks() {
           {covers.map((c) => <Card key={c.title} icon={c.icon} title={c.title}>{c.line}</Card>)}
         </div>
       </Section>
-      <CtaBand title={tx("See it on your shipment", "Посмотрите на примере вашей поставки")}
-        sub={tx("We take a shipment like yours from the order to release.", "Проведем поставку, похожую на вашу, от заказа до выпуска.")} />
+      <CtaBand title={tx("See Sila on your shipment", "Покажем Sila на примере вашей поставки")}
+        sub={tx("We go through every step with you, from the order to release.", "Пройдем вместе все шаги, от заказа до выпуска.")} />
     </SitePage>
   );
 }

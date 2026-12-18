@@ -13,15 +13,20 @@ export default function Importers() {
   return (
     <SolutionPage scene="open"
       title={tx("Requirements known before you buy, errors fixed before arrival", "Требования известны до покупки, ошибки исправлены до прибытия")}
-      sub={tx("For your goods Sila shows the documents and permits the import needs, works out the duty from the invoice, collects the documents from the supplier and the carrier and checks them while the goods are on the way. The declaration is ready on arrival, and the goods do not wait at the warehouse over errors.",
-        "По вашим товарам Sila показывает, какие документы и разрешения понадобятся, рассчитывает пошлину по инвойсу, собирает документы у поставщика и перевозчика и проверяет их, пока товар в пути. К прибытию декларация готова, и товар не ждет на складе из-за ошибок.")}
+      sub={tx("Sila collects the shipment's documents from the supplier and the carrier and checks each one while the goods are on the way.",
+        "Sila собирает документы поставки у поставщика и перевозчика и проверяет каждый, пока товар в пути.")}
+      points={[
+        tx("The documents and permits your goods need, by the commodity code", "Нужные документы и разрешения по коду ТН ВЭД"),
+        tx("The duty worked out before the goods arrive", "Пошлина рассчитана до прибытия товара"),
+        tx("The declaration ready on arrival, no idle days at the warehouse", "Декларация готова к прибытию, товар не простаивает на складе"),
+      ]}
       action={{ href: "/contact/#importers", label: tx("Talk to us", "Связаться с нами") }}
       compare={[
         [tx("Requirements for the goods come to light after the purchase.", "Требования к товару выясняются после покупки."),
           tx("The documents and permits are known before the order.", "Документы и разрешения известны до заказа.")],
         [tx("Documents arrive by email and messenger.", "Документы приходят по почте и в мессенджерах."),
           tx("Each document is uploaded by whoever issued it.", "Каждый документ загружает тот, кто его выдал.")],
-        [tx("Errors come to light at customs, and the goods wait.", "Ошибки обнаруживаются на таможне, и товар ждет."),
+        [tx("Errors come to light at customs, and the goods sit in temporary storage.", "Ошибки выявляются на таможне, и товар простаивает на складе временного хранения."),
           tx("Discrepancies are fixed while the goods are on the way.", "Расхождения исправляются, пока товар в пути.")],
         [tx("The bank, the broker and customs each ask for the documents.", "Банк, представитель и таможня запрашивают документы по отдельности."),
           tx("Everyone works from one verified set.", "Все работают с одним проверенным комплектом.")],
@@ -33,7 +38,7 @@ export default function Importers() {
         { scene: "file", title: tx("Every step of the import in order", "Каждый шаг ввоза по порядку"),
           line: tx("The file shows what needs doing now and who does it, from the order to release. Finished steps fold into one line.",
             "Досье показывает, что нужно сделать сейчас и кто это делает, от заказа до выпуска. Завершенные шаги сворачиваются в одну строку.") },
-        { scene: "checks", title: tx("Documents from each party, checked", "Документы от каждого участника, с проверкой"),
+        { scene: "checks", title: tx("Documents from each party, checked on arrival", "Документы от каждого участника, проверенные при поступлении"),
           line: tx("Sila asks the supplier, the carrier and the agent for their documents, reminds them of deadlines and checks each document as it arrives.",
             "Sila запрашивает документы у поставщика, перевозчика и агента, напоминает о сроках и проверяет каждый документ при поступлении.") },
       ]}

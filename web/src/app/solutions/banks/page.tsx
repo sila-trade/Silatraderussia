@@ -13,8 +13,13 @@ export default function Banks() {
   return (
     <SolutionPage scene="credit"
       title={tx("Every import payment backed by documents and the import itself", "Каждый платеж за импорт подтвержден документами и ввозом")}
-      sub={tx("The bank receives the documents under a credit or a collection from the shipment file as soon as they are issued, already checked against each other. The set is complete when it arrives, an invoice presented twice shows at once, and the payment is matched with the declaration of the import.",
-        "Банк получает документы по аккредитиву и инкассо из досье поставки сразу после их выдачи, уже сверенными между собой. Комплект приходит полным, повторно предъявленный инвойс виден сразу, а оплата за импорт сверяется с декларацией о ввозе.")}
+      sub={tx("Documents under a credit or a collection reach the bank from the shipment file, checked against each other.",
+        "Документы по аккредитиву и инкассо поступают в банк из досье поставки, сверенные между собой.")}
+      points={[
+        tx("A complete set as soon as they are issued, with no couriers or scans", "Полный комплект сразу после выдачи, без курьеров и сканов"),
+        tx("An invoice presented twice shows at once", "Повторно предъявленный инвойс виден сразу"),
+        tx("Each import payment matched with the goods declaration", "Каждая оплата за импорт сверена с декларацией на товары"),
+      ]}
       action={{ href: "/contact/#banks", label: tx("Talk to us", "Связаться с нами") }}
       compare={[
         [tx("Documents arrive by courier or as scans, days after shipment.", "Документы приходят курьером или сканами через несколько дней после отгрузки."),
@@ -24,7 +29,7 @@ export default function Banks() {
         [tx("The same invoice can be presented more than once.", "Один и тот же инвойс может быть предъявлен несколько раз."),
           tx("An invoice already presented for another shipment shows at once.", "Инвойс, уже предъявленный по другой поставке, виден сразу.")],
         [tx("An advance for imports leaves, and the import is never confirmed.", "Аванс за импорт уходит, а ввоз не подтверждается."),
-          tx("The bank sees the invoice, the transport document and the declaration for each payment.", "Банк видит инвойс, транспортный документ и декларацию по каждой оплате.")],
+          tx("The bank sees the invoice, the transport document and the declaration for each payment.", "Банк видит инвойс, транспортный документ и декларацию на товары по каждой оплате.")],
       ]}
       values={[
         { scene: "bankset", title: tx("The documents a credit calls for, in one set", "Документы по аккредитиву одним комплектом"),
@@ -32,12 +37,12 @@ export default function Banks() {
             "Банк получает комплект с описью по защищенной ссылке и видит, какие документы поступили, а какие еще ожидаются.") },
       ]}
       items={[
-        { icon: Link2, title: tx("Nothing to install", "Ничего не нужно устанавливать"),
-          line: tx("A secure link to one shipment file.", "Защищенная ссылка на одно досье поставки.") },
+        { icon: Link2, title: tx("Nothing to install", "Без установки"),
+          line: tx("Access to the shipment file through a secure link.", "Доступ к досье поставки по защищенной ссылке.") },
         { icon: FileCheck2, title: tx("Documents from those who issued them", "Документы от тех, кто их выдал"),
           line: tx("The supplier and the carrier upload their own.", "Поставщик и перевозчик загружают свои документы сами.") },
         { icon: Landmark, title: tx("Currency control", "Валютный контроль"),
-          line: tx("Invoice, transport document and declaration for each shipment.", "Инвойс, транспортный документ и декларация по каждой поставке.") },
+          line: tx("Supporting documents for each shipment: the invoice, the transport document and the goods declaration.", "Подтверждающие документы по каждой поставке: инвойс, транспортный документ и декларация на товары.") },
       ]}
       end={{ title: tx("Receive your next shipment's documents through Sila", "Получайте документы по следующей поставке через Sila"), sub: tx("We show a shipment file to your trade finance team.", "Покажем досье поставки вашему подразделению торгового финансирования.") }} />
   );

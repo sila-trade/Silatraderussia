@@ -22,17 +22,17 @@ export function UndervaluationExample() {
   const tx = useTx();
   return (
     <div>
-      <div className="mb-2 text-caption text-faint">{tx("Example: a risk signal on a shipment file", "Пример: сигнал риска по досье поставки")}</div>
+      <div className="mb-2 text-caption text-faint">{tx("Example: a sign of undervaluation on a shipment file", "Пример: признак заниженной стоимости по досье поставки")}</div>
       <div className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
         <div className="font-mono text-caption text-faint">{tx("HS 9405", "ТН ВЭД 9405")}</div>
         <div className="mt-1 text-[16px] font-semibold text-fg">{tx("LED lamps", "Светодиодные светильники")}</div>
         <div className="text-small text-muted">{tx("China → port of Saint Petersburg · arrives in 9 days", "Китай → порт Санкт-Петербург · прибытие через 9 дней")}</div>
         <div className="mt-4 flex flex-col gap-1 rounded-xl bg-bad-soft px-3.5 py-2.5 text-small font-semibold text-bad sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <span className="inline-flex items-start gap-2"><TrendingDown className="mt-0.5 size-4 shrink-0" />{tx("Price 55% below import prices for the same goods", "Цена на 55% ниже цен импорта таких же товаров")}</span>
-          <span className="shrink-0 ps-6 sm:ps-0">{tx("at risk 3.1 m ₽", "под риском 3,1 млн ₽")}</span>
+          <span className="inline-flex items-start gap-2"><TrendingDown className="mt-0.5 size-4 shrink-0" />{tx("Price 55% below import prices for similar goods", "Цена на 55% ниже цен импорта однородных товаров")}</span>
+          <span className="shrink-0 ps-6 sm:ps-0">{tx("possible shortfall 3.1 m ₽", "возможный недобор 3,1 млн ₽")}</span>
         </div>
         <Bar label={tx("Duty and VAT on the declared value", "Пошлина и НДС по заявленной стоимости")} value={tx("2.5 m ₽", "2,5 млн ₽")} width="w-[45%]" tone="bg-faint" />
-        <Bar label={tx("Duty and VAT at import prices", "Пошлина и НДС по ценам импорта")} value={tx("5.6 m ₽", "5,6 млн ₽")} width="w-full" tone="bg-bad" />
+        <Bar label={tx("Duty and VAT at prices of similar goods", "Пошлина и НДС по ценам однородных товаров")} value={tx("5.6 m ₽", "5,6 млн ₽")} width="w-full" tone="bg-bad" />
       </div>
     </div>
   );

@@ -28,8 +28,8 @@ export default function Analytics() {
       line: tx("Currency and payment terms, advances with no confirmed import, the share paid in roubles by product and country.", "Валюта и сроки оплаты, авансы без подтвержденного ввоза, доля расчетов в рублях по товарам и странам.") },
   ];
   const business = [
-    { icon: BadgePercent, title: tx("Price above the market", "Цена выше рынка"), line: tx("The supplier asks more than the same goods cost from the same country.", "Поставщик просит больше, чем стоят такие же товары из той же страны.") },
-    { icon: AlertTriangle, title: tx("Risk of extra payments", "Риск доначислений"), line: tx("The invoice price is below import prices for the same goods, so customs may ask you to support it.", "Цена в инвойсе ниже цен импорта таких же товаров, и таможня может запросить ее подтверждение.") },
+    { icon: BadgePercent, title: tx("Price above the market", "Цена выше рынка"), line: tx("The supplier's price is above the average import price for the same goods from the same country.", "Цена поставщика выше средней цены импорта таких же товаров из той же страны.") },
+    { icon: AlertTriangle, title: tx("Risk of a customs value adjustment", "Риск корректировки стоимости"), line: tx("The price is below import prices for similar goods: customs may request more documents and assess extra payments.", "Цена ниже цен импорта однородных товаров: таможня может запросить дополнительные документы и доначислить платежи.") },
     { icon: Factory, title: tx("Supplier's record", "Надежность поставщика"), line: tx("Refused consignments, document discrepancies and sanctions lists across the supplier's shipments.", "Отказы во ввозе, расхождения в документах и санкционные списки по истории поставщика.") },
   ];
   return (
@@ -56,7 +56,7 @@ export default function Analytics() {
         </div>
       </Section>
       <CtaBand title={tx("Analytics for your organisation", "Аналитика для вашей организации")}
-        sub={tx("We show you what is available for your role.", "Покажем, какие данные доступны в вашей роли.")} />
+        sub={tx("We show you what is available to your organisation.", "Покажем, какие данные доступны вашей организации.")} />
     </SitePage>
   );
 }

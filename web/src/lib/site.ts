@@ -18,15 +18,15 @@ export const SITE_NAV: NavMenu[] = [
   {
     key: "platform", title: b("Platform", "Платформа"), items: [
       { href: "/platform/how-it-works/", icon: Route, title: b("How Sila works", "Как работает Sila"), desc: b("From the order to release", "От заказа до выпуска товаров") },
-      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Data on all imports", "Данные по всему импорту") },
+      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Foreign trade for the state and business", "Внешняя торговля для государства и бизнеса") },
       { href: "/platform/security/", icon: ShieldCheck, title: b("Records you can rely on", "Записи, которым можно доверять"), desc: b("Signature, log and blockchain", "Подпись, журнал и блокчейн") },
     ],
   },
   {
     key: "solutions", title: b("Applications", "Применения"), items: [
       { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Files and risks before arrival", "Досье и риски до прибытия") },
-      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Control planned in advance", "Контроль планируется заранее") },
-      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Documents checked before arrival", "Документы проверены до прибытия") },
+      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("The law's requirements before arrival", "Требования закона до прибытия") },
+      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Requirements before buying, checks before arrival", "Требования до покупки, проверка до прибытия") },
       { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from verified data", "Декларация по проверенным данным") },
       { href: "/solutions/suppliers/", icon: Truck, title: b("Suppliers and carriers", "Поставщики и перевозчики"), desc: b("Documents straight into the buyer's file", "Документы прямо в досье покупателя") },
       { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Credits and collections on verified documents", "Аккредитивы и инкассо по проверенным документам") },

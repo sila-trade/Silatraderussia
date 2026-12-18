@@ -48,8 +48,8 @@ export default function About() {
         </div>
       </Section>
       <Section title={tx("Why", "Зачем")}>
-        <p className="max-w-3xl text-body text-muted">{tx("Russia imports about 23.2 trillion roubles of goods a year, and the documents for them travel as copies by email and messenger. Customs sees them only at the declaration, value and origin are often checked after release, and business loses time and money on delays and repeated requests.",
-          "Импорт России составляет около 23,2 трлн рублей в год, а документы к нему ходят копиями по почте и в мессенджерах. Таможня видит их только при декларировании, стоимость и происхождение часто проверяются после выпуска, а бизнес теряет время и деньги на простоях и повторных запросах.")}</p>
+        <p className="max-w-3xl text-body text-muted">{tx("Russia imports about 23.2 trillion roubles of goods a year, and the documents for them travel as copies by email and messenger. Customs sees them only at the declaration, an in-depth check of value and origin often comes only after release, and business loses time and money on delays and repeated requests.",
+          "Импорт России составляет около 23,2 трлн рублей в год, а документы к нему ходят копиями по почте и в мессенджерах. Таможня видит их только при декларировании, углубленная проверка стоимости и происхождения часто проходит уже после выпуска, а бизнес теряет время и деньги на простоях и повторных запросах.")}</p>
       </Section>
       <Section tone="white" title={tx("What Sila gives", "Что дает Sila")}>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

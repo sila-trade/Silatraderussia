@@ -15,19 +15,19 @@ export default function Security() {
     { icon: FileUp, title: tx("From its sender", "От отправителя"),
       line: tx("Uploaded by the party to the deal that answers for it.", "Документ загружает участник сделки, который за него отвечает.") },
     { icon: PenLine, title: tx("Signed", "Подпись"),
-      line: tx("Every significant act is signed, with a qualified signature where the law requires.", "Значимые действия подписываются, квалифицированной подписью там, где этого требует закон.") },
+      line: tx("Every legally significant act is signed with an electronic signature, a qualified one where the law requires.", "Юридически значимые действия подписываются электронной подписью, квалифицированной там, где этого требует закон.") },
     { icon: Link2, title: tx("Chained", "Журнал"),
       line: tx("The file's events are recorded in order, each linked to the one before.", "События досье записываются по порядку, и каждая запись связана с предыдущей.") },
     { icon: Blocks, title: tx("Anchored", "Блокчейн"),
-      line: tx("Anchored to a public blockchain in batches, as fingerprints only.", "Записи фиксируются в публичном блокчейне пакетами, только в виде цифровых отпечатков.") },
+      line: tx("The records' fingerprints are anchored to a public blockchain from time to time; the documents themselves never go there.", "Цифровые отпечатки записей периодически фиксируются в публичном блокчейне; сами документы туда не попадают.") },
   ];
   const protect = [
     { icon: Lock, title: tx("Encryption", "Шифрование"),
       line: tx("TLS 1.2 or later, and data encrypted at rest.", "TLS 1.2 и выше, данные зашифрованы при хранении.") },
     { icon: KeyRound, title: tx("Secure sign-in", "Безопасный вход"),
-      line: tx("Passkeys or a second factor.", "Ключи доступа или второй фактор.") },
-    { icon: Eye, title: tx("Access to your own only", "Доступ только к своему"),
-      line: tx("Each company sees its own files, customs only those sent to its post.", "Каждая компания видит свои досье, таможня только направленные ей.") },
+      line: tx("Sign-in with a passkey or two-factor authentication.", "Вход по ключу доступа или с двухфакторной аутентификацией.") },
+    { icon: Eye, title: tx("Access control", "Разграничение доступа"),
+      line: tx("A company sees only its own files, a customs post only those sent to it.", "Компания видит только свои досье, таможенный пост только направленные ему.") },
   ];
   return (
     <SitePage>

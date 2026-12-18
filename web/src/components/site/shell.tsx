@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Menu, X } from "lucide-react";
 import { homeFor, useSession } from "@/lib/auth";
 import { CONTACT_EMAIL, SITE_NAV, type NavMenu } from "@/lib/site";
 import type { Tri } from "@/lib/i18n";
@@ -189,7 +189,6 @@ export function SiteFooter() {
             <Link href="/privacy/" className="hover:text-fg">{tx("Privacy", "Конфиденциальность")}</Link>
             <Link href="/terms/" className="hover:text-fg">{tx("Terms", "Условия использования")}</Link>
           </span>
-          <span>{tx("Customs decisions always remain with the customs authority.", "Решения по таможенным вопросам всегда остаются за таможенным органом.")}</span>
           <SignInLink variant="text" className="text-caption font-medium text-muted hover:text-fg" />
         </div>
       </div>
@@ -229,7 +228,7 @@ export function Crumb({ here }: { here?: React.ReactNode }) {
 }
 
 /** Page hero for inner pages: breadcrumb, title, description, actions, and a visual beside them (or a text-only layout). */
-export function PageHero({ title, sub, actions, visual, crumb, children }: { title: React.ReactNode; sub: React.ReactNode; actions?: React.ReactNode; visual?: React.ReactNode; crumb?: React.ReactNode; children?: React.ReactNode }) {
+export function PageHero({ title, sub, points, actions, visual, crumb, children }: { title: React.ReactNode; sub: React.ReactNode; points?: React.ReactNode[]; actions?: React.ReactNode; visual?: React.ReactNode; crumb?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section className="relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_85%_-10%,rgb(157_189_230/0.45),transparent_65%)]" />
@@ -239,6 +238,16 @@ export function PageHero({ title, sub, actions, visual, crumb, children }: { tit
           <div className={cx("rise", visual ? "max-w-2xl" : "max-w-3xl")}>
             <h1 className="hx-1 text-fg">{title}</h1>
             <p className={cx("mt-5 text-lead text-muted sm:text-[16px]", !visual && "max-w-2xl")}>{sub}</p>
+            {/* the page's value in a few lines, to be remembered (the owner, 18 December) */}
+            {points && points.length > 0 && (
+              <ul className="mt-6 space-y-3">
+                {points.map((x, i) => (
+                  <li key={i} className="flex items-start gap-3 text-[15px] font-medium leading-snug text-fg sm:text-[16px]">
+                    <CircleCheck className="mt-0.5 size-5 shrink-0 text-sea-600" strokeWidth={1.9} />{x}
+                  </li>
+                ))}
+              </ul>
+            )}
             {actions && <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">{actions}</div>}
             {children}
           </div>

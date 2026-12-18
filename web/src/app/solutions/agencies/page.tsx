@@ -47,32 +47,34 @@ export default function Agencies() {
   return (
     <SolutionPage visual={example}
       title={tx("What the law requires, before the goods arrive", "Требования закона видны до прибытия товаров")}
-      sub={tx("For each product under control, Sila shows the documents and the control the law requires, with the act they come from, and checks the file's documents against them while the goods are on the way.",
-        "По каждому подконтрольному товару Sila показывает документы и контроль, которые требует закон, со ссылкой на норму, и сверяет с ними документы досье, пока товар в пути.")}
+      sub={tx("The controlling bodies receive the files of goods under their control when the goods ship, with the permits and certificates.",
+        "Контролирующие органы получают досье подконтрольных товаров при отгрузке, вместе с разрешительными документами.")}
+      points={[
+        tx("The law's requirements for each product, with the act", "Требования закона к каждому товару, со ссылкой на норму"),
+        tx("Permits and certificates checked before arrival", "Разрешительные документы сверены до прибытия"),
+        tx("Control and sampling planned in advance", "Контроль и отбор проб планируются заранее"),
+      ]}
       action={{ href: "/contact/#government", label: tx("Arrange a briefing", "Договориться о презентации") }}
       compare={[
-        [tx("Permits and certificates are checked once the goods have arrived.", "Разрешения и сертификаты проверяются по прибытии товара."),
-          tx("They are checked against the law while the goods are on the way.", "Они сверяются с требованиями закона, пока товар в пути.")],
-        [tx("A missing certificate is requested from abroad after arrival.", "Недостающий сертификат запрашивают из-за рубежа после прибытия."),
-          tx("The supplier sends a missing certificate before arrival.", "Недостающий сертификат поставщик присылает до прибытия.")],
-        [tx("Inspection is planned when the goods are already at the border.", "Досмотр планируется, когда товар уже на границе."),
-          tx("Inspection and sampling are planned in advance, on the ground the law gives.", "Досмотр и отбор проб планируются заранее, по основанию из закона.")],
+        [tx("Permits and certificates are checked at the point of entry.", "Разрешительные документы проверяются в пункте пропуска."),
+          tx("They are checked against the law's requirements while the goods are on the way.", "Разрешительные документы сверяются с требованиями закона, пока товар в пути.")],
+        [tx("A missing veterinary or phytosanitary certificate is requested after arrival, and the goods wait.", "Недостающий ветеринарный или фитосанитарный сертификат запрашивают после прибытия, и товар ждет."),
+          tx("The supplier presents a missing certificate before the goods arrive.", "Поставщик представляет недостающий сертификат до прибытия товара.")],
+        [tx("Control and sampling are planned once the goods are at the point of entry.", "Контроль и отбор проб планируются, когда товар уже в пункте пропуска."),
+          tx("Control and sampling are planned before arrival, with their legal ground.", "Контроль и отбор проб планируются до прибытия, с указанием основания.")],
       ]}
       values={[
-        { scene: "agency-tests", title: tx("Which certificates and tests each product needs", "Какие сертификаты и испытания нужны для товара"),
-          line: tx("For each group of goods: the certificates on the file and those missing, what the inspector checks on every consignment, and what the laboratory tests, with the act for each.",
-            "По каждой группе товаров: какие сертификаты уже в досье и каких не хватает, что инспектор проверяет при каждом ввозе и какие показатели исследует лаборатория, со ссылкой на норму.") },
         { scene: "agency-food", title: tx("Measures and the supplier's record", "Меры и история поставщика"),
           line: tx("Enhanced laboratory control applies to the goods of a supplier refused entry before, and the importer sees it before the goods arrive.",
             "Усиленный лабораторный контроль применяется к товарам поставщика, которому ранее отказано во ввозе, и импортер видит это до прибытия товаров.") },
       ]}
       items={[
         { icon: FileText, title: tx("Files when the goods ship", "Досье при отгрузке"),
-          line: tx("At the latest five days before arrival.", "Не позднее чем за пять дней до прибытия.") },
+          line: tx("The file arrives when the goods ship, at the latest five days before arrival.", "Досье поступает при отгрузке, не позднее чем за пять дней до прибытия.") },
         { icon: TriangleAlert, title: tx("Your measures on every file", "Ваши меры в каждом досье"),
           line: tx("A measure on a product or supplier applies to every new file.", "Мера по товару или поставщику применяется к каждому новому досье.") },
         { icon: MessageCircle, title: tx("Questions to the importer", "Вопросы импортеру"),
-          line: tx("Ask for a document inside the file and see the answer there.", "Запросите документ прямо в досье и получите ответ там же.") },
+          line: tx("A request for a document or an explanation goes into the file, and the answer comes back there.", "Запрос документа или пояснения направляется в досье, и ответ поступает туда же.") },
       ]}
       end={{ title: tx("Arrange a briefing for your inspectors", "Договоритесь о презентации для ваших инспекторов"), sub: tx("We show a file of regulated goods and its documents.", "Покажем досье подконтрольных товаров и его документы.") }} />
   );
