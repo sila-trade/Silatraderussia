@@ -15,7 +15,7 @@ import { clock } from "./env";
 import { arrivedWords, brokerWaitsWords, dutyExemptWords, guideItemLine, industryCoverWords, paymentStepWords } from "./guide-words";
 import { onePage, pageNames, pageThings, type PageBlock, type PageStep } from "./page";
 export { pageNames, pageThings };
-import { sentForSeller, canAcceptOrder, canAnswerOrderChange, canDate, canHandOver, canOpenAsked, canSendOriginals, canRecordGuarantee, canRecordIndustry, canNameForwarder, canSetCarriage, declinedOrder, industryLines, mustRegister, type Actor } from "./policy";
+import { sentForSeller, canAcceptOrder, canAnswerOrderChange, canDate, movesArrival, canHandOver, canOpenAsked, canSendOriginals, canRecordGuarantee, canRecordIndustry, canNameForwarder, canSetCarriage, declinedOrder, industryLines, mustRegister, type Actor } from "./policy";
 import { byDue, stepTitle, UNNAMED_AGENT, type Step } from "./process";
 import { creditNote, ownWarnings } from "./doc-words";
 import { askedByWords, askedDueWords, askedItemLine, askedWords, cameInWords, handedRowWords, declineAskedWords, handOverAskWords, draftCheckWords, lineIssuesWords, linkHeadWords, originalsCardWords } from "./link-words";
@@ -230,7 +230,8 @@ function handOverBlock(st: State, s: Shipment, org: string, a: Actor): PageBlock
 export function datesCard(s: Shipment, org: string, a: Actor) {
   const ship = (org === s.forwarder || (org === s.exporter && sellerCarries(s.incoterm))) && !s.checklist.some((i) => TRANSPORT_ITEMS.includes(i.type) && docIn(i))
     && !openedShipped(s) && !hasArrived(s);
-  const arrive = org === s.forwarder || org === s.agent || (org === s.exporter && !s.forwarder && sellerCarries(s.incoterm));
+  // (once the declaration is filed, only the importer's and the carrier's side move the arrival: policy.ts movesArrival)
+  const arrive = (org === s.forwarder || org === s.agent || (org === s.exporter && !s.forwarder && sellerCarries(s.incoterm))) && movesArrival(s, org);
   if (!(ship || arrive) || !canDate(s, a) || (org === s.exporter && canAcceptOrder(s, a))) return undefined;
   const title = !s.etd && !s.eta ? b("When does it ship and arrive?", "Когда отгрузка и прибытие?") : ship && arrive ? b("The dates changed?", "Даты изменились?")
     : ship ? b("The ship date changed?", "Дата отгрузки изменилась?") : b("The arrival date changed?", "Дата прибытия изменилась?");

@@ -3,7 +3,7 @@ import { COMMANDS, type NewShipment } from "@core/actions";
 import { isArrivedForCustoms, isOpenForCustoms } from "@core/brief";
 import { resetEnv, setEnv } from "@core/env";
 import { isDone, isReleased } from "@core/engine";
-import { canDate } from "@core/policy";
+import { canDate, movesArrival } from "@core/policy";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -61,6 +61,9 @@ describe("a file is done once cancelled or released", () => {
     COMMANDS.updateDates(st, sup, id, "2026-11-04T00:00:00.000Z", undefined);
     expect(file(id).etd).toBe("2026-11-04T00:00:00.000Z");
     expect(() => COMMANDS.updateDates(st, sup, id, undefined, "2026-10-25T00:00:00.000Z")).toThrow(expect.objectContaining({ code: "arrival_after_filing" }));
+    // (the same rule the dates card reads, so the supplier is never offered the arrival it can't move)
+    expect(movesArrival(file(id), sup.org)).toBe(false);
+    expect(movesArrival(file(id), imp.org)).toBe(true);
     expect(canDate(file(id), imp)).toBe(true);
     // ... nor through its bill of lading: the document's departure applies, the arrival doesn't move
     const bl = file(id).checklist.find((x) => x.type === "BL")!.key;

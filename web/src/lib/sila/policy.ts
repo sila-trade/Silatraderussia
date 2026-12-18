@@ -529,6 +529,9 @@ export const canAddDocument = (s: Shipment, a: Actor) => (isLive(s) || onBanksSi
 export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased(s) && isParty(s, a.org) && !declinedOrder(s, a);
 /** Who moves the arrival once the declaration is filed: the importer, its broker, the line and the agent at arrival. */
 export const datesAfterFiling = (s: Pick<Shipment, "importer" | "broker" | "line" | "agent">, org: string) => [s.importer, s.broker, s.line, s.agent].includes(org);
+/** Whether `org` may move the arrival now: anyone on the file until the declaration is filed, then only those above
+ *  (ТК ЕАЭС ст. 88 п. 1). The dates card offers the arrival only where this holds (file-page.ts datesCard). */
+export const movesArrival = (s: Pick<Shipment, "importer" | "broker" | "line" | "agent" | "declaration">, org: string) => !filedInCustoms(s) || datesAfterFiling(s, org);
 /**
  * The importer or its broker asks the agent at arrival for the delivery order (by sea or air): the line on the file, or
  * another agent by its company and e-mail, while the delivery order is still to come.
