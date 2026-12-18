@@ -102,8 +102,15 @@ export function render(m: Msg, lang: Lang, ctx: MsgCtx = {}, start = true): stri
     v.length <= 2 ? v : `${v[0]}\uE002${inside.push(v.slice(1, -1)) - 1}\uE003${v[v.length - 1]}`);
   const out = masked.replace(/ {2,}/g, " ").replace(/ ([,;:.])(?![\d.])/g, "$1").trim().replace(/\uE002(\d+)\uE003/g, (_, i: string) => inside[Number(i)]);
   // (a value that ends on a stop before the message's own reads one stop, in either language: "before the goods ship.")
-  return lang === "en" || lang === "ru" ? (start ? capital(tidy(out)) : tidy(out)) : tidy(out);
+  const said_ = lang === "ru" ? namedPlural(out) : out;
+  return lang === "en" || lang === "ru" ? (start ? capital(tidy(said_)) : tidy(said_)) : tidy(said_);
 }
+/**
+ * A Russian sentence names a document as «документ «…»» so its name needn't decline; a name that is itself «документы…»
+ * stands alone: «запрашивает у вас документы, подтверждающие прямую поставку», never «документ «документы…»» (the owner,
+ * 18 December). Only where the frame is in the case its name is (the nominative or accusative).
+ */
+export const namedPlural = (t: string) => t.replace(/(?<!\p{L})документ «(документы(?:[^«»]|«[^«»]*»)*)»/gu, "$1");
 /**
  * A message in the language a word module's `tx` picks, as a part of the sentence it builds: its words as the
  * catalogue writes them, nothing trimmed or put in capitals (the module joins and tidies its own sentence). The bridge

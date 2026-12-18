@@ -1,6 +1,6 @@
 import { CARRIAGE_TYPES } from "../catalog";
 import { authority } from "../law";
-import { CUSTOMS, docsOn, seesDoc } from "../view";
+import { CUSTOMS, docsOn, importerSide, seesDoc } from "../view";
 import type { DocType, Shipment, State } from "../types";
 import { fromQuestion, rowDocId } from "../rows";
 
@@ -35,9 +35,10 @@ export const NEVER: Never[] = [
 ];
 
 /** The parts `org` plays on the file. */
-export function rolesOn(st: Pick<State, "orgs">, s: Shipment, org: string): Role[] {
+export function rolesOn(st: Pick<State, "orgs" | "mandates">, s: Shipment, org: string): Role[] {
   const out: Role[] = [];
-  if (org === s.importer) out.push("importer");
+  // (the broker running the file for a client off Sila stands in the importer's place: view.ts importerSide)
+  if (org === s.importer || org === importerSide(st, s)) out.push("importer");
   if (org === s.broker) out.push("broker");
   if (org === s.exporter) out.push("supplier");
   if (org === s.bank) out.push("buyerBank");

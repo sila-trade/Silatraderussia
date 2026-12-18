@@ -5,7 +5,7 @@ import { seed } from "@core/seed";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { argsOf, formatMessage, MessageSyntaxError, parseMessage } from "@core/msg-format";
 import { COUNTED, MESSAGES, type MsgEntry, type MsgKind } from "@core/msg-catalogue";
-import { countOf, edged, msg, render, renderBi } from "@core/msg";
+import { countOf, edged, msg, namedPlural, render, renderBi } from "@core/msg";
 import { DOC } from "@core/catalog";
 import type { State } from "@core/types";
 import { withProducts } from "./products";
@@ -164,6 +164,12 @@ describe("each kind of value reads one way", () => {
     expect(paid("ships").en).toBe("Formosa Pacific Container Line confirmed Bahar Ships' payment reached its account on 10 Nov 2026");
     const back = renderBi(msg("history.takeBack.1", { from: { org: "gorizont", role: true }, to: { org: "ships" } }), { st, s: { mode: "sea", importer: "gorizont" } as never });
     expect(back).toEqual({ en: "Gulf Trading took its documents back from Bahar Ships" });
+  });
+  it("a document whose Russian name is itself plural «документы…» stands without the frame «документ «…»»", () => {
+    expect(namedPlural("ООО «Ромашка» запрашивает у вас документ «документы, подтверждающие прямую поставку: маршрут»"))
+      .toBe("ООО «Ромашка» запрашивает у вас документы, подтверждающие прямую поставку: маршрут");
+    expect(namedPlural("запрашивает документ «коммерческий инвойс»")).toBe("запрашивает документ «коммерческий инвойс»");
+    expect(namedPlural("по документу «документы о прямой поставке»")).toBe("по документу «документы о прямой поставке»");
   });
   it("a row's own label reads as a document's name: lower case inside an English sentence, its capital where it opens one", () => {
     const sent = renderBi(msg("history.sendDoc.1", { from: { org: "gorizont" }, what: { text: { en: "Packing list" }, noun: true }, no: { code: " PL-7" }, names: { text: { en: "Bahar Ships" } } }), { st });

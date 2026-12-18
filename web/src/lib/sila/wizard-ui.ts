@@ -100,6 +100,7 @@ export const WIZARD_UI = {
   openingTheFile: b("Opening the file…", "Открытие досье…"),
   orAnotherPartyArrangesIt: b("Or another party arranges it", "Или это организует другая сторона"),
   originalsByCourier: b("Originals by courier", "Оригиналы курьером"),
+  lawOnTheseGoods: b("More", "Подробнее"),
   pickTheGoodsInTnved: b("Pick the goods in the ТН ВЭД ЕАЭС: search, or browse it by category. The approvals and documents they need follow from the lines.", "Найдите товары в ТН ВЭД ЕАЭС поиском или по разделам. Необходимые разрешения и документы определяются по кодам."),
   registeredYouSignItsAppointment: b("Registered: you sign its appointment as you open the file. The shipment goes to it once it accepts", "Зарегистрирован: назначение подписывается при открытии досье. Поставка перейдет к нему, когда он ее примет"),
   samplesForTheClient: b("Samples, or goods replaced free of charge: the client pays nothing. The supplier's proforma invoice states their value for customs.", "Образцы или товары, заменяемые бесплатно: клиент ничего не платит. Стоимость для таможни указывается в проформе-инвойсе поставщика."),

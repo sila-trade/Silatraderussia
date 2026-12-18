@@ -10,7 +10,7 @@ import { supplierPickWords, SUPPLIERS_SHOWN } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import type { Me } from "@/lib/sila/me";
 import { nameSupplier } from "@/lib/sila/store";
-import { actsAsImporter } from "@/lib/sila/policy";
+import { canNameSupplier } from "@/lib/sila/policy";
 import type { Shipment } from "@/lib/sila/types";
 import { T_NAME_SUPPLIER_UI } from "@/lib/sila/trade-ui";
 import { UI } from "@/lib/sila/ui-words";
@@ -28,15 +28,15 @@ export function NameSupplier({ s, me, open, onClose }: { s: Shipment; me: Me; op
   // only the suppliers this company has shipped with: there is no public directory, anyone new is named by its e-mail
   // (the most recent first; a search once there are more than a handful: engine.ts supplierChoices)
   const [q, setQ] = useState("");
-  const all = supplierChoices(st, me.org.id);
+  const all = supplierChoices(st, s.importer);
   // (nothing chosen for the importer: it picks its supplier, or a new one; manual run E5, the bank picked the same way)
   const [pick, setPick] = useState(all.length ? "" : "__new");
-  const found = supplierChoices(st, me.org.id, q, pick && pick !== "__new" ? pick : undefined);
+  const found = supplierChoices(st, s.importer, q, pick && pick !== "__new" ? pick : undefined);
   const known = q.trim() ? found : [...found.slice(0, SUPPLIERS_SHOWN), ...found.slice(SUPPLIERS_SHOWN).filter((o) => o.id === pick)];
   const pw = supplierPickWords(all.length), say = useSay();
   const [n, setN] = useState(newCompany());
   const ok = !!pick && (pick !== "__new" || newCompanyOk(n));
-  if (!actsAsImporter(me.st, s, me.actor)) return null;
+  if (!canNameSupplier(me.st, me.actor, s)) return null;
   const go = () => { nameSupplier(me.actor, s.id, pick === "__new" ? { name: n.name.trim(), email: n.email.trim(), country: n.country } : pick); onClose(); };
   return (
     <Modal open={open} onClose={onClose} title={say(T_NAME_SUPPLIER_UI.nameYourSupplier)}

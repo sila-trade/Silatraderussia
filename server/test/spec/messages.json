@@ -239,6 +239,14 @@
    "ru": "{name} запрашивает документ «договор транспортной экспедиции» · {file}"
   },
   {
+   "en": "{name} asks for the sea bill of lading (sea leg)",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает документ «морской коносамент (морское плечо)»"
+  },
+  {
    "en": "{name} asks for the sea bill of lading (sea leg) · {file}",
    "to": [
     "forwarder"
@@ -286,7 +294,7 @@
    "mail": [
     "documents_asked"
    ],
-   "ru": "{name} запрашивает документ «документы на транспортное средство» · {file}"
+   "ru": "{name} запрашивает документы на транспортное средство · {file}"
   },
   {
    "en": "{name} asks to cancel letter of credit {ref} · {file}",
@@ -1046,6 +1054,7 @@
   {
    "en": "{name} needs {n} documents",
    "to": [
+    "broker",
     "forwarder",
     "supplier"
    ],
@@ -1058,12 +1067,14 @@
   {
    "en": "{name} needs {n} documents · {file}",
    "to": [
+    "broker",
     "forwarder",
     "supplier",
     "supplier's agent"
    ],
    "mail": [
-    "documents_asked"
+    "documents_asked",
+    "update"
    ],
    "ru": [
     "{name} запрашивает {n} документа · {file}",
@@ -1297,7 +1308,7 @@
     "forwarder"
    ],
    "mail": [],
-   "ru": "{name} запрашивает у вас документ «документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ»"
+   "ru": "{name} запрашивает у вас документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ"
   },
   {
    "en": "{name} needs your documents of direct delivery: route, transshipment, through transport document · {file}",
@@ -1307,7 +1318,7 @@
    "mail": [
     "documents_asked"
    ],
-   "ru": "{name} запрашивает у вас документ «документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ» · {file}"
+   "ru": "{name} запрашивает у вас документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file}"
   },
   {
    "en": "{name} needs your freight invoice",
@@ -2098,7 +2109,7 @@
    "mail": [
     "released"
    ],
-   "ru": "Компания {name} направила вам документ «документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ» · {file}"
+   "ru": "Компания {name} направила вам документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file}"
   },
   {
    "en": "{name} sent you the electronic bill of lading (eBL) · {file}",
@@ -2291,7 +2302,7 @@
    "mail": [
     "released"
    ],
-   "ru": "Компания {name} направила вам документ «документы на транспортное средство» · {file}"
+   "ru": "Компания {name} направила вам документы на транспортное средство · {file}"
   },
   {
    "en": "{name} sent you the vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file}",
@@ -2996,6 +3007,7 @@
   {
    "en": "Amendment {n} to letter of credit {ref} from {name} · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3044,6 +3056,7 @@
   {
    "en": "Beneficiary's certificate submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3074,6 +3087,7 @@
   {
    "en": "Bill of exchange submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3216,6 +3230,7 @@
   {
    "en": "Certificate of origin, form {ref} submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3226,6 +3241,7 @@
   {
    "en": "Certificate of origin, form A submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3345,6 +3361,7 @@
   {
    "en": "Commercial invoice corrected · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3532,6 +3549,7 @@
   {
    "en": "Documents of direct delivery: route, transshipment, through transport document submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3844,6 +3862,7 @@
   {
    "en": "Inspection certificate submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3921,6 +3940,7 @@
   {
    "en": "Letter of credit {ref} issued by {name} · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4106,6 +4126,7 @@
   {
    "en": "Proforma invoice (no commercial value) corrected · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4126,6 +4147,7 @@
   {
    "en": "Proforma invoice (no commercial value) submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4443,6 +4465,7 @@
   {
    "en": "Sea waybill submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [

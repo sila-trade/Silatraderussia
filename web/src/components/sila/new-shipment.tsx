@@ -322,7 +322,13 @@ function Wizard({ client }: { client: string }) {
                 <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInTnved)}</p>
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
                 <div className="mt-3"><GoodsPicker union={union} codes={f.codes} onChange={(codes) => set({ codes })} products={f.products} onProducts={(products) => set({ products })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
-                {conditions.map((r) => <p key={r.id} role={r.kind === "prohibition" ? "alert" : undefined} className={cx("mt-2 text-[12px]", r.kind === "prohibition" ? "text-bad" : "text-fg")}>{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
+                {/* a prohibition is said at once; the other conditions open on demand: the badge under the code and the documents
+                    on the right already say what is needed (the owner, 18 December) */}
+                {conditions.filter((r) => r.kind === "prohibition").map((r) => <p key={r.id} role="alert" className="mt-2 text-[12px] text-bad">{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
+                {conditions.some((r) => r.kind !== "prohibition") && <details className="mt-2 text-[12px]">
+                  <summary className="cursor-pointer text-muted">{say(WIZARD_UI.lawOnTheseGoods)}</summary>
+                  {conditions.filter((r) => r.kind !== "prohibition").map((r) => <p key={r.id} className="mt-1 text-fg">{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
+                </details>}
                 {/* equipment that may come disassembled: asked here, with the codes, never later in the file (ОПИ 2а; 289-ФЗ ст. 392 ч. 3; the owner, 17 December) */}
                 {partsQ && <label className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-fg">{say(CHECKLIST_UI.partsOf)}
                   <Select value={parts ?? ""} onChange={(e) => set({ parts: e.target.value as never })} className={cx(field, "w-auto py-1")}>

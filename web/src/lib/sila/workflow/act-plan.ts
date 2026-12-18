@@ -233,7 +233,8 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
       const no = lastEblStep(doc, "surrendered");
       if (doc && no?.code === "SREJ" && no.by) return { primary: { kind: "surrender", doc: doc.id, label: label(msg("lead.planOf.98", { by: { org: no.by } })) }, secondary: message(no.by) };
       return doc ? { primary: { kind: "surrender", doc: doc.id, label: label(to ? msg("lead.planOf.100", { line: { code: words.L(partyLabel(st, s, to)) } }) : msg("lead.planOf.688")) } } : {}; }
-    case "ebl.issuePaper": case "ebl.accept": return { primary: { kind: "link", href: me.via ? `/request/?t=${me.via}#ebl` : "/trade/#asked", label: label(msg("lead.planOf.15")) } };
+    // (the agent's answer to a surrender names what it does: accept it, the owner, 18 December)
+    case "ebl.issuePaper": case "ebl.accept": return { primary: { kind: "link", href: me.via ? `/request/?t=${me.via}#ebl` : "/trade/#asked", label: label(msg(id === "ebl.accept" ? "lead.planOf.893" : "lead.planOf.15")) } };
     // (the financing card on the bank's space for the file: its decision)
     case "financing.answer": return { primary: { kind: "link", href: space ? `/request/?t=${space.token}#financing` : `/trade/shipment/?id=${s.id}#financing`, label: label(msg("lead.planOf.325")) } };
     // (the documents the importer sends on itself: all at once, or each by hand)

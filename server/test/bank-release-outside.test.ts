@@ -56,7 +56,7 @@ describe("the release by a bank not on Sila", () => {
     // the importer's to record, not the broker's
     expect(canRecordBankRelease(st, file(), imp)).toBe(true);
     expect(canRecordBankRelease(st, file(), broker)).toBe(false);
-    expect(() => COMMANDS.recordBankRelease(st, broker, FILE, "QB-REL-1")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
+    expect(() => COMMANDS.recordBankRelease(st, broker, FILE, "QB-REL-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     // with the bank's reference, on a day from the file's opening to today
     expect(() => COMMANDS.recordBankRelease(st, imp, FILE, "  ")).toThrow(expect.objectContaining({ code: "no_ref" }));
     expect(() => COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1", "2099-01-01")).toThrow(expect.objectContaining({ code: "bad_day" }));

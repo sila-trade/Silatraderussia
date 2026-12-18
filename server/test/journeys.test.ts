@@ -345,11 +345,9 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "carriage", "term", "broker"], (c) => c.pace !== "mode-moved" || (c.carriage.startsWith("sea") && !SEA_ONLY.includes(c.term) && c.broker !== "line-names")],
   [["pace", "carriage"], (c) => (c.pace !== "telex-agreed" && c.pace !== "telex-released") || c.carriage === "sea-paper"],
   [["pace", "supplier"], (c) => c.pace !== "draws-later" || c.supplier === "account"],
-  // (a brokerage running its client's file alone: the client pays its supplier itself, on open account or in advance,
-  // and the broker sends what it gives it; a credit or a collection is the client's with its bank, and title by an eBL
-  // passes only between companies Sila has verified, as the opening holds (policy.ts opensOn, docs/build/CONSOLIDATION.md
-  // step 8))
-  [["pay", "broker"], (c) => c.broker !== "alone" || ["open", "advance", "ncv"].includes(c.pay)],
+  // (a brokerage running its client's file alone: on any payment, recording the client's word to its bank and the bank's
+  // acts under its reference (the owner, 18 December); title by an eBL passes only between companies Sila has verified,
+  // as the opening holds (policy.ts opensOn, docs/build/CONSOLIDATION.md step 8))
   [["carriage", "broker"], (c) => c.broker !== "alone" || c.carriage !== "sea-ebl"],
   [["pace", "broker"], (c) => c.broker !== "alone" || !c.pace.includes("ebl")],
   [["pace", "broker"], (c) => c.pace !== "arranges-later" || c.broker === "later"],
@@ -2932,7 +2930,7 @@ function moveOnce(): boolean {
   // a credit: the importer asks its bank for it, with the supplier's proforma, when its next step says so
   const lc = s.checklist.find((i) => i.type === "LC");
   const proforma = s.checklist.find((i) => i.type === "PROFORMA");
-  if (s.payment === "lc" && lc && isOpen(lc) && lc.owner === imp && proforma?.doc && signing?.primary?.kind === "bank") { doing(imp, declined.has("bank") ? "applies to another bank for the credit" : "asks its bank for the credit", () => COMMANDS.shareWithBank(st, actor(imp), id, declined.has("bank") ? SECOND_BANK : "severny", [proforma.doc!], [lc.key])); return true; }
+  if (s.payment === "lc" && lc && isOpen(lc) && (lc.owner === imp || lc.owner === s.importer) && proforma?.doc && signing?.primary?.kind === "bank") { doing(imp, declined.has("bank") ? "applies to another bank for the credit" : "asks its bank for the credit", () => COMMANDS.shareWithBank(st, actor(imp), id, declined.has("bank") ? SECOND_BANK : "severny", [proforma.doc!], [lc.key])); return true; }
   // a collection: the importer names its bank, which takes it on (at once, or once the seller's documents are in)
   const sellerDone = () => !s.checklist.some((i) => i.owner === s.exporter && isOpen(i));
   if (s.payment === "cad" && !s.bank && (pace !== "bank-late" || sellerDone())) { doing(imp, "names its bank for the collection", () => COMMANDS.nameBank(st, actor(imp), id, "severny")); return true; }

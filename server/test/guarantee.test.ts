@@ -53,7 +53,7 @@ describe("the bank's shipping guarantee", () => {
 
   it("is recorded once by the importer under the bank's reference: the delivery order and the declaration go ahead on it", () => {
     setEnv({ now: () => ARRIVED });
-    expect(() => COMMANDS.recordGuarantee(st, broker, FILE, "QB-SG-77")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
+    expect(() => COMMANDS.recordGuarantee(st, broker, FILE, "QB-SG-77")).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(() => COMMANDS.recordGuarantee(st, imp, FILE, " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
     expect(() => COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2099-01-01")).toThrow(expect.objectContaining({ code: "bad_day" }));
     COMMANDS.recordGuarantee(st, imp, FILE, "QB-SG-77", "2026-10-07T12:00:00.000Z");

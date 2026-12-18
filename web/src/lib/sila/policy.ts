@@ -73,12 +73,10 @@ const sentFrom = (desks: readonly Ws[], ...names: string[]) => names.map((n) => 
 export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string, readonly Ws[]>([
   // The trade's companies in their own part on the file: the importer, the supplier, the forwarder, the carrier or its agent, a bank
   ...sentFrom(AT_TRADE,
-    "sendCreditCancel", "answerCreditCancel", "recordCreditCancel", "shareWithBank", "closeBankSpace", "makeBankSet",
-    "nameBank", "askAnotherBank", "presentBankSet", "presentAsTheyAre", "answerOrder", "answerOrderChange",
-    "answerCollection", "recordBankAct", "sendAdvice", "answerAmendment", "answerWaiver", "confirmPayment", "markPaid",
-    "confirmPriceChange", "honourCollection", "recordBankRelease", "askFinancing", "answerFinancing",
-    "recordGuarantee", "returnGuarantee", "returnGuaranteeToBank", "cancelGuarantee", "sendSetOriginals",
-    "receiveOriginals", "setCollectionTerms", "instructCollection", "refuseCollection", "declineCredit",
+    "sendCreditCancel", "answerCreditCancel", "recordCreditCancel", "makeBankSet", "presentBankSet", "presentAsTheyAre",
+    "answerOrder", "answerOrderChange", "answerCollection", "recordBankAct", "sendAdvice", "answerAmendment",
+    "confirmPayment", "cancelGuarantee", "sendSetOriginals", "receiveOriginals", "setCollectionTerms",
+    "instructCollection", "declineCredit",
     "declineAmendment", "releaseGoods", "instructBankOnGoods", "nameForwarder", "arrangeClearance", "handOver",
     "takeBack", "nameBroker", "startBl", "saveBl", "sendBlForCheck", "answerBl", "issueBl", "nameSellerBank",
     "answerBrokerAsk", "appointBroker", "appointBrokerByEmail", "chooseBroker", "setMandateSharing", "inviteBroker",
@@ -96,7 +94,12 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     "changeEmail", "closeCompany", "sendEblAway", "attachEbl", "surrenderElsewhere", "askSurrender"),
   // The importer, or its broker running the file for a client off Sila (view.ts importerSide, ТК ЕАЭС ст. 405)
   ...sentFrom(AT_IMPORTER_SIDE,
-    "setDistribution", "reuseContract", "recordIndustry", "recordDutyExempt", "receiveBills", "recordRelease"),
+    "setDistribution", "reuseContract", "recordIndustry", "recordDutyExempt", "receiveBills", "recordRelease",
+    // (the importer's word to its bank and the bank's acts it records: on a client's file the broker runs, the broker's;
+    // the owner, 18 December)
+    "shareWithBank", "closeBankSpace", "nameBank", "askAnotherBank", "answerWaiver", "markPaid", "confirmPriceChange",
+    "honourCollection", "refuseCollection", "recordBankRelease", "askFinancing", "answerFinancing", "recordGuarantee",
+    "returnGuarantee", "returnGuaranteeToBank"),
   // The customs representative
   ...sentFrom(AT_BROKER,
     "confirmCodes", "askImporter", "prepareDeclaration", "approveDeclaration", "chooseValuationMethod", "recordFiled",
@@ -146,11 +149,11 @@ const notReleased = (s: Shipment) => !bankSettledAt(s) && !bankReleaseOf(s) && !
  * the payment screen as it opens the file. On a file its broker opened for it (a broker doesn't choose the client's
  * financing) the importer chooses it once, before the supplier has answered the order.
  */
-export const canAskFinancing = (st: St, s: Shipment, a: Actor) => !isCancelled(s) && !isClosed(s) && a.org === s.importer && !!person(st, a)
+export const canAskFinancing = (st: St, s: Shipment, a: Actor) => !isCancelled(s) && !isClosed(s) && a.org === importerSide(st, s) && !!person(st, a)
   && financeable(s) && notReleased(s) && !financingOf(s) && s.createdBy !== s.importer && !orderAnswer(s);
 /** The bank's decision on it: by the bank itself, or by the importer from the bank's letter, under the bank's reference. */
 export const canAnswerFinancing = (st: St, s: Shipment, a: Actor) => !isCancelled(s) && !!financingOf(s) && !financingAnswer(s) && !!s.bank && notReleased(s)
-  && !!person(st, a) && (a.org === s.bank || a.org === s.importer);
+  && !!person(st, a) && (a.org === s.bank || a.org === importerSide(st, s));
 
 /**
  * The importer or its broker adds another supplier's invoice to the file: goods bought from several suppliers, loaded
@@ -200,6 +203,9 @@ export const clearanceOpen = (s: Shipment) => !!clearanceOf(s) && !clearanceNami
  * view.ts importerSide: its broker on a client's file it runs off Sila, which acts for it before customs (ТК ЕАЭС ст.
  * 405), never with its bank. */
 export const actsAsImporter = (st: St, s: Pick<Shipment, "importer">, a: Actor) => a.org === s.importer && !!person(st, a);
+/** Acts as the importer on its file: the importer, or its broker running the file for a client off Sila (view.ts
+ * importerSide), which records the client's word to its bank and the bank's acts under the bank's reference. */
+export const standsForImporter = (st: St, s: Pick<Shipment, "importer" | "broker">, a: Actor) => a.org === importerSide(st, s) && !!person(st, a);
 export const actsAsSeller = (st: St, s: Pick<Shipment, "exporter">, a: Actor) => a.org === s.exporter && !!person(st, a);
 /** The bill of lading is the party's to arrange and issue: its row on the file is asked of it. */
 export const ownsBill = (s: Shipment, a: Actor) => billRow(s)?.owner === a.org;
@@ -222,17 +228,16 @@ export const recordsClients = (st: St, a: Actor) => kind(st, a) === "broker" && 
 export const opensFor = (st: St, a: Actor, importer: string) => !!person(st, a)
   && (importer === a.org ? kind(st, a) !== "broker" : kind(st, a) === "broker" && st.mandates.some((m) => m.importer === importer && m.broker === a.org && m.state === "active"));
 /**
- * What a file for `importer` may be opened on: anything; for a client its broker runs off Sila, a payment that runs
- * between the client and its supplier alone (open account, in advance, or nothing to pay), under a bill on paper or a
- * waybill. The broker acts for its client before customs (ТК ЕАЭС ст. 405) and sends what the client gives it, the
- * transfer confirmation of an advance among it; a credit or a collection is the client's own with its bank (the
- * applicant's, UCP 600 Art. 2; the principal's, URC 522 Art. 3), with no one on Sila to take it; and title by an eBL
+ * What a file for `importer` may be opened on: anything; for a client its broker runs off Sila, any payment, under a bill
+ * on paper or a waybill. The broker acts for its client before customs (ТК ЕАЭС ст. 405) and runs the file in its place
+ * (the owner, 18 December: the broker runs its client's shipments in full): it sends what the client gives it, and on a
+ * credit or a collection it records the client's word to its bank and the bank's acts under the bank's reference, as the
+ * applicant's (UCP 600 Art. 2) and the drawee's (URC 522 Art. 3) acts stay the client's own with its bank. Title by an eBL
  * passes only between companies Sila has verified (docs/build/CONSOLIDATION.md, step 8). The opening and its form read
  * this.
  */
 export const opensOn = (st: Pick<State, "orgs" | "mandates">, importer: string, d: { payment?: Payment; billKind?: string }) =>
-  !clientOffSila(st, importer) || (OFF_SILA_PAYMENTS.includes(d.payment ?? "open") && d.billKind !== "ebl");
-const OFF_SILA_PAYMENTS: Payment[] = ["open", "advance", "ncv"];
+  !clientOffSila(st, importer) || d.billKind !== "ebl";
 /** Changes what a standing appointment consents to: its importer. */
 export const canSetMandateSharing = (m: { importer: string }, a: Actor) => m.importer === a.org;
 /** Ends a standing appointment, or withdraws or declines one asked: either side of it. */
@@ -810,7 +815,7 @@ export const canAnswerBrokerAsk = (st: St, a: Actor, s: Shipment, it: ChecklistI
  * corrects it (the refusal's own discrepancies are the bank's to state; the point is the importer's).
  */
 export const canAddToCorrection = (st: St, a: Actor, s: Shipment, it: ChecklistItem) =>
-  isLive(s) && a.org === s.importer && !!person(st, a) && sentBack(it) && !!refusingBank(it) && !addedPoint(it);
+  isLive(s) && a.org === importerSide(st, s) && !!person(st, a) && sentBack(it) && !!refusingBank(it) && !addedPoint(it);
 /** The importer asks the seller for the correction its broker asked: sent back, or added to the seller's correction. */
 export const canAskSellerFor = (st: StB, a: Actor, s: Shipment, it: ChecklistItem) =>
   canAnswerBrokerAsk(st, a, s, it) && (canReturn(st, a, s, it) || canAddToCorrection(st, a, s, it));
@@ -832,7 +837,7 @@ export const canReplyQuestion = (st: St, a: Actor, s: Shipment, q: { org?: strin
   !!person(st, a) && !isCancelled(s) && (onImporterSide(s, a.org) || (q.org ? a.org === q.org && agencyActs(st, a, s) : customsSees(st, a, s)));
 /** Naming the bank a credit or a collection goes through: the importer, on a file paid through the banks. */
 export const canNameBank = (st: St, s: Shipment, a: Actor) =>
-  bankingLive(s) && throughBanks(s) && a.org === s.importer && !!person(st, a)
+  bankingLive(s) && throughBanks(s) && a.org === importerSide(st, s) && !!person(st, a)
   // a bank that issued the file's credit is bound by it from issue (UCP 600, Art. 7(b)): another bank only once it is cancelled
   && !(s.payment === "lc" && !!s.bank && st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank);
 /**
@@ -841,7 +846,7 @@ export const canNameBank = (st: St, s: Shipment, a: Actor) =>
  * file's bank and nothing was presented to it. The first bank's request is withdrawn.
  */
 export const canAskAnotherBank = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  bankingLive(s) && s.payment === "lc" && a.org === s.importer && !!person(st, a) && !!s.bank
+  bankingLive(s) && s.payment === "lc" && a.org === importerSide(st, s) && !!person(st, a) && !!s.bank
   && !(st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank)
   && s.checklist.some((i) => i.type === "LC" && i.owner === s.bank && isOpen(i))
   && !(st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank);
@@ -912,13 +917,13 @@ export const canAnswerAmendment = (st: St, s: Shipment, a: Actor, docId: string)
 /** The bank refused the presentation: the applicant tells it whether it waives the discrepancies (UCP 600, Art. 16 (b));
  * whether to take the documents remains the bank's decision. */
 export const canAnswerWaiver = (st: St, s: Shipment, a: Actor, set: { to?: string; acts?: { kind: string; disposal?: string }[]; waiver?: unknown }) =>
-  bankingLive(s) && s.payment === "lc" && a.org === s.importer && !!person(st, a) && !!set.to && set.to === s.bank && set.acts?.[set.acts.length - 1]?.kind === "discrepant"
+  bankingLive(s) && s.payment === "lc" && a.org === importerSide(st, s) && !!person(st, a) && !!set.to && set.to === s.bank && set.acts?.[set.acts.length - 1]?.kind === "discrepant"
   // once per refusal, and only while the bank holds the documents for the applicant's word (UCP 600 Art. 16(c)(iii)(a)-(b))
   && !set.waiver && ["holding", "waiver"].includes(set.acts[set.acts.length - 1].disposal ?? "");
 /** The importer answers its bank on the documents held for it (bank.ts importerAsk): once it has said it pays, that
  * stands, and the bank records the rest. */
 export const canAnswerPresentation = (st: St, s: Shipment, a: Actor, set: Parameters<typeof importerAsk>[1]) =>
-  bankingLive(s) && a.org === s.importer && !!person(st, a) && !!importerAsk(s, set);
+  bankingLive(s) && a.org === importerSide(st, s) && !!person(st, a) && !!importerAsk(s, set);
 /**
  * The bank holds the file's documents (presented under its credit, or sent to it for collection) and hasn't settled
  * them: it acts on them as UCP 600 or its instructions under URC 522 require, so the file isn't cancelled from under it.
@@ -1024,7 +1029,7 @@ export const canRecordBankRelease = (st: St & Partial<Pick<State, "bankSets">>, 
   bankReleaseOpen(st, s, a) && !bankWorksHere(st, s);
 export const canRecordBankReleaseFromNotice = canRecordBankRelease;
 const bankReleaseOpen = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  a.org === s.importer && !!person(st, a) && bankReleaseDue(st, s);
+  a.org === importerSide(st, s) && !!person(st, a) && bankReleaseDue(st, s);
 /**
  * The importer's bank not working on Sila holds the documents: the importer settles with it there and records its
  * release here, under the bank's reference (the act table's `bank.settle`; the importer's "Settle with …").
@@ -1078,7 +1083,7 @@ export const canReleaseGoods = (st: St, s: Shipment, a: Actor) =>
  * importer states it.
  */
 export const canRecordGuarantee = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => {
-  if (a.org !== s.importer || !person(st, a) || !orderStillDue(s) || guaranteeStage(s)) return false;
+  if (a.org !== importerSide(st, s) || !person(st, a) || !orderStillDue(s) || guaranteeStage(s)) return false;
   if (s.mode !== "sea" || !paperBills(s) || !hasArrived(s)) return false;
   if (!s.checklist.some((i) => i.type === "DO" && isOpen(i)) || !s.checklist.some((i) => i.type === "BL" && docIn(i))) return false;
   const w = docsWithBank({ bankSets: st.bankSets ?? [] }, s);
@@ -1127,7 +1132,7 @@ export const canReceiveBills = (st: St, s: Shipment, a: Actor) => a.org === impo
  * the guarantee back), once. The importer then returns it to its bank, which cancels it.
  */
 export const canReturnGuarantee = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  guaranteeOut(s) && !isCancelled(s) && !!person(st, a) && (a.org === s.importer || (!!s.agent && a.org === s.agent))
+  guaranteeOut(s) && !isCancelled(s) && !!person(st, a) && (a.org === importerSide(st, s) || (!!s.agent && a.org === s.agent))
   && s.checklist.some((i) => i.type === "DO" && docIn(i)) && !docsWithBank({ bankSets: st.bankSets ?? [] }, s) && !billsOnTheWay(s);
 /**
  * The bank's shipping guarantee still out keeps a file on a desk, released or not (the owner, 6 November): the importer's
@@ -1152,7 +1157,7 @@ export const openFor = (st: Parameters<typeof guaranteeKeeps>[0], s: Shipment, o
 /** The guarantee given back to the importer: it records it returned to its bank, once, while the bank hasn't recorded it
  * cancelled. */
 export const canReturnGuaranteeToBank = (st: St, s: Shipment, a: Actor) =>
-  guaranteeStage(s) === "handedIn" && !isCancelled(s) && a.org === s.importer && !!person(st, a);
+  guaranteeStage(s) === "handedIn" && !isCancelled(s) && a.org === importerSide(st, s) && !!person(st, a);
 /** The bank that issued it records it cancelled, once an original bill was handed in in its place: its liability under
  * it ends there (once the importer returned it, or the guarantee came back to it another way). A bank that works on the
  * file outside Sila cancels it in its own system: the file ends with the importer's return of it. */
@@ -1177,7 +1182,7 @@ export const canOpenAsked = (st: St, s: Shipment, a: Actor, key: string) =>
 /** The importer says the invoice's prices differ from its seller's proforma by agreement: while the check against the
  * proforma flags them (engine.ts proformaCheck), on a file still being worked. */
 export const canConfirmPriceChange = (st: St, s: Shipment, a: Actor) =>
-  a.org === s.importer && !!person(st, a) && !isClosed(s) && !isCancelled(s) && !!priceDecision(s);
+  a.org === importerSide(st, s) && !!person(st, a) && !isClosed(s) && !isCancelled(s) && !!priceDecision(s);
 export const canMarkPaid = (st: St, s: Shipment, a: Actor) =>
   a.org === importerSide(st, s) && !!person(st, a) && !isClosed(s) && s.payment === "advance" && advancePending(s) && !advanceSentOf(s)
   // (it pays against the proforma: until that is in there is nothing to have paid against)
@@ -1393,9 +1398,10 @@ export function papersMissing(st: Pick<State, "orgs" | "papers" | "docs">, org: 
 }
 
 /**
- * Names another supplier on the file in place of the one named: whoever stands for the importer on it (view.ts
- * importerSide), the importer, or its broker running its client's file off Sila, which named the first at opening.
+ * Names another supplier on the file in place of the one named: whoever changes the file (amends), the importer, or the
+ * broker who opened the file for its client, as with the file's other details (the owner, 18 December: the broker puts in
+ * the next supplier when the first declines).
  */
-export const canChangeSupplier = (st: St, s: Shipment, a: Actor) => a.org === importerSide(st, s) && !!person(st, a);
+export const canChangeSupplier = (st: St, s: Shipment, a: Actor) => amends(st, s, a) && !!person(st, a);
 /** The importer, or its broker running the file for it, names the supplier on a file opened without one. */
 export const canNameSupplier = (st: St, a: Actor, s: Shipment) => onImporterSide(s, a.org) && !!person(st, a) && !s.exporter && !isCancelled(s);
