@@ -5,6 +5,7 @@ import { FORM } from "./form";
 import { partnersOf, runChecks } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { closeDeletes } from "@core/policy";
+import { viewFor } from "@core/view";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { execute, type Caller } from "../src/core/execute";
@@ -25,6 +26,9 @@ const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo
 const file = (st: State, id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (st: State, id: string, t: string) => file(st, id).checklist.find((i) => i.type === t)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.repeat(64).slice(0, 64) });
+// a file the importer opened, its broker asked and not yet answering: what the importer puts on it has gone to nobody
+const MINE = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open", broker: "tpartner" };
+const mine = (st: State) => COMMANDS.createShipment(st, imp, withProducts(MINE) as never) as string;
 
 describe("deleting a file, in the rules", () => {
   let st: State;
@@ -32,8 +36,8 @@ describe("deleting a file, in the rules", () => {
   beforeEach(() => { resetEnv(); setEnv({ fabricate: false }); st = seed(AT); });
 
   it("takes the file with its documents, links, messages, e-mails and notices; the company's papers stay", () => {
-    const id = "SF-26-0412";
-    FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("a"), "link", undefined, { number: "NB-INV-26-0091", currency: "USD" });
+    const id = mine(st);
+    FORM.submitDocument(st, imp, id, item(st, id, "INV").key, pdf("a"), "member", undefined, { number: "NB-INV-26-0091", currency: "USD" });
     COMMANDS.sendMessage(st, imp, "tpartner", { en: "The invoice is in" }, id);
     const papers = st.papers.filter((p) => p.org === "gorizont").map((p) => p.doc).filter(Boolean);
     const docs = file(st, id).docs.filter((d) => st.docs[d]?.source !== "papers");
@@ -54,10 +58,10 @@ describe("deleting a file, in the rules", () => {
   });
 
   it("a later file whose check named it is checked again without it: an invoice number no longer used twice", () => {
-    const id = "SF-26-0412";
+    const id = mine(st);
     const later = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open" }) as never) as string;
     const inv = { number: "NB-INV-26-0091", currency: "USD" };
-    FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("a"), "link", undefined, inv);
+    FORM.submitDocument(st, imp, id, item(st, id, "INV").key, pdf("a"), "member", undefined, inv);
     FORM.submitDocument(st, supplier, later, item(st, later, "INV").key, pdf("b"), "link", undefined, inv);
     const dup = () => file(st, later).checks.find((c) => c.key === "duplicate");
     expect(dup()).toMatchObject({ state: "fail" });
@@ -95,6 +99,15 @@ describe("deleting a file, in the rules", () => {
     const sent = structuredClone(st);
     FORM.submitDocument(sent, supplier, id, item(sent, id, "INV").key, pdf("c"), "link", undefined, { number: "NB-INV-26-0092", currency: "USD" });
     expect(closeDeletes(sent, file(sent, id), imp)).toBe(false);
+    // and the server keeps it so: the file is the supplier's record too (RA-147)
+    expect(() => COMMANDS.deleteShipment(sent, imp, id)).toThrow(expect.objectContaining({ code: "documents_in" }));
+    // as in the view of a broker that opened its client's file and doesn't see what the client signed into it (RA-147)
+    const own = structuredClone(st);
+    const broker = { org: "tpartner", person: "p-kozlova" };
+    const b = COMMANDS.createShipment(own, broker, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo", codes: ["9403301100"], share: false, payment: "open", billKind: "swb", importer: "gorizont" }) as never) as string;
+    expect(closeDeletes(viewFor(own, "tpartner"), file(viewFor(own, "tpartner"), b), broker)).toBe(true);
+    FORM.submitDocument(own, imp, b, file(own, b).checklist.find((i) => i.type === "PROFORMA")!.key, pdf("e"), "member", undefined, { number: "PI-1", date: "2026-08-21" });
+    expect(closeDeletes(viewFor(own, "tpartner"), file(viewFor(own, "tpartner"), b), broker)).toBe(false);
     // so is the supplier answering the order
     const answered = structuredClone(st);
     file(answered, id).order = { org: "ningbo", answer: "accepted", at: AT, by: "p-chen" };
@@ -126,8 +139,8 @@ describe("deleting a file, in the rules", () => {
   });
 
   it("clears the reuse it caused: a later file's papers no longer count as used", () => {
-    const id = "SF-26-0412";
-    FORM.submitDocument(st, supplier, id, item(st, id, "INV").key, pdf("b"), "link", undefined, { number: "NB-INV-26-0091", currency: "USD" });
+    const id = mine(st);
+    FORM.submitDocument(st, imp, id, item(st, id, "INV").key, pdf("b"), "member", undefined, { number: "NB-INV-26-0091", currency: "USD" });
     const later = structuredClone(file(st, id));
     Object.assign(later, { id: "SF-26-9996", createdAt: new Date(Date.parse(file(st, id).createdAt) + 864e5).toISOString() });
     later.checks = runChecks(st, later);

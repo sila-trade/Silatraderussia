@@ -141,6 +141,7 @@
         "etd": "recorded",
         "eta": "recorded",
         "actsSeen": "stage",
+        "othersSent": "stage",
         "awaitingBroker": "stage",
         "brokerAskedAt": "stage",
         "brokerLeft": "stage",

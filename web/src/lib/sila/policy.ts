@@ -16,7 +16,7 @@ import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, Shipment, State, Verification, Ws } from "./types";
 import { financeable, throughBanks } from "./types";
-import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, docsOn, importerSide, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
+import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
@@ -746,10 +746,7 @@ export const goodsHere = (st: Pick<State, "bankSets">, s: Shipment) => hasArrive
   && !(st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && !replacementOf(x)
     && ((actsOf(x)?.at(-1)?.kind === "returned" && !actsOf(x)!.some((y) => y.kind === "accepted")) || (s.payment === "cad" && !!actsOf(x)?.some((y) => y.kind === "delivered") && !instructionOf(x)?.drawee)));
 export const closeDeletes = (st: Pick<State, "mandates" | "docs" | "bankSets">, s: Shipment, a: Actor) =>
-  canDelete(st, s, a) && !isCancelled(s) && !orderAnswered(s) && !docsOn(s).some((id) => {
-    const d = st.docs[id];
-    return !!d && d.submittedBy !== a.org && d.source !== "papers" && d.type !== "MANDATE";
-  });
+  canDelete(st, s, a) && !isCancelled(s) && !orderAnswered(s) && !othersSent(st, s, a.org);
 /** Sharing with customs: the importer, or its broker where the importer consented in the appointment. */
 export const canShare = (st: St, a: Actor, s: Shipment) =>
   isLive(s) && (a.org === s.importer || (a.org === s.broker && st.mandates.some((m) => m.importer === s.importer && m.broker === a.org && m.state === "active" && m.shareWithCustoms)));

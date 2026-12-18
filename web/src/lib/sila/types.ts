@@ -1365,6 +1365,8 @@ export type Shipment = {
    * from the same acts, whatever its view leaves out (a bank's records, another party's requests).
    */
   actsSeen?: ActsSeen;
+  /** In a view (view.ts othersSent): another company has a document on the file that the view leaves out. */
+  othersSent?: true;
   /** Steps taken while the procedure still had something open, at the discretion of whoever took them (docs/adr/0018). */
   wentAhead?: WentAhead[];
 };

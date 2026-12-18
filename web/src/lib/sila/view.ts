@@ -190,6 +190,16 @@ const PAID_PROOF: DocType[] = ["SETTLE", "REMIT"];
 
 /** Every document on a file: the ones sent into it and the ones its checklist points at (company papers). */
 export const docsOn = (s: Shipment) => [...new Set([...s.docs, ...s.checklist.map((i) => i.doc).filter((x): x is string => !!x)])];
+/**
+ * Another company has sent a document into the file (not a company's papers or the appointment, which outlive it): the
+ * file is then on its record too, and closing it cancels it rather than deleting it (policy.ts closeDeletes). In a view
+ * that leaves such a document out, the view says so (`othersSent`): the broker who opened its client's file doesn't see
+ * the proforma the client signed into it, and was offered to delete the file with it (readiness audit RA-147).
+ */
+export const othersSent = (st: Pick<State, "docs">, s: Shipment, org: string) => !!s.othersSent || docsOn(s).some((id) => {
+  const d = st.docs[id];
+  return !!d && d.submittedBy !== org && d.source !== "papers" && d.type !== "MANDATE";
+});
 
 /** The latest version of each document on the file (an earlier one is superseded by a document on the same file). */
 export const currentDocs = (st: Pick<State, "docs">, s: Shipment) => {
@@ -446,7 +456,9 @@ function withActs(full: State, v: State, org: string): State {
     // (the companies its view names, and itself; a bank's dealings with the parties to the sale, only to those who read them)
     const known = new Set([org, s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.bank, s.sellerBank, s.line, ...(s.suppliers ?? [])].filter((o): o is string => !!o));
     const money = banking(full, whole, org);
-    return { ...s, actsSeen: actsSeenBy(full, whole, clock(), (o, a) => known.has(o) && (money || !MONEY_STAGES.includes(a.stage))) };
+    // (another company's document on it that the view leaves out: closing it cancels it, never deletes it)
+    const sent = othersSent(full, whole, org) && !othersSent(v, s, org) ? { othersSent: true as const } : {};
+    return { ...s, ...sent, actsSeen: actsSeenBy(full, whole, clock(), (o, a) => known.has(o) && (money || !MONEY_STAGES.includes(a.stage))) };
   }) };
 }
 
