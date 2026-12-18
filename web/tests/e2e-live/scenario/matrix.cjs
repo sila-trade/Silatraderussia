@@ -293,6 +293,46 @@ function matrix(k) {
   }
   const p0 = (who) => who.page;
 
+  /** the eBL is with it: it passes it on as its card leads (hand over, endorse, transfer; never a return), under its
+   *  reference where it keeps one, signed (components/sila/title-pass.tsx) */
+  async function passOn(R, who, p) {
+    const scope = (await p.locator("#ebl").count()) ? p.locator("#ebl") : p;
+    const go2 = scope.getByRole("button", { name: T(/^(Hand over|Endorse|Transfer)/) });
+    if (!(await go2.count()) || !(await go2.first().isEnabled())) return false;
+    const l = (await go2.first().innerText()).trim();
+    await go2.first().click(); await p.waitForTimeout(600);
+    if (await p.locator("#tp-ref").count() && who.key === "bank") await p.fill("#tp-ref", `${R.f.key.toUpperCase()}-REL-${R.n}`);
+    if (await p.locator("#tp-mat").count()) await p.fill("#tp-mat", day(90));
+    { const terms = p.getByText(T("We accept Sila's eBL terms"), { exact: false }); if (await terms.count()) await terms.first().click(); }
+    const sign = p.getByRole("button", { name: T(/^Sign$/) });
+    if (await sign.count() && await sign.first().isEnabled()) { await sign.first().click(); await p.waitForTimeout(400); }
+    await signIfAsked(p, who); await p.waitForTimeout(800);
+    R.log(who, `passes the eBL on: ${l}, signed`); return true;
+  }
+
+  /** the bank records its act on the documents presented (honoured, paid, accepted, released), under its reference,
+   *  signed: on its link and in its account the same form */
+  async function bankRecord(R, who, p) {
+    const rec = p.getByRole("button", { name: T(/^Review and sign$/) });
+    // (in its account the decision opens from the set's card first)
+    const open = p.getByRole("button", { name: T(/^Record your decision$/) });
+    if (!(await rec.count()) && await open.count()) { await open.first().click(); await p.waitForTimeout(600); }
+    if (!(await rec.count())) return false;
+    const ref = p.locator('input[id^="ref-"]');
+    if (await ref.count() && !(await ref.first().inputValue())) await ref.first().fill(`${R.f.key.toUpperCase()}-ACC-${R.n}`);
+    // (more than one act to record is the bank's own decision, nothing chosen for it: the run's bank takes the first,
+    // the documents honoured, paid, accepted or released)
+    const acts = p.locator('input[type=radio][name^="act-"]');
+    if (await acts.count() && !(await p.locator('input[type=radio][name^="act-"]:checked').count())) await acts.first().check();
+    const mat = p.locator('input[id^="mat-"]');
+    if (await mat.count()) await mat.first().fill(day(90));
+    if (!(await rec.first().isEnabled())) return false;
+    const what = await p.locator('input[type=radio][name^="act-"]:checked').evaluate((e) => e.parentElement?.textContent ?? "").catch(() => "");
+    await rec.first().click(); await p.waitForTimeout(400); await signIfAsked(p, who);
+    R.log(who, `records ${what ? `"${what.trim()}"` : "its act"}, signed`);
+    return true;
+  }
+
   /** a workspace's turn: the next-step card's action, whatever opens from it, done */
   async function workspace(R, who) {
     const p = who.page;
@@ -328,6 +368,10 @@ function matrix(k) {
         if (await ok2.count()) { await ok2.first().click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, "approves the eBL's draft"); return true; }
       }
       if (href === "#collection" && await giveInstruction(R, who)) return true;
+      // the eBL is with it: it hands it over to whom the card names (the bank under the credit, the line at surrender), signed
+      if (href === "#ebl") {
+        if (await passOn(R, who, p)) return true;
+      }
       if (href !== "#questions") { R.gap(`${who.name}: "${label}" leads to ${href} on the page, where the matrix doesn't know what to do`); return false; }
     }
     // a question customs asked: the importer answers it on the file, in words
@@ -372,6 +416,8 @@ function matrix(k) {
         R.log(who, "marks the goods released by customs, under customs' reference");
         return true;
       }
+      // the act itself, to sign (the eBL surrendered to the carrier's side for the delivery order): it reads it and signs
+      if (await signIfAsked(p, who)) { R.log(who, `signs: ${step.title}`); return true; }
       R.gap(`${who.name}: "${step.title}" opens a dialog the matrix doesn't know: ${dt.split("\n").slice(0, 6).join(" / ")}`);
       await p.keyboard.press("Escape").catch(() => {});
       return false;
@@ -431,6 +477,14 @@ function matrix(k) {
     if (/\/(request|trade)\/bl\//.test(url)) return await issueBill(R, who);
     // the bank's request for payment: the importer pays through its bank, outside Sila, and marks it paid here
     if (/\/bank-set\//.test(url)) {
+      // the bank, in its account: its decision on the documents presented, recorded and signed
+      if (who.key === "bank" && await bankRecord(R, who, p)) return true;
+      // its request to the importer, as its own system issues it, presents the documents (the same as on its link)
+      const req = p.getByRole("button", { name: T(/^Upload the request$/) });
+      if (who.key === "bank" && await req.count()) {
+        await req.first().click(); await p.waitForTimeout(500);
+        if (await upload(R, who, "Bank's request to the importer") === true) return true;
+      }
       const mark = p.getByRole("button", { name: T(/^Mark it (paid|accepted|settled)$/) });
       if (await mark.count()) {
         const l = (await mark.first().innerText()).trim();
@@ -448,6 +502,9 @@ function matrix(k) {
         return true;
       }
     }
+    // the carrier's side, asked to accept the eBL surrendered for the delivery order: it accepts, signed
+    { const acc = p.getByRole("button", { name: T(/^Accept the surrender$/) });
+      if (await acc.count() && await acc.first().isEnabled()) { await acc.first().click(); await p.waitForTimeout(600); await signIfAsked(p, who); R.log(who, "accepts the eBL's surrender for the delivery order, signed"); return true; } }
     if (/\/broker\/questions\//.test(url)) {
       const box = p.getByPlaceholder(T(/Answer in words/)).first();
       if (await box.count()) { await box.fill(R.answer); await p.getByRole("button", { name: T("Answer") }).first().click(); await p.waitForTimeout(1200); R.log(who, "answers the government's question, in words"); return true; }
@@ -686,12 +743,28 @@ function matrix(k) {
     if (!who.token) return false;
     const p = who.page; p.link = who.token;
     await go(p, `/request/?t=${who.token}`, 2000);
+    // (once its account is open the link leads into it: it signs in and works there, from the next-step card)
+    if (who.opened && T(/Open it in your Sila account/).test(await main(p).catch(() => "")) && await p.getByRole("link", { name: T("Sign in") }).count()) {
+      await p.getByRole("link", { name: T("Sign in") }).first().click(); await k.keycloak(p, who.email, PW).catch(() => {});
+      await p.waitForURL(/\/trade\//, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
+    }
+    if (/\/trade\//.test(p.url())) return await workspace(R, { ...who, url: () => `/trade/shipment/?id=${R.id}` });
     const text = await main(p).catch(() => "");
     R.view(who, text.split("\n").filter(Boolean).slice(0, 18).join(" / "));
     if (T(/Letter of credit/).test(text) && await p.getByRole("button", { name: T(/^Upload$/) }).count()) {
       const f = R.f;
       await k.creditOnLink(p, who.token, who.signer, { number: f.lc.ref, date: day(-1), bank: `${f.lc.bank.name}`, currency: f.currency, amount: R.value, latest: day(f.lc.latestDays), expiry: day(f.lc.expiryDays), calls: R.creditCalls });
       R.log(who, `issues credit ${f.lc.ref} for ${f.currency} ${R.value} and uploads it from its link, signed`);
+      return true;
+    }
+    // the eBL passes through it: Sila's team opens its account (party-cards.ts eblAccountCard), its officer signs in
+    // and works there from then on
+    if (T(/An account for the electronic bill of lading/).test(text) && !who.opened) {
+      who.opened = true;
+      const { addPerson, accept } = onboard(k);
+      await addPerson(who.name, { name: who.signer, email: who.email, title: "Documentary operations" });
+      const q = await accept(who.email, /\/trade\//);
+      if (q) { who.page = q; R.log(who, "has its account opened by Sila's team for the eBL, and its officer signs in"); }
       return true;
     }
     // a collection named to it: it takes it on (or declines it) before anything reaches it
@@ -713,24 +786,7 @@ function matrix(k) {
       if (sent === true) return true;
     }
     // what it does next on its step list (the payment, the acceptance, the release, the remittance), recorded and signed
-    const record = async () => {
-      const rec = p.getByRole("button", { name: T(/^Review and sign$/) });
-      if (!(await rec.count())) return false;
-      // (the act recorded under the bank's own reference, and an accepted draft's maturity date: the button waits for them)
-      const ref = p.locator('input[id^="ref-"]');
-      if (await ref.count() && !(await ref.first().inputValue())) await ref.first().fill(`${R.f.key.toUpperCase()}-ACC-${R.n}`);
-      // (more than one act to record is the bank's own decision, nothing chosen for it: the run's bank takes the first,
-      // the documents honoured, paid, accepted or released)
-      const acts = p.locator('input[type=radio][name^="act-"]');
-      if (await acts.count() && !(await p.locator('input[type=radio][name^="act-"]:checked').count())) await acts.first().check();
-      const mat = p.locator('input[id^="mat-"]');
-      if (await mat.count()) await mat.first().fill(day(90));
-      if (!(await rec.first().isEnabled())) return false;
-      const what = await p.locator('input[type=radio][name^="act-"]:checked').evaluate((e) => e.parentElement?.textContent ?? "").catch(() => "");
-      await rec.first().click(); await p.waitForTimeout(400); await signIfAsked(p, who);
-      R.log(who, `records ${what ? `"${what.trim()}"` : "its act"}, signed`);
-      return true;
-    };
+    const record = () => bankRecord(R, who, p);
     if (await record()) return true;
     // its step leads to the set of documents (the acceptance recorded and the documents released there)
     const set = p.locator("main").getByRole("link", { name: T(/^Open the (set|documents)$/) }).first();
