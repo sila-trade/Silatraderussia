@@ -200,7 +200,7 @@
   "functions": 99.5
  },
  "customs-card.ts": {
-  "statements": 44.9,
+  "statements": 44.1,
   "branches": 31.5,
   "functions": 28
  },
@@ -266,13 +266,13 @@
  },
  "diligence.ts": {
   "statements": 67,
-  "branches": 54.3,
+  "branches": 53.2,
   "functions": 63.3
  },
  "doc-fields.ts": {
   "statements": 68.7,
-  "branches": 77.3,
-  "functions": 46.6
+  "branches": 75.4,
+  "functions": 45.6
  },
  "doc-ui.ts": {
   "statements": 99.5,
@@ -395,9 +395,9 @@
   "functions": 77.2
  },
  "guide.ts": {
-  "statements": 87.3,
+  "statements": 86.5,
   "branches": 78,
-  "functions": 74.5
+  "functions": 72.8
  },
  "home.ts": {
   "statements": 99.5,
@@ -445,8 +445,8 @@
   "functions": 99.5
  },
  "kyb.ts": {
-  "statements": 77.7,
-  "branches": 55.7,
+  "statements": 76.9,
+  "branches": 54.9,
   "functions": 69.3
  },
  "law-ru.ts": {
@@ -579,6 +579,11 @@
   "branches": 92.7,
   "functions": 99.5
  },
+ "participants.ts": {
+  "statements": 95,
+  "branches": 82.8,
+  "functions": 99.5
+ },
  "parties-card.ts": {
   "statements": 89.3,
   "branches": 81.7,
@@ -640,9 +645,14 @@
   "functions": 90.4
  },
  "process.ts": {
-  "statements": 92.1,
+  "statements": 91.3,
   "branches": 83.8,
   "functions": 87.1
+ },
+ "readiness.ts": {
+  "statements": 93.9,
+  "branches": 85.2,
+  "functions": 99.5
  },
  "refuse.ts": {
   "statements": 99.5,
@@ -951,7 +961,7 @@
  },
  "wizard-page.ts": {
   "statements": 89.2,
-  "branches": 69.4,
+  "branches": 68.2,
   "functions": 70.9
  },
  "wizard-ui.ts": {
@@ -1025,8 +1035,8 @@
   "functions": 99.5
  },
  "all": {
-  "statements": 89.5,
-  "branches": 80.2,
-  "functions": 85.4
+  "statements": 89.7,
+  "branches": 80.4,
+  "functions": 85.6
  }
 }

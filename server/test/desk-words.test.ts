@@ -97,6 +97,13 @@ describe("the Incoterms 2020 rules on the new-shipment form", () => {
     const sea = Object.fromEntries(incotermChoices("sea").map((x) => [x.k, x.hint]));
     expect(sea.CFR).toEqual({ en: "The supplier pays the sea freight to Russia, and you insure the goods", ru: "Поставщик оплачивает морскую перевозку до страны ввоза, а вы страхуете товары" });
     expect(sea.DDP.en).toBe("The supplier delivers to Russia, cleared and with the duty paid");
+    // (said to the broker opening the file for its client: the client books and insures, the broker clears)
+    const client = Object.fromEntries(incotermChoices("air", true).map((x) => [x.k, x.hint.en]));
+    expect(client.EXW).toBe("The client collects the goods at the supplier's premises");
+    expect(client.FOB).toBe("The supplier loads the goods on the transport the client books. A sea rule: FCA fits air transport");
+    expect(client.CPT).toBe("The supplier pays the air freight to Russia, and the client insures the goods");
+    expect(client.DAP).toBe("The supplier delivers to Russia, and you clear customs");
+    expect(Object.fromEntries(incotermChoices("sea", true).map((x) => [x.k, x.hint.en])).FAS).toBe("The supplier places the goods alongside the ship the client books");
   });
 
   it("knows who books the main transport from the rule, however the document writes it", () => {

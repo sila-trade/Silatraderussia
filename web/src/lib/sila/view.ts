@@ -585,6 +585,8 @@ function releasedTo(st: State, org: string): State {
     // the bill drafted in Sila: its issuer's and its shipper's, and once issued as an eBL its holder's (who asks its amendments)
     const draft = s.bl && ![s.bl.issuer, s.bl.shipper, ...(s.bl.doc && st.docs[s.bl.doc]?.ebl?.state === "active" ? [st.docs[s.bl.doc].ebl!.holder] : [])].includes(org) ? undefined : s.bl;
     const gov = isGov(st, org), broker = org === s.broker, outside = !banking(st, s, org);
+    // (the broker running the file for its client off Sila stands for the importer: it sees the rows the importer sees)
+    const stands = broker && runsForClient(st, s);
     // what passed with the banks is the sale's: nobody else reads that it happened
     const kept = s.events.some((e) => bankStep(st, s, e) && !banking(st, s, org, e));
     const refused = outside && s.checklist.some((i) => bankReturned(st, i));
@@ -640,7 +642,7 @@ function releasedTo(st: State, org: string): State {
     const checklist = s.checklist
       // customs and an agency don't see the items they have no use for at all (the credit, the arrival notice), nor
       // what only the credit calls for; the broker sees what it sends or works with (not the banks' papers)
-      .filter((i) => !skipped(i.type, i.question) && !((gov || broker) && i.addedBy === "credit" && creditOnly(st, s, i.type)) && !bankRow(i) && (!broker || i.owner === org || users(i.type).includes(org) || i.asker === org)
+      .filter((i) => !skipped(i.type, i.question) && !((gov || broker) && i.addedBy === "credit" && creditOnly(st, s, i.type)) && !bankRow(i) && (!broker || stands || i.owner === org || users(i.type).includes(org) || i.asker === org)
         // what customs or an agency asked of someone else is between them and the importer's side; and each body
         // reads its own questions only
         && !(away && i.addedBy === "customs" && i.owner !== org) && !(gov && !!i.question && askerOf(i.question) !== org)

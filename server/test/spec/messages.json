@@ -501,6 +501,7 @@
   {
    "en": "{name} confirmed your payment arrived · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -1058,7 +1059,8 @@
    "en": "{name} needs {n} documents · {file}",
    "to": [
     "forwarder",
-    "supplier"
+    "supplier",
+    "supplier's agent"
    ],
    "mail": [
     "documents_asked"
@@ -1138,7 +1140,9 @@
   {
    "en": "{name} needs your air waybill",
    "to": [
-    "forwarder"
+    "broker",
+    "forwarder",
+    "supplier"
    ],
    "mail": [],
    "ru": "{name} запрашивает у вас документ «авиагрузовая накладная»"
@@ -1146,10 +1150,14 @@
   {
    "en": "{name} needs your air waybill · {file}",
    "to": [
-    "forwarder"
+    "broker",
+    "forwarder",
+    "forwarder's agent",
+    "supplier"
    ],
    "mail": [
-    "documents_asked"
+    "documents_asked",
+    "update"
    ],
    "ru": "{name} запрашивает у вас документ «авиагрузовая накладная» · {file}"
   },
@@ -1175,6 +1183,7 @@
    "en": "{name} needs your bill of lading",
    "to": [
     "agent",
+    "broker",
     "forwarder",
     "supplier"
    ],
@@ -1185,14 +1194,52 @@
    "en": "{name} needs your bill of lading · {file}",
    "to": [
     "agent",
+    "broker",
     "forwarder",
     "forwarder's agent",
     "supplier"
    ],
    "mail": [
-    "documents_asked"
+    "documents_asked",
+    "update"
    ],
    "ru": "{name} запрашивает у вас документ «коносамент» · {file}"
+  },
+  {
+   "en": "{name} needs your certificate of origin",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «сертификат о происхождении товара»"
+  },
+  {
+   "en": "{name} needs your certificate of origin · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «сертификат о происхождении товара» · {file}"
+  },
+  {
+   "en": "{name} needs your certificate of origin, form EAV",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «сертификат о происхождении товара формы EAV»"
+  },
+  {
+   "en": "{name} needs your certificate of origin, form EAV · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «сертификат о происхождении товара формы EAV» · {file}"
   },
   {
    "en": "{name} needs your charter party bill of lading · {file}",
@@ -1245,8 +1292,27 @@
    "ru": "{name} запрашивает у вас документ «деливери-ордер» · {file}"
   },
   {
+   "en": "{name} needs your documents of direct delivery: route, transshipment, through transport document",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ»"
+  },
+  {
+   "en": "{name} needs your documents of direct delivery: route, transshipment, through transport document · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ» · {file}"
+  },
+  {
    "en": "{name} needs your freight invoice",
    "to": [
+    "broker",
     "forwarder"
    ],
    "mail": [],
@@ -1255,10 +1321,12 @@
   {
    "en": "{name} needs your freight invoice · {file}",
    "to": [
+    "broker",
     "forwarder"
    ],
    "mail": [
-    "documents_asked"
+    "documents_asked",
+    "update"
    ],
    "ru": "{name} запрашивает у вас документ «счет за фрахт» · {file}"
   },
@@ -1281,6 +1349,24 @@
    "ru": "{name} запрашивает у вас документ «разрешение на ввоз ({name})» · {file}"
   },
   {
+   "en": "{name} needs your insurance certificate · {file}",
+   "to": [
+    "supplier's agent"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «страховой сертификат» · {file}"
+  },
+  {
+   "en": "{name} needs your multimodal bill of lading",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «мультимодальный коносамент»"
+  },
+  {
    "en": "{name} needs your multimodal bill of lading · {file}",
    "to": [
     "forwarder"
@@ -1301,7 +1387,8 @@
   {
    "en": "{name} needs your rail consignment note (CIM / SMGS) · {file}",
    "to": [
-    "forwarder"
+    "forwarder",
+    "forwarder's agent"
    ],
    "mail": [
     "documents_asked"
@@ -1319,7 +1406,8 @@
   {
    "en": "{name} needs your road consignment note (CMR) · {file}",
    "to": [
-    "forwarder"
+    "forwarder",
+    "forwarder's agent"
    ],
    "mail": [
     "documents_asked"
@@ -1347,7 +1435,9 @@
   {
    "en": "{name} needs your sea waybill",
    "to": [
-    "forwarder"
+    "agent",
+    "forwarder",
+    "supplier"
    ],
    "mail": [],
    "ru": "{name} запрашивает у вас документ «морская накладная»"
@@ -1355,7 +1445,10 @@
   {
    "en": "{name} needs your sea waybill · {file}",
    "to": [
-    "forwarder"
+    "agent",
+    "forwarder",
+    "forwarder's agent",
+    "supplier"
    ],
    "mail": [
     "documents_asked"
@@ -3302,6 +3395,7 @@
   {
    "en": "Contract of carriage submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3440,7 +3534,9 @@
    "to": [
     "importer"
    ],
-   "mail": [],
+   "mail": [
+    "received"
+   ],
    "ru": "Представлено: документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file}"
   },
   {
@@ -3673,6 +3769,7 @@
   {
    "en": "Freight forwarding contract submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3987,6 +4084,7 @@
   {
    "en": "Phytosanitary certificate submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4034,6 +4132,26 @@
     "received"
    ],
    "ru": "Представлено: проформа-инвойс (без коммерческой ценности) · {file}"
+  },
+  {
+   "en": "Proforma invoice (no commercial value): {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Проформа-инвойс (без коммерческой ценности): направляет {name}"
+  },
+  {
+   "en": "Proforma invoice (no commercial value): {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Проформа-инвойс (без коммерческой ценности): направляет {name} · {file}"
   },
   {
    "en": "Proforma invoice added · {file}",
@@ -4107,6 +4225,7 @@
   {
    "en": "Rail consignment note (CIM / SMGS) submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4215,6 +4334,7 @@
   {
    "en": "Road consignment note (CMR) submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4334,7 +4454,8 @@
    "en": "Sea waybill: {name} sends it",
    "to": [
     "broker",
-    "importer"
+    "importer",
+    "supplier"
    ],
    "mail": [],
    "ru": "Морская накладная: направляет {name}"
@@ -4494,6 +4615,7 @@
   {
    "en": "TIR carnet submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4504,6 +4626,7 @@
   {
    "en": "TIR certificate of approval of the vehicle submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4524,6 +4647,7 @@
   {
    "en": "Vehicle lease agreement submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -4534,6 +4658,7 @@
   {
    "en": "Vehicle registration documents submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [

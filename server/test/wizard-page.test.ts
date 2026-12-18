@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
-import { supplierChoices } from "@core/engine";
+import { codeChoices, NONE_CHOSEN, supplierChoices } from "@core/engine";
 import type { State } from "@core/types";
 import { emptyForm, type WizardForm, wizardModel } from "@core/wizard-page";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -15,6 +15,19 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 const form = (x: Partial<WizardForm>): WizardForm => ({ ...emptyForm(), ...x });
 const LAMPS = "8539520001";
+
+describe("what the goods are, said with their code at setup", () => {
+  it("the preview asks the documents the picks do, and none where the goods are none of the lists' products", () => {
+    // (shoes: the code alone settles none of the regulations' documents; conformity-rows.test.ts)
+    const SHOES = "6403999300", sup = supplierChoices(st, "gorizont").find((o) => o.country === "CN")!;
+    const conformity = (picks: string[]) => wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [SHOES], products: [{ hs: SHOES, picks }] }), "")
+      .checklist.filter((i) => i.type === "COC" || i.type === "DOCONF").map((i) => i.type);
+    expect(codeChoices(SHOES).map((c) => c.key)).toContain("017/2011#declaration");
+    expect(conformity([NONE_CHOSEN])).toEqual([]);
+    expect(conformity(["017/2011#declaration"])).toEqual(["DOCONF"]);
+    expect(conformity(["043/2017#certificate"])).toEqual(["COC"]);
+  });
+});
 
 describe("the new-file form's steps", () => {
   it("each step is answered only once what it asks is given", () => {

@@ -7,6 +7,7 @@ import { stage } from "@core/engine";
 import { sheetRows } from "@core/filing";
 import { planFor } from "@core/plan";
 import { stepDetail, stepTitle } from "@core/process";
+import { expectedField } from "@core/file-words";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
@@ -58,6 +59,15 @@ describe("the readiness sweep's fixes", () => {
     const s = file(open({ mode: "land", post: "pogranichny", incoterm: "CIP Pogranichny", billKind: undefined }));
     expect(stepTitle(s, "arrival").en).toBe("Arrival at the border");
     expect(stepDetail(s, "arrival").en).not.toMatch(/delivery order|shipping agent/);
+    // (to a post inland the truck comes on under customs transit from the crossing; under one multimodal bill too)
+    const inland = { mode: "land", payment: "open", post: "lvovsky" } as const;
+    expect(stepTitle(inland as never, "arrival").en).toBe("Arrival at the customs post");
+    expect(stepDetail(inland as never, "arrival").en).toMatch(/^The truck enters at the road crossing and comes on under customs transit/);
+    expect(stepDetail({ ...inland, multimodal: true } as never, "shipping").en).toMatch(/one multimodal bill of lading.*move under customs transit, on the transit declaration, to the customs post of destination/);
+    expect(stepDetail({ mode: "land", payment: "open", multimodal: true } as never, "shipping").en).toMatch(/declared at the road crossing they enter by\.$/);
+    // (and the carrier's expected day: at the customs post inland, at the border to a crossing, else its arrival)
+    expect([expectedField(inland as never), expectedField({ mode: "land", post: "pogranichny" } as never), expectedField({ mode: "sea" } as never)].map((x) => x.en))
+      .toEqual(["Expected at the customs post (carrier's schedule)", "Expected at the border (carrier's schedule)", "Expected to arrive (carrier's schedule)"]);
     expect(s.checklist.some((i) => i.type === "DO")).toBe(false);
     // the carrier's preliminary information, by the number customs registered it under: never the declaration's own
     // number in its place, a document the declarant files (QA DCT-06)

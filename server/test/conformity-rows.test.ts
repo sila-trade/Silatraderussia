@@ -6,7 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { canAnswerListed } from "@core/policy";
 import { seed } from "@core/seed";
 import { DEVICE_ROW, lineOf } from "@core/tariff";
-import { listedRowRef } from "@core/conformity-words";
+import { CHOICE_WORDS, choiceName, listedRowRef, picksName } from "@core/conformity-words";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -156,5 +156,17 @@ describe("conformity by the lists' rows, each naming its products", () => {
     COMMANDS.setPurpose(st, imp, id, "");
     expect(file(id).purpose).toBeUndefined();
     expect(of("COC", "DECLNOTICE", "PURPBASIS")).toEqual(["COC"]);
+  });
+});
+
+describe("what the goods under a code are, asked at setup, in the words of the lists and the regulations", () => {
+  it("names each choice by its regulation's title and document, a medical device by its registration certificate", () => {
+    expect(choiceName({ reg: "004/2011", doc: "declaration" } as never)).toEqual({ en: "TR CU 004/2011 on the safety of low-voltage equipment: declaration of conformity", ru: "ТР ТС 004/2011 «О безопасности низковольтного оборудования»: декларация о соответствии" });
+    // (a regulation the library doesn't hold yet: by its number, the EAEU's from 036)
+    expect(choiceName({ reg: "999/2099", doc: "certificate" } as never).en).toBe("TR EAEU 999/2099: certificate of conformity");
+    expect(choiceName({ doc: "registration" } as never).ru).toBe("Медицинское изделие: регистрационное удостоверение Росздравнадзора");
+    expect([CHOICE_WORDS.title(), CHOICE_WORDS.titleOf("8516500000"), CHOICE_WORDS.none(), CHOICE_WORDS.rows()].map((x) => x.ru))
+      .toEqual(["Что это за товары?", "Что это за товары по коду 8516500000?", "Ничего из перечисленного: эти документы не нужны", "Позиции перечня"]);
+    expect(picksName("8516500000", ["none"], [])).toEqual([CHOICE_WORDS.none()]);
   });
 });

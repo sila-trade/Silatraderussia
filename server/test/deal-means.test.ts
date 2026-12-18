@@ -25,6 +25,26 @@ describe("what the deal means, from the core", () => {
     expect(bulk.en).toContain("Ningbo Everbright sends a weight certificate");
   });
 
+  it("said to the customs representative opening the file for its client: the client books, pays and holds the bill", () => {
+    const client = (d: Parameters<typeof dealMeansWords>[0]) => en(dealMeansWords(d, undefined, true));
+    expect(client({ incoterm: "FOB", payment: "lc", mode: "sea", bill: "ebl" })).toEqual([
+      "Your client books and pays the main transport. Name its forwarder on the next step if it has one.",
+      "The supplier accepts the order and sends its proforma invoice. The client's bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.",
+      "The eBL passes through the banks in Sila, with nothing to courier.",
+    ]);
+    expect(client({ incoterm: "CPT", payment: "cad", collection: "da", mode: "sea", bill: "paper", telex: true })[1]).toMatch(/the client's bank presents them to the client, and hands them over when it accepts the draft\.$/);
+    expect(client({ incoterm: "CPT", payment: "cad", mode: "sea", bill: "swb" }).slice(1)).toEqual([
+      "The supplier accepts the order and sends its proforma invoice. Its documents then go through the banks with its collection instruction: the client's bank presents them to the client, and hands them over when it pays.",
+      "No originals: the goods are released to your client as named consignee.",
+    ]);
+    expect(client({ incoterm: "CIP", payment: "advance", mode: "sea", bill: "paper" }).slice(1)).toEqual([
+      "The supplier accepts the order and sends its proforma invoice: the client pays against it, and the supplier ships once the money is in. No bank handles the documents: the supplier sends them to you.",
+      "The paper originals come to your client by courier.",
+    ]);
+    expect(client({ incoterm: "CIP", payment: "ncv", mode: "air" })[1]).toMatch(/the customs value is set by the method you choose, and may differ\.$/);
+    expect(client({ incoterm: "CIP", payment: "lc", financing: "trust_receipt", mode: "sea", bill: "paper" })[2]).toBe("With the import loan, the client's bank decides it, then pays for the documents from the loan and releases them to the client once it signs the bank's drawdown request. The client repays the loan later.");
+  });
+
 });
 
 describe("what happens when the file opens, from the core", () => {

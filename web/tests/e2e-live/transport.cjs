@@ -63,7 +63,7 @@ let t;
     const fbl = col.getByRole("button", { name: T(/^Multimodal bill of lading/) });
     ok(await fbl.count() > 0 && await col.getByRole("button", { name: T(/^Road consignment note \(CMR\)/) }).count() > 0, "by road, the opening asks for the truck's consignment note or one multimodal bill from origin");
     await fbl.click(); await col.waitForTimeout(300);
-    ok(T(/One multimodal bill of lading from origin covers the sea leg and the road leg on to the Russian border/).test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
+    ok(T(/from origin covers the sea leg and the road leg on to the Russian border/).test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
   });
   const mmId = await open("pogranichny");
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === mmId));

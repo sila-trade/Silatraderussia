@@ -469,6 +469,16 @@ describe("a document's help is titled as its row names it (D697, manual run 7 M1
     expect(docHelp("BL", { mode: "sea", billKind: "paper", bulk: true } as never)!.title.en).toBe("Charter party bill of lading");
     expect(docHelp("BL")!.title.en).toBe("Bill of lading");
   });
+  it("on a file, says only the file's own case: who insures and whether customs adds the freight, by its Incoterm", async () => {
+    const { docHelp } = await import("@core/terms");
+    const here = (type: "INSCERT" | "FREIGHT" | "PROFORMA", incoterm?: string) => docHelp(type, { mode: "sea", incoterm } as never)!.body.map((x) => x.en);
+    expect(here("INSCERT", "CIF")).toContain("Under CIF the seller insures the goods and gives the buyer the insurance document.");
+    expect(here("FREIGHT", "FOB")).toContain("Under FOB the buyer pays the carriage: customs adds the freight to the place the goods arrive in the Union to the price for the value it charges duty on.");
+    expect(here("FREIGHT", "CIF")).toContain("Under CIF the price carries the goods to the place they arrive in the Union, so customs adds no freight.");
+    // (the proforma's use is its rule's note on the file; a file without its Incoterm yet settles nothing)
+    expect(here("PROFORMA", "CIF")).toEqual(["The seller's quotation in invoice form, before shipping."]);
+    expect(here("FREIGHT")).toEqual(["The forwarder's or carrier's invoice for carrying the goods to Russia."]);
+  });
 });
 
 describe("the importer's own overdue document leads before recording the original bills (D699, manual run 7, M105)", () => {
