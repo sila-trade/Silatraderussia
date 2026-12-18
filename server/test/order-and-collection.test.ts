@@ -114,7 +114,7 @@ describe("the supplier's answer to the order", () => {
 
   it("declined on a file the broker runs for a client off Sila: the broker is told to name another supplier, and does", () => {
     const broker = { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner" && !p.left)!.id };
-    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234560", kpp: "780101001", ogrn: "1027800000014", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234564", kpp: "780101001", ogrn: "1027800000018", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
     const id = COMMANDS.createShipment(st, broker, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["1006302100"], importer: client, broker: "tpartner", payment: "open", billKind: "swb", share: true })) as string;
     COMMANDS.answerOrder(st, supplier, id, false, "We can't ship this rice before December");

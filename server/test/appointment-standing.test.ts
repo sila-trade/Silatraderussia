@@ -205,9 +205,10 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(code(() => COMMANDS.createShipment(st, broker, withProducts({ ...rest, importer: "kap" })))).toBe("client_opens");
     // a client recorded from the broker's contract signed outside Sila: in force at once, the client off Sila; one on
     // Sila appoints its broker there
-    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Северный ветер»", inn: "7701234567", kpp: "770101001", ogrn: "1027700132195", address: "Москва, ул. Тверская, д. 7", contract: { no: "ТП-17/26", on: "2026-09-01" } });
-    expect(st.orgs[client]).toMatchObject({ member: false, profile: "importer", city: { en: "Москва, ул. Тверская, д. 7" }, ids: { customsCode: "7701234567", kpp: "770101001", cr: "1027700132195" } });
-    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Y", inn: "7701234569", ogrn: "10277", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_ogrn");
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Северный ветер»", inn: "7701234560", kpp: "770101001", ogrn: "1027700132195", address: "Москва, ул. Тверская, д. 7", contract: { no: "ТП-17/26", on: "2026-09-01" } });
+    expect(st.orgs[client]).toMatchObject({ member: false, profile: "importer", city: { en: "Москва, ул. Тверская, д. 7" }, ids: { customsCode: "7701234560", kpp: "770101001", cr: "1027700132195" } });
+    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Y", inn: "7702234563", ogrn: "10277", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_ogrn");
+    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Z", inn: "7702234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_inn");
     expect(inForce(st, client, "tpartner")).toBe(true);
     expect(code(() => COMMANDS.recordClient(st, broker, { name: "Горизонт", inn: "7714052367", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("client_on_sila");
     expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_for_this_workspace");

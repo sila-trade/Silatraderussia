@@ -3446,7 +3446,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   // a brokerage runs the file for a client off Sila alone: it records the client from their contract and opens the file
   // itself (the owner, 15 December; ТК ЕАЭС ст. 405)
   else if (setup.broker === "alone") {
-    client = COMMANDS.recordClient(st, actor("tpartner"), { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234560", kpp: "780101001", ogrn: "1027800000014", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: iso(AT - 60 * DAY).slice(0, 10) } });
+    client = COMMANDS.recordClient(st, actor("tpartner"), { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234564", kpp: "780101001", ogrn: "1027800000018", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: iso(AT - 60 * DAY).slice(0, 10) } });
     by = "tpartner"; Object.assign(o, { importer: client, broker: "tpartner" });
   }
   else if (setup.broker === "client") { by = client ?? "gorizont"; Object.assign(o, { broker: "tpartner", share: setup.share && !!st.mandates.find((m) => m.importer === by && m.broker === "tpartner")?.shareWithCustoms }); }

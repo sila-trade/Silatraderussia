@@ -216,7 +216,7 @@ describe("advance payment, in the order practice runs it", () => {
 
   it("the broker that sent its client's transfer confirmation reads it came from its client's bank, not its own (matrix run, drones, 17 December)", () => {
     const broker = { org: "tpartner", person: "p-orlov" };
-    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234560", kpp: "780101001", ogrn: "1027800000014", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234564", kpp: "780101001", ogrn: "1027800000018", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
     const id = COMMANDS.createShipment(st, broker, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: ["6907211000"], importer: client, broker: "tpartner", payment: "advance", billKind: "swb", share: true })) as string;
     COMMANDS.answerOrder(st, seller, id, true);
