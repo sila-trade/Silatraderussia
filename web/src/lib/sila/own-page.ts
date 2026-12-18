@@ -14,7 +14,7 @@ import { onePage, pageNames, pageThings, type PageBlock } from "./page";
 import { pageOpens } from "./page-opens";
 import { canReturnOriginals, canShare, type Actor } from "./policy";
 import type { Shipment, State } from "./types";
-import { govShare, seesGovSide } from "./view";
+import { govShare, importerSide, seesGovSide } from "./view";
 import { customsQuestions, sharedWithCustoms, withinUnion } from "./engine";
 import { isCancelled } from "./stage";
 import { wentAheadBlock } from "./went-ahead";
@@ -40,7 +40,8 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
   // (the cards the screen draws, each as its model gives it: the screen draws these, the walks read them with the page)
   const side = ws === "broker" || org === s.broker ? "broker" : "trade", mayShare = canShare(st, a, s);
   const back = canReturnOriginals(st, a, s) ? originalsBackWords(st, s) : undefined;
-  const importer = org === s.importer;
+  // (the broker running the file for a client not on Sila stands for the importer: the owner, 18 December)
+  const importer = org === importerSide(st, s);
   const overview: PageBlock[] = [
     { id: "the step leading the page", shown: !!lead, title: lead?.title, line: lead?.body },
     // (paid in advance: the importer's "I have paid", where the step leading the page isn't already the payment)

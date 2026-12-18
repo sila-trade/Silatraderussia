@@ -25,7 +25,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 /** Paid in advance, the importer's "I have paid" (advance-payment.tsx): only where the file's next step isn't already
  * the payment (`inStep`), and until it has said so. */
 export function advanceCard(st: State, s: Shipment, a: Actor, inStep: boolean) {
-  if (s.payment !== "advance" || a.org !== s.importer || advanceReceivedOf(s) || advanceSentOf(s) || !canMarkPaid(st, s, a) || inStep) return undefined;
+  if (s.payment !== "advance" || advanceReceivedOf(s) || advanceSentOf(s) || !canMarkPaid(st, s, a) || inStep) return undefined;
   const w = advanceWords(st, s);
   return { title: b("Your payment", "Ваш платеж"), line: w.paid, ask: w.askPaid };
 }
@@ -101,7 +101,7 @@ export type CreditRequestCard = NonNullable<ReturnType<typeof creditRequestCard>
 export function ownFinancingCard(st: State, s: Shipment, a: Actor) {
   if (!financeable(s) || (!financingOf(s) && !canAskFinancing(st, s, a))) return undefined;
   const acts = canAskFinancing(st, s, a) || canAnswerFinancing(st, s, a)
-    || (!!financingOf(s) && !!financingAnswer(s) && !financingGranted(s) && a.org === s.importer && !!anotherBankFor(st, s, a));
+    || (!!financingOf(s) && !!financingAnswer(s) && !financingGranted(s) && !!anotherBankFor(st, s, a));
   return { ...financingWords(st, s, a.org), fact: undefined, acts };
 }
 

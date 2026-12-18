@@ -2,7 +2,7 @@ import { isBill, billRow } from "./catalog";
 import { eblCardWords, eblGoesTo, bankFileLine, bankReleaseWords, titlePassWords, titleStepWords,     recordGuaranteeWords, returnGuaranteeWords, anotherBankWords } from "./bank-words";
 import { sentForSeller, canAnswerSurrender, brokerAsked, canAmend, canShare, onImporterSide,   canRecordBankRelease, canRecordGuarantee,  canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canAskAnotherBank, openFor, type Actor } from "./policy";
 import { titleNextNow } from "./bank";
-import { bankRole, CUSTOMS, seesDoc } from "./view";
+import { bankRole, CUSTOMS, importerSide, seesDoc } from "./view";
 import { nowIso } from "./env";
 import { billIssuer, draftBill, eblOf, guaranteeLine, holdsActiveEbl, isEbl, originalsLine } from "./bills";
 import { fileParties, hasArrived, isOpen, owedBy, ruleOptional, withinUnion } from "./engine";
@@ -156,7 +156,7 @@ export function pageOpens(st: State, s: Shipment, org: string, a: Actor): PageBl
   for (const doc of s.docs.map((id) => st.docs[id]).filter((d) => !!d && canAnswerSurrender(st, a, d))) add("answering the eBL's holder", surrenderAnswerWords(st, s, doc));
   // (the importer's own file; a party's page carries these in its model: file-page.ts partyFilePage)
   if (onImporterSide(s, org) && creditCancelOf(s) && !cancelOutcome(s) && org === s.importer) add("the credit's cancellation", creditCancelWords(st, s, org));
-  if (financingOf(s) && org === s.importer) add("the financing", financingWords(st, s, org));
+  if (financingOf(s) && org === importerSide(st, s)) add("the financing", financingWords(st, s, org));
   // (as advance-payment.tsx shows it: the importer its line on paying, the seller its payment's state)
   if (s.payment === "advance" && (org === s.importer || org === s.exporter)) { const aw = advanceWords(st, s); add("the payment in advance", org === s.importer ? [aw.paid] : advanceReceivedOf(s) ? [aw.confirmed] : [aw.title, aw.where]); }
   // (the broker's declaration sheet carries its card in its page model: declaration-page.ts)

@@ -59,7 +59,7 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
         {/* declined: another bank is asked afresh */}
         {/* (asked afresh while the first bank's credit request is out; named where none is bound; never once a credit is
             issued, which binds its bank) */}
-        {!isBank && f && a && !financingGranted(s) && me.org.id === s.importer && other && (
+        {!isBank && f && a && !financingGranted(s) && other && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <button onClick={() => other === "ask" ? setAsking(true) : setNaming(true)} className={cx(btn.secondary, "px-3 py-1.5")}>{say(FINANCING_UI.nameAnotherBank)}</button>
           </div>)}

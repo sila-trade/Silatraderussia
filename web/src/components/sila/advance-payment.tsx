@@ -8,6 +8,7 @@ import { useNow, useSay, useTx } from "./bits";
 import { advanceCard, type AdvanceCard } from "@/lib/sila/own-cards";
 import { partyAdvanceCard, type PartyAdvanceCard } from "@/lib/sila/party-cards";
 import { planFor } from "@/lib/sila/plan";
+import { importerSide } from "@/lib/sila/view";
 import { useT } from "../i18n-provider";
 import { ADVANCE_UI } from "@/lib/sila/bank-ui";
 import { UI } from "@/lib/sila/ui-words";
@@ -43,7 +44,8 @@ export function AdvancePayment({ s, me, card }: { s: Shipment; me: Me; card?: un
   </>);
   if (s.payment !== "advance") return null;
   // ---------------------------------------------------------------- the buyer: it says it has paid, with the day
-  if (me.org.id === s.importer) {
+  // (or the broker running the file for a client not on Sila, who stands for it: the owner, 18 December)
+  if (me.org.id === importerSide(me.st, s)) {
     // (once the seller has confirmed what reached it, the file has moved on: its own card and the history carry it)
     // (said paid, the file's next step says so and what waits on it: this card only takes the day)
     // (the card as the page model has it: own-cards.ts advanceCard)
