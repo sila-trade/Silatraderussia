@@ -7,11 +7,11 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### What runs where
 
-Brought up to date with every deploy (CLAUDE.md, Working rules). As of 17 December 2026:
+Brought up to date with every deploy (CLAUDE.md, Working rules). As of 18 December 2026:
 
 | What | Where | State |
 |---|---|---|
-| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `c559e868`, deployed 17 December on the owner's word: what the goods are is said once, at the opening's goods step (a short list of outcomes per code where the tariff line alone doesn't settle it, each naming its document; the device registration among them), and nothing asks afterwards. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs |
+| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `59d36049`, deployed 18 December on the owner's word, before CI's release run (the owner: "deploy as is"): the owner's answers of 18 December. A broker running a file for a client not on Sila takes any payment, a letter of credit or a collection too (the bank's acts recorded with the bank's reference; an eBL still needs the client on Sila); the broker names the next supplier when one declines; the goods step's legal notes open under «Подробнее»; the agent's button reads «Принять сдачу»; a document whose Russian name is itself «документы…» isn't wrapped in «документ «…»»; the documents of direct delivery are optional, asked of whoever booked the carriage, and any party holding them adds them. Before it, `c559e868` (17 December): what the goods are is said once, at the opening's goods step. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs |
 | The database | Neon, its own database for the sandbox | Migrations run on the app's start |
 | Sign-in | The platform's own accounts by password (`PASSWORD_SIGNIN=on`) | Keycloak (`infra/keycloak`) is built and tested in CI, not deployed for the sandbox |
 | The deploy branch | `sila-ru` on GitHub: the checked head the sandbox should run, moved only by fast-forward once `scripts/check.sh` passed on it (`docs/build/CONSOLIDATION.md`) | The Render service still builds from `claude/happy-euler-oet404` until the owner says to repoint it |
