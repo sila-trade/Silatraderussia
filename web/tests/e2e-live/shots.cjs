@@ -42,11 +42,12 @@ const seen = new Map(), queue = new Map();
 if (DIR) fs.mkdirSync(DIR, { recursive: true });
 
 /** keep what `p` shows now, unless it shows what it showed when last kept (one at a time per page) */
-function keep(p, who, why) {
+const whose = new WeakMap();
+function keep(p, who, why, label) {
   if (!DIR || p.isClosed()) return;
   // (the step is stamped now, as the window opens or the check passes, not once the picture is taken seconds later: a
   // window kept after a check shows that check; one that opens while the suite acts belongs to the check under way)
-  const check = why === "step" ? passed : passed + 1, said = why === "step" ? last : "";
+  const check = why === "step" ? passed : passed + 1, said = why === "step" ? last : label ?? "";
   const prev = queue.get(p) ?? Promise.resolve();
   const next = prev.then(async () => {
     if (p.isClosed()) return;
@@ -60,7 +61,8 @@ function keep(p, who, why) {
     if (seen.get(p) === h) return;
     const k = ++n, f = `${SUITE}-${String(k).padStart(4, "0")}-${who.replace(/[^\w]+/g, "_")}.png`;
     // (a page that moves while it is taken: once more when it settles; kept only once it is on disk)
-    const shot = () => p.screenshot({ path: path.join(DIR, f), fullPage: true }).then(() => true, () => false);
+    // (SHOTS_VIEW: the window as the person sees it, not the whole page: the pictures for the walkthrough films)
+    const shot = () => p.screenshot({ path: path.join(DIR, f), fullPage: !process.env.SHOTS_VIEW }).then(() => true, () => false);
     if (!(await shot())) { await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {}); if (p.isClosed() || !(await shot())) return; }
     seen.set(p, h);
     const english = chosen === "en" ? [] : leaks(text);
@@ -76,6 +78,7 @@ module.exports = {
   /** a person's page as it opens: kept each time it moves */
   watch(p, who) {
     if (!DIR) return;
+    whose.set(p, who);
     p.on("framenavigated", (fr) => { if (fr === p.mainFrame()) keep(p, who, "opened"); });
   },
   /** a step the suite checked: every person's window as it stands */
@@ -84,6 +87,8 @@ module.exports = {
     last = msg; passed++;
     for (const { who, p } of pages) keep(p, who, "step");
   },
+  /** a person's window at a moment the suite names (a form filled in, before it is sent) */
+  snap(p, label) { if (!DIR) return; keep(p, whose.get(p) ?? "page", "snap", label); return queue.get(p); },
   /** the English words a text holds (each window's are kept beside it) */
   leaks,
   /** every picture taken before the suite ends */

@@ -220,7 +220,7 @@ async function start() {
   // every person's browser, for a picture of each when a run stops
   const pages = [];
   const page = async (who, opts = {}) => {
-    const c = await browser.newContext({ viewport: opts.viewport ?? (who === "Sila" ? LAPTOP : SCREEN) }); const p = await c.newPage();
+    const c = await browser.newContext({ viewport: opts.viewport ?? (who === "Sila" ? LAPTOP : SCREEN), ...(process.env.SHOTS_VIEW ? { deviceScaleFactor: 2 } : {}) }); const p = await c.newPage();
     pages.push({ who: who ?? "page", p });
     // AUDIT=<module>: a module handed each person's page as it opens, to keep what the person sees (the by-hand audit)
     if (process.env.AUDIT) require(process.env.AUDIT)(p, who ?? "page");

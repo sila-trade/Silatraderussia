@@ -14,6 +14,9 @@ function flows(k) {
   async function openFile(p, f, opts) {
     // (the importer's own new shipment, or its broker's for it: /broker/new/?client=<id>)
     await go(p, opts.url ?? "/trade/new/", 1500);
+    // (SHOTS_VIEW: each stage of the form as filled, for the walkthrough films)
+    const snap = async (label) => { if (process.env.SHOTS_VIEW) { await p.waitForTimeout(300); await require("../shots.cjs").snap(p, `${opts.tag}: opening — ${label}`); } };
+    await snap("start");
     // a supplier already on Sila is chosen by name; anyone else is new, with a link
     const origin = async () => {
       // a EAEU or Arab supplier's country isn't taken for the origin (that origin is a duty-free claim): the importer
@@ -29,12 +32,14 @@ function flows(k) {
       await p.fill("#new-name", f.supplier.name); await p.fill("#new-email", f.supplier.email); await p.selectOption("#new-country", f.supplier.country);
     }
     await origin();
+    await snap("supplier");
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the goods: their lines in the EAEU tariff, as on the supplier's pro forma (or as the importer knows them)
     await pickGoods(p, opts.codes ?? f.lines.map((l) => l.hs), undefined, { listed: f.listed, device: f.device });
     await origin();
     // a deal in another currency than the rouble: the file's, as the pro forma states it
     if (f.currency && f.currency !== "RUB") { const cur = p.getByRole("combobox", { name: T(/^Currency$/) }); if (await cur.count()) await cur.first().selectOption(f.currency).catch(() => {}); }
+    await snap("goods");
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the deal, as on the pro forma: how the goods travel, the terms, how the supplier is paid (a bank works through the
     // link the importer sends it from the file)
@@ -50,6 +55,7 @@ function flows(k) {
     // by road or rail, one multimodal bill from origin (by sea to an EAEU port, then on by rail in transit) instead of the
     // carrier's own note
     if (opts.multimodal) await p.getByRole("button", { name: T(/^Multimodal bill of lading/) }).first().click();
+    await snap("deal");
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the transport: where it arrives (by sea, one of two ports) and the forwarder; where it leaves and when come with
     // the booking, set on the file once it is open
@@ -64,6 +70,7 @@ function flows(k) {
     }
     // the importer's last step: its broker
     const more = p.getByRole("button", { name: T(/^Continue/) });
+    await snap("transport");
     if (await more.count()) { await more.click(); await p.waitForTimeout(400); }
     // documents good to add, not required, that the opener asks for too (the EAEU conformity inspection report)
     for (const name of opts.ask ?? []) {
@@ -72,6 +79,7 @@ function flows(k) {
       await tick.check();
     }
     await shot(p, `${opts.tag}-new-file-review`);
+    await snap("review");
     await p.getByRole("button", { name: T(/^Open the file/) }).click();
     // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)
     if (await p.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(p, PW);
