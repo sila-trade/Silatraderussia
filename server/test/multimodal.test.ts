@@ -73,8 +73,11 @@ describe("one multimodal bill from origin", () => {
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Sea transport · 10");
     expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
-    FORM.submitDocument(st, ningbo, id, item(id, "ENTRYDECL")!.key, pdf("td"), "link", undefined, { number: "10702030/081026/0012345", date: "2026-10-08" });
+    // (box 29 names the office the goods entered by from its code in the classifier, never the body that issued the transit
+    // declaration: RA-121)
+    FORM.submitDocument(st, ningbo, id, item(id, "ENTRYDECL")!.key, pdf("td"), "link", undefined, { number: "10702030/081026/0012345", date: "2026-10-08", issuingBody: "Владивостокская таможня", entryPost: "10702030" } as never);
     expect(td()?.v).toBe("10702030/081026/0012345");
+    expect(sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Customs office of entry")?.v).toBe("Таможенный пост Морской порт Владивосток · 10702030");
   });
 
   it("by sea to an EAEU port, then by rail: the sea bill and the rail note, two documents of one file, the carriage card naming both legs (QA WL-08)", () => {

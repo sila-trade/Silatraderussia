@@ -316,6 +316,11 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(r).toMatchObject({ presentationDays: { value: 21 }, partials: { value: "not allowed" }, tolerance: { value: 5 } });
     // (the tags' own words read sure: they say which field each is)
     expect(r.number?.confidence).toBe(1);
+    // field 40E as its code, whatever words the bank prints beside it (manual run RA-129)
+    const worded = await pdf([{ x: 48, y: 80, s: "MT700 ISSUE OF A DOCUMENTARY CREDIT", size: 11 },
+      ...[[":20: GB-ILC-26-022022"], [":32B: USD58960,00"], [":40E: UCP latest version (UCP 600), eUCP latest version for the electronic records"], [":31D: 261218 RUSSIA"]]
+        .map(([t], i) => ({ x: 48, y: 110 + i * 14, s: t, size: 9 }))]);
+    expect((await readWithRules("LC", worded)).reading.rules?.value).toBe("EUCP LATEST VERSION");
   });
 
   it("how a credit is honoured, its term and that it is transferable (fields 41a, 42P, 42C, 40A; UCP 600 Art. 6 b, 38; В-26)", async () => {

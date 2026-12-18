@@ -8,7 +8,7 @@ import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
-import { consignmentDeclaration, registeredDay, registeringPostOf, reviewedAs } from "./declared";
+import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs } from "./declared";
 import { valueInDt } from "./dts";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
@@ -503,6 +503,10 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
         // (inland: the transit declaration the goods came on, or by rail on the railway's own note, the note that serves
         // as one (td); the office's name as read may carry its code already: once, manual run AU4. Not yet there: only the
         // document this file has it from is named)
+        // The office is named from its code in the classifier, never from the body that issued the transit declaration: a TIR
+        // carnet's is the office of departure abroad (manual run RA-121)
+        const entry = td?.entryPost?.trim(), code = entry?.match(/\b\d{8}\b/)?.[0], office = code && officeName(code);
+        if (at.inland && office) return `${office} · ${code}`;
         if (at.inland) return td?.entryPost?.trim() ? [td.issuingBody ? L(td.issuingBody) : undefined, td.entryPost.trim()].filter((x, i, xs): x is string => !!x && !(i === 1 && xs[0]?.includes(x))).join(" · ")
           : inLang(tx, msg(s.mode === "rail" && !s.multimodal && td?.type !== "ENTRYDECL" ? "filing.box29.notRecorded.railNote" : "filing.box29.notRecorded.transit"));
         const ctrl = at.controls?.find((p) => p.code === stored?.controlPost);

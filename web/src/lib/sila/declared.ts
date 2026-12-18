@@ -20,6 +20,12 @@ export function registeredOn(number?: string): string | undefined {
   const [d, mo, y] = [Number(m[1]), Number(m[2]), (Number(m[3]) >= 70 ? 1900 : 2000) + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
   return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? `${y}-${m[2]}-${m[1]}` : undefined;
 }
+/** A customs office's name in the classifier of customs bodies (КТО) by its eight-digit code, none for a code it doesn't
+ * hold. (The classifier writes some names from a small letter: «таможенный пост Аэропорт Внуково (пассажирский)».) */
+export function officeName(code: string): string | undefined {
+  const name = CUSTOMS_POSTS[code];
+  return name ? name[0].toUpperCase() + name.slice(1) : undefined;
+}
 /**
  * The customs post that registered a declaration: the code its registration number begins with (the post's eight digits
  * in the classifier of customs bodies, КТО) and the post's name there. Since 1 December 2025 customs' system gives an
@@ -29,9 +35,7 @@ export function registeredOn(number?: string): string | undefined {
  */
 export function registeringPost(number?: string): { code: string; name?: Bi } | undefined {
   if (!registeredOn(number)) return undefined;
-  const code = number!.trim().slice(0, 8), name = CUSTOMS_POSTS[code];
-  // (the classifier writes some names from a small letter: «таможенный пост Аэропорт Внуково (пассажирский)»)
-  const named = name ? name[0].toUpperCase() + name.slice(1) : undefined;
+  const code = number!.trim().slice(0, 8), named = officeName(code);
   return { code, ...(named ? { name: { en: named, ru: named } } : {}) };
 }
 /** The post that registered the file's declaration, by its number once it has one (registeringPost). */

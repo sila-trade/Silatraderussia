@@ -1874,7 +1874,11 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // (what an OCR leaves of the field's name before it, "... By ...", is no part of it)
     const avail = (at("41A") ?? at("41D"))?.split(/\n|\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].replace(/^(?:[\s.…,]*(?:with|by)\b)+[\s.…,]*/i, "").replace(/^[\s.…,]+/, "").trim();
     if (avail) field("availableWith", /^any bank\b/i.test(avail) ? "Any bank" : avail.replace(/[\s,;]+$/, ""), ["41A", "41D"], 0.9);
-    field("rules", at("40E")?.split("\n")[0].trim().toUpperCase(), ["40E"]);
+    // (field 40E as its code, the form's choice: a credit that also names eUCP for its electronic records is under eUCP; the
+    // field's own words beside the code, "UCP latest version (UCP 600), eUCP latest version for the electronic records", are
+    // no value the form takes: manual run RA-129)
+    const r40e = at("40E")?.toUpperCase();
+    field("rules", !r40e ? undefined : /\bEUCP/.test(r40e) ? "EUCP LATEST VERSION" : /\bUCP/.test(r40e) ? "UCP LATEST VERSION" : /^\s*OTHR\b/.test(r40e) ? "OTHR" : undefined, ["40E"]);
     // how it is honoured (UCP 600 Art. 6 b: field 41a's manner), the term of a deferred or accepted one (42P, 42C: "90 DAYS
     // AFTER B/L DATE", "AT SIGHT") and a transferable one (40A, Art. 38)
     const by = /\bby\s+(negotiation|payment|acceptance|def(?:erred)?\s+payment|mixed\s+p(?:ay)?me?nt)\b/i.exec(`${at("41A") ?? at("41D") ?? ""}`.replace(/\s+/g, " "))?.[1].toLowerCase();
@@ -2757,8 +2761,9 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   }
   // the rules a credit is subject to (MT700 field 40E: "UCP LATEST VERSION", "EUCP LATEST VERSION")
   if (asked("rules")) {
-    const m = /\b(EUCP|UCP)(?:URR)?\s+LATEST\s+VERSION\b/i.exec(text);
-    if (m) put("rules", `${m[1].toUpperCase()} LATEST VERSION`, "prose", Math.min(0.9, sureOf(rows, m[0])));
+    // (a credit that names eUCP's latest version beside UCP's is under eUCP, whichever it names first: RA-129)
+    const m = /\bEUCP(?:URR)?\s+LATEST\s+VERSION\b/i.exec(text) ?? /\b(EUCP|UCP)(?:URR)?\s+LATEST\s+VERSION\b/i.exec(text);
+    if (m) put("rules", `${/^EUCP/i.test(m[0]) ? "EUCP" : "UCP"} LATEST VERSION`, "prose", Math.min(0.9, sureOf(rows, m[0])));
     else if (/\beUCP\b/i.test(text)) put("rules", "EUCP LATEST VERSION", "prose", 0.6);
   }
   // an insurance certificate's sum insured, and its currency with it
