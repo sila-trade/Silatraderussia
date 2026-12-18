@@ -11,7 +11,7 @@ import { readyTitle } from "../titles";
 import { customsReview, releasedEarly } from "../declared";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
 import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
-import { betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
+import { bankReleasedAt, betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, isCancelled, openedShipped, orderAnswer } from "../stage";
 import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, instructionOf, instructionKind, holdInstruction, holdingBank, adviceOf, replacementOf, bankHoldOf, holdReleased, paysAtMaturity, advanceReceivedOf, advanceSentOf, amendmentOf, amendmentState, bankReleaseOf, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, creditCancelOf, paperInOf, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "../money";
 
@@ -228,8 +228,9 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (holdInstruction(s)) e.add("goods:instructed");
   // (told to release them to a party it names: the bank's release is due; told to keep them, nothing is due of it yet)
   if (holdInstruction(s)?.kind === "release") e.add("goods:to-release");
-  // the goods free of a bank's hold: none consigned to it, or released by it (URC 522 Art. 10)
-  if (!bankHoldOf(s) || holdReleased(s)) e.add("goods:free");
+  // the goods free of a bank's hold: none consigned to it, or released by it (URC 522 Art. 10): its own record, or a
+  // bank off Sila's release of the documents as the importer recorded it (engine.ts bankReleasedAt; manual run, RA-134)
+  if (!bankHoldOf(s) || bankReleasedAt(s)) e.add("goods:free");
   // the goods taken against the bank's shipping guarantee, before the original bills were released
   if (guaranteeOf(s)) e.add("guarantee");
   // (and the goods delivered against it)

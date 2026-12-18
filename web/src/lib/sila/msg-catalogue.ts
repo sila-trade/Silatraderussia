@@ -2551,6 +2551,8 @@ export const MESSAGES = {
   "bills.originalsLine.3": { en: "an original {bill} was handed to {agent}", ru: "агенту {agent} сдан оригинал документа «{bill}»", p: { bill: "text", agent: "text" }, moved: true },
   "bills.originalsWhere.1": { en: "On their way to {bank}", ru: "В пути в банк {bank}", p: { bank: "text" }, moved: true },
   "bills.originalsWhere.2": { en: "With {bank}", ru: "В банке {bank}", p: { bank: "text" }, moved: true },
+  "bills.originalsWhere.toImporter": { en: "Couriered to {imp}", ru: "В пути к компании {imp}", p: { imp: "text" } },
+  "bills.originalsWhere.withImporter": { en: "Now with {imp}", ru: "У компании {imp}", p: { imp: "text" } },
   "bills.originalsWhere.4": { en: "Coming to {imp} by courier", ru: "Направляются компании {imp} курьером", p: { imp: "text" }, moved: true },
   "bills.originalsWhere.6": { en: "One handed to {agent}", ru: "Один сдан агенту {agent}", p: { agent: "text" }, moved: true },
   "bills.guaranteeLine.2": { en: "An original {bill} was handed in to you on {d}, and you gave {bank} shipping guarantee {ref} back to {imp}.", ru: "{d} вам сдан оригинал документа «{bill}», и вы вернули компании {imp} гарантию на выдачу груза {ref} (гарант — {bank}).", p: { bill: "text", d: "text", bank: "text", ref: "code", imp: "text" }, moved: true },

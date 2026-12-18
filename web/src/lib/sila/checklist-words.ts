@@ -104,7 +104,7 @@ export function checklistHeadWords(st: Pick<State, "orgs">, s: Shipment, { in: n
     toConfirm: fragment(msg("checklist.checklistHeadWords.2", { toConfirm: { code: `${toConfirm}` } })),
     mineNow: listBi([...(sends ? [fragment(msg("checklist.checklistHeadWords.3", { mineNow: { code: `${sends}` } }))] : []),
       ...(answering ? [fragment(msg("checklist.checklistHeadWords.5", { n: { code: `${answering}` } }))] : [])]),
-    withImporter: renderBi(msg("bills.originalsWhere.2", { bank: { text: importer } })),
+    withImporter: renderBi(msg("bills.originalsWhere.withImporter", { imp: { text: importer } })),
   };
 }
 

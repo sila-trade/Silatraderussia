@@ -62,6 +62,9 @@ describe("the release by a bank not on Sila", () => {
     expect(() => COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1", "2099-01-01")).toThrow(expect.objectContaining({ code: "bad_day" }));
     const payment = () => stepsOf(file(), Date.parse(AT), true, st.bankSets).find((x) => x.key === "payment")?.state;
     expect(payment()).not.toBe("done");
+    // (the bill to the bank's order, as the credit asks: the goods are its to release, by endorsing the bill it releases)
+    file().bankHold = { bank: file().bank! };
+    expect([...observe(st, file(), Date.parse(AT))]).not.toContain("goods:free");
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     expect(file().bankRelease).toMatchObject({ bank: file().bank, ref: "QB-REL-1", by: imp.person });
     // the import's payment step is done: the bank released the documents
@@ -70,7 +73,7 @@ describe("the release by a bank not on Sila", () => {
     expect(approveBlockers(st, file(), broker).map((b) => b.code)).not.toContain("bank_documents");
     expect(file().events.some((e) => /recorded that Severny Kapital Bank released the documents to it.*QB-REL-1/.test(e.action.en))).toBe(true);
     // the workflow reads it as the bank's release, after what that release follows
-    expect([...observe(st, file(), Date.parse(AT))]).toEqual(expect.arrayContaining(["set:sent", "bank:complying", "importer:honoured", "bank:released"]));
+    expect([...observe(st, file(), Date.parse(AT))]).toEqual(expect.arrayContaining(["set:sent", "bank:complying", "importer:honoured", "bank:released", "goods:free"]));
     // once
     expect(canRecordBankRelease(st, file(), imp)).toBe(false);
     expect(() => COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-2")).toThrow(expect.objectContaining({ code: "not_now" }));

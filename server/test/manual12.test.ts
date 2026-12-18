@@ -143,7 +143,7 @@ describe("the key facts say where the originals are, as every screen does (D510,
     file(id).eta = "2026-09-30T09:00:00.000Z";
     file(id).originals = { how: "courier", issued: 3, receivedAt: AT };
     expect(overviewWords(st, file(id), "gorizont").originals?.en).toBe("With you · 3 issued");
-    expect(overviewWords(st, file(id), "tpartner").originals?.en).toMatch(/^With .+ · 3 issued$/);
+    expect(overviewWords(st, file(id), "tpartner").originals?.en).toMatch(/^Now with .+ · 3 issued$/);
     send(id, "DO", { number: "DO-1", date: "2026-09-30" });
     expect(overviewWords(st, file(id), "gorizont").originals?.en).toMatch(/^One handed to .+ · 3 issued$/);
   });

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { guaranteeLine, guaranteeStage, originalsAt, originalsLine, originalsTracking } from "@core/bills";
+import { guaranteeLine, guaranteeStage, originalsAt, originalsLine, originalsTracking, originalsWhere } from "@core/bills";
 import { overviewWords } from "@core/file-words";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -48,6 +48,8 @@ describe("where the original bills are", () => {
     file().bankRelease = { bank: "severny", ref: "QB-REL-1", on: AT, at: AT, by: "p-x" } as never;
     expect(originalsAt(st, file())).toBe("importer");
     expect(originalsLine(st, file(), "kap")?.en).toBe("you have the original bills of lading");
+    // (and the key facts' few words: the broker reads them with the importer, not "at a bank" named after it, RA-133)
+    expect(originalsWhere(st, file(), "deklarant")?.ru).toMatch(/^У компании /);
   });
 
   it("gives the courier and tracking number while they are on their way, and none once they are in (manual run 1, M10, M11)", () => {
@@ -61,6 +63,7 @@ describe("where the original bills are", () => {
     s.originalsSent = { at: AT, by: "p-x", courier: "DHL", ref: "4729105836" };
     expect(originalsTracking(st, s)).toBe("DHL 4729105836");
     expect(overviewWords(st, s, "kap").originals?.en).toMatch(/ · DHL 4729105836$/);
+    expect(originalsWhere(st, s, "deklarant")?.ru).toMatch(/^В пути к компании /);
     s.originals!.receivedAt = AT;
     expect(originalsAt(st, s)).toBe("importer");
     expect(originalsTracking(st, s)).toBeUndefined();
