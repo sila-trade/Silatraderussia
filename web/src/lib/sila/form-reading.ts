@@ -118,11 +118,15 @@ export function readOtherwise(st: Pick<State, "orgs">, d: Doc, reads: FileReads)
       : String(read).toUpperCase() !== String(said).toUpperCase();
     if (apart) out.push({ field: k, read: String(read) });
   }
-  // (a goods line by its place in the list, its code by its digits)
+  // (a goods line by its place in the list, its code by its digits: a shorter code the line's own begins with is the
+  // same goods less finely, as an invoice's six digits under the file's ten, which the declared check tells (engine.ts
+  // engine.hs.short; actions.ts keeps the file's code); manual run RA file 9)
+  const digits = (v: unknown) => String(v).replace(/\D/g, "");
+  const codesApart = (a: string, b: string) => !a.startsWith(b) && !b.startsWith(a);
   (reads.lines ?? []).forEach((r, i) => {
     const l = d.lines?.[i];
     if (l) for (const [k, how] of Object.entries(HELD_LINE) as [HeldLineField, (typeof HELD_LINE)[HeldLineField]][]) {
-      if (r[k] !== undefined && l[k] && (how === "amount" ? amount(r[k], l[k]) : String(r[k]).replace(/\D/g, "") !== String(l[k]).replace(/\D/g, ""))) out.push({ field: `lines.${i}.${k}`, read: String(r[k]) });
+      if (r[k] !== undefined && l[k] && (how === "amount" ? amount(r[k], l[k]) : k === "hs" ? codesApart(digits(r[k]), digits(l[k])) : digits(r[k]) !== digits(l[k]))) out.push({ field: `lines.${i}.${k}`, read: String(r[k]) });
     }
   });
   // (a bill "to order" names no consignee to hold against the form's: withReading puts the shipper there)

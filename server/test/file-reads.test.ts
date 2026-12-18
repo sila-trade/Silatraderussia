@@ -45,6 +45,9 @@ describe("a file that reads otherwise than its sender stated", () => {
     const line = inv.lines![0];
     COMMANDS.fileRead(st, null, inv.id, { date: "2026-10-01", currency: "eur", total: 2352.004, incoterm: "CFR St. Petersburg", netKg: 150.5, lines: [{ hs: line.hs, value: line.value }] });
     expect(inv.fileReads).toBeUndefined();
+    // an invoice's six digits the line's code begins with are the same goods, less finely (RA file 9)
+    COMMANDS.fileRead(st, null, inv.id, { lines: [{ hs: line.hs.slice(0, 6), value: line.value }] });
+    expect(inv.fileReads).toBeUndefined();
     COMMANDS.fileRead(st, null, inv.id, { date: "2026-10-02", currency: "USD", total: 23520, incoterm: "FOB Ningbo", netKg: 160, lines: [{ hs: "0101010101", value: line.value + 1 }] });
     expect(inv.fileReads?.map((x) => x.field).sort()).toEqual(["currency", "date", "incoterm", "lines.0.hs", "lines.0.value", "netKg", "total"]);
     expect(readOtherwiseWords(inv).en).toMatch(/the terms of delivery FOB Ningbo/);
