@@ -264,12 +264,13 @@ for the file's particulars.
 | Your question was answered | На ваш вопрос ответили | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (78)
+## To the forwarder (79)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {n} overdue on {file} | {file}: {n} документ не представлен в срок / {file}: {n} документа не представлены в срок | reminder |
 | {name} asks for the contract of carriage · {file} | {name} запрашивает документ «договор перевозки груза» · {file} | documents_asked |
+| {name} asks for the documents of direct delivery: route, transshipment, through transport document · {file} | {name} запрашивает документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file} | documents_asked |
 | {name} asks for the freight forwarding contract · {file} | {name} запрашивает документ «договор транспортной экспедиции» · {file} | documents_asked |
 | {name} asks for the sea bill of lading (sea leg) | {name} запрашивает документ «морской коносамент (морское плечо)» | notice only |
 | {name} asks for the sea bill of lading (sea leg) · {file} | {name} запрашивает документ «морской коносамент (морское плечо)» · {file} | documents_asked |

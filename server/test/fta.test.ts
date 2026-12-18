@@ -265,16 +265,21 @@ describe("the trigger and the checklist", () => {
     expect(originClaim(st, file(id))?.problems).toEqual([]);
   });
 
-  it("asks the documents of direct delivery where a preference or an agreement's rate is claimed, not under the CIS rules of 1993 (CA-03, L3-02)", () => {
-    expect(item(open("IR", "0201100001"), "OTHER")?.rule).toBe("O-DIRECT");
-    // (the task to send it is named as its row is, never "the other document")
-    const direct = file(open("IR", "0201100001")), row = direct.checklist.find((i) => i.rule === "O-DIRECT")!;
-    expect(renderBi(actMsg(direct, { act: docActs(direct).find((a) => a.id === `send.${row.key}`)!, row: row.key, org: "gorizont", state: "open", on: [] } as never, "do"), { st, s: direct, viewer: "gorizont" }).en).toMatch(/^Send the documents of direct delivery/);
-    expect(item(open("VN", "0207141001"), "OTHER")?.rule).toBe("O-DIRECT");
+  it("offers the documents of direct delivery where a preference or an agreement's rate is claimed, asked of whoever booked the carriage, not under the CIS rules of 1993 (CA-03, L3-02; optional, the owner, 18 December)", () => {
+    const offers = (id: string) => goodToAdd(st, file(id)).map((r) => r.id);
+    const ir = open("IR", "0201100001");
+    expect([item(ir, "OTHER"), offers(ir).includes("O-DIRECT")]).toEqual([undefined, true]);
+    // (asked by the broker: on CIF the seller booked the carriage and holds the through transport document; the task to
+    // send it is named as its row is, never "the other document")
+    COMMANDS.askOptional(st, broker, ir, "O-DIRECT");
+    const direct = file(ir), row = direct.checklist.find((i) => i.rule === "O-DIRECT")!;
+    expect(row.owner).toBe("ningbo");
+    expect(renderBi(actMsg(direct, { act: docActs(direct).find((a) => a.id === `send.${row.key}`)!, row: row.key, org: "ningbo", state: "open", on: [] } as never, "do"), { st, s: direct, viewer: "ningbo" }).en).toMatch(/^Send the documents of direct delivery/);
+    expect(offers(open("VN", "0207141001"))).toContain("O-DIRECT");
     // (the supplier sending the veterinary certificate before the import permit is in hears whose permit it waits for)
     const meat = open("IR", "0201100001");
     expect(submitBlockers(st, file(meat), seller, item(meat, "VET")!).find((x) => x.code === "made_from")?.reason.en).toMatch(/import permit.*, which isn't in yet \(from Gorizont/);
-    expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
+    expect(offers(open("CN", "0207141001"))).not.toContain("O-DIRECT");
     // (Uzbekistan's and Turkmenistan's goods: rules that set no direct delivery; Tajikistan's, under the rules of 2009, only
     // where the way shown runs through a country they don't cover)
     const trigger = RULES.find((r) => r.id === "O-DIRECT")!.when.trigger!;
@@ -305,8 +310,9 @@ describe("the trigger and the checklist", () => {
     bill(rot, loaded("VNSGN", "Ho Chi Minh City", { transshipAt: "Rotterdam" }));
     expect(direct(rot)).toMatchObject({ state: "open", detail: { en: expect.stringContaining("Rotterdam") } });
     expect(originClaim(st, file(rot))!.state).toBe("warn");
-    // (the documents of direct delivery in: shown whatever the route)
-    FORM.submitDocument(st, imp, rot, item(rot, "OTHER")!.key, pdf(`DIRECT-${n++}`), "link", undefined, { number: "DD-1", date: "2026-11-20" } as unknown as Entered);
+    // (the documents of direct delivery asked and in: shown whatever the route)
+    COMMANDS.askOptional(st, imp, rot, "O-DIRECT");
+    FORM.submitDocument(st, seller, rot, item(rot, "OTHER")!.key, pdf(`DIRECT-${n++}`), "link", undefined, { number: "DD-1", date: "2026-11-20" } as unknown as Entered);
     expect(direct(rot)?.state).toBe("ok");
     // (a preference: the same, by the Rules of origin)
     const ir = open("IR", "0201100001");
