@@ -264,12 +264,13 @@ for the file's particulars.
 | Your question was answered | На ваш вопрос ответили | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (79)
+## To the forwarder (81)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {n} overdue on {file} | {file}: {n} документ не представлен в срок / {file}: {n} документа не представлены в срок | reminder |
 | {name} asks for the contract of carriage · {file} | {name} запрашивает документ «договор перевозки груза» · {file} | documents_asked |
+| {name} asks for the documents of direct delivery: route, transshipment, through transport document | {name} запрашивает документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ | notice only |
 | {name} asks for the documents of direct delivery: route, transshipment, through transport document · {file} | {name} запрашивает документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file} | documents_asked |
 | {name} asks for the freight forwarding contract · {file} | {name} запрашивает документ «договор транспортной экспедиции» · {file} | documents_asked |
 | {name} asks for the sea bill of lading (sea leg) | {name} запрашивает документ «морской коносамент (морское плечо)» | notice only |
@@ -337,6 +338,7 @@ for the file's particulars.
 | eBL surrendered to you for delivery · {file} | Вам сдан электронный коносамент для выдачи груза · {file} | ebl |
 | eBL transferred · {file} | Электронный коносамент: передан · {file} | notice only |
 | How the goods travel · {file} | Способ перевозки · {file} | update |
+| New dates · {file} | Новые даты · {file} | update |
 | Original bills of lading received · {file} | Оригиналы коносаментов получены · {file} | update |
 | Paper originals asked of you · {file} | У вас запрошены бумажные оригиналы · {file} | ebl |
 | Rail consignment note needs correction · {file} | Требуется исправление: Железнодорожная накладная · {file} | correction |
@@ -627,7 +629,7 @@ for the file's particulars.
 | Draft eBL approved · {file} | Проект электронного коносамента согласован · {file} | bill_of_lading |
 | eBL surrendered to you for delivery · {file} | Вам сдан электронный коносамент для выдачи груза · {file} | ebl |
 
-## To the supplier (123)
+## To the supplier (125)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -635,6 +637,8 @@ for the file's particulars.
 | {name} agreed to handle the collection · {file} | {name} принял инкассо к исполнению · {file} | update |
 | {name} asks for the amended commercial invoice | {name} запрашивает: «Измененный документ: коммерческий инвойс» | notice only |
 | {name} asks for the amended commercial invoice · {file} | {name} запрашивает: «Измененный документ: коммерческий инвойс» · {file} | question |
+| {name} asks for the documents of direct delivery: route, transshipment, through transport document | {name} запрашивает документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ | notice only |
+| {name} asks for the documents of direct delivery: route, transshipment, through transport document · {file} | {name} запрашивает документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file} | documents_asked |
 | {name} asks to cancel letter of credit {ref} · {file} | {name} просит аннулировать аккредитив {ref} · {file} | update |
 | {name} asks you for a document · {file} | {name} запрашивает у вас документ · {file} | documents_asked |
 | {name} changed its order · {file} | Компания {name} изменила свой заказ · {file} | order_change |
