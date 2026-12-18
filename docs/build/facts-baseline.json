@@ -2,10 +2,10 @@
  "note": "Facts about a file still worked out by hand outside the function that holds them (server/scripts/check-facts.mjs): each count may only fall.",
  "kinds": {
   "importer-hand": {
-   "total": 35,
+   "total": 17,
    "files": {
-    "web/src/lib/sila/policy.ts": 24,
-    "web/src/lib/sila/actions.ts": 11
+    "web/src/lib/sila/policy.ts": 12,
+    "web/src/lib/sila/actions.ts": 5
    }
   },
   "hand-asks": {

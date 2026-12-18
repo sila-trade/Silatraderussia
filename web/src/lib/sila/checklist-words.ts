@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, listBi, upperFirst, listIn, ruOf } from "../i18n";
+import { type Bi, listBi, upperFirst, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { readField, isBill } from "./catalog";
 import { agentOf, isOpen, underHouseBill } from "./engine";
@@ -37,6 +37,8 @@ export function appointStage(st: Pick<State, "orgs" | "mandates">, s: Shipment):
 
 /** The parties a document on the file reaches besides the importer (the importer sends each on: docs/adr/0014). */
 export const seenByOrgs = (st: State, s: Shipment, a: Actor, doc: string) => releaseTargets(st, a, s).filter((o) => seesDoc(st, s, o, doc));
+/** Whom a document has been sent on to: the parties that have it in the file, not that they have opened it (RA-50). */
+export const seenByWords = (names: Bi[]): Bi => names.length ? renderBi(msg("fileWords.seenBy", { names: { list: names.map((x) => ({ text: x })) } })) : b("Not sent on yet", "Пока никому не направлен");
 
 /**
  * A row of the checklist, under the document's name: who asked for it, where it stands (in, being corrected, the broker's
@@ -82,7 +84,7 @@ export function checklistRowWords(st: State, s: Shipment, it: ChecklistItem, a: 
     requiredBy: agencyOf(it) ? b(`Required by ${agencyOf(it)!.en}`, `По требованию: ${ruOf(agencyOf(it)!)}`) : undefined,
     status,
     ebl,
-    seenBy: seen ? (seen.length ? b(`Seen by ${listIn(seen.map((x) => x.en), "en")}`, `Просмотрено: ${listIn(seen.map((x) => ruOf(x)), "ru")}`) : b("Not sent on yet", "Еще никому не направлен")) : undefined,
+    seenBy: seen ? seenByWords(seen) : undefined,
     draft: !bl ? undefined : billAmending(s) ? renderBi(msg("checklist.checklistRowWords.9", { issuer: { text: who(bl.issuer) } }))
       : billStage(s) === "checking" ? renderBi(msg("checklist.checklistRowWords.10", { shipper: { text: who(bl.shipper) } }))
       : billStage(s) === "changes" ? renderBi(msg("checklist.checklistRowWords.11", { shipper: { text: who(bl.shipper) } }))

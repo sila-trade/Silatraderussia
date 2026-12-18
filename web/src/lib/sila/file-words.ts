@@ -292,7 +292,7 @@ export const alsoToBankWords = (st: Pick<State, "orgs">, s: Pick<Shipment, "bank
 };
 /** Whom a document goes to, and who sees it already. */
 export const toPartiesWords = (names: Bi[]): Bi => renderBi(msg("fileWords.toParties", { names: { list: names.map((x) => ({ text: x })) } }));
-export const seenByWords = (names: Bi[]): Bi => names.length ? renderBi(msg("fileWords.seenBy", { names: { list: names.map((x) => ({ text: x })) } })) : b("Not sent on yet", "Пока никому не направлен");
+export { seenByWords } from "./checklist-words";
 
 /** Documents sent on as they come in: to whom, and when customs (and the agencies) get theirs. */
 // (customs' part a sentence of its own: "Customs from the supplier's invoice" read as a fragment, run L6 on Test, D452)

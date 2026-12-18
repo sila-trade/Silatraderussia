@@ -2836,7 +2836,7 @@ export const MESSAGES = {
   "link.lineIssuesWords.sends": { en: "{line} sends it.", ru: "Направляет: {line}.", p: { line: "text" } },
   "fileWords.alsoToBank": { en: "{bank}, presented with the last of the {lc, select, yes {credit's} other {collection's}} documents", ru: "{bank} — вместе с последним документом по {lc, select, yes {аккредитиву} other {инкассо}}", p: { bank: "text", lc: "key" } },
   "fileWords.toParties": { en: "To {names}", ru: "Кому: {names}", p: { names: "list" } },
-  "fileWords.seenBy": { en: "Seen by {names}", ru: "Просмотрено: {names}", p: { names: "list" } },
+  "fileWords.seenBy": { en: "Sent on to {names}", ru: "Направлен: {names}", p: { names: "list" } },
   "fileWords.sendsForYou": { en: "{them} sends {n} of your documents for you, since {at}.", ru: "С {at} {them} направляет от вашего имени часть ваших документов ({n}).", p: { them: "text", n: "n", at: "date" } },
   // (bank.ts: the bank's examination against the credit's terms, D764)
   "bankRules.notInSet": { en: "Not in this set: {docs}", ru: "Не входят в этот комплект: {docs}", p: { docs: "list" } },
