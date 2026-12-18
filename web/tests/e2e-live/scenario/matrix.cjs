@@ -1055,7 +1055,7 @@ function matrix(k) {
       check: (yes, what) => { ok(!!yes, `${f.key}: ${what}`); J.push(`- ${yes ? "Checked" : "GAP"}: ${what}`); if (!yes) gaps.push(what); },
       linkParty: (key, name, signer, email, extra = {}) => ({ key, name, signer, email, kind: "link", ...extra }),
       parties: {},
-      answer: `The price is the one agreed in the proforma ${f.key.toUpperCase()}-PI-${n}; the supplier's price list and the contract will be handed to the inspecting officer.`,
+      answer: `Цена согласована в проформе-инвойсе ${f.key.toUpperCase()}-PI-${n}; прайс-лист поставщика и контракт будут представлены должностному лицу.`,
     };
     // by sea, the agent at Saint Petersburg from Sila's directory issues the delivery order
     R.agentOrg = f.post === "spb" ? ctx.orgs?.kronshtadt : undefined;
