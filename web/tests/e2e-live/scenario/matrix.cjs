@@ -503,11 +503,11 @@ function matrix(k) {
     if (!(await p.locator("#bl-c0").count())) await p.getByRole("button", { name: T("Add a container") }).click().catch(() => {});
     const ids = await p.locator("main input, main select, main textarea").evaluateAll((xs) => xs.map((x) => x.id).filter(Boolean));
     const pk = f.lines.reduce((a, l) => a + l.packages, 0), kg = f.lines.reduce((a, l) => a + l.gross, 0);
-    for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${f.importer.name.split(" ")[0].toUpperCase()} / RUSSIA`]])
+    for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${(f.importer.name.match(/«([^»]+)»/)?.[1] ?? f.importer.name).split(" ")[0].toUpperCase()} / RUSSIA`]])
       // (an approved draft's fields are its own: only what is still open to fill)
       // (what the form filled from the file's documents stands: one cargo row per line, never the totals over the first)
       if (v && ids.includes(sel.slice(1)) && await p.locator(sel).isEditable().catch(() => false) && !(/^#bl-[pw]\d/.test(sel) && (await p.locator(sel).inputValue()).trim())) await p.fill(sel, v);
-    if (await p.locator("#e-pol").isEditable().catch(() => false)) await k.blPort(p, f.pol).catch(() => {});
+    if (await p.locator("#bl-pol").isEditable().catch(() => false)) await k.blPort(p, f.pol).catch(() => {});
     const toShipper = p.getByRole("button", { name: T(/^Send to /) });
     if (await toShipper.count() && await toShipper.isEnabled()) { await toShipper.click(); await p.waitForTimeout(1500); R.log(who, "drafts the eBL and sends it to the shipper to check"); return true; }
     // approved: issue it to order, naming the agent at the port
