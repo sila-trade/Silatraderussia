@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { awaitingRelease, declarationDueBy, declarationOwed, isClosed, isDone, isReleased, stage } from "@core/engine";
+import { awaitingRelease, declarationDueBy, declarationOwed, isClosed, isDone, isReleased, runChecks, stage } from "@core/engine";
 import { planFor } from "@core/plan";
 import { canRecordEarlyRelease, canRecordRelease } from "@core/policy";
 import { viewFor } from "@core/view";
@@ -48,6 +48,7 @@ describe("recording the filing in the customs system", () => {
 
   it("records the number once; the file reads filed, still declared", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
+    file().checks = []; // (what the checks said before the filing: run on another day)
     COMMANDS.recordFiled(st, broker, OPEN, ` ${no()} `);
     const d = file().declaration;
     expect(d.state).toBe("filed");
@@ -56,6 +57,8 @@ describe("recording the filing in the customs system", () => {
     expect(stage(file())).toBe("declared");
     expect(file().events.at(-1)?.action.en).toBe(`Filed in the customs system · goods declaration ${no()}`);
     expect(() => COMMANDS.recordFiled(st, broker, OPEN, no(now, "10005020", "3999999"))).toThrow(/already recorded/);
+    // the rates' day is now the registration day: the file's checks are run again on it (readiness audit RA-98)
+    expect(file().checks).toEqual(runChecks(st, file()));
   });
 
   it("after the filing, the broker may record what the customs system shows: the examination and the release", () => {

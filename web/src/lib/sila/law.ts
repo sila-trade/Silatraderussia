@@ -216,10 +216,11 @@ function ruArticleName(art: string, law: string): Bi {
   return { en: label, ru: label };
 }
 /** The act whose own point a "D" provision is, in the genitive, from its title: a Government decree's "постановления",
- * the President's "указа", an order's "приказа", the Commission's "решения". */
+ * the President's "указа", an order's "приказа", the Bank of Russia's "указания" and "инструкции", the Commission's "решения". */
 function actOf(title = ""): string {
-  const w = /^(Постановление|Указ|Приказ|Распоряжение|Решение|Рекомендация)(?=\s)/.exec(title)?.[1];
-  return w === "Постановление" ? "постановления" : w === "Указ" ? "указа" : w === "Приказ" ? "приказа" : w === "Распоряжение" ? "распоряжения" : w === "Рекомендация" ? "рекомендации" : "решения";
+  const w = /^(Постановление|Указание|Указ|Приказ|Распоряжение|Решение|Рекомендация|Инструкция|Нота)(?=\s)/.exec(title)?.[1];
+  return w === "Постановление" ? "постановления" : w === "Указ" ? "указа" : w === "Указание" ? "указания" : w === "Инструкция" ? "инструкции" : w === "Нота" ? "ноты"
+    : w === "Приказ" ? "приказа" : w === "Распоряжение" ? "распоряжения" : w === "Рекомендация" ? "рекомендации" : "решения";
 }
 function ruArticleLabel(art: string, act?: string): string {
   const num = (x: string) => x.split("-").join(".");

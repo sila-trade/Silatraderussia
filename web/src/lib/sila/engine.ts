@@ -1995,8 +1995,12 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });
     else {
       const ok = weightsAgree(ds);
-      const parts = ds.map((d) => `${docOn(s, d.type, "short").en} ${[kgOf(d) ? `${fmt(kgOf(d))} kg` : "", netOf(d) ? `${fmt(netOf(d))} kg net` : "", d.packages ? `${d.packages} pkgs` : ""].filter(Boolean).join(" / ")}`).join(" · ");
-      let detail = b(parts);
+      // (each document's figures in the reader's language: the Russian screen read "Weight certificate 25,000,000 kg", RA-99)
+      const parts = (l: "en" | "ru") => ds.map((d) => `${l === "en" ? docOn(s, d.type, "short").en : ruOf(docOn(s, d.type, "short"))} ${[
+        kgOf(d) ? (l === "en" ? `${fmt(kgOf(d))} kg` : `${fmt(kgOf(d), "ru")} кг`) : "",
+        netOf(d) ? (l === "en" ? `${fmt(netOf(d))} kg net` : `${fmt(netOf(d), "ru")} кг нетто`) : "",
+        d.packages ? (l === "en" ? `${d.packages} pkgs` : `мест: ${d.packages}`) : ""].filter(Boolean).join(" / ")}`).join(" · ");
+      let detail = b(parts("en"), parts("ru"));
       if (!ok) detail = weightMismatch(s, ds);
       checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: ok ? "pass" : "fail", detail, docs: ds.map((d) => d.id) });
     }
@@ -2484,7 +2488,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       // classification is theirs, so it is flagged and nothing is sent back for it, the owner, 8 November)
       const diffs: { text: Bi; doc: string; also?: string[]; code?: true }[] = [];
       for (const d of ds) {
-        const on = b(`the ${lowerFirst(docOn(s, d.type).en)}`, `«${ruOf(docOn(s, d.type))}»`);
+        const on = b(`the ${lowerFirst(docOn(s, d.type).en)}`, ruOf(docOn(s, d.type)));
         // (several invoices or packing lists read as one: a line's difference is the part's that lists it, a
         // count that differs every part's)
         const parts = PARTED.includes(d.type) ? partDocs(st, s, d.type) : [d];

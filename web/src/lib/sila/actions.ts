@@ -7275,6 +7275,9 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
   needNone(fileBlockers(st, v, a, number));
   const no = number.trim().toUpperCase();
   s.declaration = { ...s.declaration, state: "filed", tempNo: no, filedAt: now() };
+  // the rates' day is now the registration day (ratesDay): the checks that turn on it (sugar's season, a certificate in
+  // force) read it, not the arrival they read before (readiness audit RA-98)
+  recheck(st, s);
   // the customs system's printout, when the broker took the number from it: kept on the file as the declaration
   if (printout) {
     const doc = readDocument(s, "DECL", a.org, a.person, now(), { source: "member" });

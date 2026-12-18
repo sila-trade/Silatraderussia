@@ -69,7 +69,8 @@ def parse(path):
     for it in out:
         m = re.match(r"^((?:–\s*)*)(.*)$", it["name"])
         it["level"] = m.group(1).count("–"); it["name"] = re.sub(r"\s+", " ", m.group(2)).strip()
-        it["name"] = it["name"].replace("- ", "-") if False else it["name"]
+        # a word hyphenated across a line break joins again ("товарно- сырьевой"); a suspended hyphen keeps its space ("паро- или газо-")
+        it["name"] = re.sub(r"(\w)- (?!(?:или|и)\b)(\w)", r"\1-\2", it["name"])
     return out
 
 if __name__ == "__main__":
