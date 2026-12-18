@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { isDeclared, isOpen, runChecks } from "@core/engine";
 import { declarationCard } from "@core/declaration-card";
+import { preliminaryLapse } from "@core/procedure";
 import { isLicensed } from "@core/roles";
 import { customsAt, docRef } from "@core/catalog";
 import { partiesUsingWords } from "@core/plan";
@@ -65,6 +66,16 @@ describe("run G", () => {
     expect(s.checks.find((c) => c.key === "references")?.state).toBe("warn");
     const card = declarationCard(st, s, { org: s.broker!, person: who.id });
     expect(card.sign?.flagged.map((x) => x.en)).toContainEqual(expect.stringMatching(/^Container ASLU1178013 on the .+: its check digit should be 8$/));
+  });
+
+  it("the signer reads what the procedure says to it alone: a declaration filed today that lapses before the goods arrive (RA-69)", () => {
+    const s = st.shipments.find((x) => !!x.broker && x.declaration.state === "not_ready" && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
+    const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
+    // (counted from the file's today at its post, as the procedure counts it)
+    const today = Date.parse(preliminaryLapse({ ...s, eta: "2099-01-01T00:00:00.000Z" })!.from);
+    const said = (days: number) => { s.eta = new Date(today + days * 86_400_000).toISOString(); return declarationCard(st, s, { org: s.broker!, person: who.id }).sign?.flagged.map((x) => x.en).join(" ") ?? ""; };
+    expect(said(43)).toMatch(/more than 30 days after a declaration registered today/);
+    expect(said(20)).not.toMatch(/more than 30 days/);
   });
 
   it("an authorised signatory's signing never waits for the delivery order: every other document in, every document is in for it (D381)", () => {

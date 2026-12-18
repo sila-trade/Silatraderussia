@@ -28,6 +28,8 @@ export function heldWords(held: Blocker[], todoSaid = false): Bi[] {
     ? [...held.map((x) => x.fact ?? x.reason), b("Approve the declaration once these are in", "Подпишите декларацию после их поступления")]
     : held.map((x) => x.reason);
 }
+/** The flags on approving that the signer reads on the signing step and nowhere else (procedure.ts approveBlockers). */
+const SIGNER_ONLY = ["flagged", "to_confirm", "arrives_late", "description_ru", "no_storage_report"];
 export function declarationCard(st: State, s: Shipment, a: Actor) {
   const d = declarationOf(s), person = st.people[a.person];
   const licensed = a.org === s.broker && isLicensed(person);
@@ -45,7 +47,10 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
   const held = [...refusals(toApprove), ...ahead].filter((x) => x.code !== "not_licensed");
   // a difference a check only flags: the authorised signatory sees it before signing, and may approve past it, on the one-go
   // signing too (run G, 10 November: a container whose check digit fails, never shown before the broker signed)
-  const flagged = [...toApprove, ...aheadAll].filter((x) => x.code === "flagged" || x.code === "to_confirm" || ((x.code === "missing" || x.code === "not_released") && !held.includes(x)));
+  // (and what the procedure says to the signer alone, never on another screen: a declaration filed now that lapses before
+  // the goods arrive, box 31 without Russian words, boxes 29 and 30 waiting for the DO-1 report. Computed and never shown
+  // until the readiness audit's file 10, 18 December: filed 43 days before arrival without a word, RA-69)
+  const flagged = [...toApprove, ...aheadAll].filter((x) => SIGNER_ONLY.includes(x.code) || ((x.code === "missing" || x.code === "not_released") && !held.includes(x)));
   // by sea and air the customs system files it against the delivery order, which the shipping agent issues after arrival
   const noOrder = HOME.declaration.againstOrder && (declStage(s) === "draft" || declStage(s) === "not_ready") && !overland(s.mode) && s.checklist.some((i) => i.type === "DO" && isOpen(i));
   const refused = refusals(toPrepare);
