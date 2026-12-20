@@ -223,21 +223,29 @@ describe("deleting a file, on the server", () => {
   afterAll(async () => { await close(); });
 
   it("leaves nothing of it behind but its history in the ledger and its signatures", async () => {
-    const id = "SF-26-0412";
     const sha = "c".repeat(64);
     // a stored file, read once, only this file's
-    await pool.query("insert into blobs (sha256, size, mime, created_by) values ($1, 3, 'application/pdf', 'ningbo')", [sha]);
+    await pool.query("insert into blobs (sha256, size, mime, created_by) values ($1, 3, 'application/pdf', 'gorizont')", [sha]);
     await pool.query("insert into blob_chunks (sha256, seq, bytes) values ($1, 0, $2)", [sha, Buffer.from("pdf")]);
-    await pool.query("insert into blob_uploads (sha256, by) values ($1, 'ningbo')", [sha]);
+    await pool.query("insert into blob_uploads (sha256, by) values ($1, 'gorizont')", [sha]);
+    // a file the supplier has sent a document into: the supplier can't delete it, nor the importer, who closes it instead
+    // and it is cancelled (RA-147, the owner's rule of 1 November)
+    const other = "d".repeat(64);
+    await pool.query("insert into blobs (sha256, size, mime, created_by) values ($1, 3, 'application/pdf', 'ningbo')", [other]);
+    await pool.query("insert into blob_chunks (sha256, seq, bytes) values ($1, 0, $2)", [other, Buffer.from("pdf")]);
+    await pool.query("insert into blob_uploads (sha256, by) values ($1, 'ningbo')", [other]);
+    const sent = "SF-26-0412", sentKey = (await pool.query<{ data: { checklist: { type: string; key: string }[] } }>("select data from shipments where id = $1", [sent])).rows[0].data.checklist.find((i) => i.type === "INV")!.key;
+    await execute(pool, link(sent, "ningbo", "p-chen"), "submitDocument", [sent, sentKey, { name: "inv.pdf", size: 3, sha256: other }, "link", undefined, { number: "NB-INV-26-0091", currency: "USD", lines: [{ desc: { en: "LED lamps" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], "d0");
+    await expect(execute(pool, link(sent, "ningbo", "p-chen"), "deleteShipment", [sent], "d3")).rejects.toMatchObject({ status: 409, refused: "not_importer" });
+    await expect(execute(pool, seat("gorizont", "p-sokolova"), "deleteShipment", [sent], "d3b")).rejects.toMatchObject({ status: 409, refused: "documents_in" });
+    // a file only the importer has worked on: deleted, with everything on it
+    const id = (await execute(pool, seat("gorizont", "p-sokolova"), "createShipment", [withProducts(MINE)], "d0b")).result as string;
     const key = (await pool.query<{ data: { checklist: { type: string; key: string }[] } }>("select data from shipments where id = $1", [id])).rows[0].data.checklist.find((i) => i.type === "INV")!.key;
-    await execute(pool, link(id, "ningbo", "p-chen"), "submitDocument", [id, key, { name: "inv.pdf", size: 3, sha256: sha }, "link", undefined, { number: "NB-INV-26-0091", currency: "USD", lines: [{ desc: { en: "LED lamps" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], "d1");
+    await execute(pool, seat("gorizont", "p-sokolova"), "submitDocument", [id, key, { name: "inv.pdf", size: 3, sha256: sha }, "member", undefined, { number: "NB-INV-26-0091", currency: "USD", payBank: "Bank of Ningbo", payBic: "BKNBCN2N", payAccount: "6222021001234567890", lines: [{ desc: { en: "LED lamps" }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 2, value: 200, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }], "d1");
     const doc = (await pool.query<{ id: string }>("select id from docs where shipment = $1 and type = 'INV'", [id])).rows[0].id;
     await pool.query("insert into readings (id, sha256, type, reader, doc) values (gen_random_uuid(), $1, 'INV', 'rules', $2)", [sha, doc]);
     await execute(pool, seat("gorizont", "p-sokolova"), "sendMessage", ["tpartner", { en: "The invoice is in" }, id], "d2");
     const ledgerBefore = Number((await pool.query("select count(*) from ledger_events")).rows[0].count);
-
-    // the supplier can't, the importer can
-    await expect(execute(pool, link(id, "ningbo", "p-chen"), "deleteShipment", [id], "d3")).rejects.toMatchObject({ status: 409, refused: "not_importer" });
     await execute(pool, seat("gorizont", "p-sokolova"), "deleteShipment", [id], "d4");
 
     const count = async (sql: string, ...p: unknown[]) => Number((await pool.query(sql, p)).rows[0].count);
