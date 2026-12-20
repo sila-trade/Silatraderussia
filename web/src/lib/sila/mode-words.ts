@@ -115,7 +115,7 @@ export const DESTINATION_OFFICE = b("Customs office of destination", "Тамож
 export const VESSEL_VOYAGE = b("Vessel and voyage", "Судно и рейс");
 
 /** What carries the goods, as a paper document's field: the vessel, the flight or the truck's plate. */
-export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "Рейс") : m === "land" ? b("Truck plate", "Госномер автомобиля") : m === "rail" ? b("Wagon or container number", "Номер вагона или контейнера") : b("Vessel", "Судно");
+export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight number", "Номер рейса") : m === "land" ? b("Truck plate", "Госномер автомобиля") : m === "rail" ? b("Wagon or container number", "Номер вагона или контейнера") : b("Vessel", "Судно");
 
 /** A bill of lading's own fields (sea only): the vessel, its voyage and the two ports. */
 export const SEA_BILL_FIELDS = {
@@ -161,7 +161,7 @@ export const SEA_LEG_BILL = {
  * agent's), the airport's or the station's temporary storage, the truck out of the customs control zone (live run of 14
  * December: a road file read the port's delivery order). */
 const GATE: Record<Mode, Bi> = {
-  sea: b("The port lets the goods out on customs' release and the delivery order", "Порт выдает товары после их выпуска таможней, по распоряжению о выдаче"),
+  sea: b("The port lets the goods out on customs' release and the delivery order", "Порт выдает товары после их выпуска таможней, по деливери-ордеру"),
   air: b("The airport's temporary storage warehouse hands the goods out on customs' release", "Склад временного хранения аэропорта выдает товары после их выпуска таможней"),
   land: b("The truck leaves the customs control zone on customs' release", "Транспортное средство покидает зону таможенного контроля после выпуска товаров таможней"),
   rail: b("The station's temporary storage warehouse hands the goods out on customs' release", "Склад временного хранения станции выдает товары после их выпуска таможней"),
