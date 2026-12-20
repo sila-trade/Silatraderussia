@@ -3,7 +3,7 @@ import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { billOfTitle, billOn, givesSailing, seaLeg, transportRow, transportRowType, travelsBy } from "@core/catalog";
 import { carriageCard } from "@core/party-cards";
-import { sheetRows } from "@core/filing";
+import { sheetRows, transitDeclaration } from "@core/filing";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bankDocsFor, orderBill, shippedBy, transportDoc } from "@core/engine";
@@ -98,6 +98,11 @@ describe("one multimodal bill from origin", () => {
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Sea transport · 10");
     expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
+    // (the rail note, not the sea bill, serves as the transit declaration: box 29 is read from it)
+    expect(transitDeclaration(st, file(id))).toBeUndefined();
+    FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "CIM")!.key, pdf("cim"), "link", undefined,
+      { number: "CIM-26-0518", date: "2026-10-12", consignee: "gorizont", grossKg: 3200, packages: 120, entryPost: "10702030" } as never);
+    expect(transitDeclaration(st, file(id))?.number).toBe("CIM-26-0518");
     expect(item(open({ mode: "rail", post: "moscow_rail", multimodal: false }), "BL")).toBeUndefined();
     expect(item(open({ mode: "rail", post: "zabaikalsk", multimodal: false, incoterm: "CPT Zabaikalsk", asked: ["M-BL-RAIL"] } as never), "BL")).toBeUndefined();
   });

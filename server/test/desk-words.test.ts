@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { brokerFiles, brokerNextStep, clientsOf } from "@core/broker-words";
 import { fileList } from "@core/list-page";
 import { liveFiles } from "@core/desk-card";
-import { seenByOf, sharedWithWords } from "@core/file-words";
+import { correctionAskWords, seenByOf, sharedWithWords } from "@core/file-words";
 import { isOpen } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { incotermChoices, incotermTitle } from "@core/incoterm-words";
@@ -173,5 +173,18 @@ describe("small names the screens composed", () => {
     const s = { customs: { questions: [{ id: "q1", org: agency.id }, { id: "q2" }] } } as never;
     expect(questionTag(s, st, { question: "q1" })).toEqual({ en: `Requested by ${agency.short.en}` });
     expect(questionTag(s, st, { question: "q2" })).toEqual({ en: "Requested by customs" });
+  });
+});
+
+describe("what returning a document for correction says", () => {
+  it("names the sender who sees the reason, or the one returning it when it is its own document", () => {
+    const id = COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false })) as string;
+    const inv = file(id).checklist.find((i) => i.type === "INV")!;
+    const w = correctionAskWords(st, file(id), imp, inv);
+    expect(w.kind).toBe("return");
+    expect(w.hint.en).toMatch(/sees your reason on the checklist and sends a corrected version/);
+    expect(w.hint.en).not.toMatch(/^You /);
+    const own = file(id).checklist.find((i) => i.owner === imp.org)!;
+    expect(correctionAskWords(st, file(id), imp, own).hint.en).toMatch(/^You see your reason/);
   });
 });

@@ -5,7 +5,7 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { COUNTRY, DOC_GROUPS, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs } from "./declared";
@@ -465,10 +465,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
   const vessel = atBorder === "sea" ? arrivalVessel(st, s) : undefined;
   const means = s.mode === "sea" && vessel ? [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
-  // the transit declaration the goods came on from where they entered the Union: its own, or by rail to a station inland
-  // the consignment note and the commercial documents that serve as one (ТК ЕАЭС ст. 105); under one multimodal bill,
-  // only its own (the bill is no transit declaration, QA WL-08)
-  const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland && !s.multimodal ? tr : undefined);
+  const td = transitDeclaration(st, s);
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
   const signer = st.people[declarationOf(s).approvedBy ?? ""];
   const pref = est.each.some((x) => x.pref || x.fta);
@@ -790,9 +787,21 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   // (at a post inland, box 29 is the office the goods entered the Union by, as the transit declaration names it, or the
   // SMGS note that serves as one: the declaration waits for it as for any box it must state; Решение КТС № 257, графа 29;
   // manual run RA-116, ready to sign with «Орган въезда (гр. 29) — не внесен»)
-  const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland && !s.multimodal ? tr : undefined);
+  const td = transitDeclaration(st, s);
   if (POSTS[s.post]?.inland && td && !td.entryPost?.trim()) out.push({ field: "entryPost" });
   return out;
+}
+/**
+ * The transit declaration the goods came on from where they entered the Union: its own, or by rail to a station inland
+ * the railway's consignment note, which serves as one with the commercial documents (ТК ЕАЭС ст. 105); never the bill
+ * of a sea leg before the rail (the release run of 20 December: a rail file to Moscow with a sea leg was held for box 29
+ * on the bill while the rail note stated it); under one multimodal bill, only its own (the bill is no transit
+ * declaration, QA WL-08).
+ */
+export function transitDeclaration(st: Pick<State, "docs">, s: Shipment): Doc | undefined {
+  const own = docOf(st, s, "ENTRYDECL");
+  if (own || s.mode !== "rail" || !POSTS[s.post]?.inland || s.multimodal) return own;
+  return DOC_GROUPS.rail.map((t) => docOf(st, s, t as DocType)).find(Boolean);
 }
 /**
  * The gaps as one phrase: fields the same items lack said together ("item 1's gross and net weight"), a field every item

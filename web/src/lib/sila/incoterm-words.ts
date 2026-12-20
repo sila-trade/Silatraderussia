@@ -25,8 +25,8 @@ const seaRule = (m: Mode, h: Bi, instead: string): Bi => m === "sea" ? h
  * and is the declarant; the broker, appointed by it, clears the goods: manual run AU4). */
 const y = (c: boolean, own: Bi, client: Bi): Bi => (c ? client : own);
 // (the country the goods are carried to, as the D rules' catalogue sentences say it: "до России", never "до страны ввоза"
-// beside them; manual run RA-35)
-const toHomeRu = HOME.country === "RU" ? "России" : `страны ${ruOf(landIn(HOME.country))}`;
+// beside them; manual run RA-35. This platform imports into Russia alone)
+const toHomeRu = "России";
 const clientInsures = (m: Mode): Bi => renderBi(msg("incoterm.clientInsures", { carriage: { text: CARRIAGE_NOUN[m] }, country: { text: landIn(HOME.country) }, cc: { key: HOME.country } }));
 const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode, c: boolean) => Bi> = {
   EXW: (_m, c) => y(c, b("You collect the goods at the supplier's premises", "Вы забираете товары на территории поставщика"), b("The client collects the goods at the supplier's premises", "Клиент забирает товары на территории поставщика")),
