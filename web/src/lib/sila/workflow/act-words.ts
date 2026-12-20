@@ -451,6 +451,8 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
     return { named: { key: "yes" }, what: { list: kinds.map((k) => { const n = docsNamed(s, k, types.filter((x) => x === k).length); return { text: { en: lowerFirst(n.en), ru: lowerFirstRu(ruOf(n)) } }; }) },
       to: { list: g.to.map((o) => ({ org: o })) } }; },
   "collection.instruct": (s) => ({ bank: bank(s) }),
+  // (the broker standing for its client off Sila names the client's bank, not its own: manual run RA-36)
+  "collection.bank": (s, st) => ({ client: { key: forClient(st, s) } }),
   "proceeds.remit": (s) => ({ seller: { org: s.exporter } }),
   "ebl.forward": (s) => ({ bank: bank(s) }),
   "set.present": (s) => ({ bank: bank(s), pay: { key: s.payment === "lc" ? "lc" : "other" } }),

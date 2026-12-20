@@ -15,6 +15,7 @@ import { HasOwnBack } from "@/components/shell";
 import { endMandate, recordBrokerContract } from "@/lib/sila/store";
 import { canRecordBrokerContract, opensFor } from "@/lib/sila/policy";
 import { declDay } from "@/lib/sila/filing";
+import { clientOffSila } from "@/lib/sila/view";
 import { clientPage } from "@/lib/sila/client-page";
 import { dotted, useTariff } from "@/components/sila/tariff-codes";
 import { useMe } from "@/lib/sila/me";
@@ -122,7 +123,7 @@ function Profile() {
                 {/* the broker ends its appointment too (Civil Code, the agent's withdrawal): the files not declared go back to the client */}
                 {m.state === "active" && <div className="border-t border-line pt-2.5">
                   {ending ? <div className="space-y-2">
-                    <p className="text-muted">{say(BROKER_CLIENTS_UI.yourClientSFilesThat)}</p>
+                    <p className="text-muted">{say(clientOffSila(me.st, m.importer) ? BROKER_CLIENTS_UI.yourOffSilaClientSFiles : BROKER_CLIENTS_UI.yourClientSFilesThat)}</p>
                     <div className="flex flex-wrap gap-2">
                       <button onClick={() => { endMandate(me.actor, m.id); setEnding(false); }} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{say(BROKER_CLIENTS_UI.endTheAppointment)}</button>
                       <button onClick={() => setEnding(false)} className={cx(btn.ghost, "px-3 py-1.5 text-[12.5px]")}>{say(UI.cancel)}</button>

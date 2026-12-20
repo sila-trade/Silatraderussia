@@ -243,7 +243,7 @@ export const RELEASED_MARK_UI = {
 export const BROKER_DESK_UI = {
   appointmentWaitingForTheClient: b("Appointment waiting for the client's signature", "Назначение ожидает подписи клиента"),
   clients: b("Clients", "Клиенты"),
-  clientsAppearHereWhenThey: b("Clients appear here when they appoint you.", "Клиенты появятся здесь после того, как назначат вас."),
+  clientsAppearHereWhenThey: b("Clients appear here when they appoint you, or once you record one.", "Клиенты появятся здесь после того, как назначат вас, или после того, как вы внесете клиента."),
   collecting: b("collecting", "сбор документов"),
   companyName: b("Company name", "Наименование компании"),
   // (the stage counts a signed declaration until customs releases: filed in its system or not yet)
@@ -301,6 +301,7 @@ export const BROKER_CLIENTS_UI = {
   since: b("Since", "С"),
   soTheSameGoodsAre: b("So the same goods are declared the same way.", "Чтобы одни и те же товары декларировались одинаково."),
   usualSuppliers: b("Usual suppliers", "Постоянные поставщики"),
+  yourOffSilaClientSFiles: b("Your client isn't on Sila: its files that aren't declared yet leave your desk and wait until it registers and names another broker. Declared files stay as they are.", "Клиент не работает в Sila: его досье, по которым декларация еще не подана, уйдут с вашего стола и будут ждать, пока клиент не зарегистрируется и не выберет другого таможенного представителя. Досье с поданной декларацией остаются без изменений."),
   yourClientSFilesThat: b("Your client's files that aren't declared yet go back to it, to name another broker. Declared files stay as they are.", "Досье клиента, по которым декларация еще не подана, возвращаются к нему для выбора другого таможенного представителя. Досье с поданной декларацией остаются без изменений."),
 } as const;
 

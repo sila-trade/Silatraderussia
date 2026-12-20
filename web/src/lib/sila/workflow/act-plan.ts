@@ -7,7 +7,7 @@ import { stepsOf, type Step } from "../process";
 import { creditPending, requestName, unpaidInstructionKind } from "../bank";
 import type { Action, Plan, Words } from "../plan";
 import { bankSetHref, correctable, partyLabel, reachable } from "../plan";
-import { bankSpace } from "../view";
+import { bankSpace, importerSide } from "../view";
 import { docIn, requestOpen, sentBack, toAskOf } from "../rows";
 import { DOC, TRANSPORT_ITEMS } from "../catalog";
 import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee, instructsBankOnGoods } from "../policy";
@@ -175,7 +175,7 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     // (the appointment is signed with the broker chosen: the one the file waits for, confirmed; else one chosen now)
     case "broker.appoint": return { primary: { kind: "broker", label: label(msg(brokerAwaited(s) ? "lead.planOf.589" : "lead.planOf.687")) } };
     case "broker.name": return { primary: { kind: "nameBroker", label: label(msg("lead.planOf.75")) } };
-    case "credit.apply": case "collection.bank": return { primary: { kind: "bank", label: label(msg("lead.planOf.531")) } };
+    case "credit.apply": case "collection.bank": return { primary: { kind: "bank", label: label(msg("lead.planOf.531", { client: { key: importerSide(st, s) !== s.importer ? "yes" : "no" } })) } };
     case "credit.issue": { const lc = s.checklist.find((i) => i.type === "LC"); return lc ? { primary: { kind: "submit", key: lc.key, label: label(msg("lead.planOf.637")) }, secondary: { kind: "sheet", key: lc.key, label: label(msg("lead.planOf.665")) } } : {}; }
     // (paid at its bank: its transfer confirmation sent, or its word that it paid)
     case "advance.pay": { const proof = s.checklist.find((i) => i.type === "SETTLE"); const paid: Action = { kind: "payment", act: "paid", label: label(msg("lead.planOf.681")) };
