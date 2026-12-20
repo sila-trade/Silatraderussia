@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { planFor } from "@core/plan";
 import { canClose, canRecordRelease } from "@core/policy";
+import { arrivalWord } from "@core/arrival";
+import { actsNow } from "@core/workflow/acts";
 import { viewFor } from "@core/view";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -47,6 +49,17 @@ describe("marking the goods released", () => {
     now += 7 * DAY;
     expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "do", primary: { kind: "released" } });
+  });
+
+  it("is the importer's once the arrival day has come at the post, by the post's own day", () => {
+    // (Vladivostok's day starts seven hours before Moscow's: the act table reads the same day the screens do; live run,
+    // cars into Vladivostok, 20 December, the mark waited on Moscow's clock)
+    file(OPEN).post = "vladivostok";
+    now = Date.parse("2026-10-01T18:00:00.000Z");
+    file(OPEN).eta = "2026-10-01T21:00:00.000Z";
+    COMMANDS.approveDeclaration(st, broker, OPEN);
+    expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);
+    expect(actsNow(st, file(OPEN), now).find((x) => x.act.id === "release.record")?.state).toBe("open");
   });
 
   it("is marked with the day customs released them and its reference, where the importer has it", () => {
@@ -96,5 +109,16 @@ describe("closing a file once the goods have arrived", () => {
     const id = "SF-26-0412"; // untouched; arrives on 20 October
     now = Date.parse("2026-10-21T09:00:00.000Z");
     expect(canClose(st, file(id), imp)).toBe(true);
+  });
+});
+
+describe("the arrival day said from today", () => {
+  // (Vladivostok's day starts seven hours before Moscow's: at 20:00 Moscow on 20 December it is already the 21st
+  // there, so goods due on the 21st have arrived and are said to arrive "today", never "tomorrow")
+  it("counts from the post's own day", () => {
+    const at = "2026-12-20T17:00:00.000Z", eta = "2026-12-21T00:00:00.000+03:00";
+    expect(arrivalWord(eta, "ru", at, "vladivostok")).toBe("сегодня");
+    expect(arrivalWord(eta, "en", at, "spb")).toBe("tomorrow");
+    expect(arrivalWord(eta, "en", at)).toBe("tomorrow");
   });
 });

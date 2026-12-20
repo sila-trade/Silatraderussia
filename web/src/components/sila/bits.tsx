@@ -8,6 +8,7 @@ import { CircleAlert, FileText, Plane, Ship, TrainFront, Truck, type LucideIcon 
 import { type Bi, type Lang, tidy } from "@/lib/i18n";
 import { COUNTRY, ITEM_STATE, OVERDUE, postName } from "@/lib/sila/catalog";
 import { gateOf, hasArrived, isAsk, isOverdue, kybNeed, leavesFrom } from "@/lib/sila/engine";
+import { arrivalWord } from "@/lib/sila/arrival";
 import type { ChecklistItem, Me, Mode, Org, Shipment, State } from "@/lib/sila/types";
 import { throughBanks } from "@/lib/sila/types";
 import { KYB_STATUS, kybStatus } from "@/lib/sila/kyb";
@@ -171,7 +172,7 @@ export function RouteLine({ s, compact }: { s: Shipment; compact?: boolean }) {
       <span className="inline-block text-faint">→</span>
       {/* the arrival runs on after a comma, so a line that wraps never starts with a separator (the icon says the mode) */}
       <span className="min-w-0 max-w-full truncate">{L(postName(s.post))}{!compact && s.eta ? (",") : ""}</span>
-      {!compact && s.eta && <span className="text-faint">{lang === "ru" ? (hasArrived(s) ? "прибыло" : "прибывает") : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({rel(s.eta, lang)})</span>}
+      {!compact && s.eta && <span className="text-faint">{lang === "ru" ? (hasArrived(s) ? "прибыло" : "прибывает") : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({arrivalWord(s.eta, lang, nowCache, s.post)})</span>}
     </div>
   );
 }

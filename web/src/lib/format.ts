@@ -169,7 +169,10 @@ export function short(hash: string) {
 /** "in 3 days", "2 days ago", "today": calendar days in Russia, at `now` (a date due this morning is "today" all day) */
 export function relDays(iso: string | undefined, lang: Lang, now: number) {
   if (!iso) return lang === "ru" ? "еще не известно" : "not known yet";
-  const d = homeDays(iso, now);
+  return dayWord(homeDays(iso, now), lang);
+}
+/** A count of calendar days from today as said: 0 "today", 1 "tomorrow", -2 "2 days ago". */
+export function dayWord(d: number, lang: Lang) {
   if (lang === "ru") {
     const n = Math.abs(d), unit = `${n} ${ruN(n, ["день", "дня", "дней"])}`;
     return d === 0 ? "сегодня" : d === 1 ? "завтра" : d === -1 ? "вчера" : d > 0 ? `через ${unit}` : `${unit} назад`;

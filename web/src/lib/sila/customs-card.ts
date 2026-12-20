@@ -1,7 +1,8 @@
 import { msg, renderBi, fragment } from "./msg";
 import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { docAs, POSTS, termsWords } from "./catalog";
-import { fmtDate, relDays } from "../format";
+import { fmtDate } from "../format";
+import { arrivalWord } from "./arrival";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
 import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportAskWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewChangedWords, reviewedAsWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
 import { afterFilingOn } from "./env";
@@ -159,7 +160,7 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
   const when = s.eta ? b(fmtDate(s.eta, "en"), fmtDate(s.eta, "ru")) : b("");
   return {
     arrival: arrived ? { label: b("Arrived", "Прибыло"), value: when }
-      : { label: b("Arrives", "Прибытие"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ru ?? when.en} · ${relDays(s.eta, "ru", now)}`) : when },
+      : { label: b("Arrives", "Прибытие"), value: s.eta ? b(`${when.en} · ${arrivalWord(s.eta, "en", now, s.post)}`, `${when.ru ?? when.en} · ${arrivalWord(s.eta, "ru", now, s.post)}`) : when },
     docsIn: docsInWords(done, total),
     notice: notice === undefined ? b("Arrival date not known yet", "Дата прибытия еще не известна")
       // (none: said once, with the day it reached the post, rather than "None: sent on or after arrival · sent 10 Nov")

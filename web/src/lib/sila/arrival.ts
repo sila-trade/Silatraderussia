@@ -1,4 +1,4 @@
-import { homeDay, homeDays, zoneDay } from "../format";
+import { dayWord, homeDay, homeDays, zoneDay } from "../format";
 import { POSTS } from "./catalog";
 import { clock } from "./env";
 import { HOME } from "./home";
@@ -17,6 +17,10 @@ import type { Shipment, State } from "./types";
 export const postToday = (post?: string, now: number | string = clock()) => zoneDay(now, (post && POSTS[post]?.zone) || HOME.timeZone);
 /** The expected arrival day has come at the file's post (the day itself counts). */
 export const arrivalCome = (eta: string | undefined, now: number | string = clock(), post?: string) => !!eta && homeDay(eta) <= postToday(post, now);
+/** The arrival day said from today at the file's post ("tomorrow", "2 days ago"), the day `arrivalCome` reads: a file
+ * at Vladivostok that has arrived there is never "tomorrow" by Moscow's day. */
+export const arrivalWord = (eta: string, lang: "en" | "ru", now: number | string = clock(), post?: string) =>
+  dayWord(Math.round((Date.parse(homeDay(eta)) - Date.parse(postToday(post, now))) / 86_400_000), lang);
 /** The arrival is still to come, or today: no date known counts as to come. */
 export const arrivalAhead = (eta: string | undefined, now: number | string = clock()) => !eta || homeDay(eta) >= homeDay(now);
 /**

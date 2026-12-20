@@ -1,4 +1,5 @@
 import { homeDay } from "../../format";
+import { arrivalCome } from "../arrival";
 import { choicesOf, holds, ORDERS } from "./flows";
 
 import { BEFORE_PAYMENT, callsOnFile, shortAsked, shortIn, shortSentOf, docsWithBank, eucp, nextActs, readyForBank, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind } from "../bank";
@@ -257,7 +258,9 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // the credit, paid in advance the money; an ETD passed before then loads nothing, and the seller isn't asked for its
   // bill of lading yet; flows.ts loaded-after-credit, loaded-after-advance)
   if (s.etd && now >= Date.parse(s.etd) && ORDERS.filter((o) => SHIPS_AGAINST.includes(o.id) && holds(o, choicesOf(s))).every((o) => o.after.every((x) => x.split("|").some((y) => e.has(y))))) e.add("loaded");
-  if (s.eta && now >= Date.parse(s.eta)) e.add("arrived");
+  // (the arrival day come at the file's post, as every screen reads it: arrival.ts arrivalCome; live run, cars into
+  // Vladivostok, 20 December: the importer's release mark waited on Moscow's clock while its screen said the goods were in)
+  if (arrivalCome(s.eta, now, s.post)) e.add("arrived");
   // (the file's own record of it, which a screen brought up to date from the file alone reads too; else, on a file told
   // before it kept one, the broker's notice)
   if (s.broker && (s.toldReady || st.notices.some((n) => n.org === s.broker && n.title.en.startsWith(readyTitle(s).en)))) e.add("told:ready");
