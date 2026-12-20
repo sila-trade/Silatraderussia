@@ -24,6 +24,9 @@ const seaRule = (m: Mode, h: Bi, instead: string): Bi => m === "sea" ? h
 /** own: as said to the importer; client: as said to the broker opening the file for its client (the client books, insures
  * and is the declarant; the broker, appointed by it, clears the goods: manual run AU4). */
 const y = (c: boolean, own: Bi, client: Bi): Bi => (c ? client : own);
+// (the country the goods are carried to, as the D rules' catalogue sentences say it: "до России", never "до страны ввоза"
+// beside them; manual run RA-35)
+const toHomeRu = HOME.country === "RU" ? "России" : `страны ${ruOf(landIn(HOME.country))}`;
 const clientInsures = (m: Mode): Bi => renderBi(msg("incoterm.clientInsures", { carriage: { text: CARRIAGE_NOUN[m] }, country: { text: landIn(HOME.country) }, cc: { key: HOME.country } }));
 const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode, c: boolean) => Bi> = {
   EXW: (_m, c) => y(c, b("You collect the goods at the supplier's premises", "Вы забираете товары на территории поставщика"), b("The client collects the goods at the supplier's premises", "Клиент забирает товары на территории поставщика")),
@@ -36,15 +39,15 @@ const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode, c: boolean) => Bi> = {
   FOB: (m, c) => seaRule(m, m === "sea" ? y(c, b("The supplier loads the goods on the ship you book", "Поставщик грузит товары на борт судна, указанного вами"), b("The supplier loads the goods on the ship the client books", "Поставщик грузит товары на борт судна, указанного клиентом"))
     : y(c, b("The supplier loads the goods on the transport you book", "Поставщик грузит товары на транспортное средство, указанное вами"), b("The supplier loads the goods on the transport the client books", "Поставщик грузит товары на транспортное средство, указанное клиентом")), "FCA"),
   // (a sea rule means sea freight whatever the file's mode: never "pays the air freight… a sea rule"; manual run 02)
-  CFR: (m, c) => seaRule(m, y(c, b(`The supplier pays the ${CARRIAGE_NOUN.sea.en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN.sea)} до страны ввоза, а вы страхуете товары`),
+  CFR: (m, c) => seaRule(m, y(c, b(`The supplier pays the ${CARRIAGE_NOUN.sea.en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN.sea)} до ${toHomeRu}, а вы страхуете товары`),
     clientInsures("sea")), "CPT"),
-  CIF: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN.sea.en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN.sea)} и страхование до страны ввоза`), "CIP"),
+  CIF: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN.sea.en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN.sea)} и страхование до ${toHomeRu}`), "CIP"),
   // by sea, the C rules for any transport pass the risk when the goods reach the first carrier, not on board
   CPT: (m, c) => m === "sea" ? renderBi(msg("incoterm.HINTS.1", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country }, client: { key: c ? "yes" : "no" } }))
-    : y(c, b(`The supplier pays the ${CARRIAGE_NOUN[m].en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} до страны ввоза, а вы страхуете товары`),
+    : y(c, b(`The supplier pays the ${CARRIAGE_NOUN[m].en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} до ${toHomeRu}, а вы страхуете товары`),
       clientInsures(m)),
   CIP: (m) => m === "sea" ? renderBi(msg("incoterm.HINTS.2", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } }))
-    : b(`The supplier pays the ${CARRIAGE_NOUN[m].en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} и страхование до страны ввоза`),
+    : b(`The supplier pays the ${CARRIAGE_NOUN[m].en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} и страхование до ${toHomeRu}`),
   // (the broker clears the goods on its client's file: "you clear customs" holds for it too)
   DAP: () => renderBi(msg("incoterm.HINTS.3", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } })),
   DPU: () => renderBi(msg("incoterm.HINTS.4", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } })),
