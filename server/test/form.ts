@@ -13,7 +13,7 @@ import { AIR, badCode, bareLine, kindOf, STATES_AMOUNT, TRANSPORT, weighsOnly } 
 import { POSTS } from "@core/catalog";
 import { postToday } from "@core/arrival";
 import { clock } from "@core/env";
-import { stillNeeded } from "@core/doc-fields";
+import { RAIL, stillNeeded } from "@core/doc-fields";
 import type { Actor } from "@core/policy";
 import type { DocType, Line, Shipment, State } from "@core/types";
 
@@ -108,6 +108,9 @@ export function formFilled(st: State, s: Shipment, _a: Actor, type: DocType, par
   // the consignee the transport document names: under a credit or a collection, the bank's order or the shipper's
   // (a paper bill), else the importer
   if (TRANSPORT.includes(type) && e.consignee === undefined) e.consignee = s.payment === "lc" || s.payment === "cad" ? (s.billKind === "paper" ? s.exporter : s.bank ?? s.importer) : s.importer;
+  // (the office the goods entered the Union by, box 29 of the declaration: on the transit declaration, or on the railway's
+  // note where it serves as one at a station inland; a test that cares gives its own)
+  if (!e.entryPost && (type === "ENTRYDECL" || (RAIL.includes(type) && s.mode === "rail" && POSTS[s.post]?.inland && !s.multimodal))) e.entryPost = "10702030";
   // places are picked from the list: the file's own port of loading, and Russia's port or airport
   if ((TRANSPORT.includes(type) || type === "INSCERT" || type === "INSPOL") && e.pol?.trim() && !e.polCode) e.polCode = s.origin.locode ?? "CNNGB";
   if ((type === "INSCERT" || type === "INSPOL") && e.pod?.trim() && !e.podCode) e.podCode = POSTS[s.post]?.locode ?? (AIR.includes(type) ? "RUSVO" : "RULED");

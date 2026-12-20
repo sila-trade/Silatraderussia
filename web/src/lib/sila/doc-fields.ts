@@ -268,6 +268,10 @@ export function docFields(type: DocType): Row[] {
     text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
     // (the box 29 of the declaration: the code of that office, by its state's classifier of customs bodies; В-23)
     text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "" }));
+  // (by rail to a station inland on the railway's own note, the note serves as the transit declaration: it names the
+  // office the goods entered the Union by, box 29 of the declaration; manual run RA-116)
+  if (RAIL.includes(type)) add(text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "",
+    show: (c) => !!c.s && c.s.mode === "rail" && !!POSTS[c.s.post]?.inland && !c.s.multimodal }));
   // the declaration of the member state the goods were released in (В-46): the country, and the procedure it shows; one other
   // than release for domestic consumption takes the file back to customs (engine.ts releasedAbroad)
   if (type === "RELDECL") add(

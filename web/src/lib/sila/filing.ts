@@ -755,12 +755,13 @@ export function tnvedHint(l: Pick<Line, "hs">): Bi | undefined {
  * the declaration instead. Signing waits for it (procedure.ts approveBlockers), and every walk holds every sheet that
  * can be signed to it (manual runs M1 and M10, 12-13 November: sheets ready to sign at 0 kg, with no packages).
  */
-export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo"; line?: number };
+export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost"; line?: number };
 const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
   hs: { en: "10-digit TN VED code", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ru: "описание" }, origin: { en: "origin", ru: "происхождение" },
   qty: { en: "quantity", ru: "количество" }, value: { en: "value", ru: "стоимость" }, packages: { en: "number of packages", ru: "количество мест" },
   grossKg: { en: "gross weight", ru: "вес брутто" }, netKg: { en: "net weight", ru: "вес нетто" },
   invoiceNo: { en: "the invoice number", ru: "номер инвойса" }, transportNo: { en: "the transport document's number", ru: "номер транспортного документа" },
+  entryPost: { en: "the customs office of entry (box 29)", ru: "орган въезда (гр. 29)" },
 };
 export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): DeclarationGap[] {
   const inv = docOf(st, s, "INV");
@@ -786,6 +787,11 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   if (!inv.number?.trim()) out.push({ field: "invoiceNo" });
   const tr = TRANSPORT_ITEMS.map((t) => docOf(st, s, t)).find(Boolean);
   if (tr && !tr.number?.trim()) out.push({ field: "transportNo" });
+  // (at a post inland, box 29 is the office the goods entered the Union by, as the transit declaration names it, or the
+  // SMGS note that serves as one: the declaration waits for it as for any box it must state; Решение КТС № 257, графа 29;
+  // manual run RA-116, ready to sign with «Орган въезда (гр. 29) — не внесен»)
+  const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland && !s.multimodal ? tr : undefined);
+  if (POSTS[s.post]?.inland && td && !td.entryPost?.trim()) out.push({ field: "entryPost" });
   return out;
 }
 /**
