@@ -130,6 +130,7 @@ export const WIZARD_UI = {
   theSupplierBooksTheTransport: b("The supplier books the transport", "Перевозку бронирует поставщик"),
   theSupplierSBankSends: b("The supplier's bank sends the original documents to your bank. You pay, or accept a draft, there and it hands them to you.", "Банк поставщика направляет оригиналы документов в ваш банк. Вы оплачиваете их в банке или акцептуете тратту, и банк выдает их вам."),
   theSupplierSendsYouThe: b("The supplier sends you the originals.", "Поставщик направляет вам оригиналы."),
+  forClientOriginals: b("The supplier sends the originals to the client.", "Поставщик направляет оригиналы клиенту."),
   theSupplierSurrendersTheOriginals: b("The supplier surrenders the originals at origin. None travel.", "Поставщик сдает оригиналы в месте отправления. Оригиналы не пересылаются."),
   theTrainSOwnNote: b("The railway's own consignment note, from the station the goods are loaded at.", "Накладная железной дороги, оформляемая на станции погрузки."),
   theTruckSOwnDocument: b("The truck's own document, from wherever it is loaded.", "Накладная автоперевозчика, оформляемая в месте погрузки."),

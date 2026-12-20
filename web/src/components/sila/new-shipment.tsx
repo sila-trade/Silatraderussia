@@ -473,7 +473,7 @@ function Wizard({ client }: { client: string }) {
                   </div>}
                   {/* a paper bill no bank holds title through: its originals couriered, or surrendered at origin as agreed */}
                   {f.bill === "paper" && !banks && <div className="mt-3 flex flex-wrap gap-2">
-                    {([[false, say(WIZARD_UI.originalsByCourier), say(WIZARD_UI.theSupplierSendsYouThe)],
+                    {([[false, say(WIZARD_UI.originalsByCourier), say(byBroker ? WIZARD_UI.forClientOriginals : WIZARD_UI.theSupplierSendsYouThe)],
                       [true, say(DOC.TELEX.name), say(WIZARD_UI.theSupplierSurrendersTheOriginals)]] as const).map(([k, n, h]) => (
                       <button key={String(k)} onClick={() => set({ telex: k })} className={cx(choice(!!f.telex === k), "flex-1 basis-56")}>
                         <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
