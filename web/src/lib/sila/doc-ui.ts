@@ -8,7 +8,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export const CHECKLIST_UI = {
   handover: b("The goods change truck on the way (перецепка)", "Перецепка в пути: груз передается другому тягачу"),
   partsOf: b("One item in parts, under its code", "Одно изделие в разобранном виде, по его коду"),
-  partsNo: b("No: each part under its own code", "Нет: каждая часть по своему коду"),
+  partsNo: b("No", "Нет"),
   partsOne: b("Yes, in this consignment", "Да, в этой партии"),
   partsSeveral: b("Yes, in several consignments, on customs' classification decision", "Да, разными партиями, по решению таможни о классификации"),
   partsLast: b("Yes, and this is the last component", "Да, и это последний компонент"),
