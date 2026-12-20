@@ -2448,13 +2448,17 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     other models pass); the document covers every unit of the models it names (its validity is 5b's). Radio-electronic
   //     equipment has no approval of type: its notification is another body's and is no type approval (L1-08)
   {
-    const radio = goodsLines(st, s).filter((l) => onList(TYPE_APPROVED, l.hs));
+    const radio = goodsLines(st, s).map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => onList(TYPE_APPROVED, l.hs));
     const t = docOf(st, s, "TYPE");
     if (radio.length && t?.covers?.models?.length) {
       const approved = t.covers.models;
-      const missing = [...new Set(radio.map((l) => l.model).filter((m): m is string => !!m && !approved.includes(m)))];
-      checks.push({ key: "type-approval", label: b("Type approval for the models", "Одобрение типа на модели"), state: missing.length ? "fail" : "pass",
+      const missing = [...new Set(radio.map(({ l }) => l.model).filter((m): m is string => !!m && !approved.includes(m)))];
+      // (a line with no model can't be compared: it is said, never passed unseen; manual run 08 again, 20 December: the
+      // reader left the invoice's models blank and an approval for other models went without a word)
+      const unnamed = radio.filter(({ l }) => !l.model?.trim()).map(({ n }) => n);
+      checks.push({ key: "type-approval", label: b("Type approval for the models", "Одобрение типа на модели"), state: missing.length ? "fail" : unnamed.length ? "warn" : "pass",
         detail: missing.length ? renderBi(msg("engine.typeApproval.missing", { name: { docType: "TYPE", short: true }, number: { code: t.number ?? "" }, models: { list: missing.map((x) => ({ code: x })), join: "bare" } }), { st, s })
+          : unnamed.length ? fragment(msg("engine.typeApproval.unnamed", { lines: { code: listIn(unnamed.map(String), "en", { and: false }) }, number: { code: t.number ?? "" } }))
           : fragment(msg("engine.typeApproval.covers", { number: { code: t.number ?? "" }, models: { list: approved.map((x) => ({ code: x })), join: "bare" } })),
         docs: [t.id] });
     }

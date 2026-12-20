@@ -154,6 +154,12 @@ describe("vehicles and radio-electronic means: the type approval (ТР ТС 018/
     const c = checkOf(s, "type-approval")!;
     expect(c.state).toBe("fail");
     expect(c.detail.en).toMatch(/RT-AX88/);
+    // a line the invoice gives no model for can't be compared: it is said, never passed unseen
+    t.covers = { models: ["RT-AX58", "RT-AX88"] };
+    for (const l of [...(docIn(s, "INV").lines ?? []), ...s.lines]) if (l.model === "RT-AX88") delete l.model;
+    const u = checkOf(s, "type-approval")!;
+    expect(u.state).toBe("warn");
+    expect(u.detail.en).toMatch(/line 2/);
   });
 });
 
