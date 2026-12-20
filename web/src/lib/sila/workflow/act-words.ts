@@ -16,7 +16,7 @@ import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
 import { hadEarlier, importerSide, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
-import { customsQuestions, declarationOf, declStage, draftDropped } from "../declared";
+import { customsQuestions, declarationOf, declStage, draftDropped, filedInCustoms } from "../declared";
 import { dutyOnFiling } from "../filing";
 import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
@@ -287,9 +287,10 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (what the bank does in its own system and what releases the documents, then the record of it here: the declaration
   // waits on it, until the bank's shipping guarantee frees the goods; manual run 13, M151)
   // (a bank yet to take the collection on reads its choice, Sila or its own system: never also "isn't on Sila")
+  // (once the declaration is filed, the release is recorded for itself: no "so the broker can declare"; RA-123)
   "bank.settle": (st, s) => { const take = s.payment === "cad" && !collectingOf(s); return [msg("plan.bank.settle.body", { joined: { key: take || bankJoined(st, s, s.bank ?? "") ? "yes" : "no" },
     kind: { key: take ? "take" : s.payment === "lc" ? "lc" : s.collection === "da" ? "da" : "other" }, da: { key: s.collection === "da" ? "yes" : "no" },
-    credit: { docType: "LC" }, draft: { docType: "BOE" }, named: { key: s.broker && !guaranteeOf(s) ? "yes" : "no" }, broker: { org: s.broker ?? s.importer } }),
+    credit: { docType: "LC" }, draft: { docType: "BOE" }, named: { key: s.broker && !guaranteeOf(s) && !filedInCustoms(s) ? "yes" : "no" }, broker: { org: s.broker ?? s.importer } }),
     // (and the bank's shipping guarantee where it stands, once the goods were taken against it)
     ...(guaranteeOf(s) && guaranteeLine(st, s, s.importer) ? [say(guaranteeLine(st, s, s.importer)!)] : [])]; },
   // (who sent what is to go on, unless some are the importer's own: then the title alone)

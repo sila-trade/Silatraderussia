@@ -2,11 +2,11 @@ import { overland } from "./catalog";
 import { HOME } from "./home";
 import type { Bi } from "../i18n";
 import { declarationStatusWords, deliveryOrderFirstWords, filingPackageWords, onlyLicensedWords, orderOnly } from "./broker-words";
-import { declarationOf, declStage, hasArrived, isOpen } from "./engine";
+import { declStage, hasArrived, isOpen } from "./engine";
 import { agenciesOn } from "./env";
 import { filingDocs, govChecks } from "./filing";
 import type { Actor } from "./policy";
-import { approveBlockers, prepareBlockers, refusals } from "./procedure";
+import { approveBlockers, prepareBlockers, refusals, signingAheadBlockers } from "./procedure";
 import type { Blocker } from "./refuse";
 import { isLicensed, teamOf } from "./roles";
 import type { Shipment, State } from "./types";
@@ -31,7 +31,7 @@ export function heldWords(held: Blocker[], todoSaid = false): Bi[] {
 /** The flags on approving that the signer reads on the signing step and nowhere else (procedure.ts approveBlockers). */
 const SIGNER_ONLY = ["flagged", "to_confirm", "arrives_late", "description_ru", "no_storage_report"];
 export function declarationCard(st: State, s: Shipment, a: Actor) {
-  const d = declarationOf(s), person = st.people[a.person];
+  const person = st.people[a.person];
   const licensed = a.org === s.broker && isLicensed(person);
   // what the procedure still has open before preparing (procedure.ts): the broker may go ahead past it, and the file
   // records what was open
@@ -42,7 +42,7 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
   const toApprove = declStage(s) === "draft" ? approveBlockers(st, s, a) : [];
   // (an authorised signatory's signing prepares and approves in one go: what would hold the approval holds the signing, the
   // delivery order by sea and air)
-  const aheadAll = declStage(s) === "not_ready" && licensed && !refusals(toPrepare).length ? approveBlockers(st, { ...s, declaration: { ...d, state: "draft" } }, a) : [];
+  const aheadAll = declStage(s) === "not_ready" && licensed && !refusals(toPrepare).length ? signingAheadBlockers(st, s, a) : [];
   const ahead = refusals(aheadAll);
   const held = [...refusals(toApprove), ...ahead].filter((x) => x.code !== "not_licensed");
   // a difference a check only flags: the authorised signatory sees it before signing, and may approve past it, on the one-go

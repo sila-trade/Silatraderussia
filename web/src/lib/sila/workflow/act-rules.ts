@@ -9,7 +9,7 @@ import { declStage } from "../engine";
 import { billAmendAsked, billDraftOpen, billStage, draftBill, eblDocsOf, eblHeldDoc, eblOf, surrenderAsk } from "../bills";
 import { nextActs, presentationDue, shortDue, shortOwed } from "../bank";
 import type { BankActKind } from "../types";
-import { approveBlockers, canPrepare, fileBlockers, submitBlockers } from "../procedure";
+import { approveBlockers, canPrepare, fileBlockers, signingAheadBlockers, submitBlockers } from "../procedure";
 import { refusals } from "../refuse";
 import {
   canAcceptOrder, canActOnSet, canAnswerCollection, canAnswerPresentation, canAnswerShipment, canConfirmPayment, canMarkPaid,
@@ -109,8 +109,9 @@ export const ACT_RULES: Record<string, Rule> = {
   "declaration.prepare": (st, s, a) => canPrepare(st, s, a),
   // (signing prepares the declaration first where the broker hadn't: one step for an authorised signatory, the sheet's)
   "declaration.approve": (st, s, a) => {
-    const fresh = declStage(s) === "not_ready";
-    return (!fresh || canPrepare(st, s, a)) && refusals(approveBlockers(st, s, a)).every((b) => fresh && b.code === "not_prepared");
+    // (one not yet prepared: what would hold it once prepared, as the declaration sheet says; RA-142)
+    if (declStage(s) === "not_ready") return canPrepare(st, s, a) && !refusals(signingAheadBlockers(st, s, a)).length;
+    return !refusals(approveBlockers(st, s, a)).length;
   },
   // (filing is recorded with the customs system's number: any well-formed one, for whether it may be recorded now)
   "declaration.file": (st, s, a) => !refusals(fileBlockers(st, s, a, "TMP-0001")).length,

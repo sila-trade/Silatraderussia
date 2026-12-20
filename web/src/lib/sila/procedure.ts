@@ -277,6 +277,14 @@ const outForCorrection = (st: St, s: Shipment, broker: string) =>
 export const correctionsOpen = (st: St, s: Shipment, broker: string) => outForCorrection(st, s, broker).filter(holdsApproval);
 const flaggedOpen = (st: St, s: Shipment, broker: string) => outForCorrection(st, s, broker).filter((it) => !holdsApproval(it));
 
+/**
+ * What would hold the signing of a declaration not yet prepared: an authorised signatory's signing prepares and approves
+ * in one go, so the approval's blockers on it as prepared (the lead and the declaration sheet alike; RA-142: the lead
+ * said to sign while the sheet said it wasn't ready, the freight invoice missing).
+ */
+export const signingAheadBlockers = (st: St, s: Shipment, a: Actor): Blocker[] =>
+  approveBlockers(st, { ...s, declaration: { ...declarationOf(s), state: "draft" } }, a);
+
 const RATE_THEN: Bi = { en: "Approve it once the rate is in", ru: "Подпишите ее, когда курс будет загружен" };
 /** The authorised signatory approving the prepared declaration. */
 export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
