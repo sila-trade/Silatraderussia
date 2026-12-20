@@ -62,12 +62,15 @@ export type ValuationMethod = keyof typeof VALUATION_METHODS;
  */
 export const BENEFIT_CODES = { none: "ОО", developing: "ГГ", least: "НН", exciseNone: "О", unset: "-" } as const;
 /**
- * A free trade agreement's code, by the partner's country: only those the library's texts hold. Vietnam's «ВТ» is from
- * Решение Коллегии ЕЭК от 02.06.2016 № 54 (web/public/law/amendments/documents-305-2297.json); the other agreements'
- * codes (Iran, Serbia, Mongolia, the UAE, the CIS) are in acts the library doesn't hold yet (needs source): a line under
- * one has no box 36 here, the broker's.
+ * A free trade agreement's code, by the partner's country, for the agreements the tariff applies (ru-tariff.json fta):
+ * the classifier of benefits, Решение КТС № 378, прил. 7, подраздел 1.1, as amended to Решение Коллегии ЕЭК от 21.09.2026
+ * № 122. Vietnam «ВТ» (Решение Коллегии ЕЭК от 02.06.2016 № 54, web/public/law/amendments/documents-305-2297.json);
+ * Serbia «СБ»; Iran «ИЕ» (the agreement of 25.12.2023; «ИР» was the interim one of 2018); Mongolia «МЕ» and the UAE «ЭЕ»
+ * (added by Решение Коллегии ЕЭК от 21.07.2026 № 96). A line within a tariff quota takes the quota's own code (ВК, СВ, ИК,
+ * ЭК), which Sila doesn't tell apart: the broker's. The CIS agreements and Russia's own (Azerbaijan, Georgia,
+ * Turkmenistan, Abkhazia, South Ossetia) have no code there: a line under one has no box 36 here, the broker's (RA-125).
  */
-export const FTA_BENEFIT: Record<string, string> = { VN: "ВТ" };
+export const FTA_BENEFIT: Record<string, string> = { VN: "ВТ", RS: "СБ", IR: "ИЕ", MN: "МЕ", AE: "ЭЕ" };
 /** The exemption bases whose benefit code the library's classifier names without doubt: «УК» (a foreign founder's
  * contribution to the charter capital) and «МД» (diplomatic missions), provision A7-1-1; the others read two codes or none. */
 export const EXEMPT_BENEFIT: Record<string, string> = { investment: "УК", diplomatic: "МД" };

@@ -59,9 +59,9 @@ describe("the items' boxes 36, 37, 45, 46 and 47", () => {
     // goods under Vietnam's agreement, its certificate in: the agreement's code «ВТ» (Решение Коллегии ЕЭК № 54/2016)
     origin("VN"); certificate("agreement", "VN");
     expect(itemBoxes(st, file()).map((x) => x.box36)).toEqual(["ООВТ-ОО", "ООВТ-ОО"]);
-    // an agreement whose code the library doesn't hold: the broker's
+    // Iran's agreement of 2023: «ИЕ» (Решение КТС № 378, прил. 7; RA-125)
     origin("IR"); certificate("agreement", "IR");
-    expect(itemBoxes(st, file()).map((x) => x.box36)).toEqual([undefined, undefined]);
+    expect(itemBoxes(st, file()).map((x) => x.box36)).toEqual(["ООИЕ-ОО", "ООИЕ-ОО"]);
     // an exemption the file claims is another code, and another procedure
     origin("IN");
     file().dutyExempt = { basis: "charity", ref: "X", on: "2026-09-01", codes: ["0910"] } as never;

@@ -47,7 +47,7 @@ export const ENTRY_UI = {
   countryOfTheFirstPoint: b("Country the goods entered the Union in", "Страна ввоза на таможенную территорию ЕАЭС"),
   coverEffectiveFromIfIt: b("Cover effective from, if it states a date", "Страховое покрытие действует с (если дата указана)"),
   currency: b("Currency", "Валюта"),
-  customsOffice: b("Customs office", "Таможенный пост"),
+  customsOfficeOfDeparture: b("Customs office of departure", "Таможенный орган отправления"),
   dateOnTheDocument: b("Date on the document", "Дата документа"),
   description: b("Description", "Описание"),
   dischargedAt: b("Discharged at", "Место выгрузки"),

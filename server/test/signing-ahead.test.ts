@@ -32,7 +32,7 @@ beforeEach(() => {
   COMMANDS.releaseDocuments(st, by(s.importer), FILE, [s.broker!], s.checklist.filter((i) => i.type !== "DO" && i.type !== "MANDATE").map((i) => i.doc!));
 });
 
-const approveOffered = () => { const s = file(); return ACT_RULES["declaration.approve"](st, s, by(s.broker!)); };
+const approveOffered = () => { const s = file(); return ACT_RULES["declaration.approve"](st, s, by(s.broker!), Date.parse(AT)); };
 
 describe("signing a declaration not yet prepared", () => {
   it("is offered when nothing would hold the prepared declaration, and not while a document it is made from is missing", () => {
@@ -41,7 +41,7 @@ describe("signing a declaration not yet prepared", () => {
     expect(refusals(signingAheadBlockers(st, s, by(s.broker!)))).toEqual([]);
     expect(approveOffered()).toBe(true);
     const inv = s.checklist.find((i) => i.type === "INV")!;
-    inv.doc = undefined; inv.state = "pending";
+    inv.doc = undefined; inv.state = "to_submit";
     expect(canPrepare(st, s, by(s.broker!))).toBe(true);
     expect(refusals(signingAheadBlockers(st, s, by(s.broker!))).length).toBeGreaterThan(0);
     expect(approveOffered()).toBe(false);

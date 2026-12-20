@@ -264,8 +264,9 @@ export function docFields(type: DocType): Row[] {
   if (type === "ENTRYDECL") add(text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }));
   if (type === "ENTRYDECL") add(
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
-    // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
-    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
+    // (its customs office is the body it was registered with, the office of departure (ТК ЕАЭС ст. 142), never the authority
+    // heading the page: read as customsOffice; labelled by what it is, RA-122)
+    text("issuingBody", ui(ENTRY_UI.customsOfficeOfDeparture), { read: "customsOffice", start: () => "" }),
     // (the box 29 of the declaration: the code of that office, by its state's classifier of customs bodies; В-23)
     text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "" }));
   // (by rail to a station inland on the railway's own note, the note serves as the transit declaration: it names the
