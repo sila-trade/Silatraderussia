@@ -11,7 +11,7 @@ import { btn, Card, cx } from "../ui";
 import { BlockHeader } from "./page-block";
 import type { PageBlock } from "@/lib/sila/page";
 import { AppointRow } from "./appoint";
-import { MODE_ICON, PartBadge, PartiesLine, rel, StageBadge, useNow, useSay, useTx } from "./bits";
+import { MODE_ICON, PartBadge, PartiesLine, relArrival, StageBadge, useNow, useSay, useTx } from "./bits";
 import { planFor } from "@/lib/sila/plan";
 import { SubmitModal } from "./submit";
 import { HOME } from "@/lib/sila/home";
@@ -105,7 +105,7 @@ export function Arriving({ me, block }: { me: Me; block: PageBlock }) {
                     {r.more?.map((x, i) => <span key={i} className={cx("mt-0.5 line-clamp-2 text-[12.5px]", r.kind === "to fix" ? "font-medium text-fg" : "text-muted")}>{withRef(say(x), s.id)}</span>)}
                   </span>
                   {/* a narrow list (a phone, the desk's side column) puts the stage under the text, so the names keep their room */}
-                  <span className="flex shrink-0 items-center gap-2 @max-md:basis-full @max-md:ps-[4.5rem] @md:flex-col @md:items-end @md:gap-1.5">{onImporterSide(s, me.org.id) ? <StageBadge s={s} /> : <PartBadge s={s} me={me} />}{s.eta && <span className="text-[12px] text-faint">{rel(s.eta, lang)}</span>}</span>
+                  <span className="flex shrink-0 items-center gap-2 @max-md:basis-full @max-md:ps-[4.5rem] @md:flex-col @md:items-end @md:gap-1.5">{onImporterSide(s, me.org.id) ? <StageBadge s={s} /> : <PartBadge s={s} me={me} />}{s.eta && <span className="text-[12px] text-faint">{relArrival(s, lang)}</span>}</span>
                 </Link>
               </li>
             );

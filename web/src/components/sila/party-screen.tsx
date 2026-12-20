@@ -15,7 +15,7 @@ import { chooseSeat, currentMe, signInUrl } from "@/lib/live/session";
 import { ArrowLeft, BadgeCheck, Check, ChevronDown, CircleCheck, FilePen, FileUp, Inbox, Lock, Mail, Plus, Wrench } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LangToggle } from "@/components/lang-toggle";
-import { FromTo, ItemBadge, rel, StillNeeded, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
+import { FromTo, ItemBadge, relArrival, StillNeeded, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
 import { releasedCard } from "@/lib/sila/link-card";
 import { cameInWords, claimedWords, datesNowWords, draftCheckWords, forwarderSendsLine, packagesWeight, requestedLine, declineAskedWords, declinedWords, issuerWords, linkClosedWords, linkHeadWords, withdrawnWords, declinedLinkWords, takenBackWords, linkDoneWords } from "@/lib/sila/link-words";
 import { sentForSeller, canOpenAsked, canWithdrawAsk, canAcceptOrder, canAddInvoice, canDeclineOrder, canReleaseByTelex, canReplace, declinableAs, mustRegister } from "@/lib/sila/policy";
@@ -372,7 +372,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
             {head.accepted && <div className="mt-1 text-[12.5px] text-muted">{say(head.accepted)}</div>}
             {head.named && <div className="mt-1 text-[12.5px] text-muted">{say(head.named)}</div>}
           </div>
-          <div className="text-[12.5px] sm:text-end"><div className="font-medium">{say(head.when)}</div><div className="text-muted">{L(travelsBy(s))}{s.eta ? ` · ${rel(s.eta, lang)}` : ""}</div></div>
+          <div className="text-[12.5px] sm:text-end"><div className="font-medium">{say(head.when)}</div><div className="text-muted">{L(travelsBy(s))}{s.eta ? ` · ${relArrival(s, lang)}` : ""}</div></div>
         </div>
       </Card>
 

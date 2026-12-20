@@ -12,7 +12,7 @@ import {    type ValueFinding } from "@/lib/sila/signals";
 import type { Doc, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Badge, btn, Card, CardHeader, cx, field, Flag, More, Select } from "../ui";
-import { AnswerBy, byOf, rel, useNow, useSay, useTx } from "./bits";
+import { AnswerBy, byOf, rel, relArrival, useNow, useSay, useTx } from "./bits";
 import {    declaredGapWords } from "@/lib/sila/customs-words";
 import { TariffNote } from "./tariff-codes";
 import { exportCard, originCard, packRowCard, valueCard } from "@/lib/sila/customs-card";
@@ -100,7 +100,7 @@ export function PackRow({ s, st, ranked }: { s: Shipment; st: State; ranked?: bo
       </div>
       <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">
         <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "", ru: "" })} → {L(imp?.short ?? { en: "", ru: "" })} · {L(postName(s.post))}</span>
-        {s.eta && <span className="shrink-0">{rel(s.eta, lang, now)}</span>}
+        {s.eta && <span className="shrink-0">{relArrival(s, lang, now)}</span>}
       </div>
       <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[12px]">
         {/* under its level's heading the row doesn't say the level again */}

@@ -10,7 +10,7 @@ import { fileList, type ListTab } from "@/lib/sila/list-page";
 import type { Me, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Badge, Card, cx, Empty, Tabs, Td, Th } from "../ui";
-import { FromTo, Progress, ShipSide, rel, useSay } from "./bits";
+import { FromTo, Progress, relArrival, ShipSide, useSay } from "./bits";
 import { changedEarlierWords, finishedLongAgoWords } from "@/lib/sila/count-words";
 import { L_TABLE_UI } from "@/lib/sila/library-ui";
 import { found } from "./search";
@@ -80,7 +80,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
                   {badge(s)}
                 </div>
                 <FromTo s={s} st={st} self={self} />
-                {s.eta && <div className="mt-1.5 text-[12px] text-muted">{say(L_TABLE_UI.arrival)} {fmtDate(s.eta, lang)} · {rel(s.eta, lang)}</div>}
+                {s.eta && <div className="mt-1.5 text-[12px] text-muted">{say(L_TABLE_UI.arrival)} {fmtDate(s.eta, lang)} · {relArrival(s, lang)}</div>}
               </li>
             ))}
           </ul>
@@ -97,7 +97,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
                     <Td className="max-w-[15rem]"><ShipSide s={s} st={st} side="to" self={self} /></Td>
                     <Td className="w-40"><Progress s={s} /></Td>
                     <Td>{badge(s)}</Td>
-                    <Td className={cx("whitespace-nowrap text-[12.5px]")}><div>{fmtDate(s.eta, lang)}</div><div className="text-[12px] text-faint">{rel(s.eta, lang)}</div></Td>
+                    <Td className={cx("whitespace-nowrap text-[12.5px]")}><div>{fmtDate(s.eta, lang)}</div><div className="text-[12px] text-faint">{relArrival(s, lang)}</div></Td>
                   </tr>
                 ))}
               </tbody>

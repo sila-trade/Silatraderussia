@@ -54,6 +54,9 @@ export const MODE_ICON: Record<Mode, LucideIcon> = { sea: Ship, air: Plane, land
 
 /** "in 3 days", "2 days ago", "today" */
 export const rel = (iso: string | undefined, lang: Lang, now = nowCache) => relDays(iso, lang, now);
+/** The arrival day said from today at the file's post (arrival.ts arrivalWord), the day "arrived" is read by: a file at
+ * Vladivostok that has arrived there is never "tomorrow" by Moscow's day (manual run, broker desk, 20 December). */
+export const relArrival = (s: { eta?: string; post?: string }, lang: Lang, now = nowCache) => (s.eta ? arrivalWord(s.eta, lang, now, s.post) : relDays(undefined, lang, now));
 
 /**
  * What a company accepts in registering or opening its account, and where its people's data is said to go, before any
