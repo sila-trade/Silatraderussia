@@ -9,6 +9,7 @@ export const FILE_UI = {
   aNewCreditForThis: b("A new credit for this file", "Новый аккредитив для этого досье"),
   aNewForwarder: b("A new forwarder", "Новый экспедитор"),
   nameAnotherForwarder: b("Name another forwarder", "Укажите другого экспедитора"),
+  nameAForwarder: b("Name the forwarder", "Укажите экспедитора"),
   aNewSupplier: b("A new supplier", "Новый поставщик"),
   aNewSupplierOrForwarder: b("A new supplier or forwarder gets its own link and the old one stops working. Other goods bring the approvals they need, and everything already sent stays. Everyone on the file is told.", "Новый поставщик или экспедитор получает собственную ссылку, а прежняя ссылка перестает действовать. Для других товаров запрашиваются нужные им разрешения, а все уже направленные документы сохраняются. Все участники досье получают уведомление."),
   add: b("Add", "Добавить"),

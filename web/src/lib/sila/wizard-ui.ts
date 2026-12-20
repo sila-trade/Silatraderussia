@@ -167,6 +167,7 @@ export const WIZARD_UI = {
   yourBrokerBeforeYouSign: b("Your broker before: you sign a new appointment as you open the file. The shipment goes to it once it accepts", "Ваш прежний таможенный представитель: новое назначение подписывается при открытии досье. Поставка перейдет к нему, когда он ее примет"),
   yourForwarder: b("Your forwarder", "Ваш экспедитор"),
   yourForwarderIfYouVe: b("Your forwarder, if you've booked one", "Ваш экспедитор, если вы его уже выбрали"),
+  forClientForwarder: b("The client's forwarder, if it has booked one", "Экспедитор клиента, если клиент его уже выбрал"),
   yourSupplier: b("Your supplier", "Ваш поставщик"),
   yourSupplierShort: b("Your supplier", "Ваш поставщик"),
   theClientsSupplier: b("The client's supplier", "Поставщик клиента"),

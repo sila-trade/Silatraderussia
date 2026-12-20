@@ -80,8 +80,9 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
     card("customs", true, customsCardWords(st, s, { canShare: mayShare, share: mayShare && !sharedWithCustoms(s) ? govShare(st, s, org) : undefined, now })),
     card("the agencies", true),
     (() => { const m = endingCard(st, s, now); return card("how the file ends", !!m, m); })(),
-    // (its card keeps its own id, drawn on customs', the agencies' and the broker's pages too: questions.tsx)
-    { ...card("customs' questions", ws === "broker" || customsQuestions(s).length > 0, questionsCard(st, s, org, ws)), places: ["questions"] },
+    // (its card keeps its own id, drawn on customs', the agencies' and the broker's pages too: questions.tsx; only once a
+    // question is asked, never an empty card: manual run RA-39)
+    { ...card("customs' questions", customsQuestions(s).length > 0, questionsCard(st, s, org, ws)), places: ["questions"] },
   ] : [];
   // (the tests and inspections the bodies at the border still make on the goods, as a note, on the same side: conformity.ts)
   const tests: PageBlock[] = gov ? [(() => { const m = testsRequired(st, s); return card("the tests", m.length > 0, m); })()] : [];

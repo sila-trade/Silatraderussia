@@ -720,8 +720,8 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
       {fixed && <p className="mt-1 text-[12px] text-faint">{fixed}</p>}</div>
   );
   return (
-    only === "forwarder" ? <Modal open onClose={onClose} title={say(FILE_UI.nameAnotherForwarder)}
-      footer={<><button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!f.forwarder || f.forwarder === (s.forwarder ?? "") || !newOk} onClick={save} className={btn.primary}>{say(FILE_UI.nameAnotherForwarder)}</button></>}>
+    only === "forwarder" ? <Modal open onClose={onClose} title={say(s.forwarder ? FILE_UI.nameAnotherForwarder : FILE_UI.nameAForwarder)}
+      footer={<><button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!f.forwarder || f.forwarder === (s.forwarder ?? "") || !newOk} onClick={save} className={btn.primary}>{say(s.forwarder ? FILE_UI.nameAnotherForwarder : FILE_UI.nameAForwarder)}</button></>}>
       <div className="space-y-4">
         {sel("cd-forwarder", say(FILE_UI.forwarder), f.forwarder, (v) => setF({ ...f, forwarder: v }), [{ v: "", l: "—" }, ...forwarders.filter((o) => o.id !== s.forwarder).map((o) => ({ v: o.id, l: L(o.short) })), { v: "__new", l: say(FILE_UI.aNewForwarder) }])}
         {f.forwarder === "__new" && <NewCompany id="cd-fwd" k="fwd" what={say(FILE_UI.forwarderSCompanyName)} fresh={fresh} setFresh={setFresh} home />}

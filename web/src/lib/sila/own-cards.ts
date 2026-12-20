@@ -1,3 +1,4 @@
+import { agenciesOn } from "./env";
 import { personName } from "./parties";
 import { msg, renderBi } from "./msg";
 import { type Bi, ruOf } from "../i18n";
@@ -112,7 +113,7 @@ export function questionsCard(st: State, s: Shipment, org: string, ws?: string) 
   const qs = customsQuestions(s).filter((q) => (ws === "customs" ? !q.org : ws === "agency" ? q.org === org : true)).reverse();
   const open = qs.filter((q) => questionOpen(q)).length;
   return {
-    title: ws === "customs" ? b("Customs questions", "Вопросы таможни") : ws === "agency" ? b("Questions", "Вопросы") : b("Government questions", "Вопросы государственных органов"),
+    title: ws === "customs" ? b("Customs questions", "Вопросы таможни") : ws === "agency" ? b("Questions", "Вопросы") : agenciesOn() ? b("Government questions", "Вопросы государственных органов") : b("Customs questions", "Вопросы таможни"),
     count: qs.length ? openOfWords(open, qs.length) : undefined,
     rows: qs.map((q) => ({
       data: { id: q.id },
