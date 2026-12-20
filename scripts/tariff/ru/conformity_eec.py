@@ -271,7 +271,10 @@ def groups(tbls, reg, act):
             continue
         top, own, coded = "", "", False
         for r in body:
-            if re.fullmatch(r"[\d\s]*", " ".join(x for _, _, x in r)):
+            # (the columns' numbers "1 2 3 4", or a page's: no row. A row of codes alone, all digits too, is the row above
+            # going on over a page's break, its name and document cells left empty: ТР ТС 004/2011, "светильники общего
+            # назначения", 9405 29 001 9 to 9405 49 003 9 on the next page; manual run, RA-110)
+            if re.fullmatch(r"[\d\s]*", " ".join(x for _, _, x in r)) and not codes_of(under(r, cc)):
                 continue
             span = spanning(r)
             if span:
