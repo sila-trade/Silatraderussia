@@ -3046,7 +3046,11 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const deal = claimed.some((l) => l.origin === country && dealOf(l)) ? ftaWith(country) : undefined;
   const lines = claimed.filter((l) => l.origin === country && !!dealOf(l) === !!deal);
   // (a file claiming both regimes holds a certificate for each: the claim reads the one on the form of the regime it checks, CA-01)
-  coo = s.checklist.filter((i) => i.type === "COO" && !!i.doc && !i.question).map((i) => st.docs[i.doc!]).find((d) => d && (deal ? d.form === "agreement" : d.form === "a") || d?.form === "declaration") ?? coo;
+  // (the regime's own certificate before a declaration of origin beside it: goods on Decree No. 2240's list carry both
+  // together, п. 1.2 abz. 6, and the declaration never stands in for an agreement that takes only its certificate;
+  // manual run 18, Georgian wine)
+  const origins = s.checklist.filter((i) => i.type === "COO" && !!i.doc && !i.question).map((i) => st.docs[i.doc!]).filter((d) => !!d);
+  coo = origins.find((d) => (deal ? d.form === "agreement" : d.form === "a")) ?? origins.find((d) => d.form === "declaration") ?? coo;
   const cur = { currency: inv?.lines ? invoiceCurrency(st, s) : s.currency };
   // each line's stake: what the preference takes off its duty (the whole of it on a least developed country's goods)
   const rateOf = stakeRate(st, s);

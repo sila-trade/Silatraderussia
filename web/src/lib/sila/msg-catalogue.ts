@@ -998,7 +998,7 @@ export const MESSAGES = {
   "lead.planOf.100": { en: "Surrender to {line}", ru: "Сдать перевозчику {line}", p: { line: "code" }, moved: true },
   "lead.planOf.113": { en: "Record the release", ru: "Отметить выдачу", moved: true },
   "lead.planOf.114": { en: "Send the link", ru: "Отправить ссылку", moved: true },
-  "lead.planOf.115": { en: "Record its release", ru: "Отметить ее выдачу", moved: true },
+  "lead.planOf.115": { en: "Record the documents' release by the bank", ru: "Отметить выдачу документов банком", moved: true },
   "lead.planOf.127": { en: "the bank", ru: "банк", moved: true },
 "lead.planOf.129": { en: "{ref, select, none {} other {Reference {ref}, }}{day}.{protestedEn} The collection has ended. The goods are consigned to the bank, which releases them where the seller instructs: agree with the seller how they are paid for and delivered. The file can be closed once the bank has released them.", ru: "{ref, select, none {} other {Номер {ref}, }}{day}.{protestedEn} Инкассо завершено. Товары отгружены на имя банка, который выдаст их по указанию продавца: согласуйте с продавцом порядок оплаты и выдачи товаров. Досье можно закрыть после выдачи товаров банком.", p: { day: "date", protestedEn: "text", ref: "code" }, moved: true },
 "lead.planOf.130": { en: "{ref, select, none {} other {Reference {ref}, }}{day}.{protestedEn} The collection has ended. Agree with the seller how the goods are paid for and delivered. {offWhenEbl}", ru: "{ref, select, none {} other {Номер {ref}, }}{day}.{protestedEn} Инкассо завершено. Согласуйте с продавцом порядок оплаты и выдачи товаров. {offWhenEbl}", p: { day: "date", protestedEn: "text", offWhenEbl: "text", ref: "code" }, moved: true },

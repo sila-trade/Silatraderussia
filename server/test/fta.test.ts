@@ -265,6 +265,16 @@ describe("the trigger and the checklist", () => {
     expect(originClaim(st, file(id))?.problems).toEqual([]);
   });
 
+  it("goods on Decree 2240's list under an agreement: the claim reads the agreement's certificate, not the declaration of origin beside it (manual run 18)", () => {
+    const id = open("GE", "2204210800");
+    invoice(id, "2204210800", "GE");
+    const row = (rule: string) => file(id).checklist.find((i) => i.rule === rule)!;
+    expect([row("O-DOO-2240"), row("O-COO-GE")].every(Boolean)).toBe(true);
+    for (const [rule, form] of [["O-DOO-2240", "declaration"], ["O-COO-GE", "agreement"]] as const)
+      FORM.submitDocument(st, seller, id, row(rule).key, pdf(`COO-${rule}-${n++}`), "link", undefined, { number: `CO-${rule}`, date: "2026-11-01", form, issuedIn: "GE", issuingBody: "Authorised body" } as unknown as Entered);
+    expect(originClaim(st, file(id))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "ok" });
+  });
+
   it("offers the documents of direct delivery where a preference or an agreement's rate is claimed, asked of whoever booked the carriage, not under the CIS rules of 1993 (CA-03, L3-02; optional, the owner, 18 December)", () => {
     const offers = (id: string) => goodToAdd(st, file(id)).map((r) => r.id);
     const ir = open("IR", "0201100001");

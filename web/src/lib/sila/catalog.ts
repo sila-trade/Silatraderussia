@@ -83,9 +83,12 @@ export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipm
  * two agencies for theirs holds one row for each (the declaration sheet's permits, the checks' documents, the documents
  * attached one by one).
  */
-export function docNamed(s: OnFile, d: { id: string; type: DocType }, form: "name" | "short" = "name"): Bi {
+export function docNamed(s: OnFile, d: { id: string; type: DocType; form?: CooForm }, form: "name" | "short" = "name"): Bi {
   // (an agency's document, or one Sila doesn't know by its kind, by the name it was asked by)
   const own = d.type === "AGENCY" || d.type === "OTHER" ? s?.checklist?.find((i) => i.doc === d.id && i.label)?.label : undefined;
+  // (a document of origin by its form: a declaration of origin is no certificate, box 44 and the lists say which it is;
+  // manual run 18)
+  if (!own && d.type === "COO" && d.form) return docAs(s as Parameters<typeof docAs>[0], d);
   return own ?? docOn(s, d.type, form);
 }
 
