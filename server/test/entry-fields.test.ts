@@ -32,6 +32,9 @@ describe("a form's field names", () => {
     // (the buyer is asked whatever the payment, QA DCT-08)
     expect(hiddenRows({ type: "INV", value: {}, s, payment: "open" })).not.toContain("buyerName");
     expect(hiddenRows({ type: "INV", value: {}, s: { ...s, payment: "lc" }, payment: "lc" })).not.toContain("buyerName");
+    // (the whole truck's weight is a road file's only: an air or rail freight invoice's form named a truck, RA-140)
+    for (const mode of ["air", "rail", "sea"] as const) expect(hiddenRows({ type: "FREIGHT", value: {}, s: { mode } as Shipment })).toContain("truckKg");
+    expect(hiddenRows({ type: "FREIGHT", value: {}, s: { mode: "land" } as Shipment })).not.toContain("truckKg");
     const src = readFileSync(new URL("../../web/src/components/sila/autofill.tsx", import.meta.url), "utf8");
     expect(src).toMatch(/a\.filled\.filter\(\(k\) => hidden\.includes\(k\)\)/);
   });

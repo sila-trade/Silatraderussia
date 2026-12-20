@@ -330,8 +330,9 @@ export function docFields(type: DocType): Row[] {
     // (a freight invoice for the whole route: the carriage on from the place of arrival in the Union, where it shows it
     // apart, which the customs value leaves out; value.ts freight)
     if (type === "FREIGHT") add({ key: "afterImport", widget: "number", label: () => freightAfterArrivalField, wide: true },
-      // (an invoice for the whole truck, with other buyers' goods in it: the file pays the share its goods' weight is of it)
-      { key: "truckKg", widget: "number", label: () => freightTruckField, wide: true });
+      // (an invoice for the whole truck, with other buyers' goods in it: the file pays the share its goods' weight is of it;
+      // asked by road only, the truck's own carriage: an air or rail file's form named a truck, RA-140)
+      { key: "truckKg", widget: "number", label: () => freightTruckField, wide: true, show: (c) => carried(c) === "land" });
     // (the voyage the insurance covers, and the day its cover takes effect: UCP 600 Art. 28(e), (f)(iii))
     if (type !== "FREIGHT") add(num("premium", ui(ENTRY_UI.premiumPaidIfItStates)),
       { key: "pol", widget: "port", label: ui(ENTRY_UI.voyageFrom), read: "pol" },

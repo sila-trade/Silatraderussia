@@ -61,7 +61,7 @@ export function problemText(e: unknown, tx: (en: string, ru?: string) => string)
     case "already_on_team": return say(A_AUTH_UI.someoneThereAlreadyHasThis);
     case "join_waiting": return say(A_AUTH_UI.youHaveAlreadyAskedThe);
     case "join_full": return say(A_AUTH_UI.tooManyAreWaitingOn);
-    case "network": return say(A_AUTH_UI.silaCanTBeReached);
+    case "network": case "unavailable": return say(A_AUTH_UI.silaCanTBeReached);
     default: return detail || say(A_AUTH_UI.somethingWentWrongTryAgain);
   }
 }

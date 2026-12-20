@@ -14,6 +14,7 @@ import { useT } from "./i18n-provider";
 import { btn, cx, field, Layer, Select, useFocusTrap } from "./ui";
 import { codeConfirmedWords, codeSentToWords, mobileIdCodeWords, notAskedUntilWords, passwordConfirmedWords } from "@/lib/sila/sign-words";
 import { SIGN_UI } from "@/lib/sila/doc-ui";
+import { A_AUTH_UI } from "@/lib/sila/account-ui";
 import { useSay } from "@/components/sila/bits";
 import type { SignedAct } from "@/lib/sila/store";
 import type { CommandName } from "@/lib/sila/actions";
@@ -112,18 +113,22 @@ function Panel<N extends CommandName>({ onClose, onSigned, title, fields, tone =
       if (e.code === "not_a_signatory") return say(SIGN_UI.chooseOneOfYourCompany);
       if (e.code === "wrong_code") return say(SIGN_UI.thatIsnTTheCode);
       if (e.code === "code_needed") return say(SIGN_UI.typeTheCodeSilaE);
+      if (e.code === "unavailable") return say(A_AUTH_UI.silaCanTBeReached);
     }
     return e instanceof Error ? e.message : String(e);
   };
 
-  // live: the statement is fixed (and hashed on the server) when the panel opens
+  // live: the statement is fixed (and hashed on the server) when the panel opens; if Sila didn't answer then, signing asks
+  // again, so "try again" holds without closing the panel (RA-153)
+  const open = useRef(true);
+  const begin = () => beginSigning({ title, fields: [...fields.map(({ label, value }) => ({ label, value })), ...(certify ? [{ label: say(SIGN_UI.certified), value: certified }] : [])], act: signed })
+    .then((b) => { if (open.current) { setError(""); setBegun(b); setMethod(b.methods[0]); } })
+    .catch((e) => { if (open.current) setError(message(e)); });
   useEffect(() => {
     if (!LIVE) return;
-    let on = true;
-    beginSigning({ title, fields: [...fields.map(({ label, value }) => ({ label, value })), ...(certify ? [{ label: say(SIGN_UI.certified), value: certified }] : [])], act: signed })
-      .then((b) => { if (on) { setBegun(b); setMethod(b.methods[0]); } })
-      .catch((e) => { if (on) setError(message(e)); });
-    return () => { on = false; };
+    open.current = true;
+    void begin();
+    return () => { open.current = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -137,7 +142,7 @@ function Panel<N extends CommandName>({ onClose, onSigned, title, fields, tone =
 
   const sign = async () => {
     if (LIVE) {
-      if (!begun) return;
+      if (!begun) { setError(""); void begin(); return; }
       setError(""); setPhase("signing");
       try {
         const r = await finishSigning(begun, method as Method, secret, lang, mailed);
@@ -327,7 +332,7 @@ function Panel<N extends CommandName>({ onClose, onSigned, title, fields, tone =
           {phase === "idle" ? (
             <div className="flex flex-wrap items-center gap-2">
               <button onClick={onClose} className={cx(btn.ghost, "flex-1 sm:flex-none")}>{t("cancel")}</button>
-              <button onClick={() => void sign()} disabled={!agree || (LIVE && (!begun || (!begun.confirmed && (((method === "name" || method === "code") && !secret.trim()) || (method === "code" && mailed.length !== 6)))))} className={cx(tone === "danger" ? btn.danger : btn.primary, "flex-[2] py-3")}>
+              <button onClick={() => void sign()} disabled={!agree || (LIVE && (!begun ? !error : (!begun.confirmed && (((method === "name" || method === "code") && !secret.trim()) || (method === "code" && mailed.length !== 6)))))} className={cx(tone === "danger" ? btn.danger : btn.primary, "flex-[2] py-3")}>
                 <KeyRound className="size-4" />{confirmLabel ?? t("sign")}
               </button>
             </div>
