@@ -96,7 +96,7 @@ const S5 = {
   supplier: { name: "Ningbo Brightway Lighting Co., Ltd.", addr: ["No. 15 Xingye Road, Beilun", "Ningbo, Zhejiang, China"], email: "export@brightway.example", color: "#b8860b", bank: "Bank of China, Ningbo Branch", swift: "BKCHCNBJ92A", account: "3586 2210 9918" },
   carrier: { name: "Manzhouli Rail Logistics Co., Ltd.", addr: ["12 Station Road", "Manzhouli, Inner Mongolia, China"], color: "#4a2f73", email: "rail@manzhouli.example" },
   incoterm: "DAP", place: "Zabaikalsk", currency: "USD", from: "Manzhouli station, China", to: "Zabaikalsk station, Russia",
-  smgs: fresh("ZBK-26-117042"), wagon: "Wagon 5321 8840", lc: fresh("BSPB-ILC-26-005512"), lcAmount: 46800,
+  smgs: fresh("ZBK-26-117042"), wagon: "Wagon 5321 8848", lc: fresh("BSPB-ILC-26-005512"), lcAmount: 46800,
   proformaNo: fresh("BW-PI-26-0501"), invoiceNo: fresh("BW-INV-26-0501"), plNo: fresh("BW-PL-26-0501"), marks: "BALTIKA / ZBK / BW-0501 / 1-240",
   lines: [
     { desc: "LED panel lights 600 x 600 mm, 40 W", ru: "светильники светодиодные потолочные", hs: "9405420039", unit: "pcs", qty: 2400, price: 19.5, packages: 240, net: 6240, gross: 6860 },

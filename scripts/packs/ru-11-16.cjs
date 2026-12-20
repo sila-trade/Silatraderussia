@@ -60,7 +60,7 @@ const S13 = {
   forwarder: S6.forwarder,
   carrier: { name: "Yiwu Silk Road Rail Logistics Co., Ltd.", addr: ["188 Chengbei Road, Yiwu West Railway Station Area", "Yiwu, Zhejiang, China"], color: "#4a2f73", email: "rail@yiwusilkroad.example" },
   incoterm: "FCA", place: "Yiwu", currency: "USD", from: "Yiwu West station, China", to: "Elektrougli station, Moscow Region, Russia",
-  smgs: fresh("YW-MOW-26-30418"), wagon: "Platform 9454 3318, container YSRU 418220 3", boe: fresh("BW-BE-26-1318"), collRef: fresh("BSPB-COL-26-152"),
+  smgs: fresh("YW-MOW-26-30418"), wagon: "Platform 9454 3311, container YSRU 418220 8", boe: fresh("BW-BE-26-1318"), collRef: fresh("BSPB-COL-26-152"),
   proformaNo: fresh("BW-PI-26-1318"), invoiceNo: fresh("BW-INV-26-1318"), badInvoiceNo: S5.invoiceNo, plNo: fresh("BW-PL-26-1318"), marks: "BALTIKA / MOW / BW-1318 / 1-300", freight: 7400,
   lines: [{ desc: "LED panel lights 600 x 600 mm, 40 W", ru: "светильники светодиодные потолочные", hs: "9405420039", unit: "pcs", qty: 3000, price: 18.9, packages: 300, net: 7800, gross: 8580, origin: "CN" }],
   dates: { pi: D(-24), inv: D(-12), smgs: D(-11), fi: D(-11), eta: D(5) },

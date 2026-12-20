@@ -207,7 +207,7 @@ export const ACTS: Act[] = [
     // (only the brokerage answers for itself: the importer waits on it, never takes it over)
     by: "awaited", stays: true, asks: "importer", stage: "papers", done: "broker:in", due: ["broker:asked"], fromRow: true },
   { id: "credit.apply", fromRow: true, openByCommand: true, name: b("Apply for the letter of credit", "Подать заявление на открытие аккредитива"), source: "UCP 600 Art. 2 (applicant); TRADE-FLOWS P4.2",
-    by: "importer", stage: "credit", done: "credit:asked", when: { payment: ["lc"], drawn: false } },
+    by: "importer", stage: "credit", done: "credit:asked|credit:in", entry: ["credit:asked"], when: { payment: ["lc"], drawn: false } },
   { id: "credit.issue", fromRow: true, openByCommand: true, name: b("Issue the letter of credit", "Открыть аккредитив"), source: "UCP 600 Art. 2, 7 (issuing bank); TRADE-FLOWS P4.4",
     by: "bank", asks: "importer", doc: "LC", stage: "credit", done: "credit:in", when: { payment: ["lc"], drawn: false } },
   // (done once the seller confirms the money too: it may say so before the buyer does; matrix run, sheep, 17 December)
