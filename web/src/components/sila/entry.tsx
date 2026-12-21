@@ -4,7 +4,7 @@ import { CircleCheck, CircleDashed, Plus, Trash2 } from "lucide-react";
 import type { Entered } from "@/lib/sila/actions";
 import { BANK_TYPES, creditCallsUsual } from "@/lib/sila/bank";
 import { countriesBy, DOC, INCOTERMS, incotermOf, onList, PACKAGE_KINDS, POSTS, TRANSPORT_ITEMS, VEHICLES } from "@/lib/sila/catalog";
-import { codesAt, fileCodeAt } from "@/lib/sila/engine";
+import { codesAt, fileCodeAt, inParts } from "@/lib/sila/engine";
 import { currencies, lineName, lineOf, tariffReady, isTariffCode, TARIFF_DIGITS } from "@/lib/sila/tariff";
 import { type Bi, listIn, unitIn } from "@/lib/i18n";
 import { type DocType, type Line, type Mode, type Shipment, type State } from "@/lib/sila/types";
@@ -216,7 +216,8 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         <div className="grid gap-3 sm:grid-cols-3">{covers.map(draw)}</div>
       </div> : covers.length > 1 ? <div className="grid gap-3 sm:grid-cols-2">{covers.map(draw)}</div> : covers.map(draw)}
       {k && <LinesEditor kind={k} type={type} lines={value.lines ?? []} onChange={(lines) => set({ lines })} origin={s?.origin.country ?? "CN"} currency={value.currency ?? s?.currency ?? HOME.currency.code}
-        codes={codesAt(st, s, type, part)} fileCodes={s?.lines.map((l) => l.hs) ?? []} foodGoods={!!s?.lines.some((l) => batchedBy(lineOf(l.hs)?.agencies ?? []))} />}
+        codes={codesAt(st, s, type, part)} fileCodes={s?.lines.map((l) => l.hs) ?? []} foodGoods={!!s?.lines.some((l) => batchedBy(lineOf(l.hs)?.agencies ?? []))}
+        counted={k === "packing" && !!s && inParts(st, s)} />}
       {/* (the marks printed on the packages: with each line's packages and weights the invoice stands for the packing list) */}
       {at("after").map((r) => <div key={r.key} className="mt-3">{draw(r)}</div>)}
       {type === "INV" && s && <StandsIn value={value} s={s} st={st} />}
@@ -225,7 +226,9 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
 }
 
 /** The goods lines a document lists: one card per line, each code looked up in the ТН ВЭД as it is typed. */
-function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fileCodes, foodGoods }: { kind: Kind; type: DocType; lines: Line[]; onChange: (l: Line[]) => void; origin: string; currency: string; codes: string[]; fileCodes: string[]; foodGoods: boolean }) {
+// (`counted`: a packing list for an invoice shipped in parts gives each line's quantity, the part this shipment carries:
+// engine.ts lotOf, audit R2-111)
+function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fileCodes, foodGoods, counted }: { kind: Kind; type: DocType; lines: Line[]; onChange: (l: Line[]) => void; origin: string; currency: string; codes: string[]; fileCodes: string[]; foodGoods: boolean; counted?: boolean }) {
   const tx = useTx(), say = useSay();
   const doubt = useContext(Doubt), filled = useContext(Filled), missing = useContext(Missing), law = useContext(Law);
   const mark = (k: string) => (missing.includes(k) ? required : doubt.includes(k) ? doubtful : filled.includes(k) && autofilled);
@@ -297,6 +300,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
                 {numIn(i, "unitPrice", say(ENTRY_UI.unitPrice))}
                 {numIn(i, "value", say(ENTRY_UI.value))}
               </div>}
+              {counted && <div className="mt-3 grid gap-3 sm:grid-cols-4">{numIn(i, "qty", say(ENTRY_UI.quantity))}</div>}
               {weights && <div className={cx("mt-3 grid gap-3", weighsOnly(type) ? "grid-cols-2" : kind === "packing" ? "grid-cols-2 sm:grid-cols-4" : "sm:grid-cols-3")}>
                 {!weighsOnly(type) && numIn(i, "packages", say(ENTRY_UI.packages), "1")}
                 {/* what the packages are, in the codes customs declarations use */}
