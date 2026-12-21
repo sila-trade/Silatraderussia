@@ -53,6 +53,16 @@ describe("Sila's review of a brokerage's registration", () => {
     expect(lines(st, second).find((c) => c.key === "unique")?.note.en).toMatch(/^Taxpayer number \(INN\) \d{10} is Neva Import North.s on Sila$/);
   });
 
+  it("checks the ОГРН and ИНН it registered by their check digits", () => {
+    const inn = innOf(4103), typo = inn.slice(0, 9) + String((Number(inn[9]) + 1) % 10);
+    const { org } = registerCompany(st, null, { kind: "trading", name: "Neva Import East", cr: ogrnOf(4103), customsCode: inn, city: "Moscow", email: "office@neva3.example", person: { ...brokerage.person, email: "p@neva3.example" } });
+    expect(states(st, org).ids).toBe("pass");
+    // (a number typed wrong after registration: the company's details as they stand)
+    st.orgs[org].ids.customsCode = typo;
+    expect(states(st, org).ids).toBe("high");
+    expect(lines(st, org).find((c) => c.key === "ids")?.note.en).toBe(`The check digit doesn't agree for ИНН ${typo}: mistyped, or no Russian company's`);
+  });
+
   it("passes the screening once it found nothing, and asks for a look at a possible match", () => {
     const org = Object.values(st.orgs).find((o) => o.name.en === "Kolpino Clearing")!.id;
     screened(st, null, org, { name: "Kolpino Clearing", matches: [] });

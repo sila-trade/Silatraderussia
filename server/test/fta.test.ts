@@ -7,6 +7,7 @@ import { FORM } from "./form";
 import { RULES } from "@core/catalog";
 import { goodToAdd, originClaim } from "@core/engine";
 import { renderBi } from "@core/msg";
+import { withoutPreferenceLine } from "@core/checklist-words";
 import { submitBlockers } from "@core/procedure";
 import { actMsg } from "@core/workflow/act-words";
 import { docActs } from "@core/workflow/acts";
@@ -244,6 +245,8 @@ describe("the trigger and the checklist", () => {
     expect(() => COMMANDS.declareWithoutPreference(st, seller, id, true)).toThrow(expect.objectContaining({ code: "not_yours" }));
     COMMANDS.declareWithoutPreference(st, broker, id, true);
     expect(file(id).withoutPreference?.by).toBe("tpartner");
+    // (the checklist says so in one line: who, and on which day)
+    expect(withoutPreferenceLine(st, file(id).withoutPreference!).en).toMatch(/^Declared without the tariff preference, at the full rate: .+ said so on \d/);
     expect(file(id).checklist.some((i) => i.rule === "O-COO-VN")).toBe(false);
     expect(claimableRate(st, file(id))({ hs: "0207141001", origin: "VN" })).toBe(false);
     expect(() => COMMANDS.declareWithoutPreference(st, imp, id, true)).toThrow(expect.objectContaining({ code: "no_row" }));
