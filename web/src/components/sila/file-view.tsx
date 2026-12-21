@@ -28,7 +28,7 @@ import { brokerageAt } from "@/lib/sila/actions";
 import { arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
-import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare } from "@/lib/sila/policy";
+import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, isLive } from "@/lib/sila/policy";
 import { INCOTERM_RULES } from "@/lib/sila/incoterms";
 import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
 import { LedgerTimeline } from "../ledger";
@@ -156,9 +156,10 @@ export function CustomsCard({ s, me, card }: { s: Shipment; me: Me; card?: unkno
         ) : sharedWithCustoms(s) ? (
           <p className="text-muted">{commercialSet(s).many ? say(FILE_UI.thePostSeesItBefore)
             : say(FILE_UI.thePostSeesItBefore2)}</p>
-        ) : (
+        ) : isLive(s) ? (
+          // (the switch is there while the file is open: once filed, nobody decides it any more)
           <p className="text-muted">{say(FILE_UI.theImporterDecidesWhetherThe)}</p>
-        )}
+        ) : null}
         {atCustoms(s) && <div className="text-muted">{say(FILE_UI.viewedByCustoms)}: {say(w.viewed)}</div>}
         {/* an agency gets the file at its own milestone, later than the post: when, for each one it hasn't reached */}
         {w.agencyWhen.map((x) => <p key={x.en} className="text-muted">{say(x)}</p>)}

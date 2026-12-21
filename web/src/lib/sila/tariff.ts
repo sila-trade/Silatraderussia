@@ -218,6 +218,10 @@ export function ettRateOn(hs: string, day: string): EttAt | undefined {
   const src = full ?? core, i = src.index.get(digits(hs));
   return i === undefined ? undefined : ettOn(src.d, src.d.lines[i][0], [src.d.lines[i][3], src.d.lines[i][7]], day);
 }
+/** The ЕТТ charges nothing on the code on the day: no rate and no specific duty, so a tariff preference on it takes
+ * nothing off, and none is claimed for it (Договор о ЕАЭС ст. 36: the preference is a share of the ЕТТ's duty; audit RA2
+ * file 15, black tea of Sri Lanka at 0 % told to wait for its form A). */
+export const freeInEtt = (hs: string, day: string) => { const r = ettRateOn(hs, day); return !!r && r.rate === 0 && !r.note; };
 const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const [code, en, , stored, unit, agencies, prohibited, storedNote, decree] = d.lines[i];
   // (the rate in force today: ettOn)
@@ -1312,7 +1316,7 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   // the Commission's list covers pay 75% of the ЕТТ's rates, of a least developed one none. A line the list names only
   // in part ("из") is estimated at the full rates: whether the goods are the ones it names is customs' to say
   const group = originGroup(l.origin);
-  const pref = claimed && !fta && !nat?.covered && group !== "other" && t?.pref?.[group] === "whole" ? group : undefined;
+  const pref = claimed && !fta && !nat?.covered && group !== "other" && t?.pref?.[group] === "whole" && !freeInEtt(t.code, day) ? group : undefined;
   // (none by their origin: a least developed country's goods under the preference, or an agreement's rate of nothing)
   const free = pref === "least" || (!!fta && own?.duty === 0 && !own.spec);
   const part = pref === "least" || exempt ? 0 : pref === "developing" ? 0.75 : 1;

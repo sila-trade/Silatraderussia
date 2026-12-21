@@ -10,7 +10,7 @@ import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { carriageBooker } from "./incoterms";
 import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, type OnFile, TRANSIT_OPTIONAL, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
-import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, freeInEtt, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -3067,7 +3067,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // the line is below the ЕТТ's (tariff.ts ftaOn), else under the system of preferences, of a user country, on a line its
   // list covers for its group
   const dealOf = (l: Line) => ftaOn(lineOf(l.hs), l.origin, by);
-  const listedFor = (l: Line) => { if (dealOf(l)) return undefined; const g = originGroup(l.origin); return g === "other" ? undefined : lineOf(l.hs)?.pref?.[g]; };
+  const listedFor = (l: Line) => { if (dealOf(l) || freeInEtt(l.hs, by)) return undefined; const g = originGroup(l.origin); return g === "other" ? undefined : lineOf(l.hs)?.pref?.[g]; };
   const claimed = (shippedLines ?? linesOf(s)).filter((l) => !!listedFor(l) || !!dealOf(l));
   if (!claimed.length) return undefined;
   // one country's goods, the file's own origin first: a document of origin is issued in the country the goods are of

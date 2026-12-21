@@ -78,6 +78,13 @@ describe("the ЕТТ's specific and combined duties", () => {
     const full = dutyLine(line(code, { origin: "CN", netKg: 1000 }), RUB).rub, pref = dutyLine(line(code, { origin: "EG", netKg: 1000 }), RUB).rub;
     expect(pref).toBeCloseTo(full * 0.75, 2);
   });
+
+  it("claims no preference on a line the ЕТТ charges nothing on, though the Commission's list names it: black tea of Sri Lanka at 0 % (audit RA2 file 15)", () => {
+    expect(lineOf("0902400000")?.pref?.developing).toBe("whole");
+    expect(dutyLine(line("0902400000", { origin: "LK", value: 1_000_000 }), RUB)).toMatchObject({ pref: undefined, rub: 0, rate: 0 });
+    // (a dutiable line of the same list keeps it: green tea in packs of up to 3 kg, 12 %)
+    expect(dutyLine(line("0902100009", { origin: "LK", value: 1_000_000, netKg: 1 }), RUB).pref).toBe("developing");
+  });
 });
 
 describe("the ЕТТ's rate on the declaration's day (QA RF-02)", () => {
