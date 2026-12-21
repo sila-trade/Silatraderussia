@@ -3,6 +3,7 @@ import { agencyScope, forAgency } from "./agency";
 import { isHome } from "./home";
 import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf, docsWithBank, eucp, importerAsk, nextActs, proformaPending, shortDue, shortOwed, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
+import { carriageBooker } from "./incoterms";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
 import { amendmentsWaiting, preferenceRows, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
@@ -209,6 +210,15 @@ export const standsForImporter = (st: St, s: Pick<Shipment, "importer" | "broker
 export const actsAsSeller = (st: St, s: Pick<Shipment, "exporter">, a: Actor) => a.org === s.exporter && !!person(st, a);
 /** The bill of lading is the party's to arrange and issue: its row on the file is asked of it. */
 export const ownsBill = (s: Shipment, a: Actor) => billRow(s)?.owner === a.org;
+/** Who names the shipping line on the file: the forwarder organising the carriage, else whoever contracts it under the
+ * terms (Incoterms 2020 A4/B4; under an F rule the buyer nominates the vessel, B10). */
+export const lineNamer = (s: Pick<Shipment, "forwarder" | "line" | "incoterm" | "importer" | "exporter">) =>
+  s.forwarder && s.forwarder !== s.line ? s.forwarder : carriageBooker(s);
+/** Names the line that issues the bill of lading: the party the bill is asked of, or the one that books the carriage,
+ * and the importer's broker for it, which runs the file for its client (the owner, 21 December 2026; audit R2-36). */
+export const namesLine = (s: Shipment, a: Actor) => ownsBill(s, a) || a.org === lineNamer(s) || (lineNamer(s) === s.importer && onImporterSide(s, a.org));
+/** Its control on the file's page: while no line is named and the bill is still to come. */
+export const canNameLine = (st: St, s: Shipment, a: Actor) => isLive(s) && !s.line && !!billRow(s) && isOpen(billRow(s)!) && !!person(st, a) && namesLine(s, a);
 /** Issues an eBL in Sila: a shipping line, or a forwarder for its own house bill. */
 export const issuesEbl = (st: St, a: Actor) => kind(st, a) === "carrier" || st.orgs[a.org]?.profile === "forwarder";
 /** Records sending the originals: whoever holds them, by one of its own people, until customs releases the goods. */
@@ -349,12 +359,13 @@ export function customsSees(st: St, a: Actor, s: Shipment) {
  * officer at customs, or the file's broker, which filed the declaration there and follows it (docs/adr/0028).
  */
 /**
- * The goods released by customs, marked by the importer: its goods, its file to close (the owner, 6 November). Once its
+ * The goods released by customs, marked by the importer, or by its broker, which sees the release in its declarant
+ * software first (the owner, 6 November; 21 December 2026, audit Obs-17j): the importer's goods, its file to close. Once its
  * broker approved the declaration, which is filed in the customs system from there; the number that system gives is the
  * broker's to record if it wants, and nothing waits on it.
  */
 export const releaseDue = (st: St, a: Actor, s: Shipment) => (declStage(s) === "approved" || declStage(s) === "filed") && !releaseOf(s) && !isCancelled(s)
-  && a.org === importerSide(st, s) && !!person(st, a);
+  && onImporterSide(s, a.org) && !!person(st, a);
 /** Marked once the goods have arrived: customs releases goods that are here (the owner, 6 November). */
 export const canRecordRelease = (st: St, a: Actor, s: Shipment) => releaseDue(st, a, s) && hasArrived(s);
 /** Goods released before their declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120): recorded by the

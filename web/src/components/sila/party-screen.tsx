@@ -938,7 +938,7 @@ function CarriageLine({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) 
  * Who sends the transport document, one question: the shipping line (by sea, from its own link), the supplier's
  * forwarder, or the supplier itself with the row's Upload. Each moves the document to the party named.
  */
-function WhoSends({ s, me, line, forwarder }: { s: Shipment; me: Me; line: boolean; forwarder: boolean }) {
+export function WhoSends({ s, me, line, forwarder }: { s: Shipment; me: Pick<Me, "st" | "actor">; line: boolean; forwarder: boolean }) {
   const { L } = useT();
   const say = useSay();
   // (the lines that carry this way; none chosen until the supplier picks one)

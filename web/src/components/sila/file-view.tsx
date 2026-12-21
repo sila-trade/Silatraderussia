@@ -28,7 +28,7 @@ import { brokerageAt } from "@/lib/sila/actions";
 import { arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
-import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, isLive } from "@/lib/sila/policy";
+import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive } from "@/lib/sila/policy";
 import { INCOTERM_RULES } from "@/lib/sila/incoterms";
 import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
 import { LedgerTimeline } from "../ledger";
@@ -38,6 +38,7 @@ import { Badge, btn, Card, CardHeader, cx, DayInput, field, label, Modal, Select
 import { EmailLine } from "./change-email";
 import { PartyModal } from "./party";
 import { DocIcon, Journey, OrgLine, Parties, RouteLine, StageBadge,  useNow, useSay, useTx } from "./bits";
+import { WhoSends } from "./party-screen";
 import { WentAheadCard } from "./went-ahead";
 import { addDays, customsDeclined, customsQuestions, DAY, declarationOf, docOf, hasArrived, houseBillExpected, inParts, isOpen, partDocs, partnersOf, sharedWithCustoms, shipped, withinUnion } from "@/lib/sila/engine";
 import { approvalsOf, lineOf, tariffLines, tariffReady, isTariffCode } from "@/lib/sila/tariff";
@@ -397,7 +398,10 @@ function Facts({ s, me, card }: { s: Shipment; me: Me; card?: FactsCard }) {
     <div className="space-y-6">
       <Card>
         <CardHeader title={say(FILE_UI.whoSOnThisFile)} />
-        <div className="px-5 py-4"><Parties s={s} st={me.st} self={me.org.id} onParty={setParty} /></div>
+        <div className="px-5 py-4"><Parties s={s} st={me.st} self={me.org.id} onParty={setParty} />
+          {/* the line that issues the bill, named by whoever books the carriage, the importer's broker for it (policy.ts namesLine) */}
+          {canNameLine(me.st, s, me.actor) && <WhoSends s={s} me={me} line forwarder={false} />}
+        </div>
         {f.accepted && (
           <div className="border-t border-line px-5 py-2.5 text-[12.5px]"><span className="text-muted">{say(FILE_UI.order)}</span> <span className="ms-3 text-fg">{say(f.accepted)}</span></div>
         )}

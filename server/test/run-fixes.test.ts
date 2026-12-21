@@ -251,14 +251,16 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     expect(ev.action.en).toBe("To customs before arrival (Baltic customs post (electronic declaration centre)), starting with the supplier's invoice");
   });
 
-  it("a new version of a document the broker and customs had: the importer reads that they have the earlier version, which this replaces (R21 on Test, D269)", () => {
+  it("a new version of a document customs had: the importer reads that it has the earlier version, which this replaces (R21 on Test, D269)", () => {
     const id = open();
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
     if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     const lines = [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 10, value: 100, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", lines });
-    COMMANDS.releaseDocuments(st, imp, id, ["fts", "tpartner"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
+    // (customs had the first: sent on to it as the file reached it; the broker has each version as it comes in, the
+    // owner, 21 December 2026, R2-43)
+    file(id).releases = [...(file(id).releases ?? []), { id: "RL-1", at: AT, org: "gorizont", by: "p-sokolova", to: ["fts"], docs: file(id).checklist.filter((i) => i.doc).map((i) => i.doc!) }];
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA / 2", lines });
     const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];

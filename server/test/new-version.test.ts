@@ -39,7 +39,8 @@ describe("a new version of an added document", () => {
     COMMANDS.setDistribution(st, imp, FILE, true);
     FORM.addDocument(st, supplier, FILE, "INSCERT", undefined, { number: "LMC-2", total: 15624, currency: "USD" });
     const v1 = ins()[0];
-    const had = (file().releases ?? []).filter((r) => r.docs.includes(v1.id)).flatMap((r) => r.to);
+    // (sent on, or, to the broker, had as it came in: the owner, 21 December 2026, R2-43)
+    const had = [...new Set([...(file().releases ?? []).filter((r) => r.docs.includes(v1.id)).flatMap((r) => r.to), ...(seesDoc(st, file(), "tpartner", v1.id) ? ["tpartner"] : [])])];
     expect(had.length).toBeGreaterThan(0);
     FORM.addDocument(st, supplier, FILE, "INSCERT", undefined, { number: "LMC-2-A", total: 16368, currency: "USD" }, v1.id);
     const v2 = ins().find((d) => d.id !== v1.id)!;

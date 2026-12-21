@@ -46,11 +46,11 @@ function runA() {
 }
 
 describe("review after batch AC, run A", () => {
-  it("to a party that doesn't hold the supplier's documents yet, the order still comes before them (D312)", () => {
+  it("to the broker as to the importer, the order comes before the supplier's documents (D312)", () => {
     const id = runA();
     const v = viewFor(st, "tpartner"), s = v.shipments.find((x) => x.id === id)!;
-    // (sent by hand: the broker holds none of the supplier's documents yet)
-    expect(s.checklist.filter((i) => i.type === "INV").every((i) => !i.doc || !v.docs[i.doc])).toBe(true);
+    // (the broker has the supplier's documents as they come in: the owner, 21 December 2026, R2-43)
+    expect(s.checklist.filter((i) => i.type === "INV" && i.doc).every((i) => !!v.docs[i.doc!])).toBe(true);
     const keys = stepsOf(s, now, true, [], v.docs).map((x) => x.key);
     expect(keys.indexOf("order")).toBeGreaterThanOrEqual(0);
     expect(keys.indexOf("order")).toBeLessThan(keys.indexOf("supplier"));

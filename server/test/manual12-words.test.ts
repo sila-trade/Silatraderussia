@@ -417,7 +417,7 @@ describe("the sheet's save buttons name the document in its place in the sentenc
 });
 
 describe("the documents that make a file ready reach the broker in one notice, the one that says it is ready (D694, manual run 6 M99)", () => {
-  it("sending the last documents on: \"Ready to declare\", naming who sent what, and no \"sent you\" notice beside it", async () => {
+  it("the last document in: \"Ready to declare\" alone, no \"sent you\" notice beside it", async () => {
     const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     const s = file(id);
     delete s.autoRelease;
@@ -429,14 +429,12 @@ describe("the documents that make a file ready reach the broker in one notice, t
     // (the importer's foreign trade contract, which it declares under, and Rosselkhoznadzor's import permit for the beef)
     send(id, "CONTRACT", { number: "RU-77/2026" });
     send(id, "IMPPERMIT", { number: "RSN-ВП-26-30518", validUntil: "2026-12-31" });
-    // (and its declaration of conformity for the beef, which ТР ТС 034/2013's list asks: Решение Коллегии ЕЭК № 140/2022)
-    send(id, "DOCONF", { number: "ЕАЭС N RU Д-BD.РА01.В.10234/26" });
+    // (and its declaration of conformity for the beef, which ТР ТС 034/2013's list asks: Решение Коллегии ЕЭК № 140/2022;
+    // the broker clearing the goods has each document as it comes in, the owner, 21 December 2026, R2-43)
     const before = new Set(st.notices);
-    const plan = releasePlan(st, file(id))!;
-    COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);
+    send(id, "DOCONF", { number: "ЕАЭС N RU Д-BD.РА01.В.10234/26" });
     const toBroker = st.notices.filter((n) => !before.has(n) && n.org === s.broker);
     expect(toBroker.map((n) => n.title.en)).toEqual([`Ready to declare · ${id}`]);
-    expect(toBroker[0].body.en).toMatch(/ sent you \d+ documents: commercial invoice, .*\. Every document is in and checked\.$/);
   });
 });
 

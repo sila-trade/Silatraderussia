@@ -38,7 +38,7 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
+import { payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei, validOgrn, shortFromName } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, clientOffSila, commercialSet, CUSTOMS, docsOn, importerSide, inForce, othersSent, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
@@ -1875,6 +1875,11 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     else if (importers && s.autoRelease && !isAsk(it)) tellImporterOf(st, s, a, fileTitle(s, renderBi(msg("title.submitDocument.submitted", { what: { text: what, noun: true } }))),
       renderBi(msg("act.submitDocument.2", { by: { text: by } })), undefined, `send.${key}`);
     else if (importers) tellImporterOf(st, s, a, fileTitle(s, renderBi(msg("title.submitDocument.submitted", { what: { text: what, noun: true } }))), msg("notice.submitDocument.8", { by: { text: by } }), "received", `send.${key}`);
+    // the broker had the version it replaces as it came in: it hears of the new one, with what changed, as a party the
+    // importer sent it on to would (unless it stands for the importer and heard it so, above)
+    const bk = s.broker;
+    if (corrected && bk && bk !== a.org && !(importers && importerSide(st, s) === bk) && seesDoc(st, s, bk, prev!.id) && seesDoc(st, s, bk, doc.id))
+      tellReplaced(st, s, bk, a.org, prev!, doc, docNamed(s, doc));
   }
   tellBrokerIfReady(st, s);
   // the supplier's first document takes the order on, when it hadn't answered it
@@ -2252,14 +2257,15 @@ export function attachEbl(st: State, a: Actor, docId: string, shipId: string) {
 const blItemOf = (s: Shipment) => billRow(s);
 
 /**
- * The supplier names the shipping line that sends the bill of lading (when no forwarder does): the line's documentation
+ * The party that books the carriage (or the supplier the bill is asked of) names the shipping line that sends the bill of
+ * lading, the importer's broker for it (policy.ts namesLine): the line's documentation
  * desk gets its own link, and uploads the bill as it issued it.
  */
 export function askLine(st: State, a: Actor, shipId: string, line: string | NewParty) {
   const s = ship(st, shipId);
   const it = blItemOf(s);
   need(it, "no_bill", "This file has no bill of lading to issue", "В этом досье нет коносамента для выдачи");
-  need(ownsBill(s, a), "not_yours", `The ${billOn(s).en} is another party's to arrange`, `Документ «${ruOf(billOn(s))}» оформляет другая сторона`);
+  need(namesLine(s, a), "not_yours", `The ${billOn(s).en} is another party's to arrange`, `Документ «${ruOf(billOn(s))}» оформляет другая сторона`);
   need(isOpen(it), "already_in", `The ${billOn(s).en} is already in`, `Документ «${ruOf(billOn(s))}» уже получен`);
   const id = partyFor(st, line, "carrier", s.mode);
   need(id, "no_line", "Name the shipping line", "Укажите судоходную линию");
@@ -4241,6 +4247,18 @@ export function releaseDocuments(st: State, a: Actor, shipId: string, to: string
   sendDocs(st, a, ship(st, shipId), to, docs, plan, false);
 }
 
+/**
+ * A party that had a document hears a new version of it replaces the one it has, with what changed (the owner, 7
+ * November; manual run M8 F110): sent on by the importer, or straight from its sender to the broker that has each
+ * document as it comes in (the owner, 21 December 2026, R2-43). `from`, the company that sent it on.
+ */
+function tellReplaced(st: State, s: Shipment, o: string, from: string, was: Doc, one: Doc, what: Bi) {
+  const changed = versionChanges(was, one, s.mode);
+  if (byLink(st, o)) requestOf(st, s, o, s.importer);
+  notify(st, wsOf(st, o), o, fileTitle(s, renderBi(msg("title.sendCorrected.one", { from: { org: from, role: true }, what: { text: what, noun: true } }), { st, s })),
+    changed ? renderBi(msg("act.sendDocs.3", { changed: { text: changed } })) : b("It replaces the one you have, with the same details.", "Он заменяет имеющийся у вас, с теми же данными."), fileHref(wsOf(st, o), s.id), { mail: "released" });
+}
+
 /** A release, by hand or (`auto`) as the documents came in on a file set to send automatically. */
 function sendDocs(st: State, a: Actor, s: Shipment, to: string[], docs: string[], plan: { doc: string; to: string[] }[] | undefined, auto: boolean) {
   const targets = releaseTargets(st, a, s);
@@ -4325,13 +4343,7 @@ function sendDocs(st: State, a: Actor, s: Shipment, to: string[], docs: string[]
     // (one replacing a version this party had: said as a correction, with what changed, as the importer hears it; the
     // owner, 7 November; manual run M8 F110, the broker and forwarder read only "sent you the commercial invoice")
     const one = xs.length === 1 ? st.docs[xs[0]] : undefined, was = one?.supersedes ? st.docs[one.supersedes] : undefined;
-    if (one && was && seesDoc(st, s, o, was.id)) {
-      const changed = versionChanges(was, one, s.mode);
-      if (byLink(st, o)) requestOf(st, s, o, s.importer);
-      notify(st, wsOf(st, o), o, fileTitle(s, renderBi(msg("title.sendCorrected.one", { from: { org: a.org, role: true }, what: { text: named(xs[0]), noun: true } }), { st, s })),
-        changed ? renderBi(msg("act.sendDocs.3", { changed: { text: changed } })) : b("It replaces the one you have, with the same details.", "Он заменяет имеющийся у вас, с теми же данными."), fileHref(wsOf(st, o), s.id), { mail: "released" });
-      continue;
-    }
+    if (one && was && seesDoc(st, s, o, was.id)) { tellReplaced(st, s, o, a.org, was, one, named(xs[0])); continue; }
     // (to the broker, documents that make the file ready to declare go in that notice, after this loop: one e-mail)
     if (o === s.broker && brokerToBeTold(st, s)) { readyWith = { by: b(orgName(st, a.org).en, ruOf(orgName(st, a.org))), n: xs.length, names: { en: lowerFirst(names(xs).en), ru: lowerFirstRu(ruOf(names(xs))) } }; continue; }
     const title = fileTitle(s, renderBi(xs.length === 1 ? msg("title.sendCorrected.doc", { from: { org: a.org, role: true }, what: { text: named(xs[0]), noun: true } }) : msg("title.sendCorrected.docs", { from: { org: a.org, role: true }, count: counted("document", xs.length, "obj") }), { st, s }));
@@ -7385,7 +7397,7 @@ export function recordFilingUndone(st: State, a: Actor, shipId: string, how: Fil
  */
 export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string; no?: string } = {}) {
   const s = ship(st, shipId);
-  need(releaseDue(st, a, s), "not_now", "Only the importer, or the broker running the file for its client, marks the goods released, once the declaration is approved, once", "Выпуск товаров отмечает импортер или таможенный представитель, ведущий досье клиента, — после подписания декларации, один раз");
+  need(releaseDue(st, a, s), "not_now", "Only the importer or its broker marks the goods released, once the declaration is approved, once", "Выпуск товаров отмечает импортер или его таможенный представитель — после подписания декларации, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now(), ref = d.ref?.trim().toUpperCase();
   need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
@@ -9426,7 +9438,7 @@ export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
     needPapers(st, a.org);
     need(false, "not_verified", "Sila is verifying your company: you can act on shipments once it is verified", "Sila проверяет вашу компанию: работать с поставками можно будет после проверки");
   }
-  const before = new Map(st.shipments.filter(watched).map((s) => [s.id, { json: JSON.stringify(s), waiting: s.autoRelease ? autoSends(st, s) : undefined, due: banked(s) ? clearDue(st, s) : undefined }]));
+  const before = new Map(st.shipments.filter(watched).map((s) => [s.id, { json: JSON.stringify(s), waiting: s.autoRelease ? autoSends(st, s) : undefined, due: banked(s) ? clearDue(st, s) : undefined, ready: stage(s) === "ready" }]));
   // (as plain text: a file the command didn't touch keeps its keys' order; one whose text moved is compared again by
   // content, as one read back from the database and only checked again reads the same)
   const mine = new Map(a?.org ? st.shipments.filter((s) => fileParties(s).includes(a.org)).map((s) => [s.id, JSON.stringify(s)]) : []);
@@ -9451,6 +9463,12 @@ export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
       if (s.autoRelease) distribute(st, s, was?.waiting);
       // the last document the bank's presentation waited for is in: it goes to the bank
       if (banked(s)) presentWhenReady(st, s, was?.due);
+      // the file is ready to declare, whichever act made it so (the last document in, a check resolved, a bank's
+      // release): its broker hears it as it becomes so (brokerToBeTold), having had each document as it came in (the owner,
+      // 21 December 2026, R2-43); an act that said so in its own words already, with what made it ready, told it first.
+      // A file ready before the command isn't said again: what the broker was told doesn't hang on which notices a
+      // reader holds (the server reads a party's own)
+      if (!was?.ready) tellBrokerIfReady(st, s);
     }
   } finally { tableFile = outer; tableKnown = outerKnown; held = outerHeld; if (!ok) asksHeld = outerAsks; }
   // (the requests the command made are matched with the table's as it tells the files, then forgotten: what the table

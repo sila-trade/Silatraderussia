@@ -224,12 +224,13 @@ describe("the importer's release", () => {
     FORM.submitDocument(st, supplier, id, item(id, "COO")!.key, { name: "co.pdf", size: 1000, sha256: "b".repeat(64) }, "link", undefined, { number: "CO-7" });
     const plan = releasePlan(st, file(id))!;
     const inv = item(id, "INV")!.doc!, co = item(id, "COO")!.doc!;
-    const to = (d: string) => plan.plan.find((x) => x.doc === d)!.to;
-    // the forwarder issuing the bill of lading needs the invoice, not the certificate of origin
-    expect(to(inv)).toEqual(expect.arrayContaining(["tpartner", "severput"]));
-    expect(to(co)).toContain("tpartner");
+    const to = (d: string) => plan.plan.find((x) => x.doc === d)?.to ?? [];
+    // the forwarder issuing the bill of lading needs the invoice, not the certificate of origin; the broker has both
+    // already, as they came in (the owner, 21 December 2026, R2-43)
+    expect(to(inv)).toContain("severput");
+    expect([...to(inv), ...to(co)]).not.toContain("tpartner");
     expect(to(co)).not.toContain("severput");
-    expect(() => COMMANDS.releaseDocuments(st, imp, id, ["tpartner"], [inv], [{ doc: inv, to: ["severput"] }])).toThrow(expect.objectContaining({ code: "plan_mismatch" }));
+    expect(() => COMMANDS.releaseDocuments(st, imp, id, ["severput"], [inv], [{ doc: inv, to: ["tpartner"] }])).toThrow(expect.objectContaining({ code: "plan_mismatch" }));
     COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs, plan.plan);
     expect([seesDoc(st, file(id), "severput", inv), seesDoc(st, file(id), "severput", co), seesDoc(st, file(id), "tpartner", co)]).toEqual([true, false, true]);
     expect(releasePlan(st, file(id))).toBeUndefined();

@@ -9,7 +9,9 @@ import type { State } from "@core/types";
 import { CUSTOMS, seesDoc, toRelease, viewFor } from "@core/view";
 import { withProducts } from "./products";
 
-// Documents reach the importer first; the importer releases them to the parties it tags (docs/adr/0014).
+// Documents reach the importer and the broker clearing the goods for it as they come in; the importer releases them to
+// the other parties it tags (docs/adr/0014). The broker that runs the client's file doesn't wait for the importer to send
+// them on (the owner, 21 December 2026, R2-43).
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" }, supplier = { org: "ningbo", person: "p-chen" };
@@ -24,27 +26,25 @@ const reach = () => { send("PL"); send("INV"); COMMANDS.releaseDocuments(st, imp
 beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 
 describe("a document sent into a file", () => {
-  it("reaches the importer, not the broker, the forwarder or customs, until the importer releases it", () => {
+  it("reaches the importer and its broker as it comes in, not the shipping agent or customs until the importer releases it", () => {
+    const n0 = st.notices.length;
     send("INV");
     const inv = itemOf("INV").doc!;
-    expect(seesDoc(st, file(), "gorizont", inv)).toBe(true);
-    expect(seesDoc(st, file(), "ningbo", inv)).toBe(true);
-    for (const o of ["tpartner", CUSTOMS, "gma"]) expect(seesDoc(st, file(), o, inv), o).toBe(false);
-    // the supplier's submission is the importer's news alone
-    const about = (org: string) => st.notices.filter((n) => n.org === org && n.title.en.includes(FILE) && /invoice/i.test(n.title.en));
-    expect(about("tpartner")).toEqual([]);
-    expect(about("gorizont").length).toBe(1);
-    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], [inv]);
-    expect(seesDoc(st, file(), "tpartner", inv)).toBe(true);
-    expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(false);
-    expect(st.notices.find((n) => n.org === "tpartner" && n.title.en.includes("sent you"))).toBeDefined();
-    expect(file().events.at(-1)?.action.en).toMatch(/^Sent 1 document to Tamozhenny Partner/);
+    for (const o of ["gorizont", "ningbo", "tpartner"]) expect(seesDoc(st, file(), o, inv), o).toBe(true);
+    for (const o of [CUSTOMS, "gma"]) expect(seesDoc(st, file(), o, inv), o).toBe(false);
+    // the supplier's submission is the importer's news, in one notice (its first document also takes the order on); the
+    // broker reads it on the file, no notice of the invoice of its own
+    const fresh = (org: string) => st.notices.slice(0, st.notices.length - n0).filter((n) => n.org === org);
+    expect(fresh("tpartner").filter((n) => /invoice/i.test(n.title.en))).toEqual([]);
+    expect(fresh("gorizont").length).toBe(1);
+    // nothing to release to the broker: it has it
+    expect(toRelease(st, file()).find((p) => p.doc === inv)?.to ?? []).not.toContain("tpartner");
   });
 
   it("is left out of what the others are sent: the document, the checks that read it, its goods lines", () => {
     send("INV");
     const inv = itemOf("INV").doc!;
-    const seen = viewFor(st, "tpartner");
+    const seen = viewFor(st, "gma");
     expect(seen.docs[inv]).toBeUndefined();
     // in, or back with the supplier where a check caught something (this invoice's codes are 10 digits)
     expect(itemOf("INV", seen)).toMatchObject({ held: true, state: itemOf("INV").state === "needs_correction" ? "needs_correction" : "checked" });
@@ -62,21 +62,17 @@ describe("a document sent into a file", () => {
     expect(whole).toEqual(file());
   });
 
-  it("back with its sender for correction before it was sent on: the broker sees it being corrected, the file still collecting for it", () => {
+  it("back with its sender for correction: the broker running the file sees it being corrected, as the importer does", () => {
     send("INV");
     COMMANDS.returnItem(st, imp, FILE, itemOf("INV").key, { en: "Wrong consignee" });
     const seen = viewFor(st, "tpartner");
-    expect(itemOf("INV", seen)).toMatchObject({ held: true, state: "needs_correction" });
-    // what the importer wrote stays between it and the supplier
-    expect(itemOf("INV", seen).reason).toBeUndefined();
-    expect(itemOf("INV", seen).returnedBy).toBeUndefined();
-    // the problem is the importer's and its supplier's to put right; for the broker, not sent it yet, it is still to come
-    // (owner, 23 Oct)
-    expect(stage(file(seen))).toBe("collecting");
+    expect(itemOf("INV", seen)).toMatchObject({ state: "needs_correction" });
+    expect(itemOf("INV", seen).held).toBeUndefined();
+    expect(stage(file(seen))).toBe("problems");
     expect(stage(file())).toBe("problems");
   });
 
-  it("tells the broker what waits for the importer's release, and that the file is ready once it has it", () => {
+  it("tells the broker the file is ready once every document is in, with nothing waiting for the importer's release", () => {
     // everything the declaration is made from, sent by whoever owes it, in the order it comes (the delivery order last);
     // a correction is sent again where Sila caught one
     const by = (org: string) => (org === supplier.org ? supplier : { org, person: Object.values(st.people).find((p) => p.org === org)!.id });
@@ -92,25 +88,15 @@ describe("a document sent into a file", () => {
     for (const i of due()) FORM.submitDocument(st, by(i.owner), FILE, i.key, { name: `${i.type}.pdf`, size: 1000 }, "member");
     expect(due()).toEqual([]);
     expect(file().wentAhead, JSON.stringify(file().wentAhead?.map((w) => w.open.map((o) => o.reason.en)))).toBeUndefined();
-    // all in, with the importer: the broker may prepare, and is told what still waits for the importer's release
-    const notReleased = () => prepareBlockers(st, file(), broker).filter((b) => b.code === "not_released");
-    expect(notReleased().length).toBeGreaterThan(0);
+    // all in: the broker has every one of them, nothing waits for the importer to send them on
     expect(canPrepare(st, file(), broker)).toBe(true);
-    const pending = toRelease(st, file());
-    expect(pending.length).toBeGreaterThan(0);
-    expect(pending.every((p) => p.to.includes("tpartner") || seesDoc(st, file(), "tpartner", p.doc)), JSON.stringify(pending.map((p) => [st.docs[p.doc].type, p.to]))).toBe(true);
-    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], pending.map((p) => p.doc));
-    // listed as one sentence lists them: "Commercial invoice, bill of lading", never "…, Bill of lading" (run K3's e-mails)
-    // (sent with the last of them, they are named in the notice that says the file is ready: one e-mail, D694)
-    const sent = st.notices.find((n) => n.org === "tpartner" && (/sent you \d+ documents/.test(n.title.en) || /sent you \d+ documents: /.test(n.body.en)))!;
-    const listed = sent.body.en.replace(/^.*sent you \d+ documents: /, "").replace(/\. Every document is in and checked\.$/, "");
-    expect(listed.split(", ").slice(1).filter((x) => /^[A-Z][a-z]/.test(x)), sent.body.en).toEqual([]);
+    expect(toRelease(st, file()).filter((p) => p.to.includes("tpartner"))).toEqual([]);
     expect(prepareBlockers(st, file(), broker)).toEqual([]);
     expect(stage(file())).toBe("ready");
     expect(st.notices.find((n) => n.org === "tpartner" && n.title.en.startsWith("Ready to declare"))).toBeDefined();
   });
 
-  it("in a new version goes to the importer first again, suggested to whoever had the one before", () => {
+  it("in a new version goes to the importer and its broker, suggested to whoever else had the one before", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
     send("PL"); send("INV");
@@ -121,10 +107,11 @@ describe("a document sent into a file", () => {
     send("INV");
     const v2 = itemOf("INV").doc!;
     expect(v2).not.toBe(v1);
-    expect(seesDoc(st, file(), "tpartner", v2)).toBe(false);
-    // and, the file shared with customs, customs too (no body controls these lamps at the border: their certificate of
-    // conformity is customs' to check)
-    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to.sort()).toEqual(["fts", "tpartner"]);
+    expect(seesDoc(st, file(), "tpartner", v2)).toBe(true);
+    expect(seesDoc(st, file(), CUSTOMS, v2)).toBe(false);
+    // the file shared with customs, customs has it suggested (no body controls these lamps at the border: their
+    // certificate of conformity is customs' to check)
+    expect(toRelease(st, file()).find((p) => p.doc === v2)?.to).toEqual(["fts"]);
   });
 
   it("in a new version reaches whoever had the one before, by itself on a file that sends automatically", () => {
@@ -159,16 +146,12 @@ describe("who may release, and to whom", () => {
     expect(() => COMMANDS.releaseDocuments(st, imp, FILE, ["kap"], [inv])).toThrow(expect.objectContaining({ code: "not_a_party" }));
     expect(JSON.stringify(file())).toBe(before);
   });
-  it("not the supplier; the broker only to customs and the agencies, what was released to it", () => {
+  it("not the supplier; the broker only to customs and the agencies, what it has", () => {
     send("PL"); send("INV");
     const inv = itemOf("INV").doc!;
-    expect(() => COMMANDS.releaseDocuments(st, supplier, FILE, ["tpartner"], [inv])).toThrow(expect.objectContaining({ code: "not_releaser" }));
-    expect(seesDoc(st, file(), "tpartner", inv)).toBe(false);
-    expect(() => COMMANDS.releaseDocuments(st, broker, FILE, [CUSTOMS], [inv])).toThrow(expect.objectContaining({ code: "not_your_document" }));
+    expect(() => COMMANDS.releaseDocuments(st, supplier, FILE, [CUSTOMS], [inv])).toThrow(expect.objectContaining({ code: "not_releaser" }));
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(false);
-    COMMANDS.releaseDocuments(st, imp, FILE, ["tpartner"], [inv]);
     expect(() => COMMANDS.releaseDocuments(st, broker, FILE, ["ningbo"], [inv])).toThrow(expect.objectContaining({ code: "not_a_party" }));
-    expect(file().releases?.at(-1)?.to).toEqual(["tpartner"]);
     COMMANDS.releaseDocuments(st, broker, FILE, [CUSTOMS], [inv]);
     expect(seesDoc(st, file(), CUSTOMS, inv)).toBe(true);
   });

@@ -69,7 +69,9 @@ describe("several suppliers in one shipment", () => {
   });
 
   it("both suppliers' invoices in: the importer sends the commercial invoices on, named once", () => {
-    const id = open({ share: false });
+    // (on to customs and the forwarder, the file shared with customs: the broker has them as they come in, the owner, 21
+    // December 2026, R2-43)
+    const id = open({ share: true, forwarder: "severput" });
     const f = file(id);
     if (f.awaitingBroker && f.brokerAskedAt) COMMANDS.acceptShipment(st, as(f.awaitingBroker), id);
     COMMANDS.appointBroker(st, imp, file(id).broker!, true, id);

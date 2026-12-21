@@ -163,9 +163,12 @@ describe("the packing list under the EAEU Customs Code, Art. 108", () => {
     COMMANDS.releaseDocuments(st, imp, id, sent.to, sent.docs, sent.plan);
     COMMANDS.addDocument(st, seller, id, "PL", pdf(`PL-${id}`), { number: `PL-${id}`, marks: "GULF / RUSSIA / 1-100", lines: [fans(weighed)] } as unknown as Entered);
     expect(file(id).docs.map((d) => st.docs[d]?.type)).toContain("PL");
-    // the importer sends it on to those that use it, never told the file needs it: the invoice stood in for it (manual
-    // run E1, "The packing list from Cerámica Azahar S.L. is in. It is needed for this shipment.")
-    expect(importerLead(id)).toMatch(/^Send the packing list to /);
+    // the broker has it as it comes in (the owner, 21 December 2026, R2-43); the importer is never told the file needs
+    // it: the invoice stood in for it (manual run E1, "The packing list from Cerámica Azahar S.L. is in. It is needed for
+    // this shipment.")
+    const pl = file(id).docs.find((d) => st.docs[d]?.type === "PL")!;
+    expect(seesDoc(st, file(id), "tpartner", pl)).toBe(true);
+    expect(importerLead(id)).not.toMatch(/packing list/i);
     expect(importerLead(id)).not.toContain("needed");
     // asked, it is sent in its own place on the list and not offered twice
     correct(id, [fans()]);

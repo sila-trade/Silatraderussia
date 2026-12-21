@@ -114,18 +114,21 @@ describe("marking the goods released", () => {
   const approved = () => COMMANDS.approveDeclaration(st, broker, OPEN);
   const filed = () => { approved(); COMMANDS.recordFiled(st, broker, OPEN, no()); };
 
-  it("is open to the importer alone, once the declaration is approved, with or without the customs system's number", () => {
+  it("is open to the importer and its broker, once the declaration is approved, with or without the customs system's number", () => {
+    // (the broker sees the release in its declarant software first: it marks it too, the owner, 21 December 2026; Obs-17j)
     expect(canRecordRelease(st, owner, file())).toBe(false);
+    expect(canRecordRelease(st, broker, file())).toBe(false);
     expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_now" }));
     approved();
     expect(canRecordRelease(st, owner, file())).toBe(true);
-    expect(canRecordRelease(st, broker, file())).toBe(false);
-    expect(() => COMMANDS.recordRelease(st, broker, OPEN)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(canRecordRelease(st, broker, file())).toBe(true);
     expect(canRecordRelease(st, { org: "ningbo", person: "p-chen" }, file())).toBe(false);
     COMMANDS.recordFiled(st, broker, OPEN, no());
     expect(awaitingRelease(file())).toBe(true);
     expect(canRecordRelease(st, owner, file())).toBe(true);
-    expect(canRecordRelease(st, broker, file())).toBe(false);
+    COMMANDS.recordRelease(st, broker, OPEN);
+    expect(st.notices.some((n) => n.org === "dalprodukt" && /released by customs/.test(n.title.en))).toBe(true);
+    expect(canRecordRelease(st, owner, file())).toBe(false);
   });
 
   it("the importer marks it once; the broker is told, and the file closes on it", () => {

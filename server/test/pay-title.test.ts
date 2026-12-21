@@ -307,8 +307,11 @@ describe("payment and title, every combination", () => {
         delete file().autoRelease;
         FORM.addDocument(st, actor("ningbo"), id, "INSPECTION", { name: "insp-w.pdf", size: 10 }, { number: "INSP-W" });
         const p = planOf("gorizont");
-        if (!p || !(pay === "lc" ? /^Settle USD 1,000 with Severny Kapital Bank$/ : /^Pay Severny Kapital Bank USD 1,000 for the documents$/).test(p.title) || !/ Also send the .+ to (?!the parties).+\.$/.test(String(p.body)))
+        if (!p || !(pay === "lc" ? /^Settle USD 1,000 with Severny Kapital Bank$/ : /^Pay Severny Kapital Bank USD 1,000 for the documents$/).test(p.title))
           fail("taken up, a document to send", `the importer's step: "${p?.title}" | …${String(p?.body).slice(-140)}`);
+        // (the broker has it as it comes in, never waiting for the importer to send it on: the owner, 21 December 2026, R2-43)
+        const insp = file().docs.find((d) => st.docs[d]?.number === "INSP-W");
+        if (!insp || !seesDoc(st, file(), "tpartner", insp)) fail("taken up, a document to send", "the broker doesn't have the inspection certificate");
         st = keep;
       }
       // (the bank waits for the importer's answer; releasing is its step once the importer has paid, settled or accepted)

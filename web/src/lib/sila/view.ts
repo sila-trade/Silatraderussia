@@ -150,6 +150,10 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
   // chooses what to give it; WTO Valuation Decision 6.1), save the proof the goods were paid, which the broker
   // declares with (PAID_PROOF)
   if (BANK_PAPERS.includes(d.type) && org !== s.exporter && st.orgs[org]?.kind !== "bank" && !(PAID_PROOF.includes(d.type) && appointedOn(st, s, org))) return isGov(st, org) && answersFor(s, org, id) && released(s, org, id);
+  // the broker appointed on the file has what it declares from as it comes in: it runs the file for its client and signs
+  // without waiting for the importer to send it on (the owner, 21 December 2026; audit R2-43); not one the importer asked
+  // for its own use, which isn't the file's (above)
+  if (!asker && appointedOn(st, s, org) && brokerUses(st, s, d.type)) return true;
   // an eBL: its carrier, and everyone who has held its title on Sila
   if (d.ebl && (d.ebl.carrier === org || d.ebl.holder === org || d.ebl.steps.some((x) => x.by === org || x.to === org))) return true;
   // the credit, to its beneficiary, once it counts (from a bank Sila confirmed): a copy for reference, the operative
@@ -346,8 +350,10 @@ export function hadEarlier(st: St, s: Shipment, id: string): string[] {
   // (a set presented to a bank isn't one: a bank takes documents only as the seller presents them, and a corrected one
   // reaches it in the set presented again, never on its own, however late; the exceptions in the walks, an invoice sent
   // back once the collection was paid, D808)
+  // (customs and an agency had what was sent them: they see only the file's current documents, so the earlier version no
+  // longer shows to them, yet the new one replaces what they hold; R21 on Test, D269)
   const sent = new Set((s.releases ?? []).filter((r) => r.docs.includes(d.supersedes!) && !r.set).flatMap((r) => r.to));
-  return [...sent].filter((o) => seesDoc(st, s, o, d.supersedes!));
+  return [...sent].filter((o) => isGov(st, o) || seesDoc(st, s, o, d.supersedes!));
 }
 
 /** The importer's documents not sent yet, and to whom each goes: the parties that use it, and every party that had its earlier version. */

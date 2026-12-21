@@ -56,15 +56,11 @@ describe("signing a declaration not yet prepared", () => {
     expect(lead.tone === "do" && lead.act.act.id === "declaration.approve").toBe(false);
     inv.held = undefined;
     expect(actsNow(st, s, Date.parse(AT)).find((x) => x.act.id === "declaration.approve")?.state).toBe("open");
-    // (the same on the whole file, where the server works out the acts and nothing is marked held: a document in but not
-    // yet sent on to the broker holds the signing until the importer sends it; RA2 file 7)
+    // (on the whole file, where the server works out the acts, a document in is the broker's at once: it signs without
+    // waiting for the importer to send it on; the owner, 21 December 2026, audit R2-43)
     const id = `DOC-INV2-${FILE}`;
     st.docs[id] = { ...st.docs[inv.doc!], id, number: "INV-0412-2" } as never; inv.doc = id;
-    expect(refusals(signingAheadBlockers(st, s, by(s.broker!))).map((b) => b.code)).toEqual(["not_released"]);
-    expect(actsNow(st, s, Date.parse(AT)).find((x) => x.act.id === "declaration.approve")?.state).toBe("waiting");
-    const lead2 = leadAct(st, s, Date.parse(AT), s.broker!);
-    expect(lead2.tone === "do" && lead2.act.act.id === "declaration.approve").toBe(false);
-    COMMANDS.releaseDocuments(st, by(s.importer), FILE, [s.broker!], [id]);
+    expect(refusals(signingAheadBlockers(st, s, by(s.broker!)))).toEqual([]);
     expect(actsNow(st, s, Date.parse(AT)).find((x) => x.act.id === "declaration.approve")?.state).toBe("open");
   });
 });

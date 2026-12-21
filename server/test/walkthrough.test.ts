@@ -107,7 +107,9 @@ describe("the walkthrough's file", () => {
     const s = file(id), to = (t: string) => toRelease(st, s).find((r) => st.docs[r.doc].type === t)?.to ?? [];
     expect(to("LC")).not.toContain(CUSTOMS);
     expect(to("LC")).not.toContain("rsn");
-    expect(to("INV")).toEqual(expect.arrayContaining([CUSTOMS, "rsn", "tpartner"]));
+    // (the broker has it as it came in: the owner, 21 December 2026, R2-43)
+    expect(to("INV")).toEqual(expect.arrayContaining([CUSTOMS, "rsn"]));
+    expect(to("INV")).not.toContain("tpartner");
     // one signature sends each document to the parties that use it, and nothing of it is left to send
     const p = releasePlan(st, s)!;
     for (const x of p.plan) expect([...x.to].sort()).toEqual([...toRelease(st, s).find((r) => r.doc === x.doc)!.to].sort());

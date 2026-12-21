@@ -5,7 +5,7 @@ import { bankCalls, answersCall, docsWithBank, nextActs, presentationDue, dueFro
 import { resetEnv, setEnv } from "@core/env";
 import { collectingOf, isOpen, orderOf } from "@core/engine";
 import { askRefusal, bankJoined, canAnswerCollection, canAnswerPresentation, canRecordBankRelease } from "@core/policy";
-import { bankSpace, seesDoc, viewFor } from "@core/view";
+import { bankSpace, brokerUses, seesDoc, viewFor } from "@core/view";
 import { importerBanksCard, presentCard } from "@core/bank-card";
 import { approveBlockers, submitBlockers } from "@core/procedure";
 import { planFor } from "@core/plan";
@@ -454,10 +454,13 @@ describe("the declaration, paid through the banks", () => {
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-9");
     const set = sets(id)[0];
     expect(docsWithBank(st, file(id))).toMatchObject({ bank: desk.org, ask: "pay" });
-    // everything else the declaration is made from is in, and the documents are with the broker as copies
-    for (const i of file(id).checklist) if (isOpen(i)) i.state = "checked";
-    const unseen = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "tpartner", i.doc)).map((i) => i.doc!);
-    if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["tpartner"], unseen);
+    // everything else the declaration is made from is in, and the documents are with the broker as copies (it has each
+    // as it comes in: the owner, 21 December 2026, R2-43); the next document in tells it the file is ready
+    for (const i of file(id).checklist.filter((x) => x.doc && brokerUses(st, file(id), x.type))) expect(seesDoc(st, file(id), "tpartner", i.doc!), i.type).toBe(true);
+    for (const i of file(id).checklist) if (isOpen(i) && i.type !== "CONTRACT") i.state = "checked";
+    expect(ready()).toHaveLength(0);
+    // the importer's foreign trade contract, the last of them: the file is ready
+    FORM.submitDocument(st, imp, id, file(id).checklist.find((i) => i.type === "CONTRACT")!.key, { name: "contract.pdf", size: 1000 }, "member", undefined, { number: "RU-77/2026" });
     // all in, the importer not yet paid at its bank: ready to declare all the same, on the copies the file holds (ТК
     // ЕАЭС ст. 80 п. 6, ст. 108 п. 3), the approval not waiting for the bank
     expect(ready()).toHaveLength(1);

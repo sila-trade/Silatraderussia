@@ -182,6 +182,8 @@ describe("what the importer sends on, as a party it holds the documents from rea
     const v = viewFor(st, "tpartner");
     const p = planFor(v.shipments.find((x) => x.id === id)!, { ws: "broker", org: v.orgs.tpartner, person: v.people["p-orlov"], actor: { org: "tpartner", person: "p-orlov" }, admin: true, licensed: true, st: v } as never,
       Date.now(), { L: (b: { en: string }) => b.en, lang: "en", tx: (en: string) => en } as never);
-    expect(p.title).toBe("Waiting for Gorizont Trade to send the documents on");
+    // (the broker has them as they come in: never waiting on the importer to send them on; the owner, 21 December 2026, R2-43)
+    expect(p.title).not.toMatch(/^Waiting for Gorizont Trade to send/);
+    expect(p.title).not.toMatch(/appointment/i);
   });
 });

@@ -8,6 +8,7 @@ import { msg, renderBi } from "./msg";
 import { clock } from "./env";
 import { isReleased } from "./engine";
 import { banking } from "./view";
+import { lineNamer } from "./policy";
 
 // The file's participants (the owner's point 2, 22 November: "система … выдает запросы на назначения перевозчика, брокера и
 // других необходимых в зависимости от конфигурации заказа лиц"): every party the file's own acts need, read from the act
@@ -44,7 +45,7 @@ export function participantsOf(st: Pick<State, "requests" | "notices" | "bankSet
   const booker = carriageBooker(s);
   const namer: Record<Part, string | undefined> = {
     supplier: s.importer, broker: clearanceParty(s) ?? s.importer,
-    forwarder: booker, line: s.forwarder && s.forwarder !== s.line ? s.forwarder : booker,
+    forwarder: booker, line: lineNamer(s),
     agent: s.line ?? (sellerCarries(s.incoterm) ? s.exporter : s.forwarder ?? s.importer),
     bank: s.importer, sellerBank: s.exporter,
   };

@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv, withEnv } from "@core/env";
 import { isOpen } from "@core/engine";
+import { canNameLine, lineNamer, namesLine } from "@core/policy";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -54,6 +55,24 @@ describe("naming a party", () => {
       COMMANDS.requestItems(st, imp, FILE, "ningbo", owed);
       expect(st.requests.some((r) => r.shipment === FILE && r.to === "ningbo" && r.state === "open")).toBe(true);
     }
+  });
+});
+
+describe("who names the shipping line", () => {
+  // whoever books the carriage names the line (Incoterms 2020 A4/B4, B10): under an F rule the buyer, and its broker for
+  // it, which runs the file for its client (the owner, 21 December 2026; audit R2-36); the supplier the bill is asked of
+  // may still name it; nobody else
+  it("under FOB the importer or its broker, under CFR the supplier", () => {
+    const broker = { org: "tpartner", person: "p-orlov" };
+    expect(namesLine(file(), broker)).toBe(false);
+    expect(namesLine(file(), supplier)).toBe(true);
+    file().incoterm = "FOB Shanghai";
+    expect(lineNamer(file())).toBe("gorizont");
+    for (const a of [imp, broker, supplier]) expect(canNameLine(st, file(), a)).toBe(true);
+    expect(namesLine(file(), { org: "severny", person: "p-romanova" })).toBe(false);
+    COMMANDS.askLine(st, broker, FILE, "pearl");
+    expect(file().line).toBe("pearl");
+    expect(canNameLine(st, file(), imp)).toBe(false);
   });
 });
 
