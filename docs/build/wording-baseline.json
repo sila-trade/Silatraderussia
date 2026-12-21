@@ -21,7 +21,7 @@
   }
  },
  "composed": {
-  "total": 459,
+  "total": 458,
   "files": {
    "web/src/lib/sila/actions.ts": 58,
    "web/src/lib/sila/engine.ts": 23,
@@ -34,9 +34,9 @@
    "web/src/lib/sila/seed.ts": 12,
    "web/src/lib/sila/filing.ts": 10,
    "web/src/lib/sila/org-words.ts": 10,
-   "web/src/lib/sila/watch-words.ts": 10,
    "web/src/lib/sila/acts-words.ts": 9,
    "web/src/lib/sila/sheet-words.ts": 9,
+   "web/src/lib/sila/watch-words.ts": 9,
    "web/src/lib/sila/bank.ts": 8,
    "web/src/lib/sila/checklist-words.ts": 8,
    "web/src/lib/sila/diligence.ts": 8,
@@ -104,5 +104,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 1587
+ "moved": 1586
 }

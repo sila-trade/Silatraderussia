@@ -57,7 +57,7 @@ export type ExciseNeed = "kind" | "abv" | "hp" | "litres" | "kg" | "pieces";
  * the code leaves several, its strength or engine power picking the rest. What it still needs instead, where the line
  * doesn't say it; undefined for goods the table doesn't rate (none due, or said only: exciseOn).
  */
-export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv" | "hp" | "excise">, on: string): { kind: ExciseKind; rub: number } | { need: ExciseNeed } | undefined {
+export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv" | "hp" | "excise"> & { desc?: Line["desc"] }, on: string, stated?: number): { kind: ExciseKind; rub: number } | { need: ExciseNeed } | undefined {
   const rule = exciseRule(l.hs), year = Number(on.slice(0, 4)) - 2026;
   if (!rule || year < 0 || year > 2) return undefined;
   const abv = l.abv && l.abv > 0 && l.abv <= 100 ? l.abv : undefined, hp = l.hp && l.hp > 0 ? l.hp : undefined;
@@ -74,13 +74,34 @@ export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv"
   if (key === null) return undefined;
   if (!(key in EXCISE_KINDS)) return { need: key as ExciseNeed };
   const kind: ExciseKind = EXCISE_KINDS[key as ExciseKey], rate = kind.rates[year], u = unitKey(l.unit);
-  const litres = COUNTS.litre.test(u) && l.qty > 0 ? l.qty : undefined, pieces = COUNTS.unit.test(u) && l.qty > 0 ? l.qty : undefined;
+  // (the litres the line gives, else those the broker stated for it on the declaration)
+  const litres = litresOf(l) ?? (stated && stated > 0 ? stated : undefined), pieces = COUNTS.unit.test(u) && l.qty > 0 ? l.qty : undefined;
   const kg = l.netKg > 0 ? l.netKg : l.qty * (kgPer(l.unit) ?? 0) || undefined;
   const base: number | ExciseNeed = kind.per === "l" ? litres ?? "litres" : kind.per === "l100" ? (litres ? litres * abv! / 100 : "litres")
     : kind.per === "ml" ? (litres ? litres * 1000 : "litres") : kind.per === "kg" ? kg ?? "kg"
     : kind.per === "pc" ? pieces ?? "pieces" : kind.per === "1000pc" ? (pieces ? pieces / 1000 : "pieces") : pieces ? pieces * hp! : "pieces";
   return typeof base === "string" ? { need: base } : { kind, rub: Math.round(base * rate * 100) / 100 };
 }
+/** The volume each piece of a line holds, as its confirmed description states it ("0,75 л", "750 ml", "0.75L"), in litres;
+ * none where it states none, or two different ones. */
+const perPiece = (desc?: Line["desc"]): number | undefined => {
+  const found = [desc?.en, desc?.ru].flatMap((x) => [...(x ?? "").matchAll(/(\d+(?:[.,]\d+)?)\s*(ml|мл|l|л|ltr|lt|литр\p{L}*)(?![\p{L}])/giu)])
+    .map((m) => Number(m[1].replace(",", ".")) / (/^(ml|мл)$/i.test(m[2]) ? 1000 : 1)).filter((v) => v > 0 && v <= 1000);
+  return found.length && found.every((v) => v === found[0]) ? found[0] : undefined;
+};
+/**
+ * A line's quantity in litres, the excise's base on alcohol (НК РФ ст. 193, the declaration's additional unit «л», box 41):
+ * the quantity itself where the line counts litres, else the pieces (bottles) times the volume of each its confirmed
+ * description states (1 000 bottles of 0,75 л: 750 л; the owner, 21 December 2026, audit Obs-18j); none otherwise, which
+ * the broker enters.
+ */
+export const litresOf = (l: Pick<Line, "qty" | "unit"> & { desc?: Line["desc"] }): number | undefined => {
+  const u = unitKey(l.unit);
+  if (!(l.qty > 0)) return undefined;
+  if (COUNTS.litre.test(u)) return l.qty;
+  const each = COUNTS.unit.test(u) ? perPiece(l.desc) : undefined;
+  return each ? Math.round(l.qty * each * 1000) / 1000 : undefined;
+};
 /**
  * The decrees whose recycling fee a file's goods are due by their codes (regulation/lists.ts RECYCLING_FEE), paid to
  * customs before release; none where the goods are no decree's. A code both lists name (a road tractor, a trailer, a

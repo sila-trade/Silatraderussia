@@ -16,7 +16,7 @@ import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsRe
 import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, Shipment, State, Verification, Ws } from "./types";
-import { financeable, throughBanks } from "./types";
+import { DUTY_BASES, financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, runsForClient, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
@@ -81,7 +81,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     "declineAmendment", "releaseGoods", "instructBankOnGoods", "nameForwarder", "arrangeClearance", "handOver",
     "takeBack", "nameBroker", "startBl", "saveBl", "sendBlForCheck", "answerBl", "issueBl", "nameSellerBank",
     "answerBrokerAsk", "appointBroker", "appointBrokerByEmail", "chooseBroker", "setMandateSharing", "inviteBroker",
-    "setCustomsCode", "setIndustry", "addAccount", "pickAccount", "giveKyb", "requestInvoice"),
+    "setCustomsCode", "addAccount", "pickAccount", "giveKyb", "requestInvoice"),
   // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
   ...sentFrom(AT_FILE,
     "openedLink", "createShipment", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
@@ -95,7 +95,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     "changeEmail", "closeCompany", "sendEblAway", "attachEbl", "surrenderElsewhere", "askSurrender"),
   // The importer, or its broker running the file for a client off Sila (view.ts importerSide, ТК ЕАЭС ст. 405)
   ...sentFrom(AT_IMPORTER_SIDE,
-    "setDistribution", "reuseContract", "recordIndustry", "recordDutyExempt", "receiveBills", "recordRelease",
+    "setDistribution", "reuseContract", "recordDutyExempt", "receiveBills", "recordRelease",
     // (the importer's word to its bank and the bank's acts it records: on a client's file the broker runs, the broker's;
     // the owner, 18 December)
     "shareWithBank", "closeBankSpace", "nameBank", "askAnotherBank", "answerWaiver", "markPaid", "confirmPriceChange",
@@ -445,20 +445,18 @@ export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {
 }
 
 /** An importer gives its own taxpayer number (ИНН), which its declarations name it by: any of its people. */
-/** The file's tariff lines the importer's industrial exemption certificate covers (by code or heading). */
-export const industryLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer" | "lines">) => {
-  const c = st.orgs[s.importer]?.industry;
-  return c ? [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs && c.codes.some((x) => hs.startsWith(x))))] : [];
-};
-/** The file's tariff lines an exemption on a basis may cover: under Minpromtorg's, those its certificate lists; else any. */
+/** The file's tariff lines an exemption on a basis may cover: under Minpromtorg's, its equipment; else any it charges duty on. */
 // (only a line customs charges duty on can be exempted from it: one the tariff makes free has nothing to exempt; one the
 // tariff doesn't know may carry duty. Basmati rice, free of duty, was offered "Exempt from duty? Record the exemption":
 // manual run 7, M102)
 const dutiable = (hs: string) => lineOf(hs)?.rate !== 0;
 // (the process equipment's exemption is from VAT, not duty, НК РФ ст. 150 п. 7: a line the tariff frees of duty still pays
 // VAT, so it may be covered)
-export const exemptLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer" | "lines">, basis?: DutyBasis) =>
-  basis === "industry" ? industryLines(st, s) : [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs))].filter(dutiable);
+// (Minpromtorg's conclusion is on technological equipment, its components and spare parts, ПП РФ № 372: the lines of
+// chapters 84 to 90, whatever their duty; the conclusion names the equipment, and the importer picks the lines it covers)
+const equipment = (hs: string) => /^(8[4-9]|90)/.test(hs);
+export const exemptLines = (_st: Pick<State, "orgs">, s: Pick<Shipment, "importer" | "lines">, basis?: DutyBasis) =>
+  [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs))].filter(basis === "industry" ? equipment : dutiable);
 /** Recording a body's duty exemption for a shipment: the importer, once, while it isn't declared, for lines it may cover
  * (a file whose goods aren't classified yet may yet carry duty). */
 /** Choosing the valuation method (графа 43): the file's broker, before it approves the declaration (WL-10). */
@@ -466,11 +464,10 @@ export const exemptLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer
  * document gives (графы 29 and 44). */
 export const canEditDeclaration = (s: Shipment, a: Actor) => a.org === s.broker && !isCancelled(s) && (declStage(s) === "not_ready" || declStage(s) === "draft");
 export const canChooseValuationMethod = canEditDeclaration;
+// (the importer, or the broker running the file for its client: the owner, 21 December)
 export const canRecordDutyExempt = (st: Pick<State, "orgs" | "people" | "mandates">, s: Shipment, a: Actor, basis?: DutyBasis) =>
-  a.org === importerSide(st, s) && canSetCustomsCode(st, a) && !isCancelled(s) && !isClosed(s) && !isDeclared(s) && !s.dutyExempt
-    && (basis ? exemptLines(st, s, basis).length > 0 : !s.lines.some((l) => !!l.hs) || exemptLines(st, s).length > 0);
-/** Recording Minpromtorg's exemption for a shipment: for lines its certificate covers. */
-export const canRecordIndustry = (st: Pick<State, "orgs" | "people" | "mandates">, s: Shipment, a: Actor) => canRecordDutyExempt(st, s, a, "industry");
+  a.org === importerSide(st, s) && !!st.orgs[a.org]?.member && !!st.people[a.person] && st.people[a.person].org === a.org && !st.people[a.person].left && !isCancelled(s) && !isClosed(s) && !isDeclared(s) && !s.dutyExempt
+    && (basis ? exemptLines(st, s, basis).length > 0 : !s.lines.some((l) => !!l.hs) || DUTY_BASES.some((x) => exemptLines(st, s, x).length > 0));
 export function canSetCustomsCode(st: Pick<State, "orgs" | "people">, a: Actor) {
   const o = st.orgs[a.org], p = st.people[a.person];
   return !!o?.member && o.kind === "trading" && !!p && p.org === a.org && !p.left;

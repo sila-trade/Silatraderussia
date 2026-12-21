@@ -106,8 +106,10 @@ export const fileDeclaration = (file: Declaration, each: Declaration[]): Declara
 /** The valuation method the broker chose (графа 43), if it chose one (WL-10). */
 export const chosenMethod = (s: Pick<Shipment, "declaration">) => s.declaration.method;
 /** What the broker preparing the declaration stated itself where no document gives it (actions.ts stateDeclarationBoxes):
- * the customs office of entry (графа 29) and the preliminary information's number by road (графа 44). */
-export const statedBoxes = (s: Pick<Shipment, "declaration">) => ({ entryPost: s.declaration?.entryPost?.trim() || undefined, preNo: s.declaration?.preNo?.trim() || undefined });
+ * the customs office of entry (графа 29), the preliminary information's number by road (графа 44), and a line's litres. */
+export const statedBoxes = (s: Pick<Shipment, "declaration">) => ({ entryPost: s.declaration?.entryPost?.trim() || undefined, preNo: s.declaration?.preNo?.trim() || undefined,
+  // (and a goods line's litres, where excise is due by the litre and no confirmed line gives them: by the line's number)
+  litres: s.declaration?.litres ?? {} });
 /**
  * The method of customs valuation the declaration states (графа 43): the broker's choice, else the transaction value,
  * the first, on a sale; goods sent free of charge have no sale to value (ТК ЕАЭС ст. 39 п. 1), so none until the

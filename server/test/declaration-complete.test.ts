@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { setRates, setRatesByDay } from "@core/tariff";
-import { box31, box44, boxesToFill, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { box31, box44, box44Code, boxesToFill, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
 import { approveBlockers, signingAheadBlockers } from "@core/procedure";
@@ -324,7 +324,10 @@ describe("box 44", () => {
     expect(box44(st, file(ID), () => "3")[0].line.ru).toBe("04021/3 MSE/EX/26/0457 ОТ 25.09.2026");
     // (each code box 44 gives a kind is in the classifier the library holds: its first text or an act that amends it; L6-01)
     const classifier = [law("cu-378-2010"), ...["254-8514", "251-9537", "253-3432", "305-2297", "379-5959"].map((n) => law(`amendments/documents-${n}`))].flatMap((p) => Object.values(p)).join(" ");
-    for (const [type, code] of Object.entries({ ...DOC_KIND_CODE, COO: "06018" })) expect(classifier, `${type} ${code}`).toContain(code);
+    for (const [type, code] of Object.entries({ ...DOC_KIND_CODE, COO: "06018", OTTS: "01405", SBKTS: "01407" })) expect(classifier, `${type} ${code}`).toContain(code);
+    // (a vehicle's type approval by which of its two documents its sender says it is; none where it didn't say: Obs-17i)
+    const typeDoc = (form?: string) => box44Code(file(ID), { id: "T", type: "TYPE", ...(form ? { form } : {}) } as never);
+    expect([typeDoc("otts"), typeDoc("sbkts"), typeDoc()]).toEqual(["01405", "01407", undefined]);
     // (the data are a placeholder, for reference: never said to be what a customs system takes in, DT-03)
     expect(wcoDataset(st, file(ID)).notice).toMatch(/^Reference data only: not the FCS electronic declaration format/);
   });

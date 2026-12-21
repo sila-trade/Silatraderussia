@@ -150,13 +150,12 @@ export const L_WCO_UI = {
 } as const;
 
 export const L_GUIDE_UI = {
-  exemptFromDutyRecordThe: b("Exempt from duty? Record the exemption", "Товары освобождены от пошлины? Отметьте освобождение"),
+  exemptFromDutyRecordThe: b("Exempt from duty or VAT? Record the exemption", "Товары освобождены от пошлины или НДС? Отметьте освобождение"),
   howThisImportGoes: b("How this import goes", "Как проходит этот ввоз"),
   later: b("Later", "Позже"),
   open: b("Open", "Открыть"),
   openTheDocuments: b("Open the documents", "Открыть документы"),
   recordAShippingGuarantee: b("Record a shipping guarantee", "Зафиксировать банковскую гарантию на выдачу груза"),
-  recordIndustryExemption: b("Record Minpromtorg's exemption", "Зафиксировать освобождение Минпромторга"),
   recordTheOriginalTaken: b("Record the original taken", "Отметить получение оригинала"),
 } as const;
 

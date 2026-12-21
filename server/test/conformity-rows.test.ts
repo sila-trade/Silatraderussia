@@ -83,6 +83,10 @@ describe("conformity by the lists' rows, each naming its products", () => {
     // (the washer's 004/2011 certificate the code settles: no choice of its own)
     expect(codeChoices(WASHER).map((c) => c.key)).toEqual(["010/2011#declaration"]);
     expect(codeChoices("9405420039")).toEqual([]);
+    // (a row written with a heading whose goods its product doesn't name: ТР ТС 032/2013's barochambers under heading 9018,
+    // not every medical instrument; an ultrasound scanner is asked it only where the product is picked; audit R2-110, the
+    // owner's answer 22)
+    expect(codeChoices("9018120000").map((c) => c.key)).toContain("032/2013#declaration");
     // the file opens only once each such code has its pick
     expect(refusal(() => open(SHOES, null))).toBe("products_needed");
     expect(refusal(() => open(SHOES, ["999/2099#certificate"]))).toBe("products_needed");

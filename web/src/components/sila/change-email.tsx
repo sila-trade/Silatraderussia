@@ -1,26 +1,22 @@
 "use client";
 import { useState } from "react";
 import { useT } from "../i18n-provider";
-import { btn, cx, DayInput, field } from "../ui";
+import { btn, cx, field } from "../ui";
 import { useSay } from "./bits";
 import type { Me } from "@/lib/sila/me";
 import { canChangeEmail, openLinksTo, canKeepPapers, canSetContact, canSetCustomsCode, invitesBroker, onImporterSide, remindable } from "@/lib/sila/policy";
 import { papersFor } from "@/lib/sila/catalog";
 import type { DocType } from "@/lib/sila/types";
 import { PaperUpload } from "./paper-upload";
-import { changeEmail, inviteBroker, reissueLink, requestItems, setContact, setCustomsCode, setIndustry } from "@/lib/sila/store";
-import { fmtDate, homeDay } from "@/lib/format";
-import { clock } from "@/lib/sila/env";
+import { changeEmail, inviteBroker, reissueLink, requestItems, setContact, setCustomsCode } from "@/lib/sila/store";
 import { isOpen } from "@/lib/sila/engine";
 import { heldBack } from "@/lib/sila/bank";
 import { emailCorrectedWords } from "@/lib/sila/link-words";
 import type { Org, Shipment } from "@/lib/sila/types";
-import { tariffCodesWords } from "@/lib/sila/watch-words";
 import { orgEmailWords } from "@/lib/sila/org-words";
 import { A_CHANGE_EMAIL_UI } from "@/lib/sila/account-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { innGiven, kppGiven } from "@/lib/sila/parties";
-import { listIn } from "@/lib/i18n";
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
@@ -83,43 +79,6 @@ export function CustomsCodeLine({ me }: { me: Me }) {
       <input value={kpp} onChange={(e) => setKpp(e.target.value)} aria-label={say(A_CHANGE_EMAIL_UI.kpp)} placeholder={say(A_CHANGE_EMAIL_UI.kpp)} className={cx(field, "ltr w-[120px] py-1.5 text-[13px]")} />
       <button type="button" disabled={!ok} onClick={async () => { await setCustomsCode(me.actor, v.trim(), kpp.trim()); setV(null); }} className={cx(btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(A_CHANGE_EMAIL_UI.save)}</button>
       <button type="button" onClick={() => setV(null)} className={cx(btn.ghost, "px-3 py-1.5 text-[12.5px]")}>{say(UI.cancel)}</button>
-    </span>
-  );
-}
-
-/**
- * The importer's conclusion from the Ministry of Industry and Trade that technological equipment has no Russian analogue
- * (its import exempt from VAT, НК РФ ст. 150 п. 7): its number, the day it was issued and the tariff codes or headings it
- * lists. Its own to give; each shipment's exemption is
- * recorded on the file, under it.
- */
-export function IndustryLine({ me }: { me: Me }) {
-  const { lang } = useT();
-  const say = useSay();
-  const c = me.org.industry;
-  const may = canSetCustomsCode(me.st, me.actor);
-  const today = homeDay(clock());
-  const [v, setV] = useState<{ ref: string; on: string; codes: string } | null>(null);
-  if (v === null) return (
-    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-      <span>{c ? <><span className="ltr">{c.ref}</span> · {fmtDate(c.on, lang)} · {say(tariffCodesWords(c.codes.length))}</> : may ? say(A_CHANGE_EMAIL_UI.noneGiven) : "—"}</span>
-      {may && <button type="button" onClick={() => setV(c ? { ref: c.ref, on: homeDay(c.on), codes: listIn(c.codes, "en", { and: false }) } : { ref: "", on: today, codes: "" })} className="text-[12.5px] font-medium text-accent-text hover:underline">{c ? say(A_CHANGE_EMAIL_UI.change) : say(A_CHANGE_EMAIL_UI.add)}</button>}
-      {may && c && <button type="button" onClick={() => setIndustry(me.actor, null)} className="text-[12.5px] font-medium text-muted hover:underline">{say(A_CHANGE_EMAIL_UI.remove)}</button>}
-    </span>
-  );
-  const codes = v.codes.split(/[\s,;]+/).map((x) => x.replace(/\D/g, "")).filter(Boolean);
-  const ok = !!v.ref.trim() && !!v.on && v.on <= today && codes.length > 0 && codes.every((x) => x.length >= 4 && x.length <= 12);
-  return (
-    <span className="grid gap-2">
-      <span className="grid gap-2 sm:grid-cols-2">
-        <input id="ind-ref" value={v.ref} onChange={(e) => setV({ ...v, ref: e.target.value })} maxLength={80} placeholder={say(A_CHANGE_EMAIL_UI.certificateNumber)} aria-label={say(A_CHANGE_EMAIL_UI.certificateNumber)} className={cx(field, "ltr py-1.5 text-[13px]")} />
-        <DayInput id="ind-on" value={v.on} max={today} onChange={(e) => setV({ ...v, on: e.target.value })} aria-label={say(A_CHANGE_EMAIL_UI.issuedOn)} className={cx(field, "ltr py-1.5 text-[13px]")} />
-      </span>
-      <textarea id="ind-codes" value={v.codes} onChange={(e) => setV({ ...v, codes: e.target.value })} rows={2} placeholder={say(A_CHANGE_EMAIL_UI.theTariffCodesOrHeadings)} aria-label={say(A_CHANGE_EMAIL_UI.tariffCodes)} className={cx(field, "ltr py-1.5 text-[13px]")} />
-      <span className="flex flex-wrap gap-2">
-        <button type="button" disabled={!ok} onClick={async () => { await setIndustry(me.actor, { ref: v.ref.trim(), on: new Date(`${v.on}T12:00:00Z`).toISOString(), codes }); setV(null); }} className={cx(btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(A_CHANGE_EMAIL_UI.save)}</button>
-        <button type="button" onClick={() => setV(null)} className={cx(btn.ghost, "px-3 py-1.5 text-[12.5px]")}>{say(UI.cancel)}</button>
-      </span>
     </span>
   );
 }

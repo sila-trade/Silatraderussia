@@ -7,7 +7,7 @@ import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruO
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, DOC_GROUPS, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
-import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, originDocs, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs, statedBoxes } from "./declared";
 import { valueInDt } from "./dts";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
@@ -200,7 +200,7 @@ export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
  * on the invoice line; `whole` when every line excise may be due on is estimated. DT-11.
  */
 export function sheetExcise(st: State, s: Shipment) {
-  const lines = goodsLines(st, s), each = lines.map((l) => exciseLine(l, declaredOn(s)));
+  const lines = goodsLines(st, s), stated = statedBoxes(s).litres, each = lines.map((l, i) => exciseLine(l, declaredOn(s), stated[String(i + 1)]));
   const at = each.findIndex((x) => !!x && "need" in x), x = each[at];
   return {
     each, rub: Math.round(each.reduce((a, x) => a + (x && "rub" in x ? x.rub : 0), 0) * 100) / 100,
@@ -257,7 +257,9 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   if (!est.rated && !(met && free)) return undefined;
   // (two suppliers' documents read together carry both numbers: "under certificates A and B", never "certificate A, B";
   // audit of 15 November)
-  const nums = (coo?.number ?? "").split(/\s*,\s*/).filter(Boolean);
+  // (and every document of origin the preference rests on: the agreement's certificate and the declaration of origin
+  // that goods on Decree No. 2240's list carry together, both named; audit Obs-18i)
+  const nums = [...new Set([coo, ...originDocs(st, s)].flatMap((d) => (d?.number ?? "").split(/\s*,\s*/)).filter(Boolean))];
   if (met) return free ? renderBi(msg("filing.prefNone", { n: { n: nums.length }, nums: { list: nums.map((code) => ({ code })) } }))[lang]
     : inLang(tx, msg("filing.prefWith", { duty: { code: fmtHome(est.rub, lang) } }));
   const without = { code: fmtHome(est.rub + claim!.stake, lang) };
@@ -277,8 +279,9 @@ const NOT_IN_BOX44: DocType[] = ["DO", "PRE", "LC", "MANDATE", "DECL", "CHECKREP
  * import permit 01202, the certificate of state registration 01206 and the phytosanitary certificate 01207 stand in the
  * first text; Решение Коллегии № 27/2014 struck «для Республики Казахстан и Российской Федерации» off 01201 and 01207, and
  * 01202 and 01206 keep their «(для Республики Казахстан)» in the text the library holds (a later act may have struck it:
- * needs source). A kind the library gives no code, or two between which the file doesn't say (the type approval: 01405 or
- * 01407), has none: box 44 says so, never a guess. Every code here is in the library's classifier: one test of the fact
+ * needs source). A vehicle's type approval is 01405 and the safety certificate of its design 01407, as its sender says which
+ * (TYPE_FORMS). A kind the library gives no code, or a type approval whose sender didn't say which, has none: box 44 says
+ * so, never a guess. Every code here is in the library's classifier: one test of the fact
  * (declaration-complete.test.ts) reads each in it.
  */
 export const DOC_KIND_CODE: Partial<Record<DocType, string>> = {
@@ -300,7 +303,8 @@ const cooCode = (s: Shipment, d: Doc): string => {
 /** A document's code in box 44 (the classifier as Sila's library holds it); none where it holds none. A classification
  * decision's later version is customs' decision amending it, 05014. */
 export const box44Code = (s: Shipment, d: Doc): string | undefined =>
-  d.type === "COO" ? cooCode(s, d) : d.type === "CLASSDEC" && d.version > 1 ? "05014" : DOC_KIND_CODE[d.type];
+  d.type === "COO" ? cooCode(s, d) : d.type === "CLASSDEC" && d.version > 1 ? "05014"
+    : d.type === "TYPE" ? (d.form === "otts" ? "01405" : d.form === "sbkts" ? "01407" : undefined) : DOC_KIND_CODE[d.type];
 /** The documents box 44 lists for one on the file: a classification decision amended by customs is listed first as it was
  * decided and then by the decision amending it (Решение КТС № 257, п. 41.8 пп. 10); any other document is itself. */
 const box44Docs = (st: State, d: Doc): Doc[] => {
@@ -632,7 +636,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
         // excise where the goods carry it: Sila's estimate at the Tax Code's rates, or what a line still has to say for it,
         // or said where the rates aren't Sila's to work out (payments.ts); the recycling fee is said, not estimated: its payer
         // works it out by the decree's list and customs checks it
-        ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, exciseEst?.need ? msg("filing.exciseNeeds", { line: { n: exciseEst.need.line }, need: { key: exciseEst.need.need } })
+        ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, exciseEst?.need ? exciseEst.need.need === "litres" ? msg("filing.exciseLitres", { line: { n: exciseEst.need.line } }) : msg("filing.exciseNeeds", { line: { n: exciseEst.need.line }, need: { key: exciseEst.need.need } })
           : exciseEst?.whole ? msg("filing.exciseEstimate", { rub: { code: fmtHome(exciseEst.rub, lang) } }) : msg(excise === "due" ? "filing.exciseDue" : "filing.exciseMaybe")) }] : []),
         ...(recyclingFeeBy(goodsHs).length ? [{ k: tx("Recycling fee", "Утилизационный сбор"),
           v: inLang(tx, msg("filing.recyclingFeeDue", { by: { list: recyclingFeeBy(goodsHs).map((d) => ({ text: INSTRUMENT[d].short })), join: "or" } })) }] : []),
@@ -808,6 +812,15 @@ export function entryPostOf(st: Pick<State, "docs">, s: Shipment): string | unde
 }
 /** The boxes the broker preparing the declaration fills in on this file, because no document gives them: those it
  * lacks, and those it stated itself (to change them). */
+/** The goods lines (by number) whose litres the broker states on the declaration: excise is due on them by the litre and
+ * no confirmed line gives the litres, or the broker stated them already (Obs-18j). */
+export function litresToState(st: State, s: Shipment): { line: number; label: Bi }[] {
+  const stated = statedBoxes(s).litres;
+  return goodsLines(st, s).flatMap((l, i) => {
+    const x = exciseLine(l, declaredOn(s));
+    return (x && "need" in x && x.need === "litres") || stated[String(i + 1)] ? [{ line: i + 1, label: renderBi(msg("declaration.litresOfLine", { line: { n: i + 1 } })) }] : [];
+  });
+}
 export function boxesToFill(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): ("entryPost" | "preNo")[] {
   const gaps = new Set(declarationGaps(st, s).map((g) => g.field)), td = transitDeclaration(st, s);
   const pre = (docOf(st, s, "PRE") ?? addedDocOf(st, s, "PRE"))?.number?.trim(), stated = statedBoxes(s);

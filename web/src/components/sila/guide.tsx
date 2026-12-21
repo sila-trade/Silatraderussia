@@ -7,7 +7,7 @@ import { clock } from "@/lib/sila/env";
 import { askedAgain, hasAgent } from "@/lib/sila/catalog";
 import { agentOf, docOf, isOpen } from "@/lib/sila/engine";
 import { sheetDuty } from "@/lib/sila/filing";
-import { canAmend, canAskAnotherBank, canRecordDutyExempt, canRecordGuarantee, canRecordIndustry, canReturnGuarantee } from "@/lib/sila/policy";
+import { canAmend, canAskAnotherBank, canRecordDutyExempt, canRecordGuarantee, canReturnGuarantee } from "@/lib/sila/policy";
 import type { Me } from "@/lib/sila/me";
 import { stepDetail, stepTitle, type Step } from "@/lib/sila/process";
 import { bankSetHref, planBi, planFor } from "@/lib/sila/plan";
@@ -40,7 +40,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
   const [guaranteeing, setGuaranteeing] = useState(false);
   const [asking, setAsking] = useState(false);
   // (Minpromtorg's, where the importer's certificate covers the goods; any other body's, chosen in it)
-  const [exempting, setExempting] = useState<"industry" | "any" | null>(null);
+  const [exempting, setExempting] = useState<"any" | null>(null);
   // (the agent where the goods arrive, before the file names it, as the file's bill makes it: the carrier's, or the
   // forwarder's under its house bill; engine.ts agentOf)
   const agentIs = agentOf(me.st, s);
@@ -70,14 +70,12 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
   function exempting_(): React.ReactNode {
     const ex = s.dutyExempt;
     if (ex && (me.org.id === s.importer || isBroker)) return null;
-    if (canRecordIndustry(me.st, s, me.actor)) {
-      return <button onClick={() => setExempting("industry")} className="font-medium text-sea-700 underline-offset-2 hover:underline">{say(L_GUIDE_UI.recordIndustryExemption)}</button>;
-    }
-    // another body's exemption (customs, the military, a mission, a charity) or goods returned: the importer records it
+    // a body's exemption (Minpromtorg's for process equipment, customs, the military, a mission, a charity) or goods
+    // returned: the importer, or the broker running the file for it, records it
     if (!canRecordDutyExempt(me.st, s, me.actor)) return null;
-    // (goods with no duty to pay, an EAEU origin's say, have nothing to exempt)
+    // (goods with no duty to pay, an EAEU origin's say, have nothing to exempt, but process equipment's VAT)
     const est = docOf(me.st, s, "INV")?.lines?.length ? sheetDuty(me.st, s) : undefined;
-    if (est?.rated && est.rub + est.adRub === 0) return null;
+    if (est?.rated && est.rub + est.adRub === 0 && !canRecordDutyExempt(me.st, s, me.actor, "industry")) return null;
     return <button onClick={() => setExempting("any")} className="font-medium text-accent-text underline-offset-2 hover:underline">{say(L_GUIDE_UI.exemptFromDutyRecordThe)}</button>;
   }
 
@@ -175,7 +173,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
       <ReturnGuarantee s={s} me={me} open={returning} onClose={() => setReturning(false)} />
       {asking && <AnotherBank s={s} me={me} onClose={() => setAsking(false)} />}
       {canRecordGuarantee(me.st, s, me.actor) && <RecordGuarantee s={s} me={me} open={guaranteeing} onClose={() => setGuaranteeing(false)} />}
-      {exempting && (exempting === "industry" ? canRecordIndustry(me.st, s, me.actor) : canRecordDutyExempt(me.st, s, me.actor)) && <RecordIndustry s={s} me={me} open onClose={() => setExempting(null)} basis={exempting === "industry" ? "industry" : undefined} />}
+      {exempting && canRecordDutyExempt(me.st, s, me.actor) && <RecordIndustry s={s} me={me} open onClose={() => setExempting(null)} />}
     </Card>
   );
 }

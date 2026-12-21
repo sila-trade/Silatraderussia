@@ -1,61 +1,53 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv } from "@core/env";
 import { dutySaid, sheetDuty, sheetRows, sheetVat } from "@core/filing";
-import { industryCoverWords } from "@core/guide-words";
-import { canRecordIndustry, industryLines } from "@core/policy";
+import { canRecordDutyExempt, exemptLines } from "@core/policy";
 import { seed } from "@core/seed";
+import { settingsPage } from "@core/settings-page";
 import type { State } from "@core/types";
 import type { Bi } from "../../web/src/lib/i18n";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
-import { beforeAll } from "vitest";
 
 // Process equipment with no Russian analogue is imported free of VAT (НК РФ ст. 150 п. 7; ПП РФ № 372), on Minpromtorg's
-// conclusion, by tariff code; each import is an exemption drawn on it, which the importer claims and customs applies on
-// the declaration. The duty stays. The importer keeps the conclusion on its account and records each shipment's
-// exemption on the file: the VAT estimate leaves out the lines it covers, and the declaration sheet cites it.
+// conclusion, which names the equipment; the importer claims it and customs applies it on the declaration. The duty
+// stays. The conclusion goes on the shipment file with that equipment, not the company's settings (the owner's answer 9,
+// 21 December): its number, its day and the file's lines it covers. The VAT estimate leaves those lines out, and the
+// declaration sheet cites it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const FILE = "SF-26-0415";
-const imp = { org: "kap", person: "p-kap" }, broker = { org: "deklarant", person: "p-belov" };
+const FILE = "SF-26-0409", TYRES = "SF-26-0415";
+const imp = { org: "yugstroy", person: "p-akuznetsov" }, broker = { org: "tpartner", person: "p-orlov" };
 const words = { L: (b: Bi) => b.en, tx: (en: string) => en, lang: "en" as const };
 let st: State;
-const file = () => st.shipments.find((s) => s.id === FILE)!;
-const code = () => file().lines[0].hs;
+const file = (id = FILE) => st.shipments.find((s) => s.id === id)!;
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
-describe("the industrial exemption", () => {
-  it("is the importer's certificate on its account, with the tariff codes it lists, its own to give and to read", () => {
-    expect(() => COMMANDS.setIndustry(st, broker, { ref: "MPT-IE-1", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
-    expect(() => COMMANDS.setIndustry(st, imp, { ref: " ", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "no_ref" }));
-    expect(() => COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: ["94"] })).toThrow(expect.objectContaining({ code: "bad_codes" }));
-    expect(() => COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: "2099-01-01", codes: ["9405"] })).toThrow(expect.objectContaining({ code: "bad_day" }));
-    COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: [code().slice(0, 4), "3901"] });
-    expect(st.orgs.kap.industry).toMatchObject({ ref: "MPT-IE-1", codes: [code().slice(0, 4), "3901"], by: imp.person });
-    expect(industryLines(st, file())).toEqual([code()]);
-    // removed, nothing is covered
-    COMMANDS.setIndustry(st, imp, null);
-    expect(st.orgs.kap.industry).toBeUndefined();
-    expect(industryLines(st, file())).toEqual([]);
+describe("the VAT exemption for process equipment", () => {
+  it("is not kept on the company: its settings have no such row", () => {
+    expect(JSON.stringify(settingsPage(st.orgs.yugstroy))).not.toMatch(/industry|Minpromtorg/);
   });
 
-  it("is recorded for a shipment once, under the certificate: the VAT estimate leaves its lines out, the duty stays, and the sheet cites it", () => {
-    // nothing to record without a certificate covering the goods
-    expect(canRecordIndustry(st, file(), imp)).toBe(false);
-    COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: ["3901"] });
-    expect(canRecordIndustry(st, file(), imp)).toBe(false);
-    COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: [code().slice(0, 6)] });
-    expect(canRecordIndustry(st, file(), imp)).toBe(true);
-    expect(canRecordIndustry(st, file(), broker)).toBe(false);
+  it("is offered on a file of equipment only (chapters 84 to 90), whatever their duty", () => {
+    expect(exemptLines(st, file(), "industry")).toEqual([file().lines[0].hs]);
+    expect(exemptLines(st, file(TYRES), "industry")).toEqual([]);
+    expect(canRecordDutyExempt(st, file(TYRES), { org: "kap", person: "p-kap" }, "industry")).toBe(false);
+  });
+
+  it("is recorded on the file with the conclusion's number, its day and the lines it covers: the VAT estimate leaves them out, the duty stays, the sheet cites it", () => {
+    expect(canRecordDutyExempt(st, file(), imp, "industry")).toBe(true);
+    // (the file's broker, not running it for its client, doesn't)
+    expect(canRecordDutyExempt(st, file(), broker, "industry")).toBe(false);
     const before = sheetDuty(st, file()), vatBefore = sheetVat(st, file())!;
-    expect(before.each.some((x) => x.exempt)).toBe(false);
-    expect(() => COMMANDS.recordIndustry(st, imp, FILE, " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
-    COMMANDS.recordIndustry(st, imp, FILE, "B9-2026-55101");
-    expect(file().dutyExempt).toMatchObject({ basis: "industry", ref: "B9-2026-55101", cert: "MPT-IE-1", codes: [code()], by: imp.person });
-    expect(file().events.some((e) => /recorded the VAT exemption for process equipment B9-2026-55101 for this shipment, under the Ministry's conclusion MPT-IE-1/.test(e.action.en))).toBe(true);
+    expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "industry", " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
+    // (the conclusion on the equipment's contract may be older than the invoice)
+    COMMANDS.recordDutyExempt(st, imp, FILE, "industry", "MPT-ZK-2026-0417", "2026-03-02T12:00:00.000Z");
+    expect(file().dutyExempt).toMatchObject({ basis: "industry", ref: "MPT-ZK-2026-0417", codes: [file().lines[0].hs], by: imp.person });
+    expect(file().dutyExempt?.cert).toBeUndefined();
+    expect(file().events.some((e) => /recorded the VAT exemption for process equipment MPT-ZK-2026-0417 for this shipment: 1 of its/.test(e.action.en))).toBe(true);
     // the lines it covers owe no VAT in Sila's estimate; their duty stays
     const after = sheetDuty(st, file());
     expect(after.each.some((x) => x.exempt)).toBe(false);
@@ -63,17 +55,12 @@ describe("the industrial exemption", () => {
     expect(sheetVat(st, file())!).toBeLessThan(vatBefore);
     expect(dutySaid(st, file(), words)).not.toMatch(/exemption/);
     // the broker is told and claims it on the declaration, from the sheet
-    expect(st.notices.some((n) => n.org === "deklarant" && n.title.en.endsWith(`recorded the VAT exemption for process equipment · ${FILE}`) && /claim it on the declaration/.test(n.body.en))).toBe(true);
-    const row = sheetRows(st, file(), st.orgs.deklarant, words).find((r) => r.k === "VAT exemption for process equipment (Minpromtorg)");
-    expect(row).toMatchObject({ v: expect.stringMatching(/^B9-2026-55101 · .* · certificate MPT-IE-1$/), group: "documents" });
+    expect(st.notices.some((n) => n.org === "tpartner" && /claim it on the declaration/.test(n.body.en))).toBe(true);
+    const row = sheetRows(st, file(), st.orgs.tpartner, words).find((r) => r.k === "VAT exemption for process equipment (Minpromtorg)");
+    expect(row).toMatchObject({ v: expect.stringMatching(/^MPT-ZK-2026-0417 · /), group: "documents" });
     // once
-    expect(canRecordIndustry(st, file(), imp)).toBe(false);
-    expect(() => COMMANDS.recordIndustry(st, imp, FILE, "B9-2026-55102")).toThrow(expect.objectContaining({ code: "not_now" }));
-    // the certificate itself is the importer's to read: the broker reads the shipment's exemption, not the certificate
-    expect(viewFor(st, "deklarant").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("B9-2026-55101");
-  });
-  it("says how many of the goods lines the conclusion covers, out of how many", () => {
-    expect(industryCoverWords(1, 3).en).toBe("Your Minpromtorg certificate covers 1 of 3 lines.");
-    expect(industryCoverWords(1, 1).ru).toBe("Ваше заключение Минпромторга распространяется на 1 из 1 позиции.");
+    expect(canRecordDutyExempt(st, file(), imp)).toBe(false);
+    expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "industry", "MPT-ZK-2026-0418")).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(viewFor(st, "tpartner").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("MPT-ZK-2026-0417");
   });
 });

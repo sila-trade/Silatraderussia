@@ -124,6 +124,9 @@ describe("the request for a credit", () => {
     expect(rows.find((r) => r.k.en === "Applicant")?.v.ru).toBe("ООО «Горизонт Трейд» · ОГРН 1187746512348 · ИНН 7714052367");
     expect(row("Amount")).toMatch(/^USD 30,000/);
     expect(row("Delivery terms")).toBe("CFR Saint Petersburg (Incoterms 2020)");
+    // the place of final destination (MT700 44B): where the seller's carriage ends, the named place of a C or D rule;
+    // under an F rule the post the file names (audit Obs-18f: DAP Moscow read the post of entry)
+    expect(row("Shipment")).toBe("Sea, from India to Saint Petersburg");
     // the buyer insures under CFR, the policy to its bank in the bank's favour (the goods are its security)
     expect(row("Insurance")).toBe("By Gorizont Trade; the policy to Sila Test Bank, in its favour");
     // what the credit calls for is the beneficiary's, presented after shipment: not the import papers. The invoice states
@@ -136,6 +139,9 @@ describe("the request for a credit", () => {
     file(id).incoterm = "FOB Ningbo";
     const pf = st.docs[item(id, "PROFORMA")!.doc!]; pf.incoterm = "FOB Ningbo";
     expect(creditDetails(st, file(id)).find((r) => r.k.en === "Documents required (field 46A)")?.v.en).toMatch(/bill of lading to the order of Sila Test Bank, marked freight collect, notify Gorizont Trade$/);
+    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Shipment")?.v.en).toBe("Sea, from India to Big Port of Saint Petersburg");
+    file(id).incoterm = pf.incoterm = "DAP Moscow";
+    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Shipment")?.v.ru).toBe("Море, пункт отправления — Индия, пункт назначения — Moscow");
     // the beneficiary's bank as its pro-forma states it (its form asks it under a credit: entry-rules.ts asksBank)
     expect(row("Beneficiary's bank (advising bank)")).toMatch(/^Bank of Ningbo, Trade Finance · SWIFT BKNBCN2NXXX/);
     // and none on the pro-forma (one sent before the form asked it): no row made up

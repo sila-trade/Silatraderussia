@@ -396,6 +396,10 @@ export function docFields(type: DocType): Row[] {
   if (type === "COA") add({ key: "covers.batches", widget: "list", label: ui(ENTRY_UI.batchesItCovers), place: "covers", placeholder: "B-2401, B-2402", ltr: true, start: () => [] });
   if (type === "DOCONF") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItCovers), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [] });
   // (a type approval covers every unit of the types it names: the goods' models are checked against them, 5j)
+  // (which of the two documents it is: each has its own code in box 44, filing.ts box44Code; the sender says which)
+  if (type === "TYPE") add({ key: "form", widget: "choice", label: ui(ENTRY_UI.whichDocument), unpicked: ENTRY_UI.notStated, put: (v) => ({ form: (v || undefined) as Entered["form"] }),
+    options: () => [{ value: "otts", label: ENTRY_UI.vehicleTypeApproval }, { value: "sbkts", label: ENTRY_UI.vehicleDesignSafety }],
+    need: () => b("Say whether it is the type approval (ОТТС) or the safety certificate of the design (СБКТС).", "Укажите, это одобрение типа (ОТТС) или свидетельство о безопасности конструкции (СБКТС).") });
   if (type === "TYPE") add({ key: "covers.models", widget: "list", label: ui(ENTRY_UI.modelsItApproves), place: "covers", placeholder: "FW-AX3000, FW-AX3600", ltr: true, start: () => [],
     need: () => b("List the models it approves.", "Перечислите одобренные им модели.") });
   // the marks printed on the packages: with each line's packages and weights the invoice stands for the packing list

@@ -403,6 +403,11 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
     const sheet = dutySaid(st, s, { L: (x) => x.en, tx: (en) => en, lang: "en" });
     expect(sheet).toMatch(/^None, under the tariff preference on document of origin EPB-26-30518/);
     expect(duty?.en).toBe(sheet);
+    // a declaration of origin beside the certificate (goods on Decree No. 2240's list carry both): both named (Obs-18i)
+    const it0 = s.checklist.find((i) => i.type === "COO")!;
+    st.docs["D-DECL-ORIGIN"] = { ...st.docs[it0.doc!], id: "D-DECL-ORIGIN", number: "KWC-DO-2618", form: "declaration" };
+    s.checklist.push({ ...it0, key: "COO-2", doc: "D-DECL-ORIGIN" });
+    expect(dutySaid(st, s, { L: (x) => x.en, tx: (en) => en, lang: "en" })).toMatch(/^None, under the tariff preference on documents of origin EPB-26-30518 and KWC-DO-2618/);
   });
 });
 
@@ -449,11 +454,13 @@ describe("the new-file form says who adds the sailing dates when no forwarder is
 });
 
 describe("a duty exemption is offered only where the goods carry duty (D696, manual run 7 M102)", () => {
-  it("smartphones, free of duty under the ЕТТ: no \"Record the exemption\"; lamps, dutiable: offered", async () => {
+  it("smartphones, free of duty under the ЕТТ: no duty exemption, only process equipment's VAT one; lamps, dutiable: offered", async () => {
     const { canRecordDutyExempt, exemptLines } = await import("@core/policy");
     const rice = file(open({ country: "IN", codes: ["8517130000"], incoterm: "FOB", share: false }));
     expect(exemptLines(st, rice)).toEqual([]);
-    expect(canRecordDutyExempt(st, rice, imp)).toBe(false);
+    expect(["investment", "military", "diplomatic", "charity", "returned", "repaired"].some((x) => canRecordDutyExempt(st, rice, imp, x as never))).toBe(false);
+    // (a line of chapters 84 to 90 still owes VAT: Minpromtorg's exemption may be recorded on it)
+    expect(canRecordDutyExempt(st, rice, imp, "industry")).toBe(true);
     const lamps = file(open({ share: false }));
     expect(canRecordDutyExempt(st, lamps, imp)).toBe(true);
   });

@@ -79,6 +79,11 @@ describe("excise and the recycling fee, said where the goods carry them (НК Р
     expect(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2029-01-01")).toBeUndefined();
     // (in bottles, not litres: the quantity in litres is what it still needs)
     expect(exciseLine(L("2204210600", 8000, "PCE", { excise: "wine" }), "2026-12-05")).toEqual({ need: "litres" });
+    // (bottles whose confirmed description states each one's volume: bottles times volume; the litres the broker states
+    // on the declaration otherwise; Obs-18j)
+    expect(rub(exciseLine(L("2204210600", 8000, "bottles", { excise: "wine", desc: { en: "Saperavi dry red wine, 0,75 l" } }), "2026-12-05"))).toBe(888_000);
+    expect(rub(exciseLine(L("2204210600", 8000, "PCE", { excise: "wine", desc: { en: "Saperavi", ru: "Вино Саперави 750 мл" } }), "2026-12-05"))).toBe(888_000);
+    expect(rub(exciseLine(L("2204210600", 8000, "PCE", { excise: "wine" }), "2026-12-05", 6000))).toBe(888_000);
     // beer by its strength: 33 RUB a litre to 8.6 %, 62 over; whisky at 40 %: 824 RUB a litre of the alcohol in it; at 15 %: 165 a litre
     expect(exciseLine(L("2203000100", 1000, "L"), "2026-12-05")).toEqual({ need: "abv" });
     expect(rub(exciseLine(L("2203000100", 1000, "L", { abv: 5 }), "2026-12-05"))).toBe(33_000);

@@ -187,16 +187,12 @@ export const A_AUTH_UI = {
 
 export const A_CHANGE_EMAIL_UI = {
   add: b("Add", "Добавить"),
-  certificateNumber: b("Certificate number", "Номер сертификата"),
   change: b("Change", "Изменить"),
   changeEMail: b("Change e-mail", "Изменить адрес эл. почты"),
   contactEMail: b("Contact e-mail", "Контактный адрес электронной почты"),
   customsCode: b("Taxpayer number (INN)", "ИНН"),
-  issuedOn: b("Issued on", "Дата выдачи"),
   kpp: b("Registration reason code (KPP)", "КПП"),
-  noneGiven: b("None given", "Не указано"),
   notGivenYet: b("Not given yet", "Еще не указано"),
-  remove: b("Remove", "Удалить"),
   save: b("Save", "Сохранить"),
   // (QA SEC-19: the links it had stop opening)
   sendANewLink: b("Send a new link", "Отправить новую ссылку"),
@@ -206,8 +202,6 @@ export const A_CHANGE_EMAIL_UI = {
   sendTheInvitationAgain: b("Send the invitation again", "Направить приглашение повторно"),
   sendTheRequestAgain: b("Send the request again", "Направить запрос повторно"),
   sent: b("Sent", "Отправлено"),
-  tariffCodes: b("Tariff codes", "Коды ТН ВЭД"),
-  theTariffCodesOrHeadings: b("The tariff codes or headings it lists, separated by commas", "Указанные в нем коды или товарные позиции ТН ВЭД через запятую"),
 } as const;
 
 export const A_FINISH_REGISTERING_UI = {
@@ -288,7 +282,6 @@ export const A_INDUSTRY_UI = {
   exemptAs: b("Exempt as", "Основание освобождения"),
   exportedOn: b("Exported on", "Дата экспорта"),
   issuedOn: b("Issued on", "Дата выдачи"),
-  recordADutyExemptionFor: b("Record a duty exemption for this shipment", "Зафиксировать освобождение от пошлины по этой поставке"),
   recordIt: b("Record it", "Зафиксировать"),
   recordTheExemptionForThisShipment: b("Record the exemption for this shipment", "Зафиксировать освобождение по этой поставке"),
   theLinesItCovers: b("The lines it covers", "Позиции, на которые оно распространяется"),

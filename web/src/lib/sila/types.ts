@@ -44,12 +44,6 @@ export type Org = {
   eblTerms?: string;
   /** the eBL Rulebook version the company accepted, by whose signature and when (accepted again on a new version) */
   eblRulebook?: { version: string; by: string; at: string };
-  /**
-   * The Ministry of Industry and Trade's conclusion that technological equipment has no Russian analogue: its number, the
-   * day it was issued, and the tariff codes (or headings) of the equipment whose import it exempts from VAT (НК РФ ст. 150
-   * п. 7; ПП РФ № 372). The importer's own record; each shipment's exemption is drawn on it.
-   */
-  industry?: { ref: string; on: string; codes: string[]; by: string; at: string };
   /** A carrier's or agent's modes of transport, as Sila's staff list it: files of other modes don't offer it. None: any. */
   modes?: Mode[];
   /** Suspended by Sila (a registry or licence problem): its people can't act until it is reinstated. */
@@ -334,6 +328,12 @@ export type RuleOwner = (typeof RULE_OWNERS)[number];
  * ftaCooName). */
 export const COO_FORMS = ["a", "declaration", "general", "agreement"] as const;
 export type CooForm = (typeof COO_FORMS)[number];
+/** Which of the two documents a vehicle's type approval row takes is on the file: the type approval issued to the
+ * manufacturer (ОТТС) or the safety certificate of one vehicle's design (СБКТС), under ТР ТС 018/2011. Each has its own
+ * code in box 44 (Решение КТС № 378, прил. 8: 01405, 01407), so whoever sends it says which (the owner, 21 December 2026;
+ * audit Obs-17i). */
+export const TYPE_FORMS = ["otts", "sbkts"] as const;
+export type TypeForm = (typeof TYPE_FORMS)[number];
 /** Where the goods come from, as the EAEU's tariff preferences group origins (Договор о ЕАЭС ст. 36): a developing
  * country, a least developed one, both users of the Union's system of preferences, or any other. */
 export const ORIGIN_GROUPS = ["developing", "least", "other"] as const;
@@ -611,9 +611,10 @@ export type Doc = {
   /**
    * a document of origin: its form (a certificate on form A or the exporter's declaration of origin, for the EAEU's tariff
    * preference, or a general certificate), the country whose body issued it, and the company it names as the producer: a
-   * party on Sila (`producer`), or its name as the certificate prints it when it isn't one (`producerName`)
+   * party on Sila (`producer`), or its name as the certificate prints it when it isn't one (`producerName`); a vehicle's
+   * type approval: which of its two documents it is (TYPE_FORMS)
    */
-  form?: CooForm;
+  form?: CooForm | TypeForm;
   issuedIn?: string;
   producer?: string;
   producerName?: string;
@@ -829,6 +830,10 @@ export type Declaration = {
    * Union at (графа 29, at a post inland) and the preliminary information's number by road (графа 44) */
   entryPost?: string;
   preNo?: string;
+  /** the quantity in litres of a goods line excise is due on by the litre, where no confirmed line gives it (the
+   * declaration's additional unit «л», box 41; НК РФ ст. 193), by the line's number: the broker states it (the owner, 21
+   * December 2026; audit Obs-18j) */
+  litres?: Record<string, number>;
   /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */

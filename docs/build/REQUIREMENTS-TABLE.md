@@ -12,8 +12,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | G-PHYTO | Phytosanitary certificate | exporter | before_shipping | 650 | 650 | phyto-certificate |
 | G-IMPPERMIT | Import permit (Rosselkhoznadzor) | importer | before_shipping | 1548 | 1548 | vet-permit |
 | G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 81 | 81 | sgr |
-| G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 1196 | 1196 | conformity-certificate |
-| G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 2436 | 2436 | conformity-declaration |
+| G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 1081 | 1081 | conformity-certificate |
+| G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 1768 | 1768 | conformity-declaration |
 | G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 586 | 586 | vehicle-type |
 | G-REGCERT | Registration certificate (medicine or medical device) | importer | before_shipping | 144 | 144 | medical-device, medicine |
 | G-CITES | CITES permit | exporter | before_shipping | 9 | 9 | cites-species, cites-sturgeon |
@@ -28,8 +28,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - **G-PHYTO**: 2 (629), 2+13 (13), 1+2 (3), 2+6+13 (2), 2+7 (2), 2+6 (1)
 - **G-IMPPERMIT**: 1 (1504), 1+3 (33), 1+14 (6), 1+2 (3), 1+6 (1), 1+6+7 (1)
 - **G-SGR**: 4 (81)
-- **G-COC**: none (919), 15 (73), 5+11 (70), 11 (64), 7 (21), 13+15 (15), 17 (12), 5 (5), 14 (4), 13 (3), 7+11 (3), 3 (2), 9 (2), 10 (1), 3+14 (1), 9+15 (1)
-- **G-DOCONF**: none (1145), 1 (563), 15 (202), 2 (117), 5+11 (90), 11 (84), 5 (49), 13 (36), 9+11 (29), 7 (27), 17 (18), 8+15 (18), 6+8+15 (12), 6+13+15 (9), 8 (9), 2+13 (5), 13+15 (4), 7+11 (4), 8+13 (2), 9 (2), 1+2 (1), 1+3 (1), 10 (1), 13+14 (1), 14 (1), 3 (1), 4 (1), 6+17 (1), 6+7+13+15 (1), 8+13+14 (1), 9+15 (1)
+- **G-COC**: none (833), 5+11 (67), 15 (63), 11 (62), 7 (21), 17 (10), 5 (5), 14 (4), 13 (3), 13+15 (3), 7+11 (3), 3 (2), 9 (2), 10 (1), 3+14 (1), 9+15 (1)
+- **G-DOCONF**: none (699), 1 (563), 2 (117), 5+11 (89), 11 (73), 15 (54), 5 (39), 13 (30), 7 (23), 8+15 (18), 17 (14), 6+8+15 (12), 6+13+15 (9), 2+13 (5), 13+15 (4), 8 (4), 8+13 (2), 9 (2), 1+2 (1), 1+3 (1), 13+14 (1), 14 (1), 3 (1), 4 (1), 6+17 (1), 6+7+13+15 (1), 7+11 (1), 8+13+14 (1), 9+15 (1)
 - **G-TYPE**: none (580), 13 (6)
 - **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 9+13 (6), 8+13+14 (3), 5+9 (2), 9+15 (1), 9+17 (1)
 - **G-CITES**: 1 (9)
@@ -46,18 +46,18 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | 2 Rosselkhoznadzor | 650 | G-VET (3), G-PHYTO (650), G-IMPPERMIT (3), G-DOCONF (123) |
 | 3 Rosselkhoznadzor | 260 | G-VET (33), G-IMPPERMIT (33), G-COC (3), G-DOCONF (2) |
 | 4 Rospotrebnadzor | 81 | G-SGR (81), G-DOCONF (1) |
-| 5 FSB of Russia | 201 | G-COC (75), G-DOCONF (139), G-REGCERT (2) |
+| 5 FSB of Russia | 201 | G-COC (72), G-DOCONF (128), G-REGCERT (2) |
 | 6 Minpromtorg | 316 | G-VET (2), G-PHYTO (3), G-IMPPERMIT (2), G-DOCONF (23), G-REGCERT (41) |
-| 7 Rosprirodnadzor | 184 | G-VET (1), G-PHYTO (2), G-IMPPERMIT (1), G-COC (24), G-DOCONF (32) |
-| 8 Minzdrav | 540 | G-DOCONF (42), G-REGCERT (64) |
-| 9 Roszdravnadzor | 86 | G-COC (3), G-DOCONF (32), G-REGCERT (86) |
-| 10 Rosgvardia | 35 | G-COC (1), G-DOCONF (1) |
-| 11 Roskomnadzor | 311 | G-COC (137), G-DOCONF (207), G-REGCERT (29) |
-| 13 Rosselkhoznadzor | 341 | G-PHYTO (15), G-COC (18), G-DOCONF (59), G-TYPE (6), G-REGCERT (23) |
+| 7 Rosprirodnadzor | 184 | G-VET (1), G-PHYTO (2), G-IMPPERMIT (1), G-COC (24), G-DOCONF (25) |
+| 8 Minzdrav | 540 | G-DOCONF (37), G-REGCERT (64) |
+| 9 Roszdravnadzor | 86 | G-COC (3), G-DOCONF (3), G-REGCERT (86) |
+| 10 Rosgvardia | 35 | G-COC (1) |
+| 11 Roskomnadzor | 311 | G-COC (132), G-DOCONF (163), G-REGCERT (29) |
+| 13 Rosselkhoznadzor | 341 | G-PHYTO (15), G-COC (6), G-DOCONF (53), G-TYPE (6), G-REGCERT (23) |
 | 14 Rosselkhoznadzor | 107 | G-VET (6), G-IMPPERMIT (6), G-COC (5), G-DOCONF (3), G-REGCERT (3) |
-| 15 Rospotrebnadzor | 861 | G-COC (89), G-DOCONF (247), G-REGCERT (1) |
+| 15 Rospotrebnadzor | 861 | G-COC (67), G-DOCONF (99), G-REGCERT (1) |
 | 16 Gokhran | 19 | none: the agency's release only |
-| 17 Assay Chamber | 112 | G-COC (12), G-DOCONF (19), G-REGCERT (1) |
+| 17 Assay Chamber | 112 | G-COC (10), G-DOCONF (15), G-REGCERT (1) |
 
 ## Requirements shown but not asked: the body applies them from a list it keeps
 

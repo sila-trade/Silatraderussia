@@ -26,7 +26,7 @@ import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } 
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
-import { consignments, declDay, dutyOnFiling, reviewRecord } from "./filing";
+import { consignments, declDay, dutyOnFiling, litresToState, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
 import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
@@ -6518,51 +6518,30 @@ export function setCustomsCode(st: State, a: Actor, code: string, kpp?: string) 
 }
 
 /**
- * The importer's conclusion from the Ministry of Industry and Trade on technological equipment with no Russian analogue
- * (its import exempt from VAT: НК РФ ст. 150 п. 7; ПП РФ № 372): its number, the day issued, and the tariff codes or
- * headings it lists, as the importer gives them; or none. Minpromtorg's to grant; Sila keeps it as the importer states it.
- */
-export function setIndustry(st: State, a: Actor, cert: { ref: string; on: string; codes: string[] } | null) {
-  need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its industrial exemption certificate", "Документ об освобождении указывают только сотрудники импортера");
-  const o = st.orgs[a.org];
-  if (!cert) {
-    if (!o.industry) return;
-    const was = o.industry.ref;
-    delete o.industry;
-    audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setIndustry.1", { was: { code: `${was}` } })));
-    return;
-  }
-  const ref = cert.ref.trim().slice(0, 80), t = now();
-  need(ref, "no_ref", "Give the certificate's number, as Minpromtorg issued it", "Укажите номер документа, как он выдан");
-  need(!Number.isNaN(Date.parse(cert.on)) && homeDay(cert.on) <= homeDay(t), "bad_day", "Give the day Minpromtorg issued it, up to today", "Укажите дату выдачи — не позже сегодняшнего дня");
-  const codes = [...new Set(cert.codes.map((c) => c.replace(/\D/g, "")).filter(Boolean))];
-  need(codes.length > 0 && codes.length <= 300 && codes.every((c) => c.length >= 4 && c.length <= 10), "bad_codes", "Give the tariff codes or headings it lists, each of 4 to 10 digits", "Укажите перечисленные в нем коды или товарные позиции, каждый из 4–10 цифр");
-  o.industry = { ref, on: new Date(cert.on).toISOString(), codes, by: a.person, at: t };
-  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setIndustry.gave", { ref: { code: ref }, count: { n: codes.length } })));
-}
-
-/**
- * A body's duty exemption for this shipment (exemptions.ts): the importer applied to the body (Minpromtorg under its certificate,
- * customs, the ministry, the authority empowered), which tells customs, where customs applies it on the declaration; for
- * goods returned, customs reads the export declaration. The importer records it here with the body's reference (the
- * export declaration's number for goods returned): the duty estimate then leaves out the lines it covers (for goods
- * returned after repair, it charges only the value the repair added), and the broker claims it on the declaration.
+ * A body's duty or VAT exemption for this shipment (exemptions.ts): the importer applied to the body (Minpromtorg for
+ * process equipment, customs, the ministry, the authority empowered), which tells customs, where customs applies it on
+ * the declaration; for goods returned, customs reads the export declaration. The importer, or the broker running the file
+ * for it, records it here with the body's reference (Minpromtorg's conclusion, which names the equipment: it goes with
+ * this shipment, not the company, the owner's answer 9, 21 December; the export declaration's number for goods
+ * returned), and the lines it covers: the duty estimate then leaves them out (for goods returned after repair, it charges
+ * only the value the repair added), and the broker claims it on the declaration.
  */
 export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: DutyBasis, ref: string, on = "", lines?: string[], added?: number) {
   const s = ship(st, shipId);
   stillOpen(s);
   need(DUTY_BASES.includes(basis), "bad_basis", "Choose what the shipment is exempt on", "Выберите основание освобождения поставки");
   const x = DUTY_BASIS[basis];
-  need(canRecordDutyExempt(st, s, a, basis), "not_now", basis === "industry" ? "Only the importer records Minpromtorg's exemption for a shipment, once, before it is declared, for goods its certificate covers" : "Only the importer records a duty exemption for a shipment, once, before it is declared");
+  need(canRecordDutyExempt(st, s, a, basis), "not_now", "Only the importer, or the broker running the file for it, records an exemption for a shipment, once, before it is declared", "Освобождение по поставке фиксирует импортер или брокер, ведущий досье за клиента, один раз и до подачи декларации");
   const theirs = ref.trim().slice(0, 80), t = now();
   need(theirs, "no_ref", `Give ${lowerFirst(x.ref.en)}`, `Укажите: ${lowerFirstRu(ruOf(x.ref))}`);
-  // the body's decision for this shipment comes after the invoice it rests on; an export declaration before it
-  const returned = RETURNED.includes(basis);
-  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && (returned || homeDay(on) >= exemptionFrom(st, s))), "bad_day",
-    returned ? "Give the export declaration's day, up to today" : `Give the day it was issued: from ${fmtDate(exemptionFrom(st, s), "en")} to today`);
+  // the body's decision for this shipment comes after the invoice it rests on; an export declaration before it, and
+  // Minpromtorg's conclusion on the equipment's contract may too
+  const returned = RETURNED.includes(basis), before = returned || basis === "industry";
+  need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && (before || homeDay(on) >= exemptionFrom(st, s))), "bad_day",
+    before ? "Give the day it was issued, up to today" : `Give the day it was issued: from ${fmtDate(exemptionFrom(st, s), "en")} to today`);
   need(!returned || on, "no_day", "Give the export declaration's day", "Укажите дату экспортной декларации");
   const day = on ? new Date(on).toISOString() : t;
-  const may = exemptLines(st, s, basis), codes = basis === "industry" || !lines?.length ? may : [...new Set(lines)];
+  const may = exemptLines(st, s, basis), codes = !lines?.length ? may : [...new Set(lines)];
   need(codes.length > 0 && codes.every((c) => may.includes(c)), "bad_lines", "Choose the file's goods lines it covers", "Выберите товарные строки досье, на которые оно распространяется");
   // goods exported are exempt only if they come back before 3 years from the day after their export run out, whatever
   // their origin (EAEU Customs Code, Art. 236(2)(1); the Commission may set a longer term for some goods, Art. 236(3))
@@ -6571,23 +6550,17 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
     "Exported goods are exempt only if they come back within 3 years from the day after their export (EAEU Customs Code, Art. 236(2)(1)).",
     "Освобождение действует, только если товары ввозятся обратно до истечения 3 лет со дня, следующего за днем их вывоза (ТК ЕАЭС, ст. 236 п. 2 подп. 1).");
   need(basis !== "repaired" || (typeof added === "number" && Number.isFinite(added) && added > 0), "no_added", "Give the value the repair added, as its invoice states it", "Укажите стоимость, добавленную ремонтом, по его счету");
-  const cert = basis === "industry" ? st.orgs[s.importer].industry!.ref : undefined;
-  s.dutyExempt = { basis, ref: theirs, on: day, ...(cert ? { cert } : {}), codes, ...(basis === "repaired" ? { added } : {}), by: a.person, at: t };
+  s.dutyExempt = { basis, ref: theirs, on: day, codes, ...(basis === "repaired" ? { added } : {}), by: a.person, at: t };
   const imp = orgName(st, s.importer), n = s.lines.filter((l) => codes.includes(l.hs)).length;
-  const under = cert ? fragment(msg("act.recordDutyExempt.1", { cert: { code: `${cert}` } })) : b("");
   const what = basis === "repaired" ? renderBi(msg("dutyExempt.repairedValue", { amount: { text: b(fmtMoney(added!, invoiceCurrency(st, s), "en"), fmtMoney(added!, invoiceCurrency(st, s), "ru")) } })) : b(`${n} of its ${countOf("tariffLine", s.lines.length).en}`, `${n} из ${s.lines.length} позиций тарифа`);
-  addEvent(s, t, renderBi(msg("history.recordDutyExempt.1", { imp: { text: imp }, exemption: { text: x.name, noun: true }, theirs: { code: `${theirs}` }, under: { text: under }, what: { text: what } })), nameOf(st, a));
+  addEvent(s, t, renderBi(msg("history.recordDutyExempt.1", { imp: { text: imp }, exemption: { text: x.name, noun: true }, theirs: { code: `${theirs}` }, what: { text: what } })), nameOf(st, a));
   audit(st, a, "trade", renderBi(msg("audit.recordDutyExempt.1", { exemption: { text: x.name, noun: true }, id: { code: `${s.id}` }, theirs: { code: `${refIn(theirs)}` } })));
   // the broker claims it on the declaration
   if (s.broker && st.orgs[s.broker]) notify(st, "broker", s.broker, msg("notice.recordDutyExempt.1", { imp: { text: imp }, exemption: { text: x.name, noun: true }, file: { code: s.id } }),
     basis === "repaired"
       ? msg("notice.recordDutyExempt.2", { theirs: { code: `${theirs}` } })
-      : b(`Reference ${theirs}${under.en}. It covers ${n} of the shipment's ${countOf("tariffLine", s.lines.length).en}, which the duty estimate leaves out: claim it on the declaration.`, `Номер ${theirs}${ruOf(under)}. Распространяется на ${n} из ${s.lines.length} позиций тарифа поставки, которые расчет пошлин не учитывает: заявите его в декларации.`),
+      : b(`Reference ${theirs}. It covers ${n} of the shipment's ${countOf("tariffLine", s.lines.length).en}, which the duty estimate leaves out: claim it on the declaration.`, `Номер ${theirs}. Распространяется на ${n} из ${s.lines.length} позиций тарифа поставки, которые расчет пошлин не учитывает: заявите его в декларации.`),
     fileHref("broker", s.id), { mail: "update" });
-}
-/** the VAT exemption for process equipment for this shipment, under the importer's certificate: the lines it lists. */
-export function recordIndustry(st: State, a: Actor, shipId: string, ref: string, on = "") {
-  recordDutyExempt(st, a, shipId, "industry", ref, on);
 }
 
 /**
@@ -7317,9 +7290,10 @@ export function chooseValuationMethod(st: State, a: Actor, shipId: string, metho
  * prepares the declaration fills them, and signing waits for them, procedure.ts approveBlockers): the customs office of
  * entry (графа 29: an 8-digit code, of the member state the goods entered the Union through; Решение КТС № 257) and, by
  * road, the preliminary information's registration number (XX/ДДММГГ/000000000, Решение Коллегии ЕЭК № 52). An empty
- * value takes the box back off.
+ * value takes the box back off. And a goods line's quantity in litres where excise is due on it by the litre and no
+ * confirmed line gives it (box 41's additional unit «л»; filing.ts litresToState; Obs-18j); none takes it back off.
  */
-export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
+export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string; litres?: Record<string, number | null> }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   stillOpen(s);
   need(canEditDeclaration(s, a), "not_now", "Only the file's broker fills in the declaration, before it is signed", "Декларацию заполняет таможенный представитель по досье до ее подписания");
   const entry = boxes.entryPost?.trim(), pre = boxes.preNo?.trim().toUpperCase();
@@ -7329,8 +7303,17 @@ export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes
   const d = { ...s.declaration };
   if (boxes.entryPost !== undefined) { if (entry) d.entryPost = entry; else delete d.entryPost; }
   if (boxes.preNo !== undefined) { if (pre) d.preNo = pre; else delete d.preNo; }
+  if (boxes.litres) {
+    const open = litresToState(st, s).map((x) => x.line), litres = { ...(d.litres ?? {}) };
+    for (const [line, v] of Object.entries(boxes.litres)) {
+      need(open.includes(Number(line)), "bad_request", "That line's litres aren't the declaration's to state", "Количество в литрах по этой строке в декларации не указывается");
+      need(v === null || (Number.isFinite(v) && v > 0 && v <= 1e9), "bad_request", "Enter the quantity in litres", "Укажите количество в литрах");
+      if (v === null) delete litres[line]; else litres[line] = Math.round(v * 1000) / 1000;
+    }
+    if (Object.keys(litres).length) d.litres = litres; else delete d.litres;
+  }
   s.declaration = d;
-  audit(st, a, "broker", renderBi(msg("audit.stateDeclarationBoxes", { id: { code: s.id }, boxes: { text: { en: [entry && `29: ${entry}`, pre && `44: ${pre}`].filter(Boolean).join("; ") || "—" } } })));
+  audit(st, a, "broker", renderBi(msg("audit.stateDeclarationBoxes", { id: { code: s.id }, boxes: { text: { en: [entry && `29: ${entry}`, pre && `44: ${pre}`, ...Object.entries(boxes.litres ?? {}).map(([n, v]) => `41 (${n}): ${v ?? "—"} l`)].filter(Boolean).join("; ") || "—" } } })));
 }); }
 
 /**
@@ -9361,7 +9344,7 @@ const RAW = {
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, chooseProducts, setProformaServes, setPurpose, declareWithoutPreference, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
   requestInvoice, recordTopUp, recordRefund, saveSeller, setBilling, papersToAccounts, recheckFiles, retariffFiles, inviteClient, recordClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
-  makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
+  makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,
   recordOutcome, decideAlert, checkByHand, screened, diligenced, reviewFinding, addAccount, pickAccount,
   decideVerification, resolveReview, suspendOrg, removeOrg, removePersonAt, editOrg, addRule, toggleRule, publishRules, remindDue, sendDigests, sendMessage, readMessages, markRead,

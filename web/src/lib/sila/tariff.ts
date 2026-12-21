@@ -627,7 +627,7 @@ function hays(src: Source) {
 /**
  * Search by code (any number of digits) or by words in Russian or English. The lines whose own words match come first,
  * then those whose heading does; a typing slip ("basmatti") still finds the word, and a trade name the tariff words
- * differently finds its line. Most words matched first.
+ * differently finds its line. The lines saying every word first; failing that, those saying the goods (the noun).
  */
 export function searchTariff(q: string, limit = 8): TnvedLine[] {
   if (!full) return [];
@@ -655,7 +655,9 @@ export function searchTariff(q: string, limit = 8): TnvedLine[] {
     }
     // a trade name a slip away only for a word the tariff hasn't ("tiles" is the tariff's own word, not "tires" mistyped)
     const named = Object.entries(NAMES).filter(([n]) => n === w || (!real && near(n, w))).flatMap(([, codes]) => codes);
-    return { exact, prefix, fuzzy, named };
+    // a Russian adjective ("красное", "сухое") says which kind; the noun ("вино") says what the goods are
+    const attribute = russian && w.length > 4 && /(ый|ий|ой|ая|яя|ое|ее|ые|ие|ую|юю|ого|его|ых|их|ыми|ими)$/.test(w);
+    return { exact, prefix, fuzzy, named, attribute };
   });
   // a word that means nothing in the tariff (no word like it, no trade name) doesn't count against a line
   const known = means.filter((m) => m.exact.size || m.prefix.size || m.fuzzy.size || m.named.length);
@@ -667,10 +669,11 @@ export function searchTariff(q: string, limit = 8): TnvedLine[] {
   const phrased = hits.filter(([n]) => !hits.some(([m]) => m !== n && m.includes(n))).flatMap(([, codes]) => codes);
   if (phrased.length) return linesUnderAny(phrased, limit);
   if (!known.length) return [];
-  const scored: { i: number; score: number; matched: number }[] = [];
+  // (a word met only as the start of a longer one, "вино" in "винокурения", is not that word)
+  const scored: { i: number; score: number; matched: number; said: number; noun: number }[] = [];
   for (let i = 0; i < full.d.lines.length; i++) {
     const code = full.d.lines[i][0], { own, sub, ctx } = h.lines[i];
-    let score = 0, matched = 0;
+    let score = 0, matched = 0, said = 0, noun = 0;
     for (const m of known) {
       let best = 0;
       for (const t of m.exact) { if (own.has(t)) best = Math.max(best, 6); else if (sub.has(t)) best = Math.max(best, 5); else if (ctx.has(t)) best = Math.max(best, 3); }
@@ -681,14 +684,17 @@ export function searchTariff(q: string, limit = 8): TnvedLine[] {
       for (const t of m.prefix) { if (own.has(t)) best = Math.max(best, 2.5); else if (sub.has(t)) best = Math.max(best, 2); else if (ctx.has(t)) best = Math.max(best, 1); }
       if (best < 5) for (const t of m.fuzzy) { if (own.has(t)) best = Math.max(best, 4); else if (sub.has(t) || ctx.has(t)) best = Math.max(best, 2); }
       if (best) matched++;
+      if (best > 2.5) { said++; if (!m.attribute) noun++; }
       score += best;
     }
-    if (matched) scored.push({ i, score, matched });
+    if (matched) scored.push({ i, score, matched, said, noun });
   }
-  // the lines matching every word; when none does, those matching the most
-  const most = Math.max(0, ...scored.map((x) => x.matched));
-  const keep = scored.filter((x) => x.matched === most);
-  keep.sort((a, b) => b.score - a.score || full!.d.lines[a.i][0].localeCompare(full!.d.lines[b.i][0]));
+  // the lines saying every word of the query first; when none does, those saying the most, and among them those
+  // saying the goods (the noun) before those saying only which kind (the adjective): «красное вино» is wine, not
+  // red fish (audit 18b)
+  const most = Math.max(0, ...scored.map((x) => x.said));
+  const keep = scored.filter((x) => x.said === most);
+  keep.sort((a, b) => b.noun - a.noun || b.matched - a.matched || b.score - a.score || full!.d.lines[a.i][0].localeCompare(full!.d.lines[b.i][0]));
   return keep.slice(0, limit).map((x) => lineAt(full!, x.i));
 }
 

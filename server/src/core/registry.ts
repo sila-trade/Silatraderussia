@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandName } from "@core/actions";
-import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
+import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, TYPE_FORMS, WORKSPACES, type Ws } from "@core/types";
 import { HELD, HELD_LINE } from "@core/doc-fields";
 import { FILED } from "./rows";
 import type { Need } from "./slice";
@@ -78,7 +78,7 @@ const enteredFields = {
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
   flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), attached: text(M.attached).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), shipper: text(M.shipper).optional(), against: text(M.against).optional(), warehouse: text(M.warehouse).optional(), svhNo: text(M.svhNo).optional(), controlPost: text(M.controlPost).optional(), entryPost: text(M.entryPost).optional(), storedOn: iso.optional(), notify: text(M.notify).optional(), freight: z.enum(["prepaid", "collect"]).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), regs: text(M.regs).optional(), establishment: text(M.establishment).optional(), establishments: text(M.establishments).optional(), species: text(M.species).optional(), appendix: z.enum(["I", "II", "III"]).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
   driver: text(M.driver).optional(), held: z.enum(["own", "lease", "poa"]).optional(), orderedBy: text(M.orderedBy).optional(), carriedBy: text(M.carriedBy).optional(), grantee: text(M.grantee).optional(), itemCode: text(M.itemCode).optional(), decisionNo: text(M.decisionNo).optional(), itemName: text(M.itemName).optional(), holderInn: z.string().regex(/^\d{10}(\d{2})?$/).optional(), declPost: z.string().regex(/^\d{8}$/).optional(),
-  issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(),
+  issuingBody: text(M.issuingBody).optional(), form: z.enum([...COO_FORMS, ...TYPE_FORMS]).optional(), lines: z.array(docLine).max(L.lines).optional(),
   // (a party of the file, or "" for someone else, a party not on Sila: the document's table takes the blank as an
   // answer, doc-fields.ts; manual run 04, a bill to the order of the remitting bank refused here)
   consignee: z.union([id, z.literal("")]).optional(),
@@ -309,7 +309,6 @@ export const TYPED = {
   returnGuaranteeToBank: spec(t(id), onFile),
   cancelGuarantee: spec(t(id), onFile),
   // the VAT exemption for process equipment for the shipment, under the importer's certificate: its reference and the day
-  recordIndustry: spec(t(id, text(80), iso.optional()), onFile),
   recordDutyExempt: spec(t(id, z.enum(DUTY_BASES), text(80), iso.optional(), z.array(z.string().regex(TARIFF_CODE)).max(200).optional(), z.number().positive().max(1e12).optional()), onFile),
   sendOriginals: spec(t(id, text(80).optional(), text(80).optional()), onFile),
   returnOriginals: spec(t(id, text(80), text(80).optional()), onFile),
@@ -386,7 +385,7 @@ export const TYPED = {
   approveDeclaration: spec(t(id, id.nullish()), onFile),
   chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile),
   // what the declaration states that no document gives: the office of entry (графа 29) and the preliminary information's number (графа 44)
-  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional() }).strict(), id.nullish()), onFile),
+  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional(), litres: z.record(z.string().regex(/^\d{1,3}$/), z.number().positive().max(1e9).nullable()).optional() }).strict(), id.nullish()), onFile),
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile),
@@ -445,7 +444,6 @@ export const TYPED = {
   reissueLink: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] })),
   setCustomsCode: spec(t(text(40), text(9).optional()), () => ({})),
   // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none
-  setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({})),
   setOwnEmail: spec(t(email), () => ({}), { system: true }),
   // the files still being prepared that list the company papers as shipment documents, from before they were the account's
   papersToAccounts: spec(t(), () => ({ filesWhere: [{ where: `decl_state not in ${FILED} and not cancelled and data->'checklist' @> '[{"fromPapers": true}]'`, params: [] }] }), { system: true }),

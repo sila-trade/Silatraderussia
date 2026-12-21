@@ -11,8 +11,9 @@ import { FTA_PROOF } from "./regulation/fta";
 import { EMBARGO } from "./regulation/lists";
 import type { Trigger } from "./regulation/trigger";
 import { modeTerms, SEA_LEG_BILL } from "./mode-words";
-import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
+import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, Doc, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
 import { financeable } from "./types";
+import { ENTRY_UI } from "./entry-ui";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
 const b = (en: string, ru?: string): Bi => ({ en: spellOut(en), ru });
@@ -38,9 +39,11 @@ export const COO_FORM: Record<Exclude<CooForm, "general">, Bi> = {
 /** A free trade agreement's certificate of origin by the form it sets, for goods of the partner's origin, as the file's
  * rule for it names it ("Certificate of origin, form EAV", O-COO-VN); undefined where the Union has none. */
 export const ftaCooName = (country?: string): Bi | undefined => (country ? NAMED_RULES.get(`O-COO-${country}`) : undefined);
-export function docAs(s: Parameters<typeof docOn>[0], d: { type: DocType; form?: CooForm } | undefined, t: DocType = "OTHER"): Bi {
+export function docAs(s: Parameters<typeof docOn>[0], d: { type: DocType; form?: Doc["form"] } | undefined, t: DocType = "OTHER"): Bi {
   // (a certificate not stated to be on form A is a general one, whatever the file asked for; one on an agreement's
   // form by the form it sets for the goods' country)
+  // (a vehicle's type approval by which of its two documents it is, as its sender says: Obs-17i)
+  if (d?.type === "TYPE" && (d.form === "otts" || d.form === "sbkts")) return d.form === "otts" ? ENTRY_UI.vehicleTypeApproval : ENTRY_UI.vehicleDesignSafety;
   if (d?.type === "COO") return d.form === "agreement" ? ftaCooName(s?.origin?.country) ?? COO_FORM.agreement : d.form === "a" || d.form === "declaration" ? COO_FORM[d.form] : DOC.COO.name;
   return docOn(s, d?.type ?? t);
 }
@@ -83,12 +86,12 @@ export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipm
  * two agencies for theirs holds one row for each (the declaration sheet's permits, the checks' documents, the documents
  * attached one by one).
  */
-export function docNamed(s: OnFile, d: { id: string; type: DocType; form?: CooForm }, form: "name" | "short" = "name"): Bi {
+export function docNamed(s: OnFile, d: { id: string; type: DocType; form?: Doc["form"] }, form: "name" | "short" = "name"): Bi {
   // (an agency's document, or one Sila doesn't know by its kind, by the name it was asked by)
   const own = d.type === "AGENCY" || d.type === "OTHER" ? s?.checklist?.find((i) => i.doc === d.id && i.label)?.label : undefined;
   // (a document of origin by its form: a declaration of origin is no certificate, box 44 and the lists say which it is;
   // manual run 18)
-  if (!own && d.type === "COO" && d.form) return docAs(s as Parameters<typeof docAs>[0], d);
+  if (!own && (d.type === "COO" || d.type === "TYPE") && d.form) return docAs(s as Parameters<typeof docAs>[0], d);
   return own ?? docOn(s, d.type, form);
 }
 

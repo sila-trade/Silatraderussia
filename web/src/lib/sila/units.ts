@@ -18,7 +18,8 @@ export function kgPer(unit?: string): number | undefined {
  */
 export const COUNTS: Record<string, RegExp> = {
   // (live animals are counted by the head)
-  unit: /^(pcs?|pieces?|items?|units?|nos?|ea|each|sets?|pce|c62|h87|heads?|hd)$/,
+  // (bottles, cans and packs are pieces too: шт)
+  unit: /^(pcs?|pieces?|items?|units?|nos?|ea|each|sets?|pce|c62|h87|heads?|hd|bottles?|btls?|cans?|шт)$/,
   litre: /^(l|lt|ltrs?|litres?|liters?)$/,
   "m²": /^(m2|m²|sqm|sq\.? ?m|mtk)$/,
   "m³": /^(m3|m³|cbm|mtq)$/,

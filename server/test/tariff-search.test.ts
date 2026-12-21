@@ -23,6 +23,11 @@ describe("the tariff search", () => {
     const off = Object.entries(want).filter(([q, re]) => !re.test(codes(q)[0] ?? "")).map(([q]) => `${q}: ${codes(q)[0] ?? "nothing"}`);
     expect(off).toEqual([]);
   });
+  it("lines saying every word come first; failing that, those saying the goods before those saying only their kind", () => {
+    expect(codes("зеленый чай")[0]).toBe("0902200000");
+    expect(codes("красное вино")[0]).toMatch(/^2204/);
+    expect(codes("вино красное сухое")[0]).toMatch(/^2204/);
+  });
   it("a slip of one letter in a long word still finds it", () => {
     expect(codes("смартфоон")[0]).toMatch(/^851713/);
   });

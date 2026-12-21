@@ -417,7 +417,6 @@ function withoutMatches(o: Org, viewer: string): Org {
   // who asked to join customs, and its heads' links, are customs' own (an officer who isn't a head: below)
   if (o.joins && o.id !== viewer) { o = { ...o }; delete o.joins; }
   // a plant's industrial exemption certificate is its own (each file carries what its shipment's exemption covers)
-  if (o.industry && o.id !== viewer) { o = { ...o }; delete o.industry; }
   // due diligence's findings and the risk they make are for Sila's reviewers only (docs/adr/0021)
   if (o.dd) { o = { ...o }; delete o.dd; }
   // a supplier's refused consignments: each agency reads its own refusals (its risk rule needs no one else's); the

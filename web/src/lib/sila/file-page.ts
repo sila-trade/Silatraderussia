@@ -12,10 +12,10 @@ import { askedAgain, billRow, docAs, docOn, isBill, sellerCarries, TRANSPORT_ITE
 import { agentOf, declStage, dueOf, handable, handOf, hasArrived, isAsk, isDeclared, isOpen, owedBy, reasonNow, ruleNote, UNNAMED_BROKER, verifyAsk } from "./engine";
 import { sendsForYouWords } from "./file-words";
 import { clock } from "./env";
-import { arrivedWords, brokerWaitsWords, dutyExemptWords, guideItemLine, industryCoverWords, paymentStepWords } from "./guide-words";
+import { arrivedWords, brokerWaitsWords, dutyExemptWords, guideItemLine, paymentStepWords } from "./guide-words";
 import { onePage, pageNames, pageThings, type PageBlock, type PageStep } from "./page";
 export { pageNames, pageThings };
-import { sentForSeller, canAcceptOrder, canAnswerOrderChange, canDate, movesArrival, canHandOver, canOpenAsked, canSendOriginals, canRecordGuarantee, canRecordIndustry, canNameForwarder, canSetCarriage, declinedOrder, industryLines, mustRegister, type Actor } from "./policy";
+import { sentForSeller, canAcceptOrder, canAnswerOrderChange, canDate, movesArrival, canHandOver, canOpenAsked, canSendOriginals, canRecordGuarantee, canNameForwarder, canSetCarriage, declinedOrder, mustRegister, type Actor } from "./policy";
 import { byDue, stepTitle, UNNAMED_AGENT, type Step } from "./process";
 import { creditNote, ownWarnings } from "./doc-words";
 import { askedByWords, askedDueWords, askedItemLine, askedWords, cameInWords, handedRowWords, declineAskedWords, handOverAskWords, draftCheckWords, lineIssuesWords, linkHeadWords, originalsCardWords } from "./link-words";
@@ -461,8 +461,7 @@ function stepStatus(st: State, s: Shipment, org: string, a: Actor, x: Step, now:
   const base = declStage(s) === "draft" ? (isBroker ? undefined : preparedWords)
     : declStage(s) === "approved" || isDeclared(s) ? undefined
     : x.state === "now" && isBroker && held.length ? brokerWaitsWords(st, s) : undefined;
-  const ind = s.dutyExempt && (org === s.importer || isBroker) ? dutyExemptWords(s)
-    : canRecordIndustry(st, s, a) ? industryCoverWords(s.lines.filter((l) => industryLines(st, s).includes(l.hs)).length, s.lines.length) : undefined;
+  const ind = s.dutyExempt && (org === s.importer || isBroker) ? dutyExemptWords(s) : undefined;
   return base && ind ? fragment(msg("filePage.stepStatus.1", { base: { text: base }, ind: { text: ind } })) : base ?? ind;
 }
 

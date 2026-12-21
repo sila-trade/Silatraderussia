@@ -1,7 +1,7 @@
 // A plant's import, from an empty database: a carton plant in Russia imports a corrugated board line from China by sea,
-// CIF, against a documentary collection through its bank, not on Sila. Its colleague gives Minpromtorg's conclusion that
-// the process equipment has no Russian analogue on the company page, and records the VAT exemption for the shipment on the
-// file (НК РФ ст. 150 п. 7): the broker's sheet cites it and charges no VAT on the line. The goods arrive before the
+// CIF, against a documentary collection through its bank, not on Sila. Its colleague records Minpromtorg's conclusion that
+// the process equipment has no Russian analogue on the file, for its equipment line: the VAT exemption for the shipment
+// (НК РФ ст. 150 п. 7): the broker's sheet cites it and charges no VAT on the line. The goods arrive before the
 // original bills: the importer records the bank's shipping guarantee, signed; the shipping agent issues the delivery
 // order against it from its link; once the bank has released the originals, the importer records one handed to the
 // agent. BASE=http://localhost:8080 node tests/e2e-live/plant.cjs
@@ -15,18 +15,10 @@ let t;
   const { B, ok, page, main, signHere, until, day, openOnLink, send, release } = t;
   const { brk, col } = await parties(t);
 
-  // ---- Minpromtorg's certificate, on the company page
+  // ---- Minpromtorg's conclusion is not kept on the company: it goes on the file with the equipment it names
+  // (the owner's answer 9, 21 December)
   await col.goto(`${B}/trade/settings/`); await col.waitForTimeout(1500);
-  const row = col.locator("dl > div").filter({ hasText: T("VAT exemption for process equipment (Minpromtorg)") });
-  ok(await row.count() > 0, "the company page has the VAT exemption for process equipment, for a plant to give Minpromtorg's conclusion");
-  await row.getByRole("button", { name: T(/^Add$/) }).click();
-  await col.fill("#ind-ref", "MPT-ZK-2026-0417"); await col.fill("#ind-on", day(-200)); await col.fill("#ind-codes", "8441, 8477");
-  await row.getByRole("button", { name: T(/^Save$/) }).click();
-  const certified = await until(col, (st) => Object.values(st.orgs).some((o) => o.industry?.ref === "MPT-ZK-2026-0417"));
-  const plant = Object.values(certified.orgs).find((o) => o.industry?.ref === "MPT-ZK-2026-0417");
-  // (the form closes on the server's answer, which can come a moment after the server holds the certificate)
-  for (let i = 0; i < 20 && !T(/MPT-ZK-2026-0417/).test(await row.innerText()); i++) await col.waitForTimeout(500);
-  ok(plant?.industry?.codes.join(",") === "8441,8477" && T(/MPT-ZK-2026-0417/).test(await row.innerText()), "the colleague gives Minpromtorg's conclusion: its number, the day and the tariff codes it lists");
+  ok(await col.locator("dl > div").filter({ hasText: T("VAT exemption for process equipment (Minpromtorg)") }).count() === 0, "the company page has no VAT exemption row: the conclusion goes on the file");
 
   // ---- the file: a corrugated board line by sea, CIF, against a documentary collection
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
@@ -130,18 +122,16 @@ let t;
 
   // ---- the VAT exemption for the shipment, on the file; the broker's sheet cites it and charges no VAT on the line
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  { const seen = await t.state(col), sx = seen.shipments.find((x) => x.id === fileId), text = await main(col);
-    // (the authority's initials are spelled out the first time a text uses them)
-    ok(figuresOf("Your Minpromtorg certificate covers", text)?.[0] === 1, `the file says the plant's conclusion covers the goods line (org ${JSON.stringify(seen.orgs[sx?.importer]?.industry ?? null)}, lines ${sx?.lines.map((l) => l.hs)}, declaration ${sx?.declaration.state}; ${text.split("\n").filter((l) => /declaration|Minpromtorg|Declar/i.test(l)).slice(0, 6).join(" / ")})`); }
-  await col.getByRole("button", { name: T(/^Record (Minpromtorg's|Minpromtorg's) exemption$/) }).click(); await col.waitForTimeout(400);
-  await col.fill("#ie-ref", "B9-2026-60417");
+  await col.getByRole("button", { name: T(/^Exempt from duty or VAT\? Record the exemption$/) }).click(); await col.waitForTimeout(400);
+  await col.selectOption("#de-basis", "industry"); await col.waitForTimeout(200);
+  await col.fill("#ie-ref", "MPT-ZK-2026-0417"); await col.fill("#ie-on", day(-200));
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();
-  st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.dutyExempt?.ref === "B9-2026-60417");
+  st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.dutyExempt?.ref === "MPT-ZK-2026-0417");
   { const ex = st.shipments.find((x) => x.id === fileId)?.dutyExempt;
-    ok(ex?.basis === "industry" && ex?.cert === "MPT-ZK-2026-0417", `the colleague records the VAT exemption for the shipment, under Minpromtorg's conclusion (${JSON.stringify(ex ?? null)})`); }
+    ok(ex?.basis === "industry" && ex?.codes.join(",") === "8441800000", `the colleague records Minpromtorg's conclusion for the shipment, on its equipment line (${JSON.stringify(ex ?? null)})`); }
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(2000);
   const sheet = await main(brk);
-  ok(T(/VAT exemption for process equipment/).test(sheet) && T(/B9-2026-60417/).test(sheet), `the broker's sheet cites the VAT exemption for process equipment under its reference (${sheet.split("\n").filter((l) => /VAT|exempt/i.test(l)).slice(0, 4).join(" / ")})`);
+  ok(T(/VAT exemption for process equipment/).test(sheet) && T(/MPT-ZK-2026-0417/).test(sheet), `the broker's sheet cites the VAT exemption for process equipment under its reference (${sheet.split("\n").filter((l) => /VAT|exempt/i.test(l)).slice(0, 4).join(" / ")})`);
   await brk.screenshot({ path: `${t.OUT}/plant-1-sheet.png`, fullPage: true });
 
   // ---- the goods in, the originals still with the bank: the importer records the bank's shipping guarantee

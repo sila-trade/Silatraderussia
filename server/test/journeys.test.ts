@@ -377,6 +377,8 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "goods"], (c) => c.pace !== "bulk" || c.goods === "rice"],
   // one item in parts in several consignments: the routers, whose chapter customs gives the decision on (289-ФЗ ст. 392 ч. 3)
   [["pace", "goods"], (c) => c.pace !== "parts-several" || c.goods === "routers"],
+  // (Minpromtorg's VAT exemption is on equipment, chapters 84 to 90: the routers)
+  [["pace", "goods"], (c) => c.pace !== "industry-exemption" || c.goods === "routers"],
   // the clearance is left to the shipping line's agent by sea, and to the supplier under D terms
   [["broker", "carriage"], (c) => c.broker !== "line-names" || c.carriage.startsWith("sea")],
   [["broker", "term"], (c) => c.broker !== "supplier-names" || c.term.startsWith("D")],
@@ -2003,7 +2005,8 @@ function entered(type: string, part?: number): Entered {
     netKg: lines.reduce((x, l) => x + (l.netKg ?? 0), 0), grossKg: lines.reduce((x, l) => x + (l.grossKg ?? 0), 0) } as Entered;
   // (a certificate of analysis sent before the packing list, as the health certificate: only its batch wrong)
   if (type === "COA" && flaw && !docOf(st, s, "PL")) { once.add("flaw-COA-batch"); return { ...base, validUntil: yearOn, covers: { batches: [planted("B-7")] } }; }
-  if (entryKind(type as DocType) === "certificate") return { ...base, validUntil: flaw ? planted(ranOut) : yearOn, ...(type === "COA" ? { covers: { batches: [flaw ? "B-7" : "B-1"] } } : {}) };
+  // (a vehicle's: a type approval, ОТТС, buses brought in by the series)
+  if (entryKind(type as DocType) === "certificate") return { ...base, validUntil: flaw ? planted(ranOut) : yearOn, ...(type === "COA" ? { covers: { batches: [flaw ? "B-7" : "B-1"] } } : {}), ...(type === "TYPE" ? { form: "otts" as const } : {}) };
   // the insurance: the sum insured (110 % of the invoice, or the 120 % a credit of its own terms asks), in dollars, its
   // cover effective from the planned shipment, over the voyage the transport document gives (or, the turn, issued after
   // loading and stating no such cover, until the seller has it corrected: UCP 600 Art. 28(e))
@@ -2659,12 +2662,10 @@ function moveOnce(): boolean {
   // ---- the goods in before the original bills: the importer records its bank's shipping guarantee (offered beside its
   // step), and hands an original to the agent once the bank releases them
   if (pace === "shipping-guarantee" && !turned && rules.canRecordGuarantee(st, s, actor(imp))) { taking(imp, "records its bank's shipping guarantee to the carrier", () => COMMANDS.recordGuarantee(st, actor(imp), id, `SG-${step}`)); return true; }
-  // the importer brings in process equipment: Minpromtorg's conclusion on its account, and the VAT exemption for this shipment on the file
-  if (pace === "industry-exemption" && !turned && st.orgs[imp]?.member && !!s.broker && !isDeclared(s) && s.lines.length) {
-    taking(imp, "gives Minpromtorg's industrial exemption certificate and records Minpromtorg's exemption for this shipment", () => {
-      COMMANDS.setIndustry(st, actor(imp), { ref: `MPT-IE-${step}`, on: iso(now), codes: [s.lines[0].hs.slice(0, 6)] });
-      COMMANDS.recordIndustry(st, actor(imp), id, `B9-${step}`);
-    });
+  // the importer brings in process equipment: Minpromtorg's conclusion recorded on the file, for its equipment lines
+  // (the owner's answer 9, 21 December: on the file, not the company)
+  if (pace === "industry-exemption" && !turned && st.orgs[imp]?.member && !!s.broker && !isDeclared(s) && s.lines.length && rules.canRecordDutyExempt(st, s, actor(imp), "industry")) {
+    taking(imp, "records Minpromtorg's conclusion for this shipment's equipment", () => COMMANDS.recordDutyExempt(st, actor(imp), id, "industry", `MPT-ZK-${step}`, iso(now)));
     return true;
   }
   // the importer exempt from duty on another body's decision (a military body, a mission, a charity, the Ministry of Economic Development's licensed

@@ -45,6 +45,15 @@ def unit_ix(u):
         if x[1] == u: return i
     units.append([EN.get(u, u), u]); return len(units) - 1
 
+def generic_line(nm):
+    """Whether a line's words name no goods of their own: "прочие", "массой более 3 кг". "Прочий чай черный
+    (ферментированный)" names its goods after its "прочий": its subheading is that, never the heading's "Чай со
+    вкусо-ароматическими добавками или без них" (audit Obs-15a, the owner's answer 14)."""
+    # (only words after it: "прочие [0503]" and "прочие II. СПИРТЫ…", a section's title run on, name none)
+    rest = re.match(r"^(прочи[еийх]|прочая|прочее)\s+([а-яё].*)$", nm)
+    return bool(GENERIC.match(rest.group(2) if rest else nm))
+
+
 headings, subheadings, groups, names, lines, ett, applied, base = {}, {}, {}, {}, [], {}, {}, {}
 stack = []  # (level, name, code)
 pending_group = None
@@ -90,7 +99,7 @@ for it in items:
     # a subheading the tariff prints only as its one line ("0910 30 000 0 – турмерик"): named by that line, or the level
     # above where the line's words only qualify
     if code[6:] == "0000" and code[:6] not in subheadings:
-        subheadings[code[:6]] = nm if not GENERIC.match(nm) else (chain[-1] if chain else nm)
+        subheadings[code[:6]] = nm if not generic_line(nm) else (chain[-1] if chain else nm)
 
 # (a line whose heading has no name leaves the file's goods unnamed in English: the build stops, QA A5-08)
 nameless = sorted({l[0][:4] for l in lines} - {c for c, h in headings.items() if h[0]})

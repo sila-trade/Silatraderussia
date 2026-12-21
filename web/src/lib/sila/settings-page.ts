@@ -1,6 +1,6 @@
 import { msg, fragment } from "./msg";
 import type { Bi } from "../i18n";
-import { COMPANY_NUMBER, COUNTRY, DOC, PROFILE } from "./catalog";
+import { COMPANY_NUMBER, COUNTRY, PROFILE } from "./catalog";
 import { isHome } from "./home";
 import { turnedDown } from "./kyb";
 import type { Org, State } from "./types";
@@ -10,7 +10,7 @@ import type { Org, State } from "./types";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
-export type CompanyRow = { key: "name" | "country" | "address" | "profile" | "cr" | "customs" | "industry" | "contact" | "platform"; label: Bi; value?: Bi };
+export type CompanyRow = { key: "name" | "country" | "address" | "profile" | "cr" | "customs" | "contact" | "platform"; label: Bi; value?: Bi };
 
 /** The company's details as its page shows them; `platform`: the eBL platform it is reached on, where it has one; `st`: its
  * verifications, so a company Sila's reviewer turned down reads so, not "pending" (kyb.ts turnedDown; audit RA2). */
@@ -24,8 +24,6 @@ export function settingsPage(o: Org, platform?: string, st?: Pick<State, "verifi
     ...(o.ids.cr ? [{ key: "cr" as const, label: COMPANY_NUMBER.cr }] : []),
     // the number its declarations name it by (its ИНН, ДТ graphs 8 and 14)
     ...(home ? [{ key: "customs" as const, label: COMPANY_NUMBER.customsCode }] : []),
-    // process equipment exempt from import VAT: Minpromtorg's conclusion, each shipment's exemption drawn on it
-    ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("VAT exemption for process equipment (Minpromtorg)", "Освобождение от НДС: технологическое оборудование") }] : []),
     { key: "contact", label: b("Contact", "Контакты") },
     // what a shipper or a bank on another eBL platform sends this company's eBLs to (DCSA PINT)
     ...(platform && o.kind === "trading" && o.verified === "verified" ? [{ key: "platform" as const, label: b("eBL platform and party code", "Платформа электронных коносаментов и код стороны"), value: fragment(msg("settingsPage.settingsPage.1", { platform: { code: `${platform}` }, id: { code: `${o.id}` } })) }] : []),

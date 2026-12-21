@@ -51,7 +51,12 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
   // (as the proforma states them, the file's own place in the reader's language where they are the same: the bank's
   // application read "CIF Big Port of Saint Petersburg" in Russian, demo-3 run, 1 December)
   if (term) rows.push({ k: b("Delivery terms", "Условия поставки"), v: fragment(msg("credit.creditDetails.2", { term: { text: statedTermsWords(s, term) } })) });
-  const from = country(s.origin.from ?? s.origin.country), to = POSTS[s.post]?.name;
+  // (the place of final destination, MT700 field 44B: where the seller's carriage ends, the named place of a C or D rule,
+  // DAP Moscow's Moscow and not the post the goods enter by; else, under an E or F rule, the post the file names; audit
+  // Obs-18f)
+  const named = incotermOf(term).place, dest = termsOf(term)?.carriage === "seller" && named
+    ? (s.termsPlace && term?.endsWith(` ${s.termsPlace.en}`) ? s.termsPlace : { en: named, ru: named }) : undefined;
+  const from = country(s.origin.from ?? s.origin.country), to = dest ?? POSTS[s.post]?.name;
   // with the day the goods are planned to leave: the latest shipment date the applicant gives falls on or after it
   rows.push({ k: b("Shipment", "Отгрузка"), v: fragment(msg("credit.creditDetails.3", { travelsBy: { text: travelsBy(s) }, from: { text: from ?? { en: "", ru: "" } }, to: { text: to ?? { en: "", ru: "" } }, etd: { date: s.etd }, to2: { key: to ? "yes" : "no" }, from2: { key: from ? "yes" : "no" } })) });
   // the insurance, where the credit carries no insurance document: the applicant's own cover, or the seller's risk to

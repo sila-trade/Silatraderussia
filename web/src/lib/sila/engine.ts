@@ -3049,6 +3049,12 @@ export function verifyAsk(st: Pick<State, "shipments" | "docs" | "orgs">, o: Org
  */
 export type OriginProof = { key: string; need: Bi; state: "ok" | "missing" | "open" | "fails"; detail?: Bi; cite: Cite[] };
 
+/** The documents of origin on the file, each it holds once (a file claiming both a free trade agreement's rate and a
+ * Decree No. 2240 exemption holds the agreement's certificate and a declaration of origin together, п. 1.2 abz. 6): the
+ * claim reads them, and the duty line names every one it rests on (audit Obs-18i). */
+export const originDocs = (st: Pick<State, "docs">, s: Shipment): Doc[] =>
+  s.checklist.filter((i) => i.type === "COO" && !!i.doc && !i.question).map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d);
+
 /**
  * The EAEU's tariff preference, as the rule reads (Договор о ЕАЭС ст. 36; Правила определения происхождения товаров из
  * развивающихся и наименее развитых стран, Решение Совета ЕЭК № 60): goods of a developing country using the Union's
@@ -3082,7 +3088,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // (the regime's own certificate before a declaration of origin beside it: goods on Decree No. 2240's list carry both
   // together, п. 1.2 abz. 6, and the declaration never stands in for an agreement that takes only its certificate;
   // manual run 18, Georgian wine)
-  const origins = s.checklist.filter((i) => i.type === "COO" && !!i.doc && !i.question).map((i) => st.docs[i.doc!]).filter((d) => !!d);
+  const origins = originDocs(st, s);
   coo = origins.find((d) => (deal ? d.form === "agreement" : d.form === "a")) ?? origins.find((d) => d.form === "declaration") ?? coo;
   const cur = { currency: inv?.lines ? invoiceCurrency(st, s) : s.currency };
   // each line's stake: what the preference takes off its duty (the whole of it on a least developed country's goods)
