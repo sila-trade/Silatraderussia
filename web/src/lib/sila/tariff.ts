@@ -772,7 +772,9 @@ const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|
 /** one word that only qualifies the goods above it: an adjective ("короткозерный", "женская") */
 // (or a list of them, "настольные, настенные, напольные…", "расфасованные в формы…"; or a size, "24 см или более")
 // (or one with the words that qualify it after a preposition, «очищенный от скорлупы» of 0802 22: manual run 11)
-const RU_ADJECTIVE = /^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+(или|в|во|для|от|из|с|со|на|по|до|при|без)\s|$)|\d)/i;
+// (two such words joined by «и» qualify too: «недробленый и немолотый» of 0904 11 is the pepper above it, audit Obs-10a;
+// «-ий» is left out of the pair, being the ending of «стронций и барий» as well)
+const RU_ADJECTIVE = /^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+(или|в|во|для|от|из|с|со|на|по|до|при|без)\s|$)|\d|[а-яё-]+(ый|ой|ая|яя|ое|ее|ые|ие)\s+и\s+[а-яё-]+(ый|ой|ая|яя|ое|ее|ые|ие)$)/i;
 const ruWords = (x: string) => x.split(/\s+/).filter((w) => /[а-яёa-z]{3,}/i.test(w)).length;
 const ruClause = (x: string) => x.split(/;\s/)[0].replace(/[:;.,]\s*$/, "").trim();
 // (where a name goes on past its goods to what it includes, leaves out or qualifies them by: ", включая", ", кроме",

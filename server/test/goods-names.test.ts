@@ -29,6 +29,9 @@ describe("a line by its own words", () => {
     expect(ru("8418211000")).toBe("Холодильники бытовые: емкостью более 340 л");
     // (a Latin species alone is the goods above it)
     expect(ru("0307311000")).not.toMatch(/^Mytilus/);
+    // (nor two such words joined by «и», while two nouns are goods: audit Obs-10a)
+    expect(ru("0904110000")).toBe("Перец рода Piper: недробленый и немолотый");
+    expect(ru("2805191000")).toBe("Стронций и барий");
   });
   it("a rate's season is no part of the name, and a heading that lists its goods names none of them alone in English (A5-08)", () => {
     expect(ru("0702000007")).toBe("Томаты свежие или охлажденные");
