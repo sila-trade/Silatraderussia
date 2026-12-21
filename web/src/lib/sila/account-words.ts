@@ -40,7 +40,7 @@ export const emailUntilWords = (current: string): Bi => renderBi(msg("account.em
 
 /** The device's own time zone, by its name where the browser gives it. */
 export const deviceZoneWords = (device?: string | null): Bi => {
-  const z = device ? ` (${device.replace(/_/g, " ")})` : "";
+  const z = device ? ` (${device})` : "";
   return renderBi(msg("account.deviceZoneWords.1", { z: { code: `${z}` } }));
 };
 

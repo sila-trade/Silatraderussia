@@ -86,9 +86,7 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     expect(() => makeSet()).toThrow(expect.objectContaining({ code: "no_credit" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf(), desk = { org: bank.id, person: `p-${bank.id}` };
-    // the bank named, asked for it, sends the credit it issued in: the set follows its terms
-    COMMANDS.shareWithBank(st, imp, FILE, bank.id, [], ["LC"]);
-    FORM.submitDocument(st, desk, FILE, "LC", pdfOf("lc"), "link", undefined, { number: "ILC-26-0418", currency: "USD", total: 30000 });
+    // the bank named doesn't work on Sila: the importer's copy is how its credit reaches the file, and the set follows it
     const id = makeSet();
     expect(() => COMMANDS.presentBankSet(st, imp, FILE, id, "")).toThrow(expect.objectContaining({ code: "not_seller" }));
     COMMANDS.presentBankSet(st, seller, FILE, id, "Emirates NBD, Dubai");

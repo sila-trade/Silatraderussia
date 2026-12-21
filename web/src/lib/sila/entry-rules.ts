@@ -4,13 +4,14 @@ import { countOf, msg, renderBi } from "./msg";
 import { homeAt, homeDay } from "../format";
 import type { Entered } from "./actions";
 import { DOC_GROUPS, incotermOf, isBill, POSTS, TRANSPORT_ITEMS } from "./catalog";
-import { asksBank } from "./engine";
+import { amendmentsWaiting, asksBank, creditDoc, docOf, isOpen } from "./engine";
+import { fromQuestion, rowDoc, rowDocId } from "./rows";
 import { clock } from "./env";
 import { validIban } from "./parties";
 import { type Bi, lowerFirst, ruOf } from "../i18n";
 import { docFields, STATES_AMOUNT, stillNeeded, valueAt } from "./doc-fields";
 import { overLimit } from "./limits";
-import { ENTERED_MAX, LINE_MAX, type Doc, type DocType, type Line, type Payment, type Shipment, type State } from "./types";
+import { ENTERED_MAX, LINE_MAX, type ChecklistItem, type Doc, type DocType, type Line, type Payment, type Shipment, type State } from "./types";
 import { amendmentOf, amendmentState } from "./money";
 
 export const { commercial: COMMERCIAL, packing: PACKING, sea: SEA, air: AIR, road: ROAD, certificate: CERTIFICATE, paper: PAPER, coversGoods: COVERS_GOODS, charges: CHARGES } = DOC_GROUPS as Record<string, DocType[]>;
@@ -107,7 +108,19 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
 /** The documents whose form asks the amount they state, and its currency: the table's (doc-fields.ts). */
 export { STATES_AMOUNT };
 
-/** A correction starts from the version it replaces, as its sender stated it: they change what was wrong, not all of it. */
+/**
+ * The version a new upload of a row starts its form from. An amendment of a credit starts from the credit in force (from
+ * the last amendment still waiting for the beneficiary, while some wait), as the bank's own form does (D438, QA CF-04); a
+ * document customs or an agency asked for again, from the one on the file. A correction, or a new version of a document
+ * sent, starts from nothing but what Sila reads from the new file: a value it doesn't read starts empty, never the old
+ * version's, which the sender would send again unseen (the owner, 21 December 2026, RA-105).
+ */
+export function uploadStartsFrom(st: Pick<State, "docs">, s: Shipment, it: ChecklistItem): Doc | undefined {
+  if (it.type === "LC" && !isOpen(it) && rowDocId(it)) return amendmentsWaiting(st, s).at(-1) ?? creditDoc(st, s) ?? rowDoc(st, it);
+  return fromQuestion(it) && it.type !== "OTHER" ? docOf(st, s, it.type) : undefined;
+}
+
+/** A start from a version on the file (uploadStartsFrom), as its sender stated it. */
 export function fromPrevious(e: Entered, prev: Doc): Entered {
   const out: Record<string, unknown> = { ...e };
   const was = prev as unknown as Record<string, unknown>;

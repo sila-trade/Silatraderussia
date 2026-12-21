@@ -125,6 +125,9 @@ export const shareTitle = (label: Bi): Bi => renderBi(msg("checklist.shareTitle.
 // (the button asks, as the body's decision is the importer's to record: "Rosselkhoznadzor exempted these goods from it" under a
 // document still asked read as if it already had, 9 November)
 export const exemptWords = (body: BodyId) => { const n = bodyShort(body); return { button: renderBi(msg("checklist.exemptWords.1", { n: { text: n } })), ref: fragment(msg("checklist.exemptWords.2", { n: { text: n, owns: true } })) }; };
+/** The goods declared without the tariff preference: one line, who said so and when (RA-163). */
+export const withoutPreferenceLine = (st: Pick<State, "orgs">, w: NonNullable<Shipment["withoutPreference"]>): Bi =>
+  fragment(msg("checklist.withoutPreferenceLine.1", { org: { text: st.orgs[w.by]?.short ?? { en: "—" } }, on: { date: w.at.slice(0, 10) } }));
 export const exemptionLine = (x: { label: Bi; body: string; on: string; ref: string }): Bi => { const n = bodyShort(x.body as BodyId); return fragment(msg("checklist.exemptionLine.1", { label: { text: x.label }, n: { text: n }, on: { date: x.on }, ref: { code: `${x.ref}` } })); };
 
 /** A field Sila read with low confidence: whom it waits on, and to the company that uploaded it, what it read. Only the

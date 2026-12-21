@@ -16,7 +16,7 @@ import { FTA_PROOF } from "@core/regulation/fta";
 import { REQUIREMENTS } from "@core/regulation/requirements";
 import { meets } from "@core/regulation/trigger";
 import { seed } from "@core/seed";
-import { sheetRows } from "@core/filing";
+import { claimableRate, sheetRows } from "@core/filing";
 import { dutyLine, type FtaAgreement, type FtaRate, ftaQuota, ftaRate, lineOf, setRates, specificOf } from "@core/tariff";
 import type { Line, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -235,6 +235,24 @@ describe("the trigger and the checklist", () => {
     // (China's poultry: no agreement, no preference; the certificate the list of Decree No. 778 asks of any origin, В-07)
     expect(item(open("CN", "0207141001"), "COO")?.rule).toBe("O-COO-778");
     expect(item(open("CN", "6109100000"), "COO")).toBeUndefined();
+  });
+
+  it("the declarant may declare without the preference, at the full rate: its certificate leaves the list, and comes back once it claims it again (RA-163)", () => {
+    const id = open("VN", "0207141001");
+    invoice(id, "0207141001", "VN");
+    expect(item(id, "COO")?.rule).toBe("O-COO-VN");
+    expect(() => COMMANDS.declareWithoutPreference(st, seller, id, true)).toThrow(expect.objectContaining({ code: "not_yours" }));
+    COMMANDS.declareWithoutPreference(st, broker, id, true);
+    expect(file(id).withoutPreference?.by).toBe("tpartner");
+    expect(file(id).checklist.some((i) => i.rule === "O-COO-VN")).toBe(false);
+    expect(claimableRate(st, file(id))({ hs: "0207141001", origin: "VN" })).toBe(false);
+    expect(() => COMMANDS.declareWithoutPreference(st, imp, id, true)).toThrow(expect.objectContaining({ code: "no_row" }));
+    COMMANDS.declareWithoutPreference(st, imp, id, false);
+    expect(file(id).withoutPreference).toBeUndefined();
+    expect(item(id, "COO")?.rule).toBe("O-COO-VN");
+    // (once the certificate is in, the preference stands on it: nothing to declare without)
+    certificate(id, "agreement", "VN");
+    expect(() => COMMANDS.declareWithoutPreference(st, broker, id, true)).toThrow(expect.objectContaining({ code: "no_row" }));
   });
 
   it("asks one certificate per regime the file claims: СТ-3 for the dates the agreement prefers, form A for the beef the system of preferences does (CA-01)", () => {

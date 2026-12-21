@@ -953,7 +953,7 @@ export const RULES: Rule[] = [
     when: { modes: ["rail"], multimodal: false, posts: Object.keys(POSTS).filter((k) => POSTS[k].mode === "rail" && POSTS[k].inland) }, active: true,
     source: b("EAEU Customs Code, Art. 143(3): goods carried by two or more modes of transport under customs transit; Art. 89(1)(4): the railway carrier's transport documents on arrival", "ТК ЕАЭС, ст. 143 п. 3: товары, перевозимые с использованием двух и более видов транспорта, под таможенным транзитом; ст. 89 п. 1 подп. 4: транспортные (перевозочные) документы железнодорожного перевозчика при прибытии"),
     note: SEA_LEG_BILL.note,
-    optional: SEA_LEG_BILL.optional },
+    optional: SEA_LEG_BILL.optional, atOpening: true },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea"] }, active: true, source: S.order,

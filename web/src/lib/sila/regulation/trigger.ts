@@ -77,6 +77,8 @@ export type TariffLine = { code: string; /** the CITES appendix the goods under 
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
 export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; purpose?: Purpose; on?: string;
+  /** the declarant declares without the tariff preference or an agreement's rate (Shipment.withoutPreference) */
+  unclaimed?: boolean;
   /** the goods line's invoice names a trademark (read per line: engine.ts lineMeets) */
   branded?: boolean;
   /** the country the goods are dispatched from, and those they cross on the way (none known: empty) */
@@ -95,6 +97,8 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   // (a regulation's document in the form its own rows ask, the rows the code settles or the declarant confirmed: rows.ts)
   if ("listed" in t) return line ? regsAsking(line.listed, t.listed).length > 0 : undefined;
   if ("origin" in t) return file.originGroup ? file.originGroup === t.origin : undefined;
+  // (declared at the full rate: no preference or agreement's rate is claimed, so nothing is asked for one)
+  if (("preference" in t || "fta" in t || "ftaOption" in t) && file.unclaimed) return false;
   if ("preference" in t) {
     const g = file.originGroup;
     if (!line || !g) return undefined;
@@ -144,6 +148,10 @@ const underAgreement = (line: TariffLine, file: FileFacts) => {
   const m = file.origin ? line.fta?.[file.origin] : undefined;
   return !!m && !m.gsp && (file.on ?? "") >= m.from;
 };
+
+/** The trigger brings a document in for the tariff preference or an agreement's rate (outside a `not`): what declaring
+ * without them sets aside. */
+export const forLowerRate = (t: Trigger): boolean => "preference" in t || "fta" in t || "ftaOption" in t || ("all" in t && t.all.some(forLowerRate)) || ("any" in t && t.any.some(forLowerRate));
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {

@@ -5,7 +5,7 @@ import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
+import { amendmentsWaiting, preferenceRows, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
@@ -84,7 +84,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
   // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
   ...sentFrom(AT_FILE,
     "openedLink", "createShipment", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
-    "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "deleteShipment", "setShared",
+    "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "declareWithoutPreference", "deleteShipment", "setShared",
     "releaseDocuments", "requestItems", "updateDates", "addInvoice", "chooseSender", "dropInvoice", "answerQuestion",
     "passOn", "askOptional", "takeTripDoc", "submitDocument", "addDocument", "resolveReview", "nameSupplier",
     "withdrawOrderChange", "declineRequest", "recordEarlyRelease", "openAsked", "sendOriginals", "returnOriginals",
@@ -1258,6 +1258,14 @@ export const canSetPurpose = (st: St, s: Shipment, a: Actor) => canAnswerListed(
 /** saying the goods are one item in parts under the complete item's code (ТК ЕАЭС ст. 117): the same declarant's word */
 /** saying whether the goods under a code are medical devices (the registration certificate follows): the same declarant's word */
 export const canSetDevice = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
+/** declaring the goods without the tariff preference or an agreement's rate, at the full rate (actions.ts
+ * declareWithoutPreference): the declarant's word, while the file asks a document for it and none of them is in; and
+ * claiming it again, while the declaration isn't approved (the owner, 21 December 2026, RA-163) */
+export const canForgoPreference = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor) => {
+  const rows = preferenceRows(st, s);
+  return canAnswerListed(st, s, a) && !s.withoutPreference && rows.length > 0 && rows.every((i) => !docIn(i));
+};
+export const canClaimPreference = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a) && !!s.withoutPreference;
 /** What the goods under a code are, where the code doesn't settle their documents (actions.ts chooseProducts): the declarant's. */
 export const canChooseProducts = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>

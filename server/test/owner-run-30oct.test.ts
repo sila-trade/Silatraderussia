@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
+import { hasJoined } from "@core/roles";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -47,6 +48,10 @@ describe("a message to a person", () => {
 
   it("only to someone who works at that company", () => {
     expect(() => COMMANDS.sendMessage(st, imp, "tpartner", hi, undefined, undefined, "p-volkov")).toThrow(expect.objectContaining({ code: "no_person" }));
+    // (nor to a colleague of theirs only invited, who hasn't joined yet: not offered, and refused; RA-166)
+    st.people["p-orlov"].invited = "2026-10-01T08:00:00.000Z";
+    expect(hasJoined(st.people["p-orlov"])).toBe(false);
+    expect(() => COMMANDS.sendMessage(st, imp, "tpartner", hi, undefined, undefined, "p-orlov")).toThrow(expect.objectContaining({ code: "not_joined" }));
   });
 
   it("is marked read by the person it was written to, not a colleague", () => {

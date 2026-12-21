@@ -12,6 +12,7 @@ import type { State } from "@core/types";
 import type { Bi } from "../../web/src/lib/i18n";
 import { viewFor } from "@core/view";
 import { observe } from "@core/workflow/trace";
+import { leadAct } from "@core/workflow/acts";
 
 // A bank not on Sila works in its own system: it examines the documents, the importer settles there, and the bank
 // releases them to it (the bill of lading endorsed, its release letter). Nothing in Sila records that unless the importer
@@ -46,6 +47,17 @@ describe("the release by a bank not on Sila", () => {
     file().billKind = "ebl";
     expect(canRecordBankRelease(st, file(), imp)).toBe(false);
     expect(canRecordBankReleaseFromNotice(st, file(), imp)).toBe(false);
+  });
+
+  it("once customs has the declaration, marking the release leads the importer before settling with the bank", () => {
+    // (the file's work ends at customs' release; the bank's release stays in the list below it: the owner, 21 December 2026)
+    const lead = () => { const l = leadAct(st, file(), Date.parse(AT), imp.org); return "act" in l ? l.act.act.id : l.tone; };
+    expect(lead()).toBe("bank.settle");
+    // (the goods in, the declaration signed and in customs' hands, as the broker's own acts leave it)
+    file().eta = "2026-09-30T09:00:00.000Z";
+    expect(lead()).toBe("bank.settle");
+    file().declaration = { ...file().declaration, state: "approved", approvedAt: AT };
+    expect(lead()).toBe("release.record");
   });
 
   it("is recorded by the importer under the bank's reference; the broker approves from the copies all along", () => {

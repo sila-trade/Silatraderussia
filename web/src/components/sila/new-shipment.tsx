@@ -424,8 +424,8 @@ function Wizard({ client }: { client: string }) {
                   {/* paid through the banks against payment: the importer's bank may finance it (the bank decides) */}
                   {financeable(f) && <div className="mt-4">
                     <h3 className="text-[14px] font-semibold">{say(byBroker ? WIZARD_UI.forClientFinance : WIZARD_UI.doesYourBankFinanceIt)}</h3>
-                    {/* (chosen once, with the file: the owner, 3 November) */}
-                    <p className="mt-0.5 text-[12.5px] text-muted">{say(WIZARD_UI.chosenNowWithTheFile)}</p>
+                    {/* (chosen once, with the file: the owner, 3 November; on a broker's file for a client, still askable in the file until the order is answered) */}
+                    <p className="mt-0.5 text-[12.5px] text-muted">{say(byBroker ? WIZARD_UI.chosenNowOrInTheFile : WIZARD_UI.chosenNowWithTheFile)}</p>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
                       {([["", say(WIZARD_UI.notFinanced), say(byBroker ? WIZARD_UI.forClientNotFinanced : WIZARD_UI.youPayTheBankFor)],
                         ["trust_receipt", say(WIZARD_UI.importLoanAgainstATrust), say(byBroker ? WIZARD_UI.forClientLoan : WIZARD_UI.theBankPaysReleasesThe)]] as const).filter(([k]) => !k || HOME.financing.includes(k as "trust_receipt")).map(([k, n, h]) => (

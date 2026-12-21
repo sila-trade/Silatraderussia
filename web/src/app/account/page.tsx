@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Copy, Fingerprint, FolderOpen, KeyRound, KeySquare, M
 import { HOME, logout } from "@/lib/auth";
 import { LIVE } from "@/lib/mode";
 import { api, ApiError } from "@/lib/live/api";
-import { allZones, chooseZone, chosenZone, deviceZone } from "@/lib/time-zone";
+import { chooseZone, chosenZone, deviceZone, zoneChoices, zoneLabel } from "@/lib/time-zone";
 import { accountStepUrl, currentMe, ensureMe, refreshMe, seatOf, subscribeMe } from "@/lib/live/session";
 import { Done, Problem, problemText, useSay, useTx } from "@/components/live/auth";
 import { useT } from "@/components/i18n-provider";
@@ -346,11 +346,12 @@ const noSub = () => () => {};
  * deadlines stay Moscow's days, as the rules count them. */
 function TimeZoneCard({ card }: { card: AccountPage["zone"] }) {
   const say = useSay();
+  const { lang } = useT();
   // (read in the browser once shown: the page is built ahead without it)
   const shown = useSyncExternalStore(noSub, () => true, () => false);
   const [picked, setZone] = useState<string | null>(null);
   if (!shown) return null;
-  const zone = picked ?? chosenZone() ?? "", device = deviceZone(), zones = allZones();
+  const zone = picked ?? chosenZone() ?? "", device = deviceZone(), zones = zoneChoices(lang);
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
       <div className="min-w-0 flex-1 basis-64">
@@ -358,8 +359,10 @@ function TimeZoneCard({ card }: { card: AccountPage["zone"] }) {
         <p className="mt-1 text-[13px] text-muted">{say(card.sub)}</p>
       </div>
       <Select aria-label={say(card.title)} value={zone} onChange={(e) => { setZone(e.target.value); chooseZone(e.target.value || null); }} className={cx(field, "w-auto max-w-full")}>
-        <option value="">{say(deviceZoneWords(device))}</option>
-        {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, " ")}</option>)}
+        <option value="">{say(deviceZoneWords(device ? zoneLabel(device, lang) : ""))}</option>
+        {/* (a zone chosen before that the list now names by another of its kind still reads as chosen) */}
+        {zone && !zones.some((z) => z.id === zone) && <option value={zone}>{zoneLabel(zone, lang)}</option>}
+        {zones.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
       </Select>
     </Card>
   );

@@ -27,7 +27,7 @@ import { kindOf, asksLineCode, bareLine, blank, r2, entryMissing, SEA, AIR, COVE
 import { ENTRY_UI } from "@/lib/sila/entry-ui";
 import { EXCISE_CHOICES, exciseRule, type ExciseChoice } from "@/lib/sila/regulation/excise";
 import { fieldId, postIn, shownRows, valueAt, type FieldCtx, type Row } from "@/lib/sila/doc-fields";
-export { startEntry, fromPrevious, entryProblem, fileCodes, entryMissing, entryOut } from "@/lib/sila/entry-rules";
+export { startEntry, fromPrevious, uploadStartsFrom, entryProblem, fileCodes, entryMissing, entryOut } from "@/lib/sila/entry-rules";
 
 /**
  * A list typed as one line, its entries split at commas or semicolons (the models a type approval lists, the batches a

@@ -13,6 +13,7 @@ import { byLink, messagesBetween, readMessages, sendMessage } from "@/lib/sila/s
 import { fileHref as hrefOf, GENERAL } from "@/lib/sila/actions";
 import { OPERATOR } from "@/lib/sila/gov";
 import type { DocType, Message, Org, Shipment } from "@/lib/sila/types";
+import { hasJoined } from "@/lib/sila/roles";
 import { useT } from "../i18n-provider";
 import { btn, Card, cx, Empty, Modal } from "../ui";
 import { useNow, useSay } from "./bits";
@@ -161,7 +162,7 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
   const self = me.person.id;
   // the people there one writes to (none at Sila's desk, on a request link, or at a company working from a link)
   const people = other === OPERATOR || me.org.id === OPERATOR || me.via || !o || byLink(me.st, other) ? []
-    : Object.values(me.st.people).filter((p) => p.org === other && !p.left).sort((x, y) => Number(!!y.admin) - Number(!!x.admin) || L(x.name).localeCompare(L(y.name)));
+    : Object.values(me.st.people).filter((p) => p.org === other && hasJoined(p)).sort((x, y) => Number(!!y.admin) - Number(!!x.admin) || L(x.name).localeCompare(L(y.name)));
   // and those gone from it whom this person wrote with: their conversation stays to read, written to no more
   const talked = new Set(me.st.messages.filter((m) => (m.from === other && m.to === me.org.id && m.toPerson === self) || (m.from === me.org.id && m.to === other && m.by === self && !!m.toPerson))
     .map((m) => (m.from === other ? m.by : m.toPerson)));
@@ -409,7 +410,7 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
       <Modal open={writing} onClose={() => setWriting(false)} title={say(MESSAGES_UI.newMessage)}>
         <p className="mb-1 text-[13px] text-muted">{say(MESSAGES_UI.thePeopleAtTheCompanies)}</p>
         {contacts.map((o) => {
-          const team = Object.values(me.st.people).filter((p) => p.org === o.id && !p.left).sort((x, y) => Number(!!y.admin) - Number(!!x.admin) || L(x.name).localeCompare(L(y.name)));
+          const team = Object.values(me.st.people).filter((p) => p.org === o.id && hasJoined(p)).sort((x, y) => Number(!!y.admin) - Number(!!x.admin) || L(x.name).localeCompare(L(y.name)));
           return team.length > 0 && (
             <section key={o.id} className="mt-3">
               <h3 className="px-1 text-[12.5px] text-muted"><span dir="auto" className="font-medium text-fg">{L(o.short)}</span> · {role(undefined, o.id)}</h3>

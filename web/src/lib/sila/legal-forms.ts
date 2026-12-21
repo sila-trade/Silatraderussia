@@ -1,3 +1,4 @@
+import type { Bi } from "../i18n";
 /**
  * Company legal forms: the one list every place that reads a company's name uses (the reader running a name on to its
  * form on the next line, the same company under two spellings, a company registered twice, screening's distinctive
@@ -54,3 +55,26 @@ export const FULL_FORMS = /(?<!\p{L})(?:(?:общество|товарищест
 export const nameWords = (s: string): string[] =>
   s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})[./](?=\p{L}(?:[./]|\b))/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").replace(FULL_FORMS, " ")
     .trim().split(/\s+/).filter((w) => w && !LEGAL_FORMS.has(w));
+
+/** The legal forms a Russian company's full name opens with (FULL_FORMS), and the abbreviation its short name takes (ГК РФ ст. 54
+ * п. 1, 66.3, 87, 96, 113; an individual entrepreneur, ст. 23). Longest first, so «Публичное акционерное общество»
+ * isn't read as «Акционерное общество». */
+const SHORT_FORMS: [string, string][] = [
+  ["Федеральное государственное унитарное предприятие", "ФГУП"], ["Государственное унитарное предприятие", "ГУП"],
+  ["Муниципальное унитарное предприятие", "МУП"], ["Общество с ограниченной ответственностью", "ООО"],
+  ["Общество с дополнительной ответственностью", "ОДО"], ["Непубличное акционерное общество", "АО"],
+  ["Публичное акционерное общество", "ПАО"], ["Закрытое акционерное общество", "ЗАО"],
+  ["Открытое акционерное общество", "ОАО"], ["Акционерное общество", "АО"], ["Индивидуальный предприниматель", "ИП"],
+];
+/** A company's short name from its full legal name: the legal form abbreviated, the name itself as written
+ * («Общество с ограниченной ответственностью «РА Импорт Три»» → ООО «РА Импорт Три»); a name with no Russian legal
+ * form in front stays as it is (owner, 21 December 2026: a sentence reads «от ООО «…»», not the full name). */
+export function shortNameOf(full: string): string {
+  const x = full.trim().replace(/\s+/g, " ");
+  for (const [form, abbr] of SHORT_FORMS) {
+    if (x.length > form.length && x.slice(0, form.length).toLowerCase() === form.toLowerCase() && /\s/.test(x[form.length])) return `${abbr} ${x.slice(form.length).trim()}`;
+  }
+  return x;
+}
+/** The short name for a name in both languages. */
+export const shortOf = (n: Bi): Bi => ({ ...n, en: shortNameOf(n.en), ...(n.ru ? { ru: shortNameOf(n.ru) } : {}) });

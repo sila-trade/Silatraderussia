@@ -3,12 +3,12 @@ import { useState } from "react";
 import { ArrowRightLeft, BellRing, Check, ChevronDown, Eye, FilePlus, FileUp, Handshake, MessageSquareText, Plus, RotateCcw, ScanText, Send, Share2, ShieldQuestion, Wrench } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
-import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, choicesPicked, codeChoices, goodsLines, validPicks, ruleNote, ruleOptional, rowsAsking } from "@/lib/sila/engine";
+import { dueOf, exemptible, preferenceRows, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, choicesPicked, codeChoices, goodsLines, validPicks, ruleNote, ruleOptional, rowsAsking } from "@/lib/sila/engine";
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef, picksName } from "@/lib/sila/conformity-words";
 import { ProductChoice } from "./product-choice";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, chooseProducts, notListed, listedAgain, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, declareWithoutPreference, chooseProducts, notListed, listedAgain, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -17,7 +17,7 @@ import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import { askedOnly, earlierContract, isDeclared, suppliersOf, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
-import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canChooseProducts, canSetPurpose, canSetCarriage, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canClaimPreference, canForgoPreference, canAnswerListed, canChooseProducts, canSetPurpose, canSetCarriage, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -38,7 +38,7 @@ import { GoodsPicker } from "./tariff-codes";
 import { versionWords } from "@/lib/sila/doc-words";
 import { brokerTurn, checklistCard } from "@/lib/sila/checklist-card";
 import type { LeadAct } from "@/lib/sila/plan";
-import { askForWords, brokerAskWords, checklistRowWords, dropInvoiceWords, exemptionLine, exemptWords, agentPickerWords, nameAgentWords, readToConfirmWords, shareTitle } from "@/lib/sila/checklist-words";
+import { askForWords, brokerAskWords, checklistRowWords, dropInvoiceWords, exemptionLine, exemptWords, withoutPreferenceLine, agentPickerWords, nameAgentWords, readToConfirmWords, shareTitle } from "@/lib/sila/checklist-words";
 import { CHECKLIST_UI } from "@/lib/sila/doc-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { NewCompanyFields, newCompany, newCompanyOk } from "./new-company";
@@ -196,6 +196,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
       )}
       {!readOnly && canAddInvoice(me.st, me.actor, s) && <MoreInvoices s={s} me={me} />}
       <Exemptions s={s} />
+      <PreferenceForgone s={s} me={me} readOnly={readOnly} />
     </Card>
   );
 }
@@ -481,6 +482,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
         </div>
       )}
       {!readOnly && canRecordExemption(me.st, s, me.actor, it) && <Exempt s={s} me={me} it={it} />}
+      {!readOnly && isOpen(it) && preferenceRows(me.st, s).includes(it) && canForgoPreference(me.st, s, me.actor) && <WithoutPreference s={s} me={me} />}
       {/* the importer's contract with this supplier, held from an earlier file, stands for this one (QA RL-09) */}
       {/* the goods are paid on a proforma and have no invoice of their own: the one document answers both rows (QA RL-09) */}
       {!readOnly && canSetProformaServes(me.st, s, me.actor, it) && isOpen(it) && <div className="mt-2"><button onClick={() => setProformaServes(me.actor, s.id, !s.proformaServes)} className={cx(btn.secondary, "px-3 py-1.5")}>{say(s.proformaServes ? CHECKLIST_UI.proformaServesNot : CHECKLIST_UI.proformaServes)}</button></div>}
@@ -645,6 +647,37 @@ function PurposeOf({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolea
       {/* a select shows one line: what is chosen, in full, under it on a phone */}
       <span className="mt-1 block font-normal text-muted sm:hidden">{say(s.purpose ? PURPOSE_NAME[s.purpose] : CHECKLIST_UI.ordinaryImport)}</span>
     </label>
+  );
+}
+
+/**
+ * The certificate of origin for the tariff preference doesn't come: the declarant declares the goods without it, at the
+ * full rate, and signing no longer waits for it (actions.ts declareWithoutPreference; the owner, 21 December 2026).
+ */
+function WithoutPreference({ s, me }: { s: Shipment; me: Me }) {
+  const say = useSay();
+  const [open, setOpen] = useState(false);
+  if (!open) return <div className="mt-1"><button onClick={() => setOpen(true)} className={cx(btn.ghost, "px-2.5 py-1 text-[12.5px] text-muted")}>{say(CHECKLIST_UI.declareWithoutPreference)}</button></div>;
+  return (
+    <div className="mt-2 rounded-lg bg-surface-2 px-3 py-2.5 text-[12.5px]">
+      <p className="text-muted">{say(CHECKLIST_UI.withoutPreferenceMeans)}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button onClick={() => { declareWithoutPreference(me.actor, s.id, true); setOpen(false); }} className={cx(btn.primary, "px-3 py-1.5")}>{say(CHECKLIST_UI.declareWithoutPreference)}</button>
+        <button onClick={() => setOpen(false)} className={cx(btn.ghost, "px-3 py-1.5")}>{say(UI.cancel)}</button>
+      </div>
+    </div>
+  );
+}
+
+/** The goods declared without the tariff preference: one line (who, when), and the declarant may claim it again. */
+function PreferenceForgone({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
+  const say = useSay();
+  if (!s.withoutPreference) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-2.5 text-[12.5px] text-muted">
+      <span>{say(withoutPreferenceLine(me.st, s.withoutPreference))}</span>
+      {!readOnly && canClaimPreference(me.st, s, me.actor) && <button onClick={() => declareWithoutPreference(me.actor, s.id, false)} className={cx(btn.ghost, "px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.claimThePreferenceAgain)}</button>}
+    </div>
   );
 }
 

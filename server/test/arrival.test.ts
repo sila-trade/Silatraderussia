@@ -77,6 +77,17 @@ describe("marking the goods released", () => {
     expect(String(step(OPEN, "tpartner").body)).toMatch(/ marked it released on .+, customs reference REL-2026-5531\.$/);
   });
 
+  it("ends the file's work at customs: the delivery order still to come is asked of no one once the goods are released", () => {
+    // (the owner, 21 December 2026: the line's counter hands it over after the release, outside the file)
+    const id = "SF-26-0377", imp = { org: "gorizont", person: "p-sokolova" };
+    const order = file(id).checklist.find((i) => i.type === "DO")!;
+    order.state = "to_submit"; delete order.doc;
+    const doOpen = () => actsNow(st, file(id), now).some((x) => x.act.doc === "DO" && x.state !== "done");
+    expect(doOpen()).toBe(true);
+    COMMANDS.recordRelease(st, imp, id, { no: dtNo(file(id), "3118205") });
+    expect(doOpen()).toBe(false);
+  });
+
   it("without a reference it reads as before: nothing waits on the customs system's number", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     COMMANDS.recordFiled(st, broker, OPEN, dt());

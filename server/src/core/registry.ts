@@ -225,6 +225,8 @@ export const TYPED = {
   setProformaServes: spec(t(id, z.boolean()), onFile),
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
   setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile),
+  // the goods declared without the tariff preference or an agreement's rate (true), or with it again (false; RA-163)
+  declareWithoutPreference: spec(t(id, z.boolean()), onFile),
   // the goods are one item in parts under the complete item's code, in one consignment or several (ТК ЕАЭС ст. 117); "" takes it back
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail
   deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string })),
@@ -576,7 +578,7 @@ export const TYPED = {
     when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), buyerPays: z.enum(["freight", "insurance"]).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
       posts: z.array(id).min(1).max(20).optional(), trigger: trigger.refine((x) => JSON.stringify(x).length <= 20_000, "trigger too large").optional(),
       bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional(), union: z.boolean().optional(), toRelease: z.literal(true).optional(), viaThird: z.literal(true).optional(), underCustoms: z.literal(true).optional(), handover: z.boolean().optional(), parts: z.array(z.enum(["one", "several"])).min(1).max(2).optional() }).strict(),
-    source: bi, note: bi, optional: bi.optional(),
+    source: bi, note: bi, optional: bi.optional(), atOpening: z.literal(true).optional(),
     // a goods rule built from the requirements: the requirements it asks for, and the body that issues its permit
     law: z.array(z.string().regex(/^[a-z0-9-]{2,60}$/)).min(1).max(20).optional(), issuer: z.string().regex(/^[a-z-]{2,30}$/).optional(),
   }).strict()), () => running()),

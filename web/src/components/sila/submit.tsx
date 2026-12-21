@@ -19,18 +19,18 @@ import { onDay, partyOk, readContainers, SailingFields, type SailingValue } from
 import { OriginalsCount, originalsRoute } from "./bill";
 import { LIVE } from "@/lib/mode";
 import { uploadChosen, uploadTrouble } from "@/lib/live/state";
-import { amendmentsWaiting, codesAt, creditDoc, docOf, isOpen, formParties, reasonNow, ruleNote } from "@/lib/sila/engine";
+import { codesAt, isOpen, formParties, reasonNow, ruleNote } from "@/lib/sila/engine";
 import type { Entered } from "@/lib/sila/actions";
 import type { DocFile } from "@/lib/sila/types";
 import { AutofillForm, autofillWidth, useAutofill } from "./autofill";
-import { entryProblem, entryOut, fromPrevious, lawMissing, startEntry } from "./entry";
+import { entryProblem, entryOut, fromPrevious, lawMissing, startEntry, uploadStartsFrom } from "./entry";
 import { lawRequires } from "@/lib/sila/agency";
 import { sharedWithWords } from "@/lib/sila/file-words";
 import { SUBMIT_UI } from "@/lib/sila/doc-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { kgIn, listIn } from "@/lib/i18n";
 import { originalsRecord } from "@/lib/sila/bills";
-import { fromQuestion, isRequested, rowDoc, rowDocId, sentBack } from "@/lib/sila/rows";
+import { isRequested, sentBack } from "@/lib/sila/rows";
 
 const FLAW: Record<string, string> = { INV: "hs", PL: "weight" };
 
@@ -72,13 +72,11 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
   // closed and opened again, or for another document: from the start, with no file chosen
   // (a document a party asked for: who else on the file its sender shares it with as it sends it, ShareAsked)
   const [shareTo, setShareTo] = useState<string[]>([]);
-  // the chosen file, uploaded, read into the form: a correction starts from the version it replaces; so does a document
-  // asked for again in a question (a credit's bank sending an amendment starts from the credit as it stands, and says
-  // which amendment it is; an amendment starts from the credit in force, never from an amendment not accepted; while some
-  // wait for the beneficiary, from the last of them, as the bank's own form does, D438, QA CF-04)
+  // the chosen file, uploaded, read into the form, from the version on the file where one is its start (entry-rules.ts
+  // uploadStartsFrom: a credit's amendment, a document asked for again; a correction starts from the new file alone)
   const take = (f: File, up: { name: string; size: number; sha256: string; mime: string }) => {
     if (!it) return;
-    const was = it.type === "LC" && !isOpen(it) && rowDocId(it) ? amendmentsWaiting(me.st, s).at(-1) ?? creditDoc(me.st, s) ?? rowDoc(me.st, it) : (sentBack(it) || !isOpen(it)) && rowDocId(it) ? rowDoc(me.st, it) : fromQuestion(it) && it.type !== "OTHER" ? docOf(me.st, s, it.type) : undefined;
+    const was = uploadStartsFrom(me.st, s, it);
     const start = was ? fromPrevious(startEntry(it.type, s, me.st, me.org.id, it.rule), was) : startEntry(it.type, s, me.st, me.org.id, it.rule);
     auto.begin(f, up.sha256, it.type);
     setFile(up); setEntered(start); setPhase("read");

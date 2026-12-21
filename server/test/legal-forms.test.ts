@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endsInForm, isSoleTrader, LEGAL_FORMS, nameWords } from "@core/legal-forms";
+import { endsInForm, isSoleTrader, LEGAL_FORMS, nameWords, shortNameOf } from "@core/legal-forms";
 import { printedParty, sameCompany } from "@core/parties";
 import { withReading } from "@core/form-reading";
 import { seed } from "@core/seed";
@@ -38,6 +38,17 @@ describe("company legal forms", () => {
 // A Russian carrier's consignment note names the consignee in Russian, often in full: ООО «Горизонт Трейд», or
 // Общество с ограниченной ответственностью «Горизонт Трейд» with its ИНН. Matched by English letters only, the importer
 // was left for the sender to pick on every such document (29 November).
+describe("a company's short name", () => {
+  it("is its full name with the legal form abbreviated, a name without a Russian form as written (ГК РФ ст. 54; RA-102)", () => {
+    expect(shortNameOf("Общество с ограниченной ответственностью «РА Импорт Три»")).toBe("ООО «РА Импорт Три»");
+    expect(shortNameOf("публичное акционерное общество  «Северный банк»")).toBe("ПАО «Северный банк»");
+    expect(shortNameOf("Непубличное акционерное общество «Ладога»")).toBe("АО «Ладога»");
+    expect(shortNameOf("Акционерное общество «Ладога»")).toBe("АО «Ладога»");
+    expect(shortNameOf("Индивидуальный предприниматель Иванов Иван Иванович")).toBe("ИП Иванов Иван Иванович");
+    for (const x of ["ООО «Горизонт Трейд»", "Ningbo Haitian Trading Co., Ltd.", "Акционерное обществоЛадога"]) expect(shortNameOf(x)).toBe(x);
+  });
+});
+
 describe("a company named in Russian, as a Russian document prints it", () => {
   const st = seed("2026-10-01T09:00:00.000Z");
   const gorizont = st.orgs.gorizont;

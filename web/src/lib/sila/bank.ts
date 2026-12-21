@@ -113,11 +113,14 @@ export const awaitingOriginals = (set: Pick<BankSet, "to" | "received" | "acts" 
  * importer put in itself is the buyer's word, not the bank's undertaking (UCP 600 Art. 4(b), 7(b)): the supplier waits
  * for its own bank's advice, and isn't asked to ship on it (QA CF-03). Sila doesn't vouch for the issuing bank: the
  * beneficiary's own bank authenticates the credit when it advises it (Art. 9), between the banks and outside Sila. A file
- * drawn under a credit already on another file holds Sila's copy of that bank's credit, which counts with it.
+ * drawn under a credit already on another file holds Sila's copy of that bank's credit, which counts with it. A bank
+ * that doesn't work on Sila can't put its credit in itself: there the copy the importer (or the broker running the file
+ * for it) puts in counts, as the importer records that bank's other acts from its notices (the owner, 21 December 2026).
  */
 export function creditConfirmed(st: Pick<State, "docs" | "orgs">, s: Shipment): boolean {
-  const k = creditOf(st, s), bank = creditBank(st, s);
-  return !!k && !!bank && (st.docs[k.doc]?.submittedBy === bank || s.drawnUnder?.ref === k.ref);
+  const k = creditOf(st, s), bank = creditBank(st, s), by = k && st.docs[k.doc]?.submittedBy;
+  if (!k || !bank) return false;
+  return by === bank || s.drawnUnder?.ref === k.ref || (!st.orgs[bank]?.member && !!by && (by === s.importer || by === s.broker));
 }
 
 /**

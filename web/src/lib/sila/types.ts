@@ -1080,6 +1080,10 @@ export type Shipment = {
   /** what the goods are imported for, where Решение Совета ЕЭК № 130 п. 6 lifts the conformity document (the importer or
    * its broker says it; none: an ordinary import) */
   purpose?: Purpose;
+  /** the declarant declares the goods without the tariff preference or the free trade agreement's rate, at the full rate
+   * (the ЕТТ's, or Russia's own where the decree's list holds them): the certificate of origin for it is no longer asked,
+   * and signing doesn't wait for it (the owner, 21 December 2026, RA-163); `by` the company that said so */
+  withoutPreference?: { by: string; at: string };
   /**
    * By road, carried from origin under one multimodal bill of lading the forwarder issues (FIATA FBL; UCP 600 Art. 19):
    * by sea to a port abroad, then on by truck to the border. It is the file's transport document in place of the road
@@ -1531,6 +1535,12 @@ export type Rule = {
    * a file only when the importer asks for it; until then the file shows it as good to add.
    */
   optional?: Bi;
+  /**
+   * An optional document that is part of the route, chosen as the file opens (the sea bill of a sea leg before the rail):
+   * never offered as good to add afterwards, so a file opened without it isn't offered a leg it doesn't have (the owner,
+   * 21 December 2026, RA-114).
+   */
+  atOpening?: true;
   active: boolean;
   /**
    * Turned off by Sila admin (its rules screen), not by a release that stopped carrying the rule: a release carrying it

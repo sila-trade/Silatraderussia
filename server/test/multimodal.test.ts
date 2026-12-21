@@ -6,7 +6,7 @@ import { carriageCard } from "@core/party-cards";
 import { sheetRows, transitDeclaration } from "@core/filing";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { bankDocsFor, orderBill, shippedBy, transportDoc } from "@core/engine";
+import { bankDocsFor, goodToAdd, orderBill, shippedBy, transportDoc } from "@core/engine";
 import { whereNow } from "@core/desk-card";
 import { resetEnv, setEnv } from "@core/env";
 import { originalsOwed } from "@core/originals";
@@ -103,7 +103,11 @@ describe("one multimodal bill from origin", () => {
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "CIM")!.key, pdf("cim"), "link", undefined,
       { number: "CIM-26-0518", date: "2026-10-12", consignee: "gorizont", grossKg: 3200, packages: 120, entryPost: "10702030" } as never);
     expect(transitDeclaration(st, file(id))?.number).toBe("CIM-26-0518");
-    expect(item(open({ mode: "rail", post: "moscow_rail", multimodal: false }), "BL")).toBeUndefined();
+    // (a file opened by rail alone has no sea leg: the sea bill is the route's, chosen as the file opens, and isn't
+    // offered afterwards, RA-114)
+    const railOnly = open({ mode: "rail", post: "moscow_rail", multimodal: false });
+    expect(item(railOnly, "BL")).toBeUndefined();
+    expect(goodToAdd(st, file(railOnly)).map((r) => r.id)).not.toContain("M-BL-RAIL");
     expect(item(open({ mode: "rail", post: "zabaikalsk", multimodal: false, incoterm: "CPT Zabaikalsk", asked: ["M-BL-RAIL"] } as never), "BL")).toBeUndefined();
   });
 

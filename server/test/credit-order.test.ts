@@ -1,13 +1,14 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { creditOf } from "@core/bank";
+import { creditConfirmed, creditOf } from "@core/bank";
 import { creditNote } from "@core/doc-words";
 import { canRecordCreditCancel, canReturn } from "@core/policy";
 import { amendmentCard } from "@core/bank-card";
 import { askedItemLine } from "@core/link-words";
 import { amendmentWaiting, amendmentsWaiting, isActionable } from "@core/engine";
-import { fromPrevious } from "@core/entry-rules";
+import { fromPrevious, uploadStartsFrom } from "@core/entry-rules";
+import { sentBack } from "@core/rows";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -84,6 +85,17 @@ describe("under a letter of credit", () => {
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number: "STB-ILC-1", currency: "USD", total: 30000 });
     expect(file(id).creditAskedAt).toBeDefined();
     expect(asked(id)!.keys).toEqual(expect.arrayContaining([item(id, "INV").key]));
+  });
+
+  it("the importer's own copy counts only where its bank doesn't work on Sila and can't put the credit in itself", () => {
+    const id = open();
+    // the bank named, asked for nothing yet: off Sila, the importer's copy is how the credit reaches the file
+    file(id).bank = "severny";
+    FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc0"), "member", undefined, { number: "ILC-26-5", currency: "USD", total: 30000 });
+    expect(creditConfirmed(st, file(id))).toBe(true);
+    // the same bank working on Sila puts its credit in itself: the importer's copy is the buyer's word (QA CF-03)
+    st.orgs.severny.member = true;
+    expect(creditConfirmed(st, file(id))).toBe(false);
   });
 
   it("rechecking the files on a restart asks no one and e-mails no one, even where a credit came in and the supplier wasn't asked", () => {
@@ -189,7 +201,14 @@ describe("under a letter of credit", () => {
     expect(st.docs[item(id, "LC").doc!].amendment?.state).toBe("pending");
     // the bank's form starts its correction from the amendment that waits, under its number
     expect(amendmentWaiting(st, file(id))?.id).toBe(item(id, "LC").doc);
+    expect(uploadStartsFrom(st, file(id), item(id, "LC"))?.id).toBe(amendmentWaiting(st, file(id))?.id);
     expect(fromPrevious({}, amendmentWaiting(st, file(id))!)).toMatchObject({ amendment: "1", total: 36000 });
+    // a correction of any other document starts from what Sila reads from the new file alone: nothing of the version it
+    // replaces, a hand-entered value the reader didn't read among them, is sent again unseen (the owner, 21 December 2026)
+    FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-9" });
+    COMMANDS.returnItem(st, imp, id, item(id, "INV").key, { en: "Wrong price" });
+    expect(sentBack(item(id, "INV"))).toBe(true);
+    expect(uploadStartsFrom(st, file(id), item(id, "INV"))).toBeUndefined();
     COMMANDS.answerAmendment(st, supplier, id, item(id, "LC").doc!, false);
     expect(creditOf(st, file(id))?.amount).toBe(30000);
   });

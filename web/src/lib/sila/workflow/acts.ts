@@ -101,6 +101,10 @@ export type Act = {
   due?: string[];
   /** The events that end it undone (CMMN's exit criterion): an eBL's acts once its carrier issued paper in its place. */
   exit?: string[];
+  /** The acts of its party it leads once it is open, whatever order they would otherwise come in: marking the release
+   * customs gave, after which the file's work ends, before settling with a bank in its own system (the owner,
+   * 21 December 2026, RA-165); nothing else of that party's moves behind it. */
+  before?: string[];
   /** One that corrects what went wrong (a refusal): its doer is told to fix it, not merely to do it. */
   fix?: true;
   /** One a party may take and is never waited on for (CMMN's discretionary item): the broker's working draft. */
@@ -412,7 +416,7 @@ export const ACTS: Act[] = [
   { id: "goods.release", fromRow: true, openByCommand: true, source: "URC 522 Art. 10 (goods consigned to the bank); the bank's release to the importer",
     by: "bank", asks: "importer", tells: ["agent"], stage: "arrival", done: "goods:free", due: ["bank:released|bank:accepted|goods:to-release"], if: (_st, s) => !!bankHoldOf(s) },
   { id: "do.collect", fromRow: true, quietOpen: true, name: b("Collect the delivery order", "Получить деливери-ордер"), source: "the carrier's agent's counter: the consignee's side settles the charges and, against a bill of lading, hands in an original; TRADE-FLOWS S13",
-    by: "clearing", stage: "arrival", done: "in:DO", when: { mode: ["sea", "air"] }, outside: true, onSila: "agent" },
+    by: "clearing", stage: "arrival", done: "in:DO", when: { mode: ["sea", "air"] }, outside: true, onSila: "agent", exit: ["goods:released"] },
   { id: "declaration.prepare", fromRow: true, quietOpen: true, name: b("Prepare the customs declaration", "Подготовить декларацию на товары"), source: "ТК ЕАЭС ст. 104–106 (the goods declaration and its particulars); TRADE-FLOWS S14",
     by: "broker", asks: "importer", stage: "declaration", done: "decl:draft", due: ["docs:ready"], optional: true, inner: true },
   // (customs reviews the file it was sent, before the goods are released, at its own choice: a mark for its own officers,
@@ -426,7 +430,7 @@ export const ACTS: Act[] = [
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
     // (the broker running the file for its client off Sila marks it, as it does all the importer's part: actsNow, stands)
-    by: "importer", stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true },
+    by: "importer", stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true, before: ["bank.settle"] },
   { id: "declaration.file", tells: ["customs"], name: b("File the declaration in the customs system", "Подать декларацию в информационную систему таможни"), source: "ТК ЕАЭС ст. 104, 105 (the declaration filed electronically); TRADE-FLOWS S14",
     // (customs released the goods on it: the filing is past, whether or not its number was recorded; released before it,
     // the declaration is still owed, by the 10th of the next month: ТК ЕАЭС ст. 120 п. 16, QA WL-05)
@@ -510,6 +514,9 @@ export function docActs(s: Shipment): Act[] {
     asks: (i.asker && roleOf(i.asker)) || (AGENT_ISSUES.includes(i.type) && (s.broker || brokerAwaited(s)) ? "broker"
       : CARRIAGE_TYPES.includes(i.type as never) && sellerCarries(s.incoterm) ? "supplier" : "importer"),
     stage: stageOfRow(s, i), done: `in:${i.type}`, ...(CARRIAGE_TYPES.includes(i.type as never) && !draftBill(s) ? { early: true as const } : {}),
+    // (the file's work ends at customs' release: the delivery order is collected at the line's counter after it, outside
+    // the file, and asked of no one there any more; the owner, 21 December 2026)
+    ...(i.type === "DO" ? { exit: ["goods:released"] } : {}),
     ...(rowDue(s, i).length ? { due: rowDue(s, i) } : {}) }));
 }
 
@@ -751,7 +758,9 @@ export function leadAct(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // never one the release needs or the filing gives, nor the delivery order: engine.ts declaredFromRow; broker-alone walks, docs/build/CONSOLIDATION.md)
   const madeFrom = (m: ActNow) => { const it = s.checklist.find((i) => i.key === m.row); return !!it && declaredFromRow(it) && gateOf(it) !== "release" && !fromFiling(it); };
   const after = (x: ActNow) => !x.row && x.act.stage === "declaration" && mine.some((m) => m.state === "open" && madeFrom(m) && byStage(s)(m, x) < 0);
-  const open = mine.filter((a) => a.state === "open").sort((x, y) => Number(!fixes(x)) - Number(!fixes(y)) || Number(after(x)) - Number(after(y)) || Number(timed(x)) - Number(timed(y)) || Number(!!x.offline) - Number(!!y.offline) || due(x).localeCompare(due(y)) || rowOrder(x, y))[0];
+  const ranked = mine.filter((a) => a.state === "open").sort((x, y) => Number(!fixes(x)) - Number(!fixes(y)) || Number(after(x)) - Number(after(y)) || Number(timed(x)) - Number(timed(y)) || Number(!!x.offline) - Number(!!y.offline) || due(x).localeCompare(due(y)) || rowOrder(x, y));
+  // (an act that leads another of its party's once both are open: the release mark before settling with the bank, RA-165)
+  const open = ranked.find((a) => !!ranked[0] && !!a.act.before?.includes(ranked[0].act.id)) ?? ranked[0];
   // (what it asked for: by its role, or an exception it asked for itself, which it waits on first)
   const own = (a: ActNow) => !!a.act.askedBy && a.act.askedBy(st, s) === org;
   const asks = (a: ActNow) => !!a.act.asks && orgIn(s, a.act.asks) === org && (!a.act.asksWhile || a.act.asksWhile(st, s));

@@ -18,7 +18,7 @@ import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } 
 import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
 import { customsValue } from "./value";
 import { FTA_PROOF, type FtaProof } from "./regulation/fta";
-import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, namesCountry, readsLines } from "./regulation/trigger";
+import { agenciesNamed, type FileFacts, fileMeets, forLowerRate, linesMeeting, meets, namesCountry, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { regsAsking, regsNamed, rowQuestion, rowsStanding } from "./regulation/rows";
 import { regName } from "./conformity-words";
@@ -172,9 +172,9 @@ const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agen
  * of today and the day the goods arrive (declared.ts ratesDay): an agreement's, a measure's, a list's in force. */
 export const declaredOn = ratesDay;
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
-export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & Partial<Pick<Shipment, "declaration">> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
+export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & Partial<Pick<Shipment, "declaration" | "withoutPreference">> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
   const from = s.origin?.from ?? s.origin?.country;
-  return { mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}),
+  return { mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.withoutPreference ? { unclaimed: true } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}),
     ...(from ? { from } : {}), ...(crossed(s, from) ? { through: crossed(s, from) } : {}) };
 };
 /**
@@ -266,7 +266,7 @@ export function ownerOf(owner: Rule["owner"], s: Pick<Shipment, "importer" | "ex
 export const isClosed = (s: Pick<Shipment, "declaration" | "cancelled"> & Partial<Pick<Shipment, "origin" | "lines" | "checklist">>) => !!s.cancelled || isReleased(s) || (isDeclared(s) && s.declaration.state !== "approved");
 /** Released by customs: marked so on the file by the importer or its broker (the owner, 1 November), or recorded with the
  * customs system's release reference; a file from before those kept it as its declaration's state. */
-export const isReleased = (s: Pick<Shipment, "declaration">) => !!s.declaration.release || s.declaration.state === "released";
+export const isReleased = (s: Partial<Pick<Shipment, "declaration">>) => !!s.declaration?.release || s.declaration?.state === "released";
 /**
  * The file is done: cancelled, or its goods released. Done is done for every party (the owner, 1 November: "if it
  * closes or it's done it's closed and done"): off every desk, under past files. (isClosed is narrower: the documents'
@@ -736,10 +736,10 @@ export function exemptible(st: Pick<State, "rules" | "posts">, s: Shipment, it: 
 }
 
 /** The optional documents that would help this file's goods through, not asked for yet and not sent by everyone who
- * would send one (goodToAddFrom): shown as good to add. */
+ * would send one (goodToAddFrom): shown as good to add. One that is part of the route is chosen as the file opens only. */
 export function goodToAdd(st: Pick<State, "rules" | "posts" | "docs">, s: Shipment): Rule[] {
   const kw = tariffLines(s.lines, s.unlisted);
-  return rulesAt(st).filter((r) => r.optional && ruleApplies(r, s, kw) && !wanted(r, s) && goodToAddFrom(st, s, r).length > 0);
+  return rulesAt(st).filter((r) => r.optional && !r.atOpening && ruleApplies(r, s, kw) && !wanted(r, s) && goodToAddFrom(st, s, r).length > 0);
 }
 
 /**
@@ -1060,6 +1060,13 @@ export const askedOfImporter = (s: Pick<Shipment, "checklist" | "importer">, org
 export const uncertifiedInvoices = (st: Pick<State, "docs">, s: Shipment) =>
   s.checklist.filter((i) => i.type === "INV" && !i.question && !isAsk(i) && !!i.doc && !!st.docs[i.doc] && !statesOrigin(st.docs[i.doc]));
 
+/** The file's rows asked for the tariff preference or an agreement's rate (a certificate on form A, an agreement's
+ * certificate, the documents of direct delivery): what declaring without them sets aside (RA-163). */
+export function preferenceRows(st: Pick<State, "rules" | "posts">, s: Shipment): ChecklistItem[] {
+  const rules = rulesAt(st);
+  return s.checklist.filter((i) => { const t = rules.find((r) => r.id === i.rule)?.when.trigger; return !!t && forLowerRate(t); });
+}
+
 /**
  * The certificate of origin follows each invoice as its packing list does (repack): of goods from outside the EAEU, an
  * invoice that doesn't give each line's origin doesn't stand for it,
@@ -1297,6 +1304,8 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   if (it.type === "DO" && heldByBank(s)) return false;
   // and, outside the banks, on an original bill in the importer's hands (or the bank's shipping guarantee in its place)
   if (it.type === "DO" && billsAwaited(s)) return false;
+  // and never once customs released the goods: the file's work ends there (the owner, 21 December 2026)
+  if (it.type === "DO" && isReleased(s)) return false;
   // the contract with its specification for the goods shipped: once the supplier's invoice states them (the importer
   // holds its own contract, whoever holds the shipping documents; while a bank stands between, its step leads)
   if (it.type === "CONTRACT" && it.owner === s.importer && s.checklist?.some((i) => i.type === "INV" && isOpen(i))) return false;
@@ -3028,6 +3037,8 @@ export type OriginProof = { key: string; need: Bi; state: "ok" | "missing" | "op
  * contradicts. The duty at stake is what the preference takes off each line. Customs decides the claim on the declaration.
  */
 export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
+  // (declared without the preference: none is claimed, so there is nothing for the document of origin to bear out)
+  if (s.withoutPreference) return undefined;
   // (of an invoice shipped in parts, the part this file carries)
   const inv = docOf(st, s, "INV"), shippedLines = inv?.lines ? shippedInvoice(st, s)?.lines ?? [] : undefined;
   let coo = docOf(st, s, "COO");

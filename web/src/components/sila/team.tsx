@@ -128,7 +128,7 @@ export function TeamCard({ me }: { me: Me }) {
       <div className="border-t border-line px-5 py-4">
         <div className="mb-2 text-[13px] font-semibold">{say(A_TEAM_UI.whatPeopleCanDo)}</div>
         <dl className="space-y-2">
-          {[access.member, access.admin, ...(access.licensed ? [access.licensed] : [])].map((r) => <div key={r.name.en} className="text-[12.5px]"><dt className="inline font-medium">{L(r.name)}: </dt><dd className="inline text-muted">{L(r.can)}</dd></div>)}
+          {[access.member, access.admin, ...(access.licensed ? [access.licensed] : []), ...(access.signs ? [access.signs] : [])].map((r) => <div key={r.name.en} className="text-[12.5px]"><dt className="inline font-medium">{L(r.name)}: </dt><dd className="inline text-muted">{L(r.can)}</dd></div>)}
         </dl>
       </div>
     </Card>

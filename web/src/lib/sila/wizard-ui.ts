@@ -32,6 +32,9 @@ export const WIZARD_UI = {
   chooseLater: b("Choose later", "Выбрать позже"),
   chooseWhichOfYourBrokers: b("Choose which of your brokers clears it.", "Выберите, кто из ваших таможенных представителей оформит поставку."),
   chosenNowWithTheFile: b("Chosen now, with the file: it stays as chosen.", "Выбирается сейчас, при открытии досье, и в дальнейшем не меняется."),
+  // (a file a broker opens for its client: financing left unchosen can still be asked in the file until the supplier
+  // answers the order, policy.ts canAskFinancing; the owner, 21 December 2026, RA-37)
+  chosenNowOrInTheFile: b("Chosen now, it stays as chosen. Left unchosen, it can still be asked for in the file until the supplier answers the order.", "Выбранный сейчас вариант в дальнейшем не меняется. Если не выбрать его сейчас, финансирование можно запросить в досье, пока поставщик не ответил на заказ."),
   companyName: b("Company name", "Наименование компании"),
   // what "Continue" waits for on a company being named, said in "Still needed: …" (bits.tsx StillNeeded)
   needCountry: b("the country", "страна"),

@@ -9,12 +9,15 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  * customs, to a post), and everyone in it works all of its files. Two switches add to that: an admin adds and removes
  * people (at customs, the head of the post), and at a brokerage an authorised signatory approves declarations.
  */
-export type Access = { member: { name: Bi; can: Bi }; admin: { name: Bi; can: Bi }; licensed?: { name: Bi; can: Bi } };
+export type Access = { member: { name: Bi; can: Bi }; admin: { name: Bi; can: Bi }; licensed?: { name: Bi; can: Bi };
+  /** who signs for the company, where no switch in Sila says it (the owner, 21 December 2026) */
+  signs?: { name: Bi; can: Bi } };
 
 export const ACCESS: Record<Ws, Access> = {
   trade: {
     member: { name: b("Everyone", "Каждый сотрудник"), can: b("Opens shipment files, requests and checks documents, and messages the parties.", "Открывает досье поставок, запрашивает и проверяет документы, переписывается со сторонами.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
+    signs: { name: b("Signature", "Подпись"), can: b("A person the company authorises signs.", "Подписывает уполномоченное лицо компании.") },
   },
   broker: {
     member: { name: b("Everyone", "Каждый сотрудник"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит проекты деклараций и записывает номер из таможенной системы.") },
@@ -35,6 +38,9 @@ export const ACCESS: Record<Ws, Access> = {
   },
 };
 
+/** Someone one can write to: in the company and signed in at least once, not only invited by a colleague, who has yet
+ * to join (the owner, 21 December 2026, RA-166). */
+export const hasJoined = (p?: Person) => !!p && !p.left && !p.invited;
 export const isAdmin = (p?: Person) => !!p && !!p.admin && !p.left;
 /** Approves declarations: holds a licence Sila has checked. */
 export const isLicensed = (p?: Person) => !!p && !!p.licence && !p.checking && !p.left;

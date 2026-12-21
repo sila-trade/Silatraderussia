@@ -1,4 +1,4 @@
-import { nameWords } from "./legal-forms";
+import { nameWords, shortNameOf } from "./legal-forms";
 import type { Bi } from "../i18n";
 import { HOME, isHome } from "./home";
 import { type Cite, cite } from "./law";
@@ -115,6 +115,8 @@ export function partyNamed(st: Pick<State, "orgs">, x: string): Bi {
   const o = st.orgs[x] ?? Object.values(st.orgs).find((y) => namedAs(y, x));
   return o ? o.short : { en: x };
 }
+/** Whether a company's short name is still the one Sila made from its legal name (so it follows a corrected name). */
+export const shortFromName = (o: Pick<Org, "name" | "short">) => (o.short.ru ?? o.short.en) === o.short.en && (o.short.en === o.name.en || o.short.en === shortNameOf(o.name.en));
 /** Every name a company goes by: its name and its short name, in English and in Russian, as documents print it
  * ("Gorizont Trade LLC" abroad, «Горизонт Трейд» on a Russian carrier's consignment note). */
 const namesOf = (o: Pick<Org, "name" | "short">) => [o.name.en, o.name.ru, o.short.en, o.short.ru].filter((x): x is string => !!x?.trim());

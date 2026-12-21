@@ -116,6 +116,8 @@ export const prefClaimUnmet = (st: State, s: Shipment) => originClaim(st, s)?.st
  * doesn't read (another origin's) keeps the rate its estimate has. One fact for the duty, the VAT and boxes 36 and 47.
  */
 export function claimableRate(st: State, s: Shipment): (l: Pick<Line, "hs" | "origin">) => boolean {
+  // (declared without the preference: every line at the full rate, RA-163)
+  if (s.withoutPreference) return () => false;
   const c = originClaim(st, s);
   if (!c || c.state === "pass" || c.state === "warn") return () => true;
   return (l) => !c.lines.some((x) => x.hs === l.hs && x.origin === l.origin);
