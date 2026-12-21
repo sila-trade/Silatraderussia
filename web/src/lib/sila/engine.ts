@@ -1308,7 +1308,7 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   // and, outside the banks, on an original bill in the importer's hands (or the bank's shipping guarantee in its place)
   if (it.type === "DO" && billsAwaited(s)) return false;
   // and never once customs released the goods: the file's work ends there (the owner, 21 December 2026)
-  if (it.type === "DO" && isReleased(s)) return false;
+  if (noLongerAsked(it, s)) return false;
   // the contract with its specification for the goods shipped: once the supplier's invoice states them (the importer
   // holds its own contract, whoever holds the shipping documents; while a bank stands between, its step leads)
   if (it.type === "CONTRACT" && it.owner === s.importer && s.checklist?.some((i) => i.type === "INV" && isOpen(i))) return false;
@@ -1324,7 +1324,10 @@ export const isActionable = (it: ChecklistItem, s: When, now: number) => {
   return !from || new Date(from).getTime() <= now;
 };
 /** Open, but its time hasn't come (the delivery order before arrival, a certificate before the report it is made from). */
-export const isLater = (it: ChecklistItem, s: When, now: number) => isOpen(it) && !isActionable(it, s, now);
+/** A document the file no longer asks: the delivery order once customs released the goods (the owner, 21 December
+ * 2026: the file's work ends at release; the line hands it over at its counter, outside Sila). Neither due nor later. */
+export const noLongerAsked = (it: Pick<ChecklistItem, "type">, s: Partial<Pick<Shipment, "declaration">>) => it.type === "DO" && isReleased(s);
+export const isLater = (it: ChecklistItem, s: When, now: number) => isOpen(it) && !isActionable(it, s, now) && !noLongerAsked(it, s);
 /** Due within a week, or overdue: worth a reminder. */
 /** The notice customs had of a file: whole Moscow days from the day it reached the post (or was shared with it) to the
  * arrival day; undefined while the arrival date isn't known. The officer's card, the notice signal and the monthly brief

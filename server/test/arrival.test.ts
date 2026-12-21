@@ -4,6 +4,7 @@ import { planFor } from "@core/plan";
 import { canClose, canRecordRelease } from "@core/policy";
 import { arrivalWord } from "@core/arrival";
 import { actsNow } from "@core/workflow/acts";
+import { isActionable, isLater } from "@core/engine";
 import { viewFor } from "@core/view";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -91,6 +92,9 @@ describe("marking the goods released", () => {
     expect(doOpen()).toBe(true);
     COMMANDS.recordRelease(st, imp, id, { no: dtNo(file(id), "3118205") });
     expect(doOpen()).toBe(false);
+    // (nor listed as not due yet, "once the goods are loaded": it is not asked at all; release run of 21 December)
+    const left = file(id).checklist.find((i) => i.type === "DO")!;
+    expect([isActionable(left, file(id), now), isLater(left, file(id), now)]).toEqual([false, false]);
   });
 
   it("without a reference it reads as before: nothing waits on the customs system's number", () => {
