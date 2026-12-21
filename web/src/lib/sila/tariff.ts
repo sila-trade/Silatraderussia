@@ -901,7 +901,12 @@ export function namesOf(ls: TnvedLine[], underHeading = false): Bi[] {
     return ns.map((n, i) => {
       const twins = ns.map((m, j) => (m === n ? j : -1)).filter((j) => j >= 0);
       if (twins.length < 2) return ruBi(n);
-      const levels = (l: TnvedLine) => (l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean).reverse();
+      // (the line's own words first, where the cut name lost them: the wines of 2204 21 06–07 read alike to «…в
+      // бутылках с…», and only «с защищенным наименованием по происхождению» or «…географическим указанием» tells
+      // them apart; audit RA2 file 18)
+      // («прочие сортовые вина» names goods; «прочее» alone does not)
+      const own = (l: TnvedLine) => { const x = ruClause(l.desc.ru ?? ""); return ruWords(x.replace(RU_VAGUE, "")) ? [x] : []; };
+      const levels = (l: TnvedLine) => [...own(l), ...(l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean).reverse()];
       const mine = levels(ls[i]).find((lv) => !n.includes(lv) && twins.some((j) => j !== i && !levels(ls[j]).includes(lv)));
       return ruBi(mine ? `${n} (${lowerFirstRu(ruCut(mine, false))})` : `${n} (${dotted(ls[i].code)})`);
     });

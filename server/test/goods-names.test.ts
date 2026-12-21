@@ -52,6 +52,10 @@ describe("lines shown together", () => {
     const ls = ["9405420019", "9405420029", "9405420039"].map((c) => lineOf(c)!);
     const ns = namesOf(ls).map((n) => n.ru);
     expect(new Set(ns).size).toBe(3);
+    // (by the line's own words where its name was cut before them, not by its code: audit RA2 file 18)
+    const wines = namesOf(["2204210600", "2204210700"].map((c) => lineOf(c)!)).map((n) => n.ru);
+    expect(wines[0]).toMatch(/с защищенным наименованием по происхождению/);
+    expect(wines[1]).toMatch(/с защищенным географическим указанием/);
   });
   it("a file's goods: one line by its name, two together, more by the first and how many others", () => {
     expect(goodsName(["8517130000", "0804100000"].map((c) => lineOf(c)!)).ru).toBe("Смартфоны и финики");
