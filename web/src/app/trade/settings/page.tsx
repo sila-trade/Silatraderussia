@@ -19,7 +19,7 @@ export default function Settings() {
   if (!me) return null;
   const o = me.org;
   // the details as the page's model has them (settings-page.ts settingsPage); each drawn with the paper that changes it
-  const page = settingsPage(o, platform ?? undefined);
+  const page = settingsPage(o, platform ?? undefined, me.st);
   const value = (r: CompanyRow): React.ReactNode => {
     switch (r.key) {
       case "name": return <PaperDetail key="name" me={me} type="CR" value={L(r.value!)} />;

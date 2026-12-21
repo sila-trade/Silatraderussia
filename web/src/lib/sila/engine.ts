@@ -28,7 +28,7 @@ import { LIVE_ANIMALS, ROAD_VEHICLES, TYPE_APPROVED, UNFRIENDLY_COUNTRIES } from
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
 import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
-import { sameCompany } from "./parties";
+import { printedParty, sameCompany } from "./parties";
 import { chainCheck, partsCheck, vehicleCheck } from "./road";
 import { LIBRARY } from "./library";
 import { spelled } from "./spell";
@@ -2311,7 +2311,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const conf = s.checklist.filter((i) => i.doc && !isAsk(i) && (i.type === "COC" || i.type === "DOCONF")).map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d && !!applicantOf(d));
     if (conf.length) {
       const imp = st.orgs[s.importer], makers = [st.orgs[s.exporter], ...goodsLines(st, s).flatMap((l) => (l.maker ? [{ name: b(l.maker), short: b(l.maker) }] : []))];
-      const other = conf.filter((d) => !sameCompany(imp, applicantOf(d)) && !makers.some((m) => sameCompany(m, applicantOf(d))));
+      // (the applicant as printed, with its ИНН, ОГРН or address after the name, as the registers print it)
+      const names = (o: Pick<Org, "name" | "short" | "ids"> | undefined, d: Doc) => !!o && !!printedParty([{ id: "", ...o }], applicantOf(d));
+      const other = conf.filter((d) => !names(imp, d) && !makers.some((m) => names({ ...m, ids: {} }, d)));
       checks.push({ key: CHECK.applicant, label: b("Conformity documents issued to the importer or the maker", "Документы о соответствии выданы импортеру или изготовителю"), state: other.length ? "warn" : "pass",
         detail: renderBi(msg("check.validity.pass", { certs: { list: (other.length ? other : conf).map((d) => ({ msg: other.length
           ? msg("check.applicant.other", { doc: { doc: d.id, short: true, numbered: true }, name: { code: applicantOf(d)! }, imp: { text: imp?.name ?? b(s.importer) } })

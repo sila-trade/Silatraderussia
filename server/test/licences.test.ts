@@ -112,6 +112,10 @@ describe("a body's registration or document of conformity is a document the impo
     coc.applicant = `${st.orgs.gorizont.name.en.toUpperCase()} LLC`;
     recheck(st, s);
     expect(s.checks.find((c) => c.key === "applicant")).toMatchObject({ state: "pass" });
+    // (as a Russian certificate prints it: the short name, then its numbers)
+    coc.applicant = `${st.orgs.gorizont.short.ru ?? st.orgs.gorizont.short.en}, ИНН 7701234567`;
+    recheck(st, s);
+    expect(s.checks.find((c) => c.key === "applicant")).toMatchObject({ state: "pass" });
     expect(s.checklist.find((i) => i.type === "COC")!.state).not.toBe("needs_correction");
   });
 

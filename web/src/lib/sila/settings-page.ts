@@ -2,7 +2,8 @@ import { msg, fragment } from "./msg";
 import type { Bi } from "../i18n";
 import { COMPANY_NUMBER, COUNTRY, DOC, PROFILE } from "./catalog";
 import { isHome } from "./home";
-import type { Org } from "./types";
+import { turnedDown } from "./kyb";
+import type { Org, State } from "./types";
 
 // A trading company's own page (trade/settings), as data: which of its details show, each with its label, and where it
 // stands with Sila. The page lays them out, each detail with the paper that changes it, and decides nothing.
@@ -11,8 +12,9 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export type CompanyRow = { key: "name" | "country" | "address" | "profile" | "cr" | "customs" | "industry" | "contact" | "platform"; label: Bi; value?: Bi };
 
-/** The company's details as its page shows them; `platform`: the eBL platform it is reached on, where it has one. */
-export function settingsPage(o: Org, platform?: string) {
+/** The company's details as its page shows them; `platform`: the eBL platform it is reached on, where it has one; `st`: its
+ * verifications, so a company Sila's reviewer turned down reads so, not "pending" (kyb.ts turnedDown; audit RA2). */
+export function settingsPage(o: Org, platform?: string, st?: Pick<State, "verifications">) {
   const home = o.kind === "trading" && isHome(o.country);
   const rows: CompanyRow[] = [
     { key: "name", label: b("Legal name", "Полное наименование"), value: o.name },
@@ -31,7 +33,7 @@ export function settingsPage(o: Org, platform?: string) {
   return {
     title: b("Company and team", "Компания и команда"),
     sub: b("Each detail is updated with the paper that shows it, and Sila checks it.", "Все сведения обновляются вместе с подтверждающими их документами, и Sila их проверяет."),
-    verified: o.verified === "verified", status: o.verified === "verified" ? b("Verified", "Проверена") : b("Pending", "На проверке"),
+    verified: o.verified === "verified", status: o.verified === "verified" ? b("Verified", "Проверена") : st && turnedDown(st, o) ? b("Verification not approved", "Проверка не пройдена") : b("Pending", "На проверке"),
     rows,
   };
 }
