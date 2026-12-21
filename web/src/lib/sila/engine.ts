@@ -3872,7 +3872,11 @@ export function creditCallsFor(st: Pick<State, "docs"> | undefined, s: Pick<Ship
   const food = st ? foodOnFile(st, s as Shipment) : s.category === "food" || s.category === "meat";
   // in bulk, the weight certificate stands where the packing list would (the file asks it in its place, B-WEIGHT): the
   // credit calls for it, never for packages a bulk cargo hasn't (manual run 18)
-  return ["INV", ...(s.bulk ? ["WEIGHT" as DocType] : food ? ["PL" as DocType] : []), ...(originGroup(s.origin.country) !== "other" ? ["COO" as DocType] : []), transport, ...(termsOf(s.incoterm)?.insures === "seller" ? ["INSCERT" as DocType] : [])];
+  // the document of origin where a lower rate rests on it: the system of preferences' form A, and the certificate the
+  // file's rules ask of the seller under a free trade agreement or a duty measure (audit RA2 file 18: Georgian wine
+  // under credit, its CT-1 asked by the file but not by the credit)
+  const origin = originGroup(s.origin.country) !== "other" || (s.checklist ?? []).some((i) => i.type === "COO" && i.addedBy === "rules");
+  return ["INV", ...(s.bulk ? ["WEIGHT" as DocType] : food ? ["PL" as DocType] : []), ...(origin ? ["COO" as DocType] : []), transport, ...(termsOf(s.incoterm)?.insures === "seller" ? ["INSCERT" as DocType] : [])];
 }
 /** The documents a collection usually lists, or a credit may call for: the commercial set and the transport document. */
 export function bankDocsFor(s: Pick<Shipment, "mode" | "incoterm" | "origin" | "billKind" | "payment" | "collection"> & { multimodal?: true }): DocType[] {

@@ -100,7 +100,11 @@ describe("a credit's documents (P4.2)", () => {
     // the tariff preference's certificate (fans of Bangladesh); food, fish under veterinary control among it, its packing
     // list whatever the invoice gives: each item's batch and expiry (manual run 06)
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "BD", codes: ["8414510000"] })))).toEqual(["INV", "COO", "BL"]);
-    expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "PL", "BL"]);
+    // (on the food embargo's list, the certificate of origin the file asks of the seller before shipping, Decree No. 778)
+    expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "PL", "COO", "BL"]);
+    // the certificate a free trade agreement's rate rests on, the file asking it of the seller (Georgian wine, CT-1: audit
+    // RA2 file 18)
+    expect(creditCallsFor(st, file(open({ payment: "lc", country: "GE", codes: ["2204217800"] })))).toEqual(["INV", "COO", "BL"]);
   });
 
   it("words the invoice so it gives what stands for them at customs", () => {
