@@ -277,6 +277,10 @@ export function docFields(type: DocType): Row[] {
   // office the goods entered the Union by, box 29 of the declaration; manual run RA-116)
   if (RAIL.includes(type)) add(text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "",
     show: (c) => !!c.s && c.s.mode === "rail" && !!POSTS[c.s.post]?.inland && !c.s.multimodal }));
+  // (by road to a post inland under a TIR carnet, the carnet is the transit declaration (ТК ЕАЭС ст. 105 п. 3): its
+  // voucher names the office the goods entered the Union by, box 29 of the declaration; audit R2-84)
+  if (type === "TIR") add(text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "",
+    show: (c) => !!c.s && c.s.mode === "land" && !!POSTS[c.s.post]?.inland }));
   // the declaration of the member state the goods were released in (В-46): the country, and the procedure it shows; one other
   // than release for domestic consumption takes the file back to customs (engine.ts releasedAbroad)
   if (type === "RELDECL") add(

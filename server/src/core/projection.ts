@@ -386,7 +386,17 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   // a document set is its maker's and the importer's side's, and the bank's it was presented to; the view is made from
   // them all first, since it tells a party that doesn't see them where the documents stand (view.ts bankDocs: the agent
   // read them "with the bank until the importer pays" after the bank released them, R22b)
+  // (the appointments in force on the viewer's files, between each file's importer and its broker: the acts are worked out
+  // on them, so a step falls to the broker that runs a file for its client off Sila in every party's view, never to the
+  // bank that asked for it (audit R2-89); the view keeps only the viewer's own)
+  const own = st.mandates ?? [], pairs = files.filter((s) => !!s.broker).map((s) => [s.importer, s.broker!]);
+  if (!admin && pairs.length) {
+    const more = (await rows<State["mandates"][number]>(q, "mandates", "state = 'active' and (importer, broker) in (select * from unnest($1::text[], $2::text[]))", [pairs.map((x) => x[0]), pairs.map((x) => x[1])]))
+      .filter((m) => !own.some((o) => o.id === m.id));
+    st.mandates = [...own, ...more];
+  }
   const seen = viewFor(st, v.org);
+  seen.mandates = own;
   seen.bankSets = (seen.bankSets ?? []).filter((x) => { const s = byId.get(x.shipment); return admin || x.org === v.org || x.to === v.org || x.via === v.org || (s && onImporterSide(s, v.org)); });
   // (Sila's rules and the posts change for everyone, and a screen then reads everything again: a change's files go
   // without them, refresh.ts)

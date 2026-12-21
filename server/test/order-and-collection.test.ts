@@ -139,6 +139,21 @@ describe("the collecting bank named by the broker running the file for a client 
     const told = st.notices.filter((n) => n.shipment === id && (n.org === "ningbo" || n.org === file(id).bank) && /bank/.test(n.title.en)).map((n) => n.title.ru ?? n.title.en);
     expect(told.length).toBeGreaterThan(0);
     for (const x of told) { expect(x).toMatch(/Текстиль Тест/); expect(x).not.toContain(st.orgs.tpartner.name); }
+    // presented: the client pays, the broker records it; the bank waits on the client (audit R2-89)
+    proforma(id);
+    const desk = { org: file(id).bank!, person: Object.values(st.people).find((p) => p.org === file(id).bank)!.id };
+    st.orgs[desk.org].verified = "verified";
+    sendListed(id); terms(id);
+    COMMANDS.answerCollection(st, desk, id, true, "STB-COL-9");
+    const set = sets(id)[0];
+    COMMANDS.receiveOriginals(st, desk, id, set.id, "IN-9");
+    advise(desk, id, set.id, "STB-P-9");
+    const bankPlan = planOf(id, desk.org), brokerPlan = planOf(id, "tpartner");
+    expect(brokerPlan.tone).toBe("do");
+    expect(brokerPlan.title).toMatch(/^Record your client's payment/);
+    expect(brokerPlan.body).toMatch(/to your client/);
+    expect(bankPlan.tone).toBe("wait");
+    expect(bankPlan.title).toMatch(/Waiting for ООО «Текстиль Тест» to pay/);
   });
 });
 

@@ -4,6 +4,8 @@ import { FORM } from "./form";
 import { creditOf, importerAsk, nextActs, unpaidInstruction } from "@core/bank";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
+import { docFields } from "@core/doc-fields";
+import { sheetRows, transitDeclaration } from "@core/filing";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
@@ -129,6 +131,14 @@ describe("the post", () => {
     const tir = file(open({ ...road, post: "lvovsky", country: "FI", incoterm: "DAP Moscow", asked: ["M-TIR"] }));
     expect(tir.checklist.some((i) => i.type === "TIR")).toBe(true);
     expect(tir.checklist.some((i) => i.type === "ENTRYDECL")).toBe(false);
+    // its voucher names the office of entry, box 29: the carnet is the file's transit declaration, and its form asks it (R2-84)
+    expect(docFields("TIR").some((f) => f.key === "entryPost")).toBe(true);
+    FORM.submitDocument(st, supplier, tir.id, item(tir.id, "TIR")!.key, pdf("TIR"), "link", undefined, { number: "XF 71234567", consignee: "gorizont", entryPost: "10805050" });
+    expect(transitDeclaration(st, file(tir.id))).toMatchObject({ type: "TIR", entryPost: "10805050" });
+    // and the sheet says so: the truck inland by road, box 26, and the carnet by its number, box 40 (R2-86)
+    const rows = sheetRows(st, file(tir.id), st.orgs.tpartner, { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" } as never);
+    expect(rows.find((r) => r.k === "Mode of transport inland")?.v).toBe("Road transport · 30");
+    expect(rows.find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("XF 71234567");
   });
 });
 

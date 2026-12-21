@@ -14,7 +14,7 @@ import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
 import { currencyCoded, VALUATION_METHODS } from "./classifiers";
-import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
+import type { Doc, DocType, Line, Mode, Org, Shipment, State } from "./types";
 import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeBy, vatRateOn } from "./payments";
 import { INSTRUMENT } from "./law";
 import { onAppendix1 } from "./regulation/lists";
@@ -507,7 +507,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
         const entry = td?.entryPost?.trim(), code = entry?.match(/\b\d{8}\b/)?.[0], office = code && officeName(code);
         if (at.inland && office) return `${office} · ${code}`;
         if (at.inland) return td?.entryPost?.trim() ? [td.issuingBody ? L(td.issuingBody) : undefined, td.entryPost.trim()].filter((x, i, xs): x is string => !!x && !(i === 1 && xs[0]?.includes(x))).join(" · ")
-          : inLang(tx, msg(s.mode === "rail" && !s.multimodal && td?.type !== "ENTRYDECL" ? "filing.box29.notRecorded.railNote" : "filing.box29.notRecorded.transit"));
+          : inLang(tx, td?.type === "TIR" ? msg("filing.box29.notRecorded.tir", { d: { docType: "TIR" } })
+            : msg(s.mode === "rail" && !s.multimodal && td?.type !== "ENTRYDECL" ? "filing.box29.notRecorded.railNote" : "filing.box29.notRecorded.transit"));
         const ctrl = at.controls?.find((p) => p.code === stored?.controlPost);
         return at.controls ? (ctrl ? `${L(ctrl.customs)} · ${ctrl.code}` : inLang(tx, msg("filing.box29.notRecorded.control"))) : `${L(at.customs)} · ${at.code}`;
       })(), id: true },
@@ -554,8 +555,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: `${L(MODE_CLASS[atBorder].name)} · ${MODE_CLASS[atBorder].code}` },
       // (the means that carried the goods on inland, where they came on in transit: by rail, the wagons of box 18 on the
       // consignment note that stands as the transit declaration; where the declaration is another's, its means isn't held,
-      // and the box is the broker's: Решение КТС № 257, графа 26; DT-06)
-      ...(td && td.type !== "ENTRYDECL" ? [{ k: tx("Mode of transport inland", "Вид транспорта внутри страны (гр. 26)"), v: `${L(MODE_CLASS.rail.name)} · ${MODE_CLASS.rail.code}`, from: td }] : []),
+      // and the box is the broker's: Решение КТС № 257, графа 26; DT-06; under a TIR carnet, the truck's, by road: audit R2-86)
+      ...(td && td.type !== "ENTRYDECL" ? [((m: Mode) => ({ k: tx("Mode of transport inland", "Вид транспорта внутри страны (гр. 26)"), v: `${L(MODE_CLASS[m].name)} · ${MODE_CLASS[m].code}`, from: td }))(td.type === "TIR" ? "land" : "rail")] : []),
       ...(s.mode !== "sea" && vessel ? [{ k: L(VESSEL_VOYAGE), v: [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ") || "—", from: vessel.doc }] : []),
       { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: vessel?.doc ?? tr, id: !!means },
       { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number?.trim() || "—", from: tr, id: true },
@@ -574,7 +575,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // registered it under; a consignment note standing as one by that number, never the note's own (DT-12); box 40
       // (a component's declaration names those filed for the item's earlier components, Решение КТС № 257, п. 41.8 пп. 8)
       ...(feature ? [{ k: tx("Declarations of the earlier components", "ДТ на предыдущие компоненты (гр. 40)"), v: earlierComponentDecls(st, s).join("; ") || tx("None on the files", "В досье нет"), id: true }] : []),
-      ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: (td.type === "ENTRYDECL" ? td.number : td.transitNo)?.trim() || "—", from: td, id: !!(td.type === "ENTRYDECL" ? td.number : td.transitNo)?.trim() }] : []),
+      // (a TIR carnet is the transit declaration by its own number: ТК ЕАЭС ст. 105 п. 3; audit R2-86)
+      ...(td ? [((no?: string) => ({ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: no?.trim() || "—", from: td, id: !!no?.trim() }))(td.type === "ENTRYDECL" || td.type === "TIR" ? td.number : td.transitNo)] : []),
       // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
       // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
       // neither: the terminal and the station hand the goods out on customs' release)
@@ -802,6 +804,9 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
  */
 export function transitDeclaration(st: Pick<State, "docs">, s: Shipment): Doc | undefined {
   const own = docOf(st, s, "ENTRYDECL");
+  // (by road inland under a TIR carnet, the carnet is the transit declaration, and none is asked beside it: ТК ЕАЭС
+  // ст. 105 п. 3; audit R2-78, R2-84)
+  if (!own && s.mode === "land" && POSTS[s.post]?.inland) return docOf(st, s, "TIR");
   if (own || s.mode !== "rail" || !POSTS[s.post]?.inland || s.multimodal) return own;
   return DOC_GROUPS.rail.map((t) => docOf(st, s, t as DocType)).find(Boolean);
 }

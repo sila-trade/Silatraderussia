@@ -2163,8 +2163,13 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     // (the vehicle's papers name the plates the consignment note does, QA RL-06; shortcut: letters as typed, a Latin A is no
     // Cyrillic А, until plates are read in the reader's own form)
     const plateSet = (x?: string) => (x ?? "").split(/[,;/]+/).map((p) => p.replace(/[\s.-]/g, "").toUpperCase()).filter(Boolean);
+    // (the TIR approval is the load compartment's: a semi-trailer's own, never its tractor's, so one of the note's plates on
+    // it is enough, TIR Convention 1975 Annex 3; audit R2-83)
     const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...plateSet(d?.plate), ...plateSet(d?.trailer)]);
-      return d && has.size ? [...plateSet(tr.plate), ...plateSet(tr.trailer)].filter((p) => !has.has(p)).map((p) => ({ p, d })) : []; });
+      const mine = [...plateSet(tr.plate), ...plateSet(tr.trailer)];
+      if (!d || !has.size) return [];
+      if (t === "TIRAPPR") return mine.some((p) => has.has(p)) ? [] : mine.slice(-1).map((p) => ({ p, d }));
+      return mine.filter((p) => !has.has(p)).map((p) => ({ p, d })); });
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
     const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(containerNo).filter((c) => !/^\d+$/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));

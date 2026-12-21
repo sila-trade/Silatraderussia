@@ -73,7 +73,7 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
     // (financed by its bank: it signs the bank's drawdown request for the amount)
     if (form === "do" && adv && fin && st?.orgs && s.bank) return msg("lead.planOf.169", { owns: { text: shortOf(st, s.bank), owns: true as const }, adviceTotal: { money: adv.amount, currency: adv.currency } });
     return msg("plan.honour", { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, kind: { key: s.payment === "lc" ? "lc" : s.collection === "da" ? "da" : "other" }, bank: { org: s.bank ?? s.importer },
-      asked: { key: adv ? "yes" : "no" }, amount: { money: adv?.amount, currency: adv?.currency } }); }
+      asked: { key: adv ? "yes" : "no" }, amount: { money: adv?.amount, currency: adv?.currency }, client: { key: form === "do" ? forClient(st, s) : "no" } }); }
   // (the shipper asked for a change to the line's draft: its own fix, in the shipper's words; DCSA eBL 3.0 (draft))
   if (a.act.id === "bl.draft" && form === "do" && changesAsked(s)) return msg("plan.bl.changes", { shipper: { org: billShipper(s) ?? s.exporter } });
   // (no bank named for the credit yet: naming it is the step, the request going with it; bank-space, manual run E5, F30)
@@ -356,6 +356,9 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     if (s.payment === "lc") return financedBy(s) ? undefined : msg("plan.honour.credit.body", { waived: { key: (actsOf(x) ?? []).some((k) => k.kind === "discrepant") ? "yes" : "no" },
       line: { msg: msg("bankRules.adviceLine.1", { adviceTotal: { money: adv.amount, currency: adv.currency }, by: { text: payByOf(adv.payBy) }, bank: { text: payingBank(st, s) } }) } });
     if (s.payment !== "cad") return undefined;
+    // (the broker running the file for its client off Sila: the client pays or accepts, the broker records it; R2-89)
+    if (forClient(st, s) === "yes") return msg("plan.honour.body.client", { sellerOwns: { org: s.exporter, owns: true }, count: counted("document", x.docs.length), day: { date: last.at },
+      request: { text: requestName(s) }, hasNo: { key: last.ref ? "yes" : "no" }, no: { code: last.ref ?? "" }, kind: { key: s.collection === "da" ? "da" : "other" }, total: { money: adv.amount, currency: adv.currency } });
     const ebl = (x.docs ?? []).some((d) => !!eblOf(st.docs[d]) && !eblBackOnPaper(st.docs[d]));
     return msg("plan.honour.body", { anew: { key: (actsOf(x) ?? []).some((k) => k.kind === "unpaid") ? "yes" : "no" }, sellerOwns: { org: s.exporter, owns: true },
       count: counted("document", x.docs.length), day: { date: last.at }, request: { text: requestName(s) }, hasNo: { key: last.ref ? "yes" : "no" }, no: { code: last.ref ?? "" },
@@ -432,6 +435,9 @@ const ROW_BODY: Partial<Record<DocType, (st: St, s: Shipment, org: string) => Ms
 const changesAsked = (s: Shipment) => billStage(s) === "changes" && !billRevisedForGoods(s);
 /** The file's bill as a draft's title names it: an eBL by its short name, as the trade says it; a paper bill in full. */
 const billDoc = (s: Shipment) => ({ docType: billForm(s, "BL"), ...(eblInSila(s) ? { short: true as const } : {}) });
+/** Whom another party waits on for an act: the company that does it, except the documents' payment or acceptance, which
+ * the importer makes even where its broker records it for it off Sila (the drawee, URC 522 Art. 6–7; audit R2-89). */
+const payer = (s: Shipment, a: ActNow): string => (a.act.id === "importer.honour" ? s.importer : a.org!);
 /** the broker stands in for an importer off Sila (view.ts importerSide): the client pays, the broker records it */
 const forClient = (st: Partial<Pick<State, "orgs" | "mandates">> | undefined, s: Shipment) =>
   importerSide({ orgs: st?.orgs ?? {}, mandates: st?.mandates ?? [] }, s) !== s.importer ? "yes" : "no";
@@ -1195,12 +1201,12 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
     const time = need && "time" in need ? need.time : l.act.on.find((e) => ["loaded", "arrived", "maturing", "matured"].includes(e));
     if (mine && time) return { tone: "wait", title: onceMsg(s, l.act, time, st) };
     // (an act it asked of a company it knows: that company is who it waits for, whatever that company waits on in turn)
-    if (!mine && l.act.org && l.act.org !== org) return { tone: "wait", title: msg("plan.waitingFor", { org: { org: l.act.org }, act: { msg: waited(l.act) } }) };
+    if (!mine && l.act.org && l.act.org !== org) return { tone: "wait", title: msg("plan.waitingFor", { org: { org: payer(s, l.act) }, act: { msg: waited(l.act) } }) };
     // (else the first company it knows that its act waits on directly)
     const acts = actsNow(st, s, now), seen = l.act.on.flatMap((e) => producers(s, acts, e)).find((p) => !!p.org && p.org !== org && p.state !== "done");
     // (the order not yet accepted: nothing moves until it is, and it is said so; run 1, R1-F1)
     if (seen?.org && seen.act.id === "order.accept") return { tone: "wait", title: msg("plan.waitingFor", { org: { org: seen.org }, act: { msg: actMsg(s, seen, "other", st) } }), body: WAIT_BODY["order.accept"](st, s, org, now)! };
-    if (seen?.org) return { tone: "wait", title: msg("plan.waitingFor", { org: { org: seen.org }, act: { msg: waited(seen) } }), ...(mine ? { body: msg("plan.next", { act: { msg: actMsg(s, l.act, "other", st) } }) } : {}) };
+    if (seen?.org) return { tone: "wait", title: msg("plan.waitingFor", { org: { org: payer(s, seen) }, act: { msg: waited(seen) } }), ...(mine ? { body: msg("plan.next", { act: { msg: actMsg(s, l.act, "other", st) } }) } : {}) };
     return { tone: "done", title: msg("lead.planOf.757"), ...(mine ? { body: msg("plan.next", { act: { msg: actMsg(s, l.act, "other", st) } }) } : {}) };
   }
   const by = on?.org ?? l.act.org;
@@ -1210,8 +1216,8 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   const several = !!on && !!on.row && !!on.act.doc && !!by && by !== org && s.checklist.find((i) => i.key === on.row)?.asker !== org
     && actsNow(st, s, now).filter((a) => a.org === by && a.state === "open" && !!a.row && !a.offline).length > 1;
   // (another company's act it asked for, waiting on nothing it can name: that company, and its act)
-  const title = several ? msg("lead.planOf.793", { owns: { org: by!, owns: true } }) : on && by ? msg("plan.waitingFor", { org: { org: by }, act: { msg: waited(on) } })
-    : !mine && l.act.org ? msg("plan.waitingFor", { org: { org: l.act.org }, act: { msg: waited(l.act) } }) : actMsg(s, l.act, "do", st);
+  const title = several ? msg("lead.planOf.793", { owns: { org: by!, owns: true } }) : on && by ? msg("plan.waitingFor", { org: { org: on.org ? payer(s, on) : by }, act: { msg: waited(on) } })
+    : !mine && l.act.org ? msg("plan.waitingFor", { org: { org: payer(s, l.act) }, act: { msg: waited(l.act) } }) : actMsg(s, l.act, "do", st);
   return { tone: "wait", title, ...(mine && on && on.act.id !== l.act.act.id ? { body: msg("plan.next", { act: { msg: actMsg(s, l.act, "other", st) } }) } : {}) };
 }
 

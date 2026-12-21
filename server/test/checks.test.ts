@@ -657,6 +657,10 @@ describe("a transport document's references, by their own check digits", () => {
     expect(r().checklist.map((i) => i.type)).not.toContain("VEHDOC");
     FORM.addDocument(st, importer, road, "VEHDOC", { name: "veh.pdf", size: 800 }, { number: "SRTS-77", plate: "A123BC 25", trailer: "AB 1234 25" });
     expect(runChecks(st, r()).find((c) => c.key === "references")!.detail.en).toMatch(/plate \?\?НЕПОМНЮ on the road consignment note isn't on the vehicle documents/i);
+    // the TIR approval is the semi-trailer's: the tractor's plate isn't on it, and isn't asked (audit R2-83)
+    FORM.addDocument(st, importer, road, "TIRAPPR", { name: "appr.pdf", size: 800 }, { number: "TR-IST-2026-004512", trailer: "AB 1234 25" });
+    expect(runChecks(st, r()).find((c) => c.key === "references")!.detail.en).not.toMatch(/on the road consignment note isn't on the TIR approval/i);
+    expect(runChecks(st, r()).find((c) => c.key === "references")!.detail.en).toMatch(/isn't on the vehicle documents/i);
   });
   // (QA DCT-10: a sea bill was accepted without its shipper, notify party, freight terms and day on board; "CIF in the invoice,
   // freight collect on the bill" passed)
