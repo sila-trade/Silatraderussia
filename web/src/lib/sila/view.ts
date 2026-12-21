@@ -12,7 +12,7 @@ import { advancePending, bankSetDefault, creditConfirmed, creditOf, creditPendin
 import { goodsName, tariffLines } from "./tariff";
 import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, State } from "./types";
 import { throughBanks } from "./types";
-import { checkSentBack, sentBack } from "./rows";
+import { checkSentBack, keptByImporter, rowDocId, sentBack } from "./rows";
 import { wentAheadAudience } from "./went-ahead";
 
 import { ruOf } from "../i18n";
@@ -118,6 +118,13 @@ export const bankKeeps = (st: Pick<State, "docs" | "orgs" | "requests">, s: Ship
 /** Whether a company on the file sent `org` this document, or an earlier version of the item it fills (sendDoc). */
 export const sentTo = (s: Pick<Shipment, "sent" | "checklist">, org: string, id: string) =>
   !!s.sent?.some((x) => x.to === org && (x.doc === id || (!!x.key && s.checklist.some((i) => i.key === x.key && i.doc === id))));
+/**
+ * A document in on the file, still with the importer to send on to `org`: held in `org`'s own view of the file, or, on
+ * the whole file (where the server works out the file's acts, and nothing is marked held), not yet seen by it. One fact
+ * for the signing rule, the declaration sheet and the broker's lead (RA2 files 4 and 7).
+ */
+export const withImporterFor = (st: St, s: Shipment, org: string, it: ChecklistItem) =>
+  keptByImporter(it) || (!!rowDocId(it) && !seesDoc(st, s, org, rowDocId(it)!));
 /** Does `org` see this document on this file? */
 export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
   const d = st.docs[id];

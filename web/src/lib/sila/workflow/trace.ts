@@ -9,11 +9,11 @@ import { eblReady } from "../kyb";
 import { isApproval } from "../process";
 import { BANK_ACTS, throughBanks, type BankSet, type Shipment, type State } from "../types";
 import { readyTitle } from "../titles";
-import { usersOf } from "../view";
+import { usersOf, withImporterFor } from "../view";
 import { customsReview, releasedEarly } from "../declared";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
-import { amendmentAsked, docIn, keptByImporter, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
-import { bankReleasedAt, betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
+import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
+import { bankReleasedAt, betweenTheSale, billsOut, DAY, declaredFromRow, declStage, fromFiling, gateOf, isOpen, isReleased, preparable } from "../engine";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, isCancelled, openedShipped, orderAnswer } from "../stage";
 import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, instructionOf, instructionKind, holdInstruction, holdingBank, adviceOf, replacementOf, bankHoldOf, holdReleased, paysAtMaturity, advanceReceivedOf, advanceSentOf, amendmentOf, amendmentState, bankReleaseOf, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, creditCancelOf, paperInOf, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "../money";
 
@@ -108,8 +108,10 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (s.checklist.filter((i) => isApproval(i.type) && i.due === "before_shipping").every((i) => docIn(i))) e.add("in:permits-first");
   // (every approval the declaration needs: those due before the release are the release's own)
   if (s.checklist.filter((i) => isApproval(i.type) && i.due !== "before_release").every((i) => docIn(i))) e.add("in:approvals");
-  // (nothing the broker declares from is in and still with the importer to send on to it: procedure.ts approveBlockers)
-  if (!s.broker || !s.checklist.some((i) => keptByImporter(i) && !sentBack(i) && usersOf({ docs: st.docs, orgs: st.orgs ?? {}, mandates: st.mandates ?? [] }, s, i.type).includes(s.broker!))) e.add("docs:with-broker");
+  // (nothing the broker declares from is in and still with the importer to send on to it, by the rows the signing rule
+  // reads: procedure.ts approveBlockers; never a document asked around the declaration, RA2 file 7)
+  { const vs = { docs: st.docs, orgs: st.orgs ?? {}, mandates: st.mandates ?? [] };
+    if (!s.broker || !s.checklist.some((i) => declaredFromRow(i) && !sentBack(i) && gateOf(i) !== "release" && !fromFiling(i) && usersOf(vs, s, i.type).includes(s.broker!) && withImporterFor(vs, s, s.broker!, i))) e.add("docs:with-broker"); }
   if (s.bank) e.add("bank:named");
   if (collectingAnswer(s) === "accepted") e.add("bank:taken");
   if (s.checklist.some((i) => i.type === "LC" && i.owner !== s.importer)) e.add("credit:asked");

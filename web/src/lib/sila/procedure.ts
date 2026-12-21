@@ -10,7 +10,7 @@ import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
 import { dateFormat, fmtDate } from "../format";
 import { fabricating } from "./env";
-import { importerSide, inForce, seesDoc, usersOf } from "./view";
+import { importerSide, inForce, seesDoc, usersOf, withImporterFor } from "./view";
 import { docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
 import { homeDay, homeDays } from "../format";
@@ -20,7 +20,7 @@ import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { customsValue, valuationMethod } from "./value";
 import { msg, renderBi } from "./msg";
-import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
+import { askingBank, awaitsConfirm, docIn, fromQuestion, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
 import { actsOf, bankHoldOf, bankSettledAt, holdingBank, inBankSet, replacementOf } from "./money";
 
@@ -256,7 +256,7 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     if (refusingBank(it) && sentBack(it)) continue;
     if (sentBack(it)) out.push(flag("correction", `The ${lower(it.label.en)} was sent back for correction (${owner.en})`, `Документ «${named}» возвращен на исправление (${ruOf(owner)})`));
     else if (gateOf(it) === "release" || fromFiling(it)) continue; // follows the declaration, outside Sila (files from before)
-    else if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) out.push(flag("not_released", `The ${lower(it.label.en)} is in, with ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} to send to you`,
+    else if (withImporterFor(st, s, a.org, it)) out.push(flag("not_released", `The ${lower(it.label.en)} is in, with ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} to send to you`,
       renderBi(msg("wentAhead.record.withImporter", { doc: { text: it.label, noun: true }, importer: { org: s.importer }, to: { org: a.org } }), { st, s }),
       `Документ «${named}» получен, его вам направит ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))}`));
     else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${named}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
@@ -318,7 +318,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       // it, under "Signing doesn't wait for these", D466)
       const held = (code: string, fact: Bi, then: Bi) => out.push(optional ? { ...flag(code, fact.en, ruOf(fact)), fact }
         : { ...blocker(code, `${fact.en}. ${then.en}`, `${ruOf(fact)}. ${ruOf(then)}`), fact });
-      if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} still has to send it to you`, ru: `Документ «${ruOf(it.label)}» получен, и ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))} еще должен направить его вам` },
+      if (withImporterFor(st, s, a.org, it)) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} still has to send it to you`, ru: `Документ «${ruOf(it.label)}» получен, и ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))} еще должен направить его вам` },
         { en: "Approve the declaration once you have it", ru: "Подпишите декларацию, когда получите его" });
       else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${ruOf(it.label)}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
       else if (!rowChecked(it)) held("missing", { en: `${yours ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ru: `${yours ? "Вы еще не направили" : `${upperFirst(ruOf(owner))} еще не направила`} документ «${ruOf(it.label)}»` },
