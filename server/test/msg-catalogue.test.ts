@@ -16,7 +16,7 @@ import { withProducts } from "./products";
 
 const entries = Object.entries(MESSAGES as Record<string, MsgEntry>);
 /** the keys a choice over each kind may have */
-const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(f|m|other)$/, date: /^(none|other)$/, money: /^(none|other)$/, code: /^(none|other)$/ };
+const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other|bank|customs|agency|carrier|broker|trading|operator)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(f|m|other)$/, date: /^(none|other)$/, money: /^(none|other)$/, code: /^(none|other)$/ };
 /** the documents' names, which a message takes as a value (doc, docType) rather than typing */
 // ("other document" is the library's name for a document of no kind of its own, and plain English: "its other documents")
 const NAMES = [...new Set(Object.values(DOC).map((d) => d.name.en.toLowerCase()))].filter((n) => n.split(" ").length > 1 && n !== "other document");
@@ -78,6 +78,9 @@ describe("the message catalogue", () => {
     // (a company as the subject of a past act agrees with the word "компания" named before it: "Компания ООО «…»
     // направила", never "ООО «…» направила", whose ООО is neuter)
     expect(e.ru ?? "", `${id}: a company's act whose verb guesses its gender`).not.toMatch(/(?<!(?:компания|Компания|Платформа|платформа|банк|Банк|организация|Организация)\s)(?<![«"\p{L}])\{\w+\}\s+(?:(?:не|повторно|уже|также|снова|еще|сама|самостоятельно)\s+)?[а-яё]+(?:ла|лась)\b/u);
+    // (a company's name after a preposition takes the noun that declines for it: «со стороны банка «…»», never «со
+    // стороны Тестовый банк Sila»; the name itself stays as registered, the owner, 21 December, answer 26)
+    for (const [k, kind] of Object.entries(e.p ?? {})) if (kind === "org") expect(e.ru ?? "", `${id}: {${k}} straight after a preposition`).not.toMatch(new RegExp(`(?:^|[\\s«({])(?:от|От|у|У|для|с|со|к|ко|через|вместо|стороны|адрес|при|без|до|после|о|об|по|перед|за|между|из)\\s+\\{${k}\\}`));
     // (as words of their own: "customs releases them" is a verb, a "re-export declaration" another document)
     for (const n of NAMES) expect(literal(e.en).toLowerCase(), `${id}: names "${n}" itself: take it as a value (doc, docType), as the file names it`).not.toMatch(new RegExp(`(?<![\\w-])${n.replace(/[()/]/g, "\\$&")}(?![\\w-])`));
   } });

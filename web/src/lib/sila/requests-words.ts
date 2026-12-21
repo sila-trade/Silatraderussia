@@ -70,6 +70,8 @@ export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = homeD
 
 /** The broker's desk (broker/page.tsx): what is asked of it, what it owes, and each client's card. */
 export const oweLabel = (n: number): Bi => renderBi(msg("label.youOwe", { n: { n } }));
+/** A label beside a count on a desk, agreeing with it in Russian: «3 декларации подписаны» (audit R2-102). */
+export const countLabel = (id: "label.filesToFix" | "label.filesReady" | "label.filesCollecting" | "label.declarationsSigned", n: number): Bi => renderBi(msg(id, { n: { n } }));
 export const unreadLabel = (n: number): Bi => renderBi(msg("label.newMessages", { n: { n } }));
 export const appointmentAskWords = (st: Pick<State, "orgs">, importer: string): Bi => { const n = short(st, importer); return fragment(msg("requests.appointmentAskWords.1", { n: { text: n } })); };
 export const askedFilesWords = (files: { id: string }[]): Bi => (files.length === 1 ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${files[0].id}` } })) : files.length ? b(`${countOf("shipment", files.length).en}`, `${ruOf(countOf("shipment", files.length))}`) : b("No shipment yet", "Поставок пока нет"));

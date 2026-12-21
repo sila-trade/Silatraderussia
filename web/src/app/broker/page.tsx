@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronRight, FilePlus2, FileSignature, UserPlus } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { OrgLine, useNow, useSay } from "@/components/sila/bits";
-import { clientCardWords, inviteSentWords, oweLabel, unreadLabel } from "@/lib/sila/requests-words";
+import { clientCardWords, countLabel, inviteSentWords, oweLabel, unreadLabel } from "@/lib/sila/requests-words";
 import { brokerFiles } from "@/lib/sila/broker-words";
 import { type Client, clientsOf } from "@/lib/sila/broker-words";
 import { nowMinute } from "@/components/sila/bits";
@@ -59,11 +59,11 @@ export default function Desk() {
   const myItems = owedNow(live, me.org.id, now).length;
   const dueCount = live.flatMap((s) => s.checklist.filter((i) => isActionable(i, s, now) && !heldBack(me.st, s, i) && !!dueOf(i))).length;
   const summary: [number, string, string][] = [
-    [count("problems"), say(BROKER_DESK_UI.toFix), "text-bad"],
+    [count("problems"), say(countLabel("label.filesToFix", count("problems"))), "text-bad"],
     [myItems, say(oweLabel(myItems)), "text-warn"],
-    [count("ready"), say(BROKER_DESK_UI.readyToDeclare), "text-ok"],
-    [count("collecting"), say(BROKER_DESK_UI.collecting), "text-fg"],
-    [count("declared"), say(BROKER_DESK_UI.declared), "text-fg"],
+    [count("ready"), say(countLabel("label.filesReady", count("ready"))), "text-ok"],
+    [count("collecting"), say(countLabel("label.filesCollecting", count("collecting"))), "text-fg"],
+    [count("declared"), say(countLabel("label.declarationsSigned", count("declared"))), "text-fg"],
   ];
 
   return (
@@ -156,9 +156,9 @@ function ClientCard({ me, c }: { me: Me; c: Client }) {
   const ready = c.open.filter((s) => stage(s) === "ready").length;
   const unread = me.st.messages.filter((m) => m.from === c.id && m.to === me.org.id && !m.read).length;
   const needs: [number, string, string][] = [
-    [fix, say(BROKER_DESK_UI.toFix), "text-bad"],
+    [fix, say(countLabel("label.filesToFix", fix)), "text-bad"],
     [owe, say(oweLabel(owe)), "text-warn"],
-    [ready, say(BROKER_DESK_UI.readyToDeclare), "text-ok"],
+    [ready, say(countLabel("label.filesReady", ready)), "text-ok"],
     [unread, say(unreadLabel(unread)), "text-sea-600"],
   ];
   const shown = c.open.slice(0, 3);

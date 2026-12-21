@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TEMPLATES, type Template } from "../src/mail/templates";
+import { addressedAs } from "@core/mail";
 
 // Every account e-mail Sila sends, in both languages, its reader's first (Russian first unless they chose English;
 // countries.ts langOfCountry): its subject in each, the one link where it has one, and nothing left unfilled (the gap
@@ -147,5 +148,14 @@ describe("a workflow e-mail lists no line that repeats its file", () => {
     expect(r.text).not.toMatch(/- Shipment SF-26-01003/);
     expect(r.text).toMatch(/- Commercial invoice/);
     expect(r.text.match(/SF-26-01003/g)!.length).toBeLessThanOrEqual(4);
+  });
+});
+
+describe("a person is greeted as Russian business letters do", () => {
+  it("by first name and patronymic; a company's or a foreign name as it is", () => {
+    expect(addressedAs("Смирнова Анна Викторовна")).toBe("Анна Викторовна");
+    expect(addressedAs("Орлов Алексей Ильич")).toBe("Алексей Ильич");
+    expect(addressedAs("ООО «Импорт Аудит Один»")).toBe("ООО «Импорт Аудит Один»");
+    expect(addressedAs("Chen Wei")).toBe("Chen Wei");
   });
 });

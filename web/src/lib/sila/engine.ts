@@ -1399,6 +1399,19 @@ const fmt = (n: number, lang: Lang = "en") => n.toLocaleString(HOME.locale[lang]
 export const orderBill = (tr: Pick<Doc, "type" | "ebl">, s: Pick<Shipment, "billKind">) =>
   TITLE_BILLS.includes(tr.type) && s.billKind !== "swb" && (!tr.ebl || tr.ebl.form === "to_order");
 
+/**
+ * The original bill handed in for the delivery order is endorsed: a bill of lading made out to order passes by
+ * endorsement; a straight bill, made out to a named consignee, is handed in by that consignee as it is (КТМ РФ ст. 146,
+ * 148; audit R2-46, where a named bill read «с индоссаментом импортера» in four places). A sea waybill has no original.
+ */
+export function endorsedOnHandIn(st: Partial<Pick<State, "docs">>, s: Pick<Shipment, "bl" | "billKind">): boolean {
+  if (s.billKind === "swb") return false;
+  const tr = s.bl?.doc ? st.docs?.[s.bl.doc] : undefined;
+  return tr?.ebl ? tr.ebl.form === "to_order" : s.bl?.toOrder !== false;
+}
+/** The key the sentences on handing in an original choose by (msg-catalogue: `endorsed`). */
+export const endorsedKey = (st: Partial<Pick<State, "docs">>, s: Pick<Shipment, "bl" | "billKind">) => ({ key: endorsedOnHandIn(st, s) ? "yes" : "other" });
+
 /** The bank behind the file's letter of credit: the bank that sent the credit into the file. */
 /**
  * The importer's bank on a file paid through the banks: the one it named, or under a credit the bank that uploaded the
@@ -1824,7 +1837,7 @@ export function deliveredAgainst(s: Shipment, st: Pick<State, "docs">, you = fal
   // (the bill by the name the file gives it: a charter party bill of lading on a bulk file; release run 304)
   const named = docOn(s, bl?.type ?? "BL");
   if (s.bl?.state === "issued" && !s.bl.toOrder) return fragment(msg("engine.deliveredAgainst.4", { named: { text: named, noun: true } }));
-  return fragment(msg("engine.deliveredAgainst.5", { named: { text: named, noun: true } }));
+  return fragment(msg("engine.deliveredAgainst.5", { named: { text: named, noun: true }, endorsed: endorsedKey(st, s) }));
 }
 
 /** A company's paper of a kind, as its account holds it now. */

@@ -104,3 +104,13 @@ export const LEADS: readonly MailKind[] = ["correction", "declined", "question",
 
 /** The kind of an e-mail written before kinds existed: a request link, or a link into Sila. */
 export const mailKind = (m: { kind?: MailKind; token?: string; lines?: Bi[] }): MailKind => m.kind ?? (m.token ? "request" : m.lines?.length ? "digest" : "update");
+
+/**
+ * How a Russian business letter addresses a person: by first name and patronymic, «Здравствуйте, Анна Викторовна!»,
+ * never the surname first as the name is kept («Смирнова Анна Викторовна»; audit R2-16). A name that isn't a surname,
+ * a first name and a patronymic (a company's, a foreign person's) stays as it is.
+ */
+export function addressedAs(name: string): string {
+  const words = name.trim().split(/\s+/);
+  return words.length === 3 && words.every((w) => /^[А-ЯЁ][а-яё-]+$/.test(w)) && /(вич|вна|ична|ич)$/.test(words[2]) ? `${words[1]} ${words[2]}` : name.trim();
+}

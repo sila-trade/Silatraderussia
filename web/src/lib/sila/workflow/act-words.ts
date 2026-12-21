@@ -27,7 +27,7 @@ import { brokerDeclinedOf, cancellationOf, clearanceParty, isCancelled, lastTurn
 import { eblReady, kybStatus } from "../kyb";
 import { awaitsVerification, bankJoined, bankKeepsGoods, byLink, canReclassify, papersMissing, remindable } from "../policy";
 import { fmtDate, homeDay, sentences } from "../../format";
-import { amendmentWaiting, shippedOn, shipped as transportIn } from "../engine";
+import { amendmentWaiting, endorsedKey, shippedOn, shipped as transportIn } from "../engine";
 import { datesInOrder, departureCome } from "../arrival";
 import { isAsk, agentOf, agentRoleOf, issuerOf, UNNAMED_AGENT, AGENT_ISSUES, reusedHere, suppliersOf, deliveredAgainst, askedRecently, CHECK, dueOf, isActionable, rowSender, isDeclared, isDueSoon, isOpen, isOverdue, momentPassed, namedParties, openedSinceAsked, releaseOf, remindedToday, transportDoc, underHouseBill, partiesOf } from "../engine";
 import { atCustoms } from "../policy";
@@ -276,7 +276,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
       // guarantee back to the bank; by-hand review of advance on paper, 30 November)
       if (g && !guaranteeReturned(s)) return msg("lead.originals.guaranteed", { name: { org: from, role: true }, courier: { code: sent.courier?.trim() || "none" }, day: { date: sent.at },
         ref: { code: sent.ref?.trim() || "none" }, agent: { text: (s.agent ? st.orgs?.[s.agent]?.short : undefined) ?? agentOf(st as never, s) }, gBank: { text: guaranteeBankFor(st, s, s.importer) } });
-      return msg("plan.originals.receive.body", { name: { org: from, role: true }, courier: { code: sent.courier?.trim() || "none" }, day: { date: sent.at }, ref: { code: sent.ref?.trim() || "none" },
+      return msg("plan.originals.receive.body", { endorsed: endorsedKey(st, s), name: { org: from, role: true }, courier: { code: sent.courier?.trim() || "none" }, day: { date: sent.at }, ref: { code: sent.ref?.trim() || "none" },
         broker: { org: s.broker ?? s.importer, role: true }, order: { docType: "DO" }, agent: { text: (s.agent ? st.orgs?.[s.agent]?.short : undefined) ?? agentOf(st as never, s) } }); }
     const from = originalsOwed(st, s)?.from ?? s.exporter, sent = originalsSending(s);
     const where = sent ? msg("lead.planOf.215", { name: { org: from, role: true }, courier: { code: sent.courier ?? "" }, day: { date: sent.at } }) : msg("lead.planOf.216", { name: { org: from, role: true } });
@@ -325,7 +325,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (through the banks, the importer's bank releases the originals: by its name, or to a broker that isn't shown it, as
   // the importer's bank; D579, M3 F24)
   "do.collect": (st, s) => { if (!paperBill(st, s)) return guaranteeOf(s) ? undefined : msg("lead.planOf.551", { order: { docType: "DO" } });
-    const body = msg("plan.do.collect.body", { bill: { text: billOn(s) }, importer: { org: s.importer }, order: { docType: "DO" } });
+    const body = msg("plan.do.collect.body", { endorsed: endorsedKey(st, s), bill: { text: billOn(s) }, importer: { org: s.importer }, order: { docType: "DO" } });
     if (originalsRecord(s)?.how !== "bank") return body;
     const x = setAtBank(st, s), gave = !!actsOf(x)?.some((k) => k.kind === "released") || originalsAt(st, s) === "importer" || !!originalsReceived(s);
     return [body, s.bank ? msg("plan.do.bankReleases", { bank: { org: s.bank }, gave: { key: gave ? "yes" : "no" }, importer: { org: s.importer } }) : msg("plan.do.importerBank", { gave: { key: gave ? "yes" : "no" } })]; },
@@ -430,7 +430,7 @@ const ROW_BODY: Partial<Record<DocType, (st: St, s: Shipment, org: string) => Ms
   // (against the bank's shipping guarantee, in place of an original: bills.ts guaranteeStage)
   // (and under the step of a company issuing it for the importer, whose heading names the importer: "the importer" here)
   DO: (st, s) => guaranteeOf(s) && guaranteeStage(s) === "recorded" ? guaranteeDoLine(s, guaranteeOf(s)!.ref)
-    : paperBill(st, s) ? msg("plan.do.issue.body", { bill: { text: billOn(s) } }) : undefined,
+    : paperBill(st, s) ? msg("plan.do.issue.body", { bill: { text: billOn(s) }, endorsed: endorsedKey(st, s) }) : undefined,
 };
 /** The shipper sent the line's draft back with a change asked: the line's to make. */
 const changesAsked = (s: Shipment) => billStage(s) === "changes" && !billRevisedForGoods(s);
@@ -927,7 +927,7 @@ const WAIT_BODY: Record<string, (st: St, s: Shipment, org: string, now: number) 
   // released the originals to it, where they came through the banks)
   "do.collect": (st, s, org) => { const collector = s.broker; if (org !== s.importer || !collector || !paperBill(st, s) || guaranteeOf(s)) return undefined;
     const viaBank = originalsRecord(s)?.how === "bank" && !!s.bank, gave = !!actsOf(setAtBank(st, s))?.some((k) => k.kind === "released") || originalsAt(st, s) === "importer";
-    return msg("lead.planOf.554", { named: { key: "yes" }, name: { org: collector, role: true }, anOriginal: { msg: anOriginal() }, gave: { key: gave ? "yes" : "no" }, via: { key: viaBank ? "bank" : "other" }, releasedBy: { org: s.bank ?? s.importer } }); },
+    return msg("lead.planOf.554", { endorsed: endorsedKey(st, s), named: { key: "yes" }, name: { org: collector, role: true }, anOriginal: { msg: anOriginal() }, gave: { key: gave ? "yes" : "no" }, via: { key: viaBank ? "bank" : "other" }, releasedBy: { org: s.bank ?? s.importer } }); },
 
   // (the seller instructed the bank on the documents unpaid: it acts on it and records it)
   // (none given, the bank acts on the one its collection instruction gave: what it recorded, and what the seller may still
@@ -1133,7 +1133,7 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   // (said to the agent that issues it: the broker or the importer collecting it from the agent reads the wait for the
   // originals as any other)
   if (mine && on && !("time" in on) && on.act.id.startsWith("originals.") && s.checklist.find((i) => i.key === l.act.row)?.type === "DO" && org !== s.broker && org !== s.importer)
-    return { tone: "wait", title: msg("lead.planOf.453", { anOriginal: { msg: anOriginal() } }), ...(originalsLine(st, s, org) ? { body: msg("lead.planOf.756", { order: { docType: "DO" },
+    return { tone: "wait", title: msg("lead.planOf.453", { anOriginal: { msg: anOriginal() } }), ...(originalsLine(st, s, org) ? { body: msg("lead.planOf.756", { endorsed: endorsedKey(st, s), order: { docType: "DO" },
       where: { text: { en: upperFirst(originalsLine(st, s, org)!.en), ru: upperFirst(ruOf(originalsLine(st, s, org)!)) } },
       courier: { code: originalsSending(s)?.courier ?? "" },
       name2: { org: s.broker ?? s.importer, role: true }, name3: { org: s.importer } }) } : {}) };
@@ -1282,10 +1282,10 @@ const originalsSentNews = (st: St, s: Shipment): Form | undefined => {
 };
 /** The original bills in the importer's hands, to its broker: one goes to the agent against the bank's shipping guarantee
  * given meanwhile, else the broker is given one, endorsed, to collect the delivery order. */
-export const billsInLine = (st: Partial<Pick<State, "orgs">>, s: Shipment): Msg => {
+export const billsInLine = (st: Partial<Pick<State, "orgs" | "docs">>, s: Shipment): Msg => {
   const agent = s.agent && st.orgs?.[s.agent] ? st.orgs[s.agent].short : agentOf(st as never, s);
   return guaranteeOut(s) ? msg("notice.receiveBills.3", { imp: { text: st.orgs?.[s.importer]?.short ?? { en: s.importer, ru: s.importer } }, agent: { text: agent } })
-    : msg("notice.receiveBills.4", { imp: { org: s.importer, role: true }, agent: { text: { en: agent.en.replace(/\.$/, ""), ru: ruOf(agent).replace(/\.$/, "") } }, order: { docType: "DO" } });
+    : msg("notice.receiveBills.4", { endorsed: endorsedKey(st, s), imp: { org: s.importer, role: true }, agent: { text: { en: agent.en.replace(/\.$/, ""), ru: ruOf(agent).replace(/\.$/, "") } }, order: { docType: "DO" } });
 };
 /** The shipment a brokerage is asked to clear, for its request's e-mail: its goods, and from whom. */
 export const askBrokerLine = (st: Partial<Pick<State, "orgs">>, s: Shipment): Bi => renderBi(msg("act.askBroker.1", { id: { code: s.id }, goods: { text: s.goods },
@@ -1617,7 +1617,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
   // (the bills in: the broker given one for the delivery order, or one to go to the agent for the guarantee; the agent
   // that issues the order against one, none while a guarantee stands for it)
   "originals.receive": (s, st, to) => to === s.broker ? { title: msg("notice.receiveBills.1", { file: { code: s.id } }), body: billsInLine(st, s) }
-    : to === s.agent ? (guaranteeOf(s) ? null : { title: msg("notice.receiveBills.1", { file: { code: s.id } }), body: msg("notice.receiveBills.2", { order: { docType: "DO" }, who: { org: s.broker ?? s.importer, role: true }, imp: { org: s.importer } }) })
+    : to === s.agent ? (guaranteeOf(s) ? null : { title: msg("notice.receiveBills.1", { file: { code: s.id } }), body: msg("notice.receiveBills.2", { endorsed: endorsedKey(st, s), order: { docType: "DO" }, who: { org: s.broker ?? s.importer, role: true }, imp: { org: s.importer } }) })
     : undefined,
   // (who marked it: customs' desk by name, the broker with customs' reference where given)
   "release.record": (s, _st, to, by) => { const ref = releaseOf(s)?.ref;

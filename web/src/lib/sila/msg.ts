@@ -167,7 +167,7 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
       // (customs by the post the file's goods enter at, where the file says)
       const x = r as RefOf["org"], o = ctx.st?.orgs[x.org], name = (o?.kind === "customs" && ctx.s && "post" in ctx.s && ctx.s.post ? inLangOf(customsAt(ctx.s.post as string), lang) : undefined) ?? (o ? inLangOf(o.short, lang) : "—");
       const text = lang === "en" ? (x.owns ? owns(name) : name) : name;
-      return { text, key: ctx.viewer === x.org ? "you" : "other" };
+      return { text, key: ctx.viewer === x.org ? "you" : "other", ...(o?.kind ? { kind: o.kind } : {}) };
     }
     case "person": {
       const id = (r as RefOf["person"]).person;

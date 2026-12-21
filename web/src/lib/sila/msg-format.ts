@@ -25,7 +25,9 @@ export type MsgNode =
  * document's name opens a sentence with its capital, `start`), a count with the number to show (`n`, `text`), or a
  * choice's key (`key`) with its words.
  */
-export type MsgArg = string | number | { text: string | ((start: boolean) => string); n?: number; key?: string };
+/** `kind`: a further key a choice falls back on, after `key` (a company's kind: "bank", "customs"…, where Russian
+ * puts the noun before its name in the case the sentence needs: «со стороны банка {org}») */
+export type MsgArg = string | number | { text: string | ((start: boolean) => string); n?: number; key?: string; kind?: string };
 
 export class MessageSyntaxError extends Error {
   constructor(public pattern: string, public at: number, why: string) {
@@ -166,8 +168,9 @@ function formatNodes(nodes: MsgNode[], lang: string, args: Record<string, MsgArg
         const c = node.cases[`=${n}`] ?? node.cases[pluralForm(lang, n)] ?? node.cases.other;
         out += formatNodes(c, lang, args, { n, text: typeof a === "object" && typeof a.text === "string" ? a.text : String(n) }, before + out);
       } else {
-        const key = typeof a === "object" ? a.key ?? "other" : String(a);
-        out += formatNodes(node.cases[key] ?? node.cases.other, lang, args, count, before + out);
+        const key = typeof a === "object" ? a.key ?? "other" : String(a), kind = typeof a === "object" ? a.kind : undefined;
+        // (a key of its own first, "you"; then the kind; "other" last)
+        out += formatNodes((key !== "other" ? node.cases[key] : undefined) ?? (kind ? node.cases[kind] : undefined) ?? node.cases[key] ?? node.cases.other, lang, args, count, before + out);
       }
     }
   }

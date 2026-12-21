@@ -1,6 +1,6 @@
 import { notSaid, sentencesOf } from "@core/workflow/text-props";
 import { type Bi, type Lang, inLangOf, tidy, ruOf, ruN } from "../../../web/src/lib/i18n";
-import { MAIL, type MailKind } from "@core/mail";
+import { MAIL, addressedAs, type MailKind } from "@core/mail";
 import type { Doc, Shipment } from "@core/types";
 import { goodsSeenBy } from "@core/view";
 import { POSTS } from "@core/catalog";
@@ -42,7 +42,7 @@ const NOT_YOU = b("If you didn't ask for this, you can ignore this e-mail.", "Е
 
 export const TEMPLATES = {
   verify: (d: { url: string; name: string }, lang: Lang) => render(lang, b("Confirm your e-mail address", "Подтвердите адрес электронной почты"),
-    [b(`Hello ${d.name}, confirm this address to finish setting up your Sila account. The link works for 24 hours.`, `Здравствуйте, ${d.name}! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.`)],
+    [b(`Hello ${d.name}, confirm this address to finish setting up your Sila account. The link works for 24 hours.`, `Здравствуйте, ${addressedAs(d.name)}! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.`)],
     { url: d.url, label: b("Confirm e-mail", "Подтвердить адрес") }, NOT_YOU),
   // (`back`: the account was just taken back to this address, after someone changed it: the old password may be known,
   // so the person is told to set a new one now, never that the e-mail may be ignored)
@@ -75,7 +75,7 @@ export const TEMPLATES = {
     // (anyone signing on a link gets it: a supplier, a forwarder, a line or a bank; a supplier read "at your bank", 7 November)
     b("If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.", "Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.")),
   emailChange: (d: { url: string; name: string }, lang: Lang) => render(lang, b("Confirm your new e-mail address", "Подтвердите новый адрес электронной почты"),
-    [b(`Hello ${d.name}, open the link to make this your Sila address. Until then nothing changes. The link works for 24 hours.`, `Здравствуйте, ${d.name}! Откройте ссылку, чтобы сделать этот адрес адресом вашей учетной записи Sila. До этого ничего не изменится. Ссылка действует 24 часа.`)],
+    [b(`Hello ${d.name}, open the link to make this your Sila address. Until then nothing changes. The link works for 24 hours.`, `Здравствуйте, ${addressedAs(d.name)}! Откройте ссылку, чтобы сделать этот адрес адресом вашей учетной записи Sila. До этого ничего не изменится. Ссылка действует 24 часа.`)],
     { url: d.url, label: b("Confirm the new address", "Подтвердить новый адрес") }, NOT_YOU),
   emailChanged: (d: { to: string; url?: string }, lang: Lang) => render(lang, b("Your Sila e-mail was changed", "Адрес электронной почты в Sila изменен"),
     [b(`Your Sila account now uses ${d.to}. Sila writes to you there from now on.`, `Теперь ваша учетная запись Sila использует адрес ${d.to}. С этого момента Sila пишет вам туда.`),
@@ -159,7 +159,7 @@ export function workflowMail(d: { kind: MailKind; subject: Bi; body?: Bi; lines?
   const t = d.many ? { cta: k.cta } as { ask?: Bi; cta: Bi } : k;
   const order = orderOf(lang);
   // (an invitation to a company Sila knows only by its e-mail names nobody: "Hello," and "Здравствуйте!")
-  const hello = b(d.to.en.trim() ? `Hello ${d.to.en.trim()},` : "Hello,", at(d.to, "ru").trim() ? `Здравствуйте, ${at(d.to, "ru").trim()}!` : "Здравствуйте!");
+  const hello = b(d.to.en.trim() ? `Hello ${d.to.en.trim()},` : "Hello,", at(d.to, "ru").trim() ? `Здравствуйте, ${addressedAs(at(d.to, "ru"))}!` : "Здравствуйте!");
   // the event's heading, less the file's reference a notice title ends on ("… sends you an order · SF-26-01002"): the box
   // below opens with it (manual run 3, 15 November)
   const off = (x: Bi): Bi => (d.file ? { en: x.en.replace(` · ${d.file.id}`, ""), ru: x.ru?.replace(` · ${d.file.id}`, "") } : x);

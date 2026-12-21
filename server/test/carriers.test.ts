@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { blDraft, deliveredAgainst, docOf, tripFiles } from "@core/engine";
+import { blDraft, deliveredAgainst, docOf, endorsedOnHandIn, tripFiles } from "@core/engine";
 import { tripDocFor } from "@core/policy";
 import type { Confirmed } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
@@ -169,5 +169,19 @@ describe("the line that issues an eBL, before Sila has verified it", () => {
     st.orgs.severput = { ...st.orgs.severput, verified: "unverified", kyb: undefined };
     st.requests.push({ ...st.requests.find((r) => r.shipment === id)!, id: "RQ-LINE", to: "severput", token: "tok-line" });
     expect(planOf("severput", id).primary).toMatchObject({ kind: "link", href: "/trade/papers/", label: "Give the papers" });
+  });
+});
+
+describe("the original handed in for the delivery order", () => {
+  // a bill to order passes by endorsement; a straight bill is handed in by the consignee it names, as it is (КТМ РФ
+  // ст. 146, 148; audit R2-46); a sea waybill has no original
+  it("is endorsed on a bill to order only", () => {
+    const docs = { E1: { ebl: { form: "to_order" } }, E2: { ebl: { form: "straight" } } } as never;
+    expect(endorsedOnHandIn({ docs }, { billKind: "paper", bl: { toOrder: true } as never })).toBe(true);
+    expect(endorsedOnHandIn({ docs }, { billKind: "paper", bl: undefined })).toBe(true);
+    expect(endorsedOnHandIn({ docs }, { billKind: "paper", bl: { toOrder: false } as never })).toBe(false);
+    expect(endorsedOnHandIn({ docs }, { billKind: "ebl", bl: { toOrder: true, doc: "E2" } as never })).toBe(false);
+    expect(endorsedOnHandIn({ docs }, { billKind: "ebl", bl: { toOrder: false, doc: "E1" } as never })).toBe(true);
+    expect(endorsedOnHandIn({ docs }, { billKind: "swb", bl: undefined })).toBe(false);
   });
 });

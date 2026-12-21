@@ -2,7 +2,7 @@ import { msg, renderBi, fragment } from "./msg";
 import { type Bi, lowerFirstRu, owns, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { docsWithBank } from "./bank";
-import { agentOf, billsOut, originalsHandedIn, paperBills } from "./engine";
+import { agentOf, billsOut, endorsedKey, originalsHandedIn, paperBills } from "./engine";
 import { billOn, billRow } from "./catalog";
 import type { BankSet, Doc, Shipment, State } from "./types";
 import { throughBanks } from "./types";
@@ -71,15 +71,12 @@ export function doAgainstWords(st: Pick<State, "orgs" | "docs"> & { bankSets?: B
   const r = readerOf(s, org), collector = s.broker ?? s.importer;
   if (r === "importer" && collector !== s.importer && at === "importer") {
     // (`named`: the company the line's heading already names, said "it" here)
-    const c = named === collector ? b("it", "ему") : nameOf(st, collector, b("your broker", "ваш таможенный представитель"));
-    return named === collector ? b("Give it an original bill of lading endorsed by you: the delivery order is issued against it.", "Передайте ему оригинал коносамента с вашим индоссаментом: под него выдается деливери-ордер.")
-      : b(`Give ${c.en} an original bill of lading endorsed by you: the delivery order is issued against it.`, `Передайте ${ruOf(c)} оригинал коносамента с вашим индоссаментом: под него выдается деливери-ордер.`);
+    return renderBi(msg("bills.doAgainstWords.give", { to: { key: named === collector ? "it" : "other" }, broker: { org: collector }, doc: { docType: "BL" }, order: { docType: "DO" }, endorsed: endorsedKey(st, s) }), { st, viewer: org });
   }
   // (who issues it is the card's own title, by the name the file gives that agent: never renamed "the shipping agent"
   // here; and the importer that endorses the bill and holds the originals is named once, hosted run n3114, D500)
-  const imp = r === "importer" ? b("you", "вами") : nameOf(st, s.importer, b("the importer", "импортер"));
-  if (at === "importer" && r !== "importer") return renderBi(msg("bills.doAgainstWords.2", { doc: { docType: "BL" }, imp: { text: imp } }));
-  return b(`It is issued against an original bill of lading endorsed by ${imp.en}, and ${line.en}.`, `Он выдается под оригинал коносамента с индоссаментом ${ruOf(imp)}, и ${ruOf(line)}.`);
+  if (at === "importer" && r !== "importer") return renderBi(msg("bills.doAgainstWords.2", { doc: { docType: "BL" }, imp: { org: s.importer }, endorsed: endorsedKey(st, s) }), { st, viewer: org });
+  return renderBi(msg("bills.doAgainstWords.3", { doc: { docType: "BL" }, imp: { org: s.importer }, line: { text: line }, endorsed: endorsedKey(st, s) }), { st, viewer: org });
 }
 
 /** Where the originals are, as `org` reads it: a sentence's middle ("the original bills of lading are with your bank"). */

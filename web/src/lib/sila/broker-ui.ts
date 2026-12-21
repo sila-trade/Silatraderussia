@@ -250,10 +250,7 @@ export const BROKER_DESK_UI = {
   appointmentWaitingForTheClient: b("Appointment waiting for the client's signature", "Назначение ожидает подписи клиента"),
   clients: b("Clients", "Клиенты"),
   clientsAppearHereWhenThey: b("Clients appear here when they appoint you, or once you record one.", "Клиенты появятся здесь после того, как назначат вас, или после того, как вы внесете клиента."),
-  collecting: b("collecting", "сбор документов"),
   companyName: b("Company name", "Наименование компании"),
-  // (the stage counts a signed declaration until customs releases: filed in its system or not yet)
-  declared: b("declaration signed", "декларация подписана"),
   desk: b("Desk", "Рабочее место"),
   done: b("Done", "Готово"),
   due: b("Due", "Срок"),
@@ -271,10 +268,8 @@ export const BROKER_DESK_UI = {
   itGetsALinkTo: b("It gets a link to register and appoint you.", "Он получит ссылку для регистрации и вашего назначения."),
   noClientsYet: b("No clients yet", "Клиентов пока нет"),
   nothingFound: b("Nothing found", "Ничего не найдено"),
-  readyToDeclare: b("ready to declare", "готово к декларированию"),
   searchByClientNameE: b("Search by client name, e-mail or identifier", "Поиск по наименованию клиента, адресу или идентификатору"),
   sendTheInvitation: b("Send the invitation", "Направить приглашение"),
-  toFix: b("to fix", "требуется исправление"),
 } as const;
 
 export const BROKER_CLIENTS_UI = {
