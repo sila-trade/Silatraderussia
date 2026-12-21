@@ -720,6 +720,9 @@ export function ruleOptional(r: Pick<Rule, "optional"> & Partial<Pick<Rule, "id"
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
 export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes">>) => !s.exemptions?.some((x) => x.rule === r.id)
   && (!r.optional || !!s.asked?.includes(r.id) || s.checklist.some((i) => i.rule === r.id))
+  // (a truck under a TIR carnet: the carnet, with the transport and commercial documents, is the transit declaration, so
+  // none is asked beside it; ТК ЕАЭС ст. 105 п. 3, the rule's own note; audit R2-78)
+  && !(r.id === "M-TRANSIT-ROAD" && (!!s.asked?.includes("M-TIR") || s.checklist.some((i) => i.rule === "M-TIR")))
   // (a further shipment under a credit already on another file: the sale's proforma is on that one; goods whose proforma
   // is their invoice have the one document, QA RL-09)
   && !(r.id === "P-PROFORMA" && (s.drawnUnder || s.proformaServes));

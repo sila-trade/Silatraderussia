@@ -4582,13 +4582,14 @@ export function nameBank(st: State, a: Actor, shipId: string, bank: string | New
   // under a credit, no e-mail for being named: the bank is e-mailed once it is asked for the credit (shareWithBank); a
   // collecting bank is asked now to take the collection on, or decline it (URC 522, Art. 1(c)): its documents wait for it
   // (a collection's: told by the act table to the bank and the seller, act-words.ts "collection.bank")
-  if (s.payment === "cad") notify(st, "trade", id, msg("notice.nameBank.1", { org: { org: a.org, role: true }, file: { code: s.id } }),
+  if (s.payment === "cad") notify(st, "trade", id, msg("notice.nameBank.1", { org: { org: s.importer, role: true }, file: { code: s.id } }),
     // (what comes, never what to do: the e-mail's request says that, mail.ts; run K, 10 November, said it twice)
     msg("notice.nameBank.4", { exporter: { org: s.exporter, owns: true } }), `/trade/shipment/?id=${s.id}`, { mail: "collection_asked", act: "collection.bank" });
-  else if (!byLink(st, id)) notify(st, "trade", id, msg("notice.nameBank.2", { org: { org: a.org, role: true }, what: { text: b(`${what.en}`, `${what.ru ?? what.en}`) } }), fileLine(s), `/trade/shipment/?id=${s.id}`);
+  else if (!byLink(st, id)) notify(st, "trade", id, msg("notice.nameBank.2", { org: { org: s.importer, role: true }, what: { text: b(`${what.en}`, `${what.ru ?? what.en}`) } }), fileLine(s), `/trade/shipment/?id=${s.id}`);
   // the seller presents to it: it hears which bank that is (under a credit, with the credit itself: askUnderCredit)
-  // the seller hears which bank collects: its collection instruction names it, and its documents go to it (URC 522 Art. 4)
-  if (s.payment !== "lc") notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.nameBank.3", { who: { org: a.org, owns: true }, file: { org: id }, fileId: { code: s.id } }),
+  // the seller hears which bank collects: its collection instruction names it, and its documents go to it (URC 522 Art. 4).
+  // The bank is the importer's, whoever names it (its broker running the file for it included; audit R2-80)
+  if (s.payment !== "lc") notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.nameBank.3", { who: { org: s.importer, owns: true }, file: { org: id }, fileId: { code: s.id } }),
     collectingBankLine(s), fileHref(wsOf(st, s.exporter), s.id), { mail: "update", ...(s.payment === "cad" ? { act: "collection.bank" } : {}) });
   audit(st, a, "trade", renderBi(msg("audit.nameBank.1", { id: { org: id }, id2: { code: `${s.id}` } }), { st }));
   // financing asked at opening goes to the bank now named, the same way (another bank's answer doesn't carry over)

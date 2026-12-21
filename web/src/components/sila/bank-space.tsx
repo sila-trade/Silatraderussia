@@ -13,7 +13,7 @@ import type { Me } from "@/lib/sila/me";
 import { closeBankSpace, nameBank, nameSellerBank, askAnotherBank, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, shareWithBank, signedAct, runSigned } from "@/lib/sila/store";
 import { bankEmailDomain, banksHere, homeBank, TEST_BANK } from "@/lib/sila/banks";
 import type { Shipment } from "@/lib/sila/types";
-import {   currentDocs, released } from "@/lib/sila/view";
+import { currentDocs, released, runsForClient } from "@/lib/sila/view";
 import { useT } from "../i18n-provider";
 import { btn, Card, CardHeader, cx, DayInput, field, label, Modal, Select } from "../ui";
 import { useSay } from "./bits";
@@ -53,7 +53,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
     <Card>
       <CardHeader title={say(BANK_SPACE_UI.yourBank)} count={m.banks.length || undefined}
         sub={say(m.sub)}
-        action={unnamed ? <button onClick={() => setNaming(true)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Landmark className="size-4" />{say(BANK_SPACE_UI.nameYourBank)}</button>
+        action={unnamed ? <button onClick={() => setNaming(true)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Landmark className="size-4" />{say(nameBankWords(s, runsForClient(st, s)).title)}</button>
           : allDone ? undefined : <button onClick={() => setSharing("")} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Plus className="size-4" />{say(BANK_SPACE_UI.send)}</button>} />
       {m.banks.length > 0 && (
         <ul className="divide-y divide-line">
@@ -196,7 +196,7 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
   const credit = s.checklist.find((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
   const sale = s.checklist.filter((i) => (i.type === "PROFORMA" || i.type === "CONTRACT") && docIn(i)).map((i) => rowDocId(i)!);
   // what goes to the bank with the request, and a permit the goods need that isn't in yet (bank-words.ts)
-  const nb = nameBankWords(s);
+  const nb = nameBankWords(s, runsForClient(me.st, s));
   const name_ = () => {
     const target = bank === "__new" ? { name, email: email.trim(), country: HOME.country } : bank;
     nameBank(me.actor, s.id, target);
@@ -204,7 +204,7 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
     onClose();
   };
   return (<>
-    <Modal open={open} onClose={onClose} title={say(BANK_SPACE_UI.nameYourBank)}
+    <Modal open={open} onClose={onClose} title={say(nb.title)}
       footer={<>
         <button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button>
         <button disabled={!ok} onClick={name_} className={btn.primary}>{credit ? say(BANK_SPACE_UI.nameItAndAskFor) : say(BANK_SPACE_UI.nameTheBank)}</button>

@@ -24,7 +24,7 @@ import { SignDrawer } from "../sign-drawer";
 import { emptyForm, isEmail, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
 import { financeable, MAX_OTHER_SUPPLIERS, throughBanks } from "@/lib/sila/types";
-import { autoRoute } from "@/lib/sila/view";
+import { autoRoute, clientOffSila } from "@/lib/sila/view";
 import { partyLabel } from "./release";
 import { HOME } from "@/lib/sila/home";
 import { packingAskedWords } from "@/lib/sila/doc-words";
@@ -619,7 +619,7 @@ function Wizard({ client }: { client: string }) {
                   {/* paid by a credit: the bank's part comes from the file, through its own link */}
                   {/* a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */}
                   {f.payment === "lc" && drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditCopy(drawing.ref, drawing.file))}</li>}
-                  {f.payment === "lc" && !drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditAsked())}</li>}
+                  {f.payment === "lc" && !drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditAsked(!byBroker ? "you" : st && clientOffSila(st, client) ? "forClient" : "client"))}</li>}
                   <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(WIZARD_UI.deadlinesThatCountFromDeparture)}</li>
                 </ul>
               </div>

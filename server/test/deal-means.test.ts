@@ -55,6 +55,10 @@ describe("what happens when the file opens, from the core", () => {
     expect(openingWords.forwarderAsk([{ en: "Bill of lading" }, dO], true)).toEqual({ first: { en: "the bill of lading and the delivery order" }, freight: true });
     expect(openingWords.forwarderAsked("Volga", openingWords.forwarderAsk([{ en: "Bill of lading" }], false)!, "lc").en).toBe("The forwarder, Volga, is asked for the bill of lading once the letter of credit is in.");
     expect(openingWords.forwarderAsk([], false)).toBeUndefined();
+    // (who applies for the credit: the client on Sila itself, the broker only for one off Sila; readiness audit R2-56)
+    expect(openingWords.creditAsked("client").ru).toMatch(/^Получив от поставщика документ «проформа-инвойс», клиент поручит своему банку открыть документ «аккредитив»/);
+    expect(openingWords.creditAsked("forClient").ru).toMatch(/поручите банку клиента открыть/);
+    expect(openingWords.creditAsked().en).toMatch(/ask your bank for the letter of credit/i);
     expect(openingWords.ownRequest(openingWords.forwarderAsk([], true)!).en).toBe("It gets its own request for its freight invoice once the goods are loaded.");
     expect(openingWords.bookingDates(bill, false).en).toBe("Dates and where the goods leave from come with the booking: the supplier or its forwarder adds them to the file, and the bill of lading confirms them.");
     expect(openingWords.arranging("line").en).toBe("The shipping line or its agent is asked to name the customs broker. One you appointed gets the file once it accepts; one new to you, you appoint first.");

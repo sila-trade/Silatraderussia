@@ -125,6 +125,10 @@ describe("the post", () => {
     const inland = file(open({ ...road, post: "lvovsky", country: "FI", incoterm: "DAP Moscow" }));
     expect(inland.transit).toBe(true);
     expect(inland.checklist.find((i) => i.type === "ENTRYDECL")?.rule).toBe("M-TRANSIT-ROAD");
+    // under a TIR carnet the carnet is the transit declaration: none is asked beside it (ТК ЕАЭС ст. 105 п. 3; R2-78)
+    const tir = file(open({ ...road, post: "lvovsky", country: "FI", incoterm: "DAP Moscow", asked: ["M-TIR"] }));
+    expect(tir.checklist.some((i) => i.type === "TIR")).toBe(true);
+    expect(tir.checklist.some((i) => i.type === "ENTRYDECL")).toBe(false);
   });
 });
 

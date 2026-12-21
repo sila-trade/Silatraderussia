@@ -9,7 +9,7 @@ import { bankSpace, seesDoc, viewFor } from "@core/view";
 import { importerBanksCard, presentCard } from "@core/bank-card";
 import { approveBlockers, submitBlockers } from "@core/procedure";
 import { planFor } from "@core/plan";
-import { onSilaWords, presentationAnswerWords, presentToBankWords, setStandingWords } from "@core/bank-words";
+import { nameBankWords, onSilaWords, presentationAnswerWords, presentToBankWords, setStandingWords } from "@core/bank-words";
 import { extrasFor } from "@core/library";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -122,6 +122,23 @@ describe("the supplier's answer to the order", () => {
     const other = Object.values(st.orgs).find((o) => o.kind === "trading" && o.profile === "exporter" && o.id !== "ningbo" && !o.removed)!.id;
     COMMANDS.correctDetails(st, broker, id, { exporter: other });
     expect(file(id).exporter).toBe(other);
+  });
+});
+
+describe("the collecting bank named by the broker running the file for a client off Sila (audit R2-79, R2-80)", () => {
+  it("is the client's bank: in the broker's dialog, and to the bank and the seller", () => {
+    const broker = { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner" && !p.left)!.id };
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Текстиль Тест»", inn: "7730001232", kpp: "773001001", ogrn: "1027739003456", address: "Москва, Багратионовский пр-д, д. 7", contract: { no: "ТП-121/26", on: "2026-08-01" } });
+    const id = COMMANDS.createShipment(st, broker, withProducts({ mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["1006302100"], importer: client, broker: "tpartner", payment: "cad", collection: "dp", billKind: "swb", share: true })) as string;
+    const nb = nameBankWords(file(id), true);
+    expect(nb.title.ru).toBe("Укажите банк клиента");
+    expect(nb.body.ru).toMatch(/выдает их клиенту против платежа/);
+    expect(nameBankWords(file(id)).body.ru).toMatch(/выдает их вам против платежа/);
+    COMMANDS.nameBank(st, broker, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
+    const told = st.notices.filter((n) => n.shipment === id && (n.org === "ningbo" || n.org === file(id).bank) && /bank/.test(n.title.en)).map((n) => n.title.ru ?? n.title.en);
+    expect(told.length).toBeGreaterThan(0);
+    for (const x of told) { expect(x).toMatch(/Текстиль Тест/); expect(x).not.toContain(st.orgs.tpartner.name); }
   });
 });
 

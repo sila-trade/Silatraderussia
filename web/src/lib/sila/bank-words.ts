@@ -835,15 +835,15 @@ export function creditRequestGoes(s: Shipment): Bi {
   return fragment(msg("bank.creditRequestGoes", { what: { text: b(`the ${lowerFirst(docOn(s, sale.type).en)}`, `«${lowerFirstRu(ruOf(docOn(s, sale.type)))}»`) }, one: { key: "yes" } }));
 }
 
-/** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request. */
+/** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request. Said to
+ * the importer, or to its broker running the file for it ("client": the bank is the client's, and the documents are
+ * released to the client; audit R2-79). */
 // (`permitsOut` is gone, A2-02: the bank's words never tell the importer to wait for a permit)
-export function nameBankWords(s: Shipment): { body: Bi; permitsOut?: Bi } {
-  const goes = creditRequestGoes(s);
-  return {
-    body: s.payment === "lc" ? b(`The bank that issues your letter of credit. ${goes.en}`, `Банк, который открывает ваш аккредитив. ${ruOf(goes)}`)
-      : s.collection === "da" ? b("The bank that collects for the supplier: it holds the documents and hands them to you when you accept the draft, recording each step here with its reference.", "Банк, который ведет инкассо по поручению поставщика: хранит документы и выдает их вам против акцепта тратты, фиксируя здесь каждый шаг под своим номером.")
-      : b("The bank that collects for the supplier: it holds the documents and hands them to you when you pay, recording each step here with its reference.", "Банк, который ведет инкассо по поручению поставщика: хранит документы и выдает их вам против платежа, фиксируя здесь каждый шаг под своим номером."),
-  };
+export function nameBankWords(s: Shipment, client = false): { title: Bi; body: Bi; permitsOut?: Bi } {
+  const who = { key: client ? "yes" : "no" }, title = renderBi(msg("lead.planOf.531", { client: who }));
+  if (s.payment === "lc") { const goes = creditRequestGoes(s), first = renderBi(msg("bank.nameBody.credit", { client: who, lc: { docType: "LC" } }));
+    return { title, body: b(`${first.en} ${goes.en}`, `${ruOf(first)} ${ruOf(goes)}`) }; }
+  return { title, body: renderBi(msg("bank.nameBody.collection", { client: who, da: { key: s.collection === "da" ? "yes" : "no" } })) };
 }
 
 /** The importer records the release its bank gave outside Sila (bank-space.tsx RecordBankRelease). */

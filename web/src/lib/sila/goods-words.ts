@@ -256,8 +256,9 @@ export const openingWords = {
   /** a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */
   creditCopy: (ref: string, file: string): Bi => renderBi(msg("goods.dealMeansWords.11", { doc: { docType: "LC", short: true }, ref: { code: `${ref}` }, file: { code: `${file}` } })),
   /** the credit asked for with the proforma; the permits the goods need before they ship applied for first */
-  creditAsked: (): Bi =>
-    b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "Получив проформу-инвойс поставщика, поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке."),
+  /** (who applies: the importer opening its own file; a client on Sila, its broker opening the file for it; or the broker
+   * itself for a client off Sila, as the file's credit act has it (act-plan.ts importerSide; readiness audit R2-56) */
+  creditAsked: (who: "you" | "client" | "forClient" = "you"): Bi => renderBi(msg("goods.creditAsked", { who: { key: who }, proforma: { docType: "PROFORMA" }, lc: { docType: "LC" } })),
   appointed: (broker: string): Bi => renderBi(msg("goods.dealMeansWords.12", { broker: { code: `${broker}` } })) };
 
 /** The new-file wizard's questions and choices that name the deal (new-shipment.tsx). */

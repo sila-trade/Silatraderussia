@@ -1519,9 +1519,9 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
       ...(r.ref.trim() ? { body: msg("notice.bankReleased.2", { trim: { code: r.ref.trim() } }) } : {}), mail: "update" }; },
   // (the bank the importer named for its collection: the bank, asked to take it on, and the seller, whose documents go to
   // it; URC 522 Art. 1(c), 3, 4)
-  "collection.bank": (s, st, to, by) => s.payment !== "cad" || !s.bank ? SILENT
-    : to === s.bank ? { title: msg("notice.nameBank.1", { org: { org: by, role: true }, file: { code: s.id } }), body: msg("notice.nameBank.4", { exporter: { org: s.exporter, owns: true } }), mail: "collection_asked" }
-    : to === s.exporter ? { title: msg("notice.nameBank.3", { who: { org: by, owns: true }, file: { org: s.bank }, fileId: { code: s.id } }), body: say(collectingBankLine(s)), mail: "update" }
+  "collection.bank": (s, st, to) => s.payment !== "cad" || !s.bank ? SILENT
+    : to === s.bank ? { title: msg("notice.nameBank.1", { org: { org: s.importer, role: true }, file: { code: s.id } }), body: msg("notice.nameBank.4", { exporter: { org: s.exporter, owns: true } }), mail: "collection_asked" }
+    : to === s.exporter ? { title: msg("notice.nameBank.3", { who: { org: s.importer, owns: true }, file: { org: s.bank }, fileId: { code: s.id } }), body: say(collectingBankLine(s)), mail: "update" }
     : SILENT,
   // (the link sent, the instruction given, presented again, the bank's account, the file closed, the documents sent on, the
   // consignee changed: each told by what its command says, the link's e-mail, the presentation, the cancellation, the

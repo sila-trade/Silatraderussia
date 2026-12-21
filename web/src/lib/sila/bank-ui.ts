@@ -125,7 +125,6 @@ export const BANK_SPACE_UI = {
   itIsnTOnSila: b("It isn't on Sila and Sila doesn't e-mail it, so send it the link below. It works on the file from there.", "Банк не работает в Sila и не получает писем от Sila, поэтому направьте ему ссылку ниже: по ней он будет работать с досье."),
   nameItAndAskFor: b("Name it and ask for the credit", "Указать банк и запросить аккредитив"),
   nameTheBank: b("Name the bank", "Указать банк"),
-  nameYourBank: b("Name your bank", "Укажите свой банк"),
   noDocumentsInTheFile: b("No documents in the file yet.", "В досье пока нет документов."),
   pickYourBank: b("Pick your bank", "Выберите свой банк"),
   presentThroughThisBank: b("Present through this bank", "Представить через этот банк"),
