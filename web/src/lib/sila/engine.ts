@@ -1597,11 +1597,12 @@ function invoicePairs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, 
  * The part of an invoice shipped in parts that a file carries: each line of its own packing list, as the invoice line it
  * is (by its code, else its description, else its place where both list as many), at the invoice's price, with the
  * packing list's quantity, weights and packages. A line the invoice doesn't list is left out (the declared check says
- * the packing list lists more than the file declares). Undefined until the packing list lists its goods.
+ * the packing list lists more than the file declares). Undefined until the packing list lists its goods, each with its
+ * quantity: a line without one leaves the part unknown, never a part worth nothing (audit R2-111).
  */
 export function lotOf(inv: Doc, pl?: Doc): { of: number; line: Line }[] | undefined {
   const il = inv.lines ?? [], pls = pl?.lines ?? [];
-  if (!il.length || !pls.length) return undefined;
+  if (!il.length || !pls.length || pls.some((x) => !(x.qty > 0))) return undefined;
   const code = (hs?: string) => (hs ?? "").replace(/\D/g, "");
   const words = (l: Line) => new Set(l.desc.en.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3));
   const shared = (y: Line, mine: Set<string>) => [...words(y)].filter((w) => mine.has(w)).length;

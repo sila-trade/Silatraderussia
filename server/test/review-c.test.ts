@@ -96,6 +96,8 @@ describe("review after batch AC, run C", () => {
     // no description in common: by its place among the lines under that code
     const plain = { lines: [line("Item A", 100, 0), line("Item B", 50, 0)] } as unknown as Doc;
     expect(lotOf(inv, plain)!.map((x) => x.of)).toEqual([0, 1]);
+    // a packing list line without its quantity: the part isn't known yet, not a part worth nothing (R2-111)
+    expect(lotOf(inv, { lines: [line("Item A", 0, 0)] } as unknown as Doc)).toBeUndefined();
   });
 
   it("the e-mail asking for documents says what to upload (D329)", () => {
