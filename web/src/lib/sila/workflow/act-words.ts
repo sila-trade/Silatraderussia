@@ -1154,7 +1154,8 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   if (mine && l.act.act.id === "release.record" && l.act.on.length > 0 && l.act.on.every((e) => e === "arrived")) {
     const d = declarationOf(s), at = d.filedAt ?? d.approvedAt;
     return { tone: "wait", title: msg("lead.planOf.480"), body: joined([
-      ...(s.broker && at ? [msg("plan.release.declared", { self: { key: "no" }, filed: { key: d.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: d.tempNo ?? "none" } })] : []),
+      // (the broker marking it for its client reads its own filing as its own: audit R2-94)
+      ...(s.broker && at ? [msg("plan.release.declared", { self: { key: org === s.broker ? "yes" : "no" }, filed: { key: d.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: d.tempNo ?? "none" } })] : []),
       s.eta ? msg("lead.planOf.466", { day: { text: { en: fmtDate(s.eta, "en"), ru: fmtDate(s.eta, "ru") } } }) : msg("lead.planOf.467"), msg("lead.planOf.468")]) };
   }
   // (its own act waiting only for a time: the act, once that time comes)

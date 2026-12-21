@@ -45,6 +45,11 @@ describe("marking the goods released", () => {
     COMMANDS.recordFiled(st, broker, OPEN, dtNo(file(OPEN), "3118204"));
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
     expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^.+ filed the declaration in the customs system on .+, goods declaration 10005020\/011026\/3118204\. The goods arrive on /);
+    // the broker running it for a client off Sila marks the release itself, and reads its own filing as its own (audit R2-94)
+    const m = st.mandates.find((x) => x.importer === "dalprodukt" && x.broker === "tpartner" && x.state === "active")!, was = { member: st.orgs.dalprodukt.member, outside: m.outside };
+    st.orgs.dalprodukt.member = false; m.outside = true;
+    expect(String(step(OPEN, "tpartner").body)).toMatch(/^You filed the declaration in the customs system on /);
+    st.orgs.dalprodukt.member = was.member; m.outside = was.outside;
     // the day they arrive, the mark is the importer's step
     now += 7 * DAY;
     expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);

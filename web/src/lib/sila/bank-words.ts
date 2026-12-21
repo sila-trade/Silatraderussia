@@ -15,7 +15,7 @@ import { byHand, partyNamed, surrenderee } from "./parties";
 import type { BankAct, BankActKind, BankSet, ChecklistItem, Doc, DocType, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 import { PERIODS, periodText } from "./periods";
-import { bankRole, bankSpace, currentDocs, released } from "./view";
+import { bankRole, bankSpace, currentDocs, released, runsForClient } from "./view";
 import { awaitsConfirm, docIn, keptByImporter, requestUntil, sentBack } from "./rows";
 import { actsOf, adviceOf, amendmentOf, autoPresented, bankDeclined, bankHoldOf, bankSettledAt, collectingAnswer, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionOf, lastAct, maturityAnswer, presentedOn, receivedOf, replacementOf, setOriginalsSent, shortSent, waiverOf, waives } from "./money";
 
@@ -328,7 +328,7 @@ export function receiveOriginalsWords(st: Pick<State, "docs">, s: Shipment, set:
 /** The importer's record of what it did at the bank (or its refusal), as one line among the bank's acts. `due`: at the
  * accepted draft's maturity. Read by the importer, it is its own act ("You marked the draft accepted"): its set's page
  * named it in the third person while its file said "You" (the review of 10 November). */
-export function draweeSaidWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet, due?: boolean, org?: string): Bi | undefined {
+export function draweeSaidWords(st: Pick<State, "orgs"> & Partial<Pick<State, "people">>, s: Shipment, set: BankSet, due?: boolean, org?: string): Bi | undefined {
   const d = due ? maturityAnswer(set) : set.drawee;
   if (!d) return undefined;
   const imp = short(st, s.importer), da = s.collection === "da" && !due, lc = s.payment === "lc", fin = financedBy(s);
@@ -336,18 +336,24 @@ export function draweeSaidWords(st: Pick<State, "orgs">, s: Shipment, set: BankS
   // (run K3 on Test, 10 November: "You marked the request as paid on 11 Nov 2026" over "Klim Kurganov · 11 Nov 2026, 01:56")
   const onDay = !!d.on && fmtDate(d.on, "en") !== fmtDate(d.at, "en");
   const on = (l: "en" | "ru") => (!onDay ? "" : l === "en" ? ` on ${fmtDate(d.on!, "en")}` : ` ${fmtDate(d.on!, "ru")}`), theirs = d.ref ? renderBi(msg("bank.draweeSaidWords.1", { ref: { code: `${d.ref}` } })) : b("");
-  const you = org === s.importer;
-  // who marked it, refuses or won't pay: the importer by name, or "you" on its own screens
-  const marked = (en: string, ru?: string) => b(`${you ? "You" : imp.en} marked ${en}`, `${you ? "Вы отметили" : `Импортер ${ruOf(imp)} отметил`} ${ru ?? en}`);
+  // the broker recording it for its client off Sila signs it, and is named as the one who marked it (audit R2-93)
+  const by = st.people?.[d.by]?.org, rep = !!by && by !== s.importer && by === s.broker ? short(st, by) : undefined;
+  const you = org === (rep ? s.broker : s.importer);
+  // who marked it, refuses or won't pay: the importer by name, its customs representative for it, or "you" on its own screens
+  const who = (l: "en" | "ru") => (l === "en" ? (you ? "You" : rep ? `${rep.en}, for ${imp.en},` : imp.en) : you ? "Вы" : rep ? `Таможенный представитель ${ruOf(rep)} за клиента ${ruOf(imp)}` : `Импортер ${ruOf(imp)}`);
+  const forClient = (l: "en" | "ru") => (you && rep ? (l === "en" ? " for your client" : " за клиента") : "");
+  const marked = (en: string, ru?: string) => b(`${who("en")} marked ${en}${forClient("en")}`, `${who("ru")} ${you ? "отметили" : "отметил"}${forClient("ru")} ${ru ?? en}`);
   // (a done row, in the past as every other: "You refused to accept the draft"; manual run M3, F38)
-  const refuses = (en: string, ru?: string) => b(`${you ? "You refused" : `${imp.en} refused`} ${en}`, `${you ? "Вы отказались" : `Импортер ${ruOf(imp)} отказался`} ${ru ?? en}`);
+  const refuses = (en: string, ru?: string) => b(
+    rep ? (you ? `Your client refused ${en} (you recorded it)` : `${imp.en} refused ${en} (recorded by ${rep.en})`) : `${you ? "You" : imp.en} refused ${en}`,
+    `${who("ru")} ${rep ? (you ? "отметили отказ клиента" : "отметил отказ") : you ? "отказались" : "отказался"} ${ru ?? en}`);
   return d.pay
     ? due ? marked(`the draft paid${on("en")}${theirs.en}`, `тратту как оплаченную${on("ru")}${ruOf(theirs)}`)
       : da ? marked(`the draft accepted${on("en")}`, `тратту как акцептованную${on("ru")}`)
       : fin === "trust_receipt" ? marked(`the drawdown request signed${on("en")}${theirs.en}`, `заявление на выдачу транша как подписанное${on("ru")}${ruOf(theirs)}`)
       : lc ? marked(`the request as settled${on("en")}${theirs.en}`, `требование как исполненное${on("ru")}${ruOf(theirs)}`)
       : marked(`the request as paid${on("en")}${theirs.en}`, `требование как оплаченное${on("ru")}${ruOf(theirs)}`)
-    : due ? b(`${you ? "You" : imp.en} refused to pay the accepted draft`, `${you ? "Вы отказались" : `Импортер ${ruOf(imp)} отказался`} от оплаты акцептованной тратты`)
+    : due ? refuses("to pay the accepted draft", "от оплаты акцептованной тратты")
       : da ? refuses("to accept the draft", "от акцепта тратты") : refuses("the documents", "от принятия документов");
 }
 
@@ -410,9 +416,18 @@ export function sendAdviceWords(st: Pick<State, "orgs" | "bankSets">, s: Shipmen
 export const answerLine = (w: { what?: Bi; confirm: Bi }, mode: "" | "done" | "refuse"): Bi | undefined =>
   mode === "refuse" ? undefined : mode === "done" ? w.confirm : w.what;
 
-export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet) {
+export function presentationAnswerWords(st: Pick<State, "orgs"> & Partial<Pick<State, "mandates">>, s: Shipment, set: BankSet) {
   const ask = importerAsk(s, set);
   if (!ask) return undefined;
+  const w = answerWords(st, s, set, ask);
+  // the broker answering for its client off Sila: the client pays or accepts at the bank, the broker records it (audit R2-92)
+  if (!runsForClient({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) || ask === "maturity" || financedBy(s) === "trust_receipt") return w;
+  const adv = adviceOf(set), p = { ask: { key: ask }, total: { money: adv?.amount, currency: adv?.currency }, bank: { text: short(st, set.to) } };
+  return { ...w, refuse: renderBi(msg("bank.presentationAnswerWords.client.refuse", { ask: { key: ask } })),
+    confirm: renderBi(msg("bank.presentationAnswerWords.client.confirm", p)), what: w.what && renderBi(msg("bank.presentationAnswerWords.client.what", p)) };
+}
+
+function answerWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet, ask: NonNullable<ReturnType<typeof importerAsk>>) {
   const bank = short(st, set.to), seller = short(st, s.exporter);
   const adv = adviceOf(set), matures = maturityOf(set), total = adv ? adviceTotal(adv) : undefined;
   const said = ask === "maturity" ? maturityAnswer(set) : set.drawee;

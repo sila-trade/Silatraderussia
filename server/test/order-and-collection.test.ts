@@ -9,7 +9,7 @@ import { bankSpace, seesDoc, viewFor } from "@core/view";
 import { importerBanksCard, presentCard } from "@core/bank-card";
 import { approveBlockers, submitBlockers } from "@core/procedure";
 import { planFor } from "@core/plan";
-import { nameBankWords, onSilaWords, presentationAnswerWords, presentToBankWords, setStandingWords } from "@core/bank-words";
+import { draweeSaidWords, nameBankWords, onSilaWords, presentationAnswerWords, presentToBankWords, setStandingWords } from "@core/bank-words";
 import { extrasFor } from "@core/library";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -154,6 +154,16 @@ describe("the collecting bank named by the broker running the file for a client 
     expect(brokerPlan.body).toMatch(/to your client/);
     expect(bankPlan.tone).toBe("wait");
     expect(bankPlan.title).toMatch(/Waiting for ООО «Текстиль Тест» to pay/);
+    // and the request the broker answers on: the client pays, the broker records it or the client's refusal (R2-92)
+    const pa = presentationAnswerWords(viewFor(st, "tpartner"), file(id), sets(id)[0])!;
+    expect(pa.what?.ru).toMatch(/^Клиент оплачивает 30\s000\sUSD через банк/);
+    expect(pa.confirm.ru).toMatch(/^Клиент оплатил/);
+    expect(pa.refuse.ru).toBe("Отметить отказ клиента");
+    // marked: the record names the representative who marked it for its client, not the importer (R2-93)
+    const rep = { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner" && !p.left)!.id };
+    COMMANDS.honourCollection(st, rep, id, set.id);
+    expect(draweeSaidWords(viewFor(st, desk.org), file(id), sets(id)[0], false, desk.org)!.ru).toMatch(/^Таможенный представитель .+ за клиента ООО «Текстиль Тест» отметил требование как оплаченное/);
+    expect(draweeSaidWords(viewFor(st, "tpartner"), file(id), sets(id)[0], false, "tpartner")!.ru).toMatch(/^Вы отметили за клиента требование как оплаченное/);
   });
 });
 
