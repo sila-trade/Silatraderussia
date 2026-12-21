@@ -2706,7 +2706,7 @@ function moveOnce(): boolean {
   // the brokerage the importer invited registers from Sila's e-mail
   if (s.awaitingBroker && !s.broker && !st.orgs[s.awaitingBroker].member) {
     const b = s.awaitingBroker;
-    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "ООО «Нева Таможенный Брокер»", cr: "1127847077120", city: "Санкт-Петербург", email: "ops@neva-brokerage.example",
+    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "ООО «Нева Таможенный Брокер»", cr: "1127746100096", city: "Санкт-Петербург", email: "ops@neva-brokerage.example",
       licence: "FCS-BL-4410", person: { name: "Григорий Звездин", role: "Специалист по таможенным операциям", email: "akuznetsov@neva-brokerage.example" } }, b));
     return true;
   }
@@ -3821,7 +3821,7 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
 on("paths")("the paths that go wrong", () => {
   it("a client its broker invites to Sila registers, gives its papers, is verified, signs the appointment, and opens its first file with that broker", () => {
     const k = COMMANDS.inviteClient(st, actor("tpartner"), "Volga Trading", "ops@severput-trading.example")!;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "ООО «Волга Трейдинг»", cr: "1027700055120", city: "Москва", email: "ops@severput-trading.example", licence: "", customsCode: "7701055120",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "ООО «Волга Трейдинг»", cr: "1127746100107", city: "Москва", email: "ops@severput-trading.example", licence: "", customsCode: "7701055120",
       person: { name: "Наталья Волкова", role: "Генеральный директор", email: "ivanova@severput-trading.example" } }, k);
     const me = { org: k, person: reg.person };
     for (const t of rules.papersMissing(st, k)) COMMANDS.addPaper(st, me, t, PDF(`${t}.pdf`), { number: `${t}-55120`, validUntil: iso(AT + 400 * DAY) } as Entered, t === "SIG" ? { signatories: ["Natalia Volkova"] } : undefined);

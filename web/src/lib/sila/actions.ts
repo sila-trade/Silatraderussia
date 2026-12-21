@@ -5700,7 +5700,7 @@ export function chooseBroker(st: State, a: Actor, shipId: string, broker: string
 function appointmentAsked(st: State, importer: string, broker: string, asked: Shipment[]) {
   if (awaitsVerification(st, broker)) return;
   notify(st, "broker", broker, msg("notice.appointmentAsked.1", { importer: { org: importer } }),
-    asked.length ? b("Accept or decline in Sila. The shipment goes to you once you accept.", "Примите или отклоните в Sila. Поставка поступит к вам после принятия.") : b("Accept or decline in Sila. Its shipments reach you once you accept.", "Примите или отклоните в Sila. Его поставки будут поступать к вам после принятия."),
+    asked.length ? b("Accept or decline in Sila. The shipment goes to you once you accept.", "Примите или отклоните в Sila. Поставка поступит к вам после принятия.") : b("Accept or decline in Sila. Its shipments reach you once you accept.", "Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия."),
     "/broker/requests/", { mail: "appointment_asked", lines: asked.map((s) => renderBi(msg("act.appointmentAsked.1", { id: { code: `${s.id}` }, goods: { text: s.goods }, exporter: { org: s.exporter } }), { st })) });
 }
 
@@ -6730,6 +6730,9 @@ export type Registration = {
 export function registerCompany(st: State, _a: Actor | null, r: Registration, invite?: string): { org: string; person: string } {
   // a brokerage registers with its entry in the register of customs representatives (ТК ЕАЭС ст. 402)
   need(r.kind !== "broker" || !!r.licence?.trim(), "licence_needed", "Give the number of the entry in the register of customs representatives", "Укажите номер в реестре таможенных представителей");
+  // its state registration number and an importer's taxpayer number, their check digits right (RA-07)
+  need(validOgrn(r.cr), "bad_ogrn", "The OGRN's check digit is wrong: give it as the state register has it", "Неверная контрольная цифра ОГРН: укажите его, как в ЕГРЮЛ");
+  need(r.kind !== "trading" || !r.customsCode?.trim() || innGiven(r.customsCode), "bad_inn", "The INN's check digits are wrong: give it as the tax certificate has it", "Неверные контрольные цифры ИНН: укажите его, как в свидетельстве о постановке на учет");
   // invited: a broker's client company, or an importer's broker, waiting to be completed
   const invited = invite && st.orgs[invite] && !st.orgs[invite].member && !st.orgs[invite].removed && st.orgs[invite].kind === r.kind && (r.kind === "broker" || st.orgs[invite].profile === "importer") ? invite : undefined;
   const org = invited ?? newOrgId(8), person = `p-${org.slice(4)}`;

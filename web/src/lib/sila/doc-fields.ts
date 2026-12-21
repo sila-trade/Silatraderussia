@@ -131,8 +131,12 @@ export function docFields(type: DocType): Row[] {
   // (a conformity document's number only as the unified register forms it, of its own kind: the register's record is
   // checked later, RG-12)
   const conformity = CONFORMITY_NO[type];
-  add(text("number", ui(ENTRY_UI.numberOnTheDocument), { ltr: true, start: () => "",
+  // (a company's extract and its register certificate are checked by the number the company registered: the form names
+  // which one, RA2)
+  const label = type === "CR" ? ENTRY_UI.ogrnAsOnTheExtract : type === "CBL" ? ENTRY_UI.numberInTheRegisterOfCustomsRepresentatives : ENTRY_UI.numberOnTheDocument;
+  add(text("number", ui(label), { ltr: true, start: () => "",
     ...(conformity ? { need: () => conformity.say, empty: (v: unknown) => !conformity.form.test(String(v ?? "").trim()), placeholder: conformity.sample }
+      : type === "CR" ? { need: () => b("Enter the OGRN as the extract gives it.", "Укажите ОГРН, как в выписке.") }
       : { need: () => b("Enter the number on the document.", "Укажите номер документа.") }) }));
   add(day("date", ui(ENTRY_UI.dateOnTheDocument)));
   if (COMMERCIAL.includes(type)) add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")),

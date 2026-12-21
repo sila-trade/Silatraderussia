@@ -77,7 +77,7 @@ export function PaperUpload({ me, type, onClose }: { me: Me; type: DocType; onCl
       <Modal open={!sign} onClose={onClose} wide={file && LIVE ? autofillWidth(auto) : false} title={title}
         footer={<>{(entryWrong || (file && (idsWrong || namesWrong))) && <span className="me-auto self-center text-[12px] text-muted">{entryWrong ?? (namesWrong ? say(T_PAPER_UPLOAD_UI.nameWhoItAuthorisesTo) : type === "BANKLIC" ? say(T_PAPER_UPLOAD_UI.giveTheBankSBic) : say(T_PAPER_UPLOAD_UI.giveTheCarrierCode))}</span>}<button onClick={onClose} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!file || idsWrong || namesWrong || (LIVE && (!entered || !!entryWrong))} onClick={() => setSign(true)} className={btn.primary}>{isNew ? say(T_PAPER_UPLOAD_UI.signAndAdd) : say(T_PAPER_UPLOAD_UI.signAndReplace)}</button></>}>
         {PAPER_BASIS[type] && <p className="mb-2 text-[12px] text-muted">{say(T_PAPER_UPLOAD_UI.askedUnder)} <Cites cs={PAPER_BASIS[type]!} /></p>}
-        <p className="text-[13px] text-muted">{isNew ? say(T_PAPER_UPLOAD_UI.silaSReviewerChecksIt) : say(T_PAPER_UPLOAD_UI.itReplacesTheCurrentOne)}</p>
+        <p className="text-[13px] text-muted">{isNew ? say(T_PAPER_UPLOAD_UI.silaSReviewerChecksIt) : say(me.org.kind === "trading" ? T_PAPER_UPLOAD_UI.itReplacesTheCurrentOne : T_PAPER_UPLOAD_UI.itReplacesTheCurrentOneForYourShipments)}</p>
         {file && LIVE && entered ? (
           <div className="mt-4"><AutofillForm a={auto} type={type} value={entered} onChange={(read) => {
             // a banking licence's BIC, read by Autofill, goes to the bank's code below

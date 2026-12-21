@@ -15,6 +15,7 @@ import { Done, PasswordField, Problem, problemText } from "@/components/live/aut
 import type { Bi } from "@/lib/i18n";
 import { TermsLine, WithRefs } from "@/components/sila/bits";
 import { appointedYouWords, confirmLinkSentWords, invitedBrokerageWords, invitedToAppointWords, invitedYouAsBrokerWords, passwordForWords, passwordShortWords, stillNeededWords } from "@/lib/sila/org-words";
+import { innGiven, validOgrn } from "@/lib/sila/parties";
 import { DOC } from "@/lib/sila/catalog";
 import { deskOfKind } from "@/lib/sila/policy";
 import { A_REGISTER_UI } from "@/lib/sila/account-ui";
@@ -84,10 +85,10 @@ function Inner() {
   const missing = [
     !kind && say(A_REGISTER_UI.theKindOfCompany),
     !f.name.trim() && say(A_REGISTER_UI.theCompanySLegalName),
-    !f.cr.trim() && say(A_REGISTER_UI.theCommercialRegistrationNumber),
+    !f.cr.trim() ? say(A_REGISTER_UI.theCommercialRegistrationNumber) : !validOgrn(f.cr) && say(A_REGISTER_UI.aValidOgrn),
     f.city.trim().length < 2 && say(A_REGISTER_UI.theRegisteredAddress),
     kind === "broker" && !f.licence.trim() && say(A_REGISTER_UI.theCustomsBrokerLicenceNumber),
-    kind === "trading" && !f.customsCode.trim() && say(A_REGISTER_UI.theCustomsCode),
+    kind === "trading" && (!f.customsCode.trim() ? say(A_REGISTER_UI.theCustomsCode) : !innGiven(f.customsCode) && say(A_REGISTER_UI.aValidInn)),
     !f.email.includes("@") && say(A_REGISTER_UI.theCompanyEMail),
     // (the section names the authorised signatory for either kind of company: never "the head", by-hand review 29 Nov)
     !f.person.trim() && say(A_REGISTER_UI.theSignatorySName),

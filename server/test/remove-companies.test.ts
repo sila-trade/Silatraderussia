@@ -11,6 +11,7 @@ import { removeCompanies } from "../src/ops/remove-companies";
 import { freshDb } from "./db";
 import { dbState } from "./state";
 import { deltaHolds, everyone } from "./delta";
+import { innOf, ogrnOf } from "./numbers";
 
 // Test companies taken out for good: what they brought in goes, another company's file waiting on one of them as its
 // broker waits no more, anything else of another company that names one stops it, and the ledger still checks out.
@@ -37,7 +38,7 @@ beforeAll(async () => {
   // a made-up brokerage a real importer's file waits on, and a made-up importer with a file of its own
   waiting = await made(gorizont, "createShipment", [FILE]) as string;
   broker = await made(gorizont, "inviteBroker", ["Made-up Clearing Co.", "desk@madeup-clearing.example", waiting]) as string;
-  const reg = { kind: "trading", name: "Made-up Trading Co.", cr: "CR-990001", city: "Russia", email: "info@madeup-trading.example", customsCode: "990001",
+  const reg = { kind: "trading", name: "Made-up Trading Co.", cr: ogrnOf(990001), city: "Russia", email: "info@madeup-trading.example", customsCode: innOf(990001),
     person: { name: "Test Person", role: "Manager", email: "test@madeup-trading.example" } };
   const r = await made(system, "registerCompany", [reg]) as { org: string; person: string };
   importer = r.org;

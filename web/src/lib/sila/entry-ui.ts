@@ -109,6 +109,8 @@ export const ENTRY_UI = {
   notStated: b("Not stated", "Не указано"),
   notStatedAllowed: b("Not stated: allowed", "Не указано: разрешено"),
   numberOnTheDocument: b("Number on the document", "Номер документа"),
+  ogrnAsOnTheExtract: b("OGRN (OGRNIP), as on the extract", "ОГРН (ОГРНИП), как в выписке"),
+  numberInTheRegisterOfCustomsRepresentatives: b("Number in the register of customs representatives", "Номер в реестре таможенных представителей"),
   orTheGccConformityCertificate: b("Or the EAEU conformity certificate it rests on", "Или сертификат соответствия ЕАЭС, на котором он основан"),
   origin: b("Origin", "Происхождение"),
   other: b("Other", "Прочее"),

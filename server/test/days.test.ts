@@ -69,9 +69,9 @@ describe("Moscow days", () => {
 
   it("a company paper is in date through its last day, and expired from the next", () => {
     const st: State = scenarioState("base");
-    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "1127847660101", city: "Mytishchi", email: "office@mytishchi.example", licence: "CB-2026-660",
+    const { org, person } = registerCompany(st, null, { kind: "broker", name: "Mytishchi Clearing", cr: "1127746100085", city: "Mytishchi", email: "office@mytishchi.example", licence: "CB-2026-660",
       person: { name: "Grigory Solovyov", role: "Authorised signatory", email: "grigory@mytishchi.example" } });
-    addPaper(st, { org, person }, "CR", { name: "cr.pdf", size: 40_000, sha256: "c".repeat(64) }, { number: "1127847660101", validUntil: picked("2026-10-09") });
+    addPaper(st, { org, person }, "CR", { name: "cr.pdf", size: 40_000, sha256: "c".repeat(64) }, { number: "1127746100085", validUntil: picked("2026-10-09") });
     const cr = (now: number) => reviewOf(st, st.verifications.find((v) => v.org === org && !v.person)!, new Date(now).toISOString()).find((c) => c.key === "cr")!;
     expect(cr(kw("2026-10-09", "23:30")).state).toBe("manual");
     // 00:30 on the 10th in Russia: still the 9th in UTC, already the day after in Russia

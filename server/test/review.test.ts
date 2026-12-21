@@ -5,6 +5,7 @@ import { reviewOf, reviewSummary } from "@core/review";
 import type { State } from "@core/types";
 import { installServerEnv } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
+import { innOf, ogrnOf } from "./numbers";
 
 // Sila checks a Russian company's registration itself, by fixed rules: the papers against what it registered, the same
 // numbers under another company, the screening and the due diligence, each finding with its weight (high: it can't be
@@ -41,9 +42,15 @@ describe("Sila's review of a brokerage's registration", () => {
     expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toMatch(/Sila can't check it with the Federal Tax Service \(USRLE\): confirm the paper with the issuer$/);
   });
 
-  it("says when another company on Sila holds the same registration or licence", () => {
+  it("says when another company on Sila holds the same registration, licence or taxpayer number", () => {
     const { org } = registerCompany(st, null, { ...brokerage, name: "Kolpino Clearing Again", email: "x@kolpino2.example", person: { ...brokerage.person, email: "y@kolpino2.example" } });
     expect(states(st, org).unique).toBe("high");
+    // two importers, each its own ОГРН, the second giving the first's ИНН (RA2)
+    const importer = (n: number, inn: string) => registerCompany(st, null, { kind: "trading", name: `Neva Import ${n === 1 ? "North" : "South"}`, cr: ogrnOf(4100 + n), customsCode: inn, city: "Moscow", email: `office@neva${n}.example`, person: { name: "Olga Petrova", role: "General director", email: `olga@neva${n}.example` } }).org;
+    expect(states(st, importer(1, innOf(4101))).unique).toBe("pass");
+    const second = importer(2, innOf(4101));
+    expect(states(st, second).unique).toBe("high");
+    expect(lines(st, second).find((c) => c.key === "unique")?.note.en).toMatch(/^Taxpayer number \(INN\) \d{10} is Neva Import North.s on Sila$/);
   });
 
   it("passes the screening once it found nothing, and asks for a look at a possible match", () => {
@@ -60,13 +67,13 @@ describe("Sila's review of a brokerage's registration", () => {
   });
 
   it("reaches Sila's reviewers once every paper is given, and nothing decides it but the reviewer", () => {
-    const { org, person } = registerCompany(st, null, { ...brokerage, name: "Podolsk Clearing", cr: "1127847880011", licence: "CB-2026-880", email: "office@podolsk.example", person: { ...brokerage.person, name: "Alexey Vasiliev", email: "ali@podolsk.example" } });
+    const { org, person } = registerCompany(st, null, { ...brokerage, name: "Podolsk Clearing", cr: "1127746100151", licence: "CB-2026-880", email: "office@podolsk.example", person: { ...brokerage.person, name: "Alexey Vasiliev", email: "ali@podolsk.example" } });
     const v = () => st.verifications.find((x) => x.org === org && !x.person)!;
     const told = () => st.notices.filter((n) => n.ws === "admin" && /Podolsk Clearing/.test(n.title.en));
     expect(v().ready).toBeUndefined();
     expect(told()).toEqual([]);
     const a = { org, person };
-    addPaper(st, a, "CR", pdf("jcr"), { number: "1127847880011", validUntil: "2027-09-30T00:00:00.000Z" });
+    addPaper(st, a, "CR", pdf("jcr"), { number: "1127746100151", validUntil: "2027-09-30T00:00:00.000Z" });
     addPaper(st, a, "CBL", pdf("jcbl"), { number: "CB-2026-881", validUntil: "2027-09-30T00:00:00.000Z" });
     expect(v().ready).toBeUndefined();
     addPaper(st, a, "SIG", pdf("jsig"), { number: "SIG-1" });

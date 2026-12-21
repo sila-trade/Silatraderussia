@@ -15,6 +15,7 @@ import { freshDb, lastSignCode } from "./db";
 import { codeAt, stepNow } from "./totp";
 import { onePage } from "./one-page";
 import { hitBy, LIMITS } from "../src/auth/ratelimit";
+import { innOf, ogrnOf } from "./numbers";
 
 // The API as a browser uses it: accounts (signing in at Keycloak, docs/adr/0015), sessions, the second factor,
 // invitations, links, commands and uploads.
@@ -56,7 +57,7 @@ describe("registration", () => {
   const email = "owner@newco.example";
   it("registers a company, confirms the e-mail and signs in at Keycloak", async () => {
     const b = new Browser();
-    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "CR-555123", city: "Moscow", email: "info@newco.example", customsCode: "100077" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
+    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "1127746100020", city: "Moscow", email: "info@newco.example", customsCode: "7710000030" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
     expect(r.statusCode, r.body).toBe(201);
     // Keycloak knows the password, but Sila hasn't seen the address confirmed
     expect((await b.login(email, "a-long-new-password-1")).error).toBe("email_not_verified");
@@ -77,7 +78,7 @@ describe("registration", () => {
   });
   it("refuses a weak password, and says nothing about whether an address has an account", async () => {
     const b = new Browser();
-    const base = { kind: "trading", company: { name: "X Co", cr: "1", city: "Block 1, Street 1, Saint Petersburg", email: "x@x.example", customsCode: "100001" }, person: { name: "Xavier", role: "", email: "xavier@x.example" } };
+    const base = { kind: "trading", company: { name: "X Co", cr: ogrnOf(1), city: "Block 1, Street 1, Saint Petersburg", email: "x@x.example", customsCode: innOf(100001) }, person: { name: "Xavier", role: "", email: "xavier@x.example" } };
     expect((await b.call("POST", "/api/auth/register", { ...base, password: "short" })).json().error).toBe("weak_password");
     // an address with a confirmed account gets the same answer as a new one; its owner is told, nothing is made
     const users = (await pool.query("select count(*)::int as n from users")).rows[0].n;
@@ -288,7 +289,7 @@ describe("invitations", () => {
     const inv = (await b.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json();
     expect(inv.kind).toBe("broker");
     expect(inv.by.en).toMatch(/Gorizont/);
-    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yuri Alekseev", role: "Authorised signatory", email: "volkov@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
+    const reg = { company: { name: "Kolpino Clearing", cr: ogrnOf(881201), city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: innOf(100118) }, person: { name: "Yuri Alekseev", role: "Authorised signatory", email: "volkov@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
     expect((await b.call("POST", "/api/auth/register", { ...reg, kind: "trading" })).json().error).toBe("invitation_kind");
     const ok = await b.call("POST", "/api/auth/register", { ...reg, kind: "broker" });
     expect(ok.statusCode, ok.body).toBe(201);
@@ -316,7 +317,7 @@ describe("invitations", () => {
     expect(inv.by.en).toMatch(/Gorizont/);
     // (the file's other sign-ups come from the same test address: this one isn't counted against their hour)
     onTestFinished(() => pool.query("delete from rate_limits where key like 'register:%'").then(() => undefined));
-    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Authorised signatory", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
+    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: ogrnOf(881277), city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Authorised signatory", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
     const ok = await b.call("POST", "/api/auth/register", reg);
     expect(ok.statusCode, ok.body).toBe(201);
     expect((await pool.query<{ data: { name: { en: string } } }>("select data from orgs where id = $1", [broker])).rows[0].data.name.en).toBe("Mytishchi Clearing");
@@ -348,7 +349,7 @@ describe("invitations", () => {
   it("an account someone made with an address but never confirmed doesn't catch that address's invitation", async () => {
     // someone registers with an address Sila will later invite, and never confirms it
     const squat = new Browser();
-    const reg = await squat.call("POST", "/api/auth/register", { kind: "trading", company: { name: "Squat Trading", cr: "CR-990011", city: "Moscow", email: "info@squat.example", customsCode: "100099" }, person: { name: "Not Hessa", role: "Owner", email: "hessa@gorizont-trade.ru" }, password: "squatters-password-2026" });
+    const reg = await squat.call("POST", "/api/auth/register", { kind: "trading", company: { name: "Squat Trading", cr: "1127746100041", city: "Moscow", email: "info@squat.example", customsCode: "7710000054" }, person: { name: "Not Hessa", role: "Owner", email: "hessa@gorizont-trade.ru" }, password: "squatters-password-2026" });
     expect(reg.statusCode, reg.body).toBe(201);
     // the company then invites its real colleague at that address
     const admin = new Browser();
@@ -669,15 +670,15 @@ describe("uploads", () => {
     const cr = Buffer.concat([pdf, Buffer.from("% cr\n")]);
     const { sha256 } = (await b.call("POST", "/api/blobs", cr, { "content-type": "application/pdf" })).json();
     // a paper needs its file and its number
-    expect((await b.cmd("addPaper", ["CR", null, { number: "CR-555123" }])).statusCode).toBe(422);
-    const r = await b.cmd("addPaper", ["CR", { name: "cr.pdf", size: cr.length, sha256 }, { number: "CR-555123", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }]);
+    expect((await b.cmd("addPaper", ["CR", null, { number: "1127746100020" }])).statusCode).toBe(422);
+    const r = await b.cmd("addPaper", ["CR", { name: "cr.pdf", size: cr.length, sha256 }, { number: "1127746100020", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }]);
     expect(r.json().changed, r.body).toBe(true);
     const sig = Buffer.concat([pdf, Buffer.from("% sig\n")]);
     const k = (await b.call("POST", "/api/blobs", sig, { "content-type": "application/pdf" })).json();
     expect((await b.cmd("addPaper", ["SIG", { name: "sig.pdf", size: sig.length, sha256: k.sha256 }, { number: "SIG-88120" }])).json().changed).toBe(true);
     const mine = (await b.call("GET", "/api/state")).json().state;
     const paper = mine.papers.find((p: { type: string }) => p.type === "CR");
-    expect([paper.number, paper.validUntil, mine.docs[paper.doc].file.sha256]).toEqual(["CR-555123", "2027-06-30T06:00:00.000Z", sha256]);
+    expect([paper.number, paper.validUntil, mine.docs[paper.doc].file.sha256]).toEqual(["1127746100020", "2027-06-30T06:00:00.000Z", sha256]);
 
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");

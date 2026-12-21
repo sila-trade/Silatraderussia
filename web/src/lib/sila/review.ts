@@ -125,14 +125,17 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   const others = Object.values(st.orgs).filter((x) => x.id !== o.id && x.member && !x.removed);
   const twin = (pick: (x: Org) => string | undefined, mine?: string) => (mine ? others.find((x) => sameNumber(pick(x), mine)) : undefined);
   const dupCr = twin((x) => x.ids.cr, o.ids.cr), dupLic = o.kind === "broker" ? twin((x) => x.ids.brokerLicence, o.ids.brokerLicence) : undefined;
+  // a trading company's taxpayer number (ИНН) is its own as much as its ОГРН is (RA2: a second company by the same ИНН)
+  const dupInn = o.kind === "trading" ? twin((x) => (x.kind === "trading" ? x.ids.customsCode : undefined), o.ids.customsCode) : undefined;
   const unique = b("Not on Sila already", "Еще нет в Sila");
   const named = sameNameOn(st, o);
-  out.push(dupCr || dupLic
+  out.push(dupCr || dupLic || dupInn
     ? issue("unique", unique, "high", dupCr
       ? b(`Commercial registration ${o.ids.cr} is ${owns(dupCr.name.en)} on Sila`, `Регистрационный номер ${o.ids.cr} принадлежит в Sila компании ${ruOf(dupCr.name)}`)
-      : renderBi(msg("review.registrationLines.14", { brokerLicence: { code: `${o.ids.brokerLicence}` }, dupLic: { text: dupLic!.name, owns: true } })))
+      : dupLic ? renderBi(msg("review.registrationLines.14", { brokerLicence: { code: `${o.ids.brokerLicence}` }, dupLic: { text: dupLic.name, owns: true } }))
+      : renderBi(msg("review.registrationLines.15", { inn: { code: `${o.ids.customsCode}` }, dup: { text: dupInn!.name, owns: true } })))
     : named ? sameNameLine(named)
-    : pass("unique", unique, b("No other company on Sila holds its registration, register entry or name", "Ни у одной другой компании в Sila нет ее регистрации, записи в реестре или наименования")));
+    : pass("unique", unique, b("No other company on Sila holds its registration, taxpayer number, register entry or name", "Ни у одной другой компании в Sila нет ее регистрации, ИНН, записи в реестре или наименования")));
   return out;
 }
 

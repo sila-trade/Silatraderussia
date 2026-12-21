@@ -44,7 +44,7 @@ describe("an importer bringing its customs broker to Sila", () => {
 
     // it registers from its link, into the company the importer created; the importer is e-mailed to sign
     const n = st.mails.length;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Rodnik Customs Brokerage", cr: "CR-77101", city: "Russia", email: "ops@rodnik-brokers.ru", licence: "0384/00",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Rodnik Customs Brokerage", cr: "1127746100118", city: "Russia", email: "ops@rodnik-brokers.ru", licence: "0384/00",
       person: { name: "Yuri Rogov", role: "Authorised signatory", email: "volkov@rodnik-brokers.ru" } }, broker);
     expect(reg.org).toBe(broker);
     expect(st.orgs[broker]).toMatchObject({ member: true, verified: "pending" });
@@ -85,7 +85,7 @@ describe("an importer bringing its customs broker to Sila", () => {
     // it registers from the invitation, under its own name: the importer hears it is on Sila; the appointment is asked
     // of it once Sila has verified it, as it can't answer before (M33); nothing more to sign
     const n = st.mails.length;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Baltic Customs Clearance", cr: "CR-88120", city: "Saint Petersburg", email: "desk@baltclear.ru", licence: "CB-3312",
+    const reg = COMMANDS.registerCompany(st, null, { kind: "broker", name: "Baltic Customs Clearance", cr: "1127746100129", city: "Saint Petersburg", email: "desk@baltclear.ru", licence: "CB-3312",
       person: { name: "Pavel Smirnov", role: "Authorised signatory", email: "p.smirnov@baltclear.ru" } }, broker);
     expect(st.orgs[broker].name.en).toBe("Baltic Customs Clearance");
     const sent = fresh(n);

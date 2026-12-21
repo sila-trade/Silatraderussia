@@ -62,7 +62,7 @@ export type Need = {
   billingOf?: string[];
   /** these invoices with the payments recorded against them, and the companies they are for */
   invoices?: string[];
-  /** the companies holding the same registration or register entry as these (a registration review's duplicates) */
+  /** the companies holding the same registration, taxpayer number or register entry as these (a registration review's duplicates) */
   twinsOf?: string[];
   /** the foreign suppliers Sila verifies (the daily round asks them, and refuses those that gave nothing by the day) */
   kybOrgs?: boolean;
@@ -148,12 +148,12 @@ export class Slice {
   /** The companies holding the same registration or register entry as this one, or a name that reads the same (review.ts nameKey). */
   async twins(id: string) {
     const o = this.st.orgs[id];
-    const keys = [o?.ids?.cr, o?.ids?.brokerLicence].filter((x): x is string => !!x).map((x) => x.replace(/[\s\-–./]/g, "").toUpperCase());
+    const keys = [o?.ids?.cr, o?.ids?.brokerLicence, o?.ids?.customsCode].filter((x): x is string => !!x).map((x) => x.replace(/[\s\-–./]/g, "").toUpperCase());
     const norm = (f: string) => `upper(regexp_replace(coalesce(data->'ids'->>'${f}', ''), '[[:space:]./–-]', '', 'g'))`;
     // a name: every company whose name, letters and digits only, begins as this one's does, for the rules to compare
     const head = (o?.name?.en ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6);
     if (!keys.length && head.length < 3) return;
-    const found = await this.q.query<{ id: string }>(`select id from orgs where id <> $2 and (${norm("cr")} = any($1) or ${norm("brokerLicence")} = any($1)
+    const found = await this.q.query<{ id: string }>(`select id from orgs where id <> $2 and (${norm("cr")} = any($1) or ${norm("brokerLicence")} = any($1) or ${norm("customsCode")} = any($1)
       or ($3 <> '' and regexp_replace(lower(data->'name'->>'en'), '[^a-z0-9]', '', 'g') like $3 || '%'))`, [keys, id, head.length >= 3 ? head : ""]);
     if (found.rows.length) await this.orgs(found.rows.map((r) => r.id));
   }
