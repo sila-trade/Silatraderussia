@@ -1,4 +1,5 @@
 import { nameWords, shortNameOf } from "./legal-forms";
+import { latinSpellings } from "./translit";
 import type { Bi } from "../i18n";
 import { HOME, isHome } from "./home";
 import { type Cite, cite } from "./law";
@@ -127,16 +128,25 @@ export const namedAs = (o: Pick<Org, "name" | "short"> | undefined, name?: strin
 /** A name's own words, its legal form and "the" aside. */
 const core = (x?: string) => nameWords(x ?? "").filter((w) => w !== "the").join(" ");
 /** A name as printed, and where it carries its other language in brackets ("Gorizont Trade LLC (ООО «Горизонт
- * Трейд»)", as a foreign seller prints a Russian buyer), each of the two. */
+ * Трейд»)", as a foreign seller prints a Russian buyer), each of the two; and each with the address printed after it
+ * set aside ("…(ООО «Импорт Аудит Два»), Moscow, Russia", audit R2-108). */
 const printedNames = (name?: string) => {
-  const m = (name ?? "").match(/^([^(]+?)\s*\((.+)\)\s*$/);
-  return m ? [name, m[1], m[2]] : [name];
+  const m = (name ?? "").match(/^([^(]+?)\s*\(([^)]+)\)\s*(?:,.*)?$/);
+  const named = m ? [name, m[1], m[2]] : [name];
+  return [...named, ...named.map((n) => n?.replace(/^([^,(]+),.*$/, "$1"))];
+};
+/** A name's own words in Latin letters, as a passport writes a Russian word (translit.ts: one reading for every comparison
+ * of a Cyrillic name with a Latin one), in the passport's spelling and in the older one: «Импорт Аудит Два» is "Import
+ * Audit Dva" on a foreign seller's invoice (audit R2-108). */
+const latinCores = (x?: string) => {
+  const ws = core(x).split(" ").filter(Boolean).map(latinSpellings);
+  return [...new Set([ws.map((w) => w[0]).join(" "), ws.map((w) => w[w.length - 1]).join(" ")])];
 };
 /** The same company, its legal form aside too ("Gorizont Trade LLC" for Gorizont Trade, «Горизонт Трейд» for
  * ООО «Горизонт Трейд»), under either name of one printed in two languages: how a bank reads a party's name on a
  * document (ISBP: a name need not mirror the credit, nor conflict with it). */
 export const sameCompany = (o: Pick<Org, "name" | "short"> | undefined, name?: string) =>
-  !!o && printedNames(name).some((n) => !!core(n) && namesOf(o).some((x) => core(x) === core(n)));
+  !!o && printedNames(name).some((n) => !!core(n) && namesOf(o).some((x) => core(x) === core(n) || latinCores(x).some((k) => latinCores(n).includes(k))));
 
 /**
  * The company among `orgs` a document prints, as a consignee, a producer or a shipper: by the taxpayer (ИНН) or

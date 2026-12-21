@@ -172,9 +172,14 @@ describe("each section's goods released on the document its own regulation names
 // Ministry of Industry and Trade lists (ГК РФ ст. 1487; ПП РФ № 506; ТК ЕАЭС ст. 124). Whose mark it is and whether it
 // consented the importer knows, so it stands as a condition on a line whose invoice names a trademark (QA RC-11).
 describe("goods bearing a trademark", () => {
-  it("a line whose invoice names a trademark carries the rightholder's consent or the parallel-import list as a condition; one naming none, nothing", () => {
+  it("a line whose invoice names a trademark carries the rightholder's consent or the parallel-import list as a condition; one naming none or saying it bears none, nothing", () => {
     const s = file(open(["8516500000"]));
     expect(lawConditions(s).map((r) => r.id)).not.toContain("trademark");
+    // (a field saying the goods bear none, as box 31 writes it, names none: raw sugar in bulk, audit R2-109)
+    for (const none of ["отсутствует", "Товарный знак отсутствует", "N/A", "no brand", "—"]) {
+      s.lines[0].brand = none;
+      expect(lawConditions(s).map((r) => r.id)).not.toContain("trademark");
+    }
     s.lines[0].brand = "Midea";
     const tm = lawConditions(s).find((r) => r.id === "trademark")!;
     expect([tm.kind, tm.condition]).toEqual(["approval", true]);

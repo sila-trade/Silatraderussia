@@ -710,7 +710,7 @@
    "mail": [
     "update"
    ],
-   "ru": "{name} передал распоряжение о выдаче груза агенту {name} для компании Kolos Foods, Russia · {file}"
+   "ru": "{name} передал распоряжение о выдаче груза агенту, выдающему груз ({name}), для компании Kolos Foods, Russia · {file}"
   },
   {
    "en": "{name} gave its release to you for {name} · {file}",

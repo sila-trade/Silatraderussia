@@ -1916,6 +1916,14 @@ export function lawConditions(s: Pick<Shipment, "lines" | "mode" | "origin"> & {
   const after = (r: Requirement) => r.stage === "after-release" && !r.doc;
   return REQUIREMENTS.filter((r) => (r.kind === "prohibition" || before(r) || after(r)) && readsLines(r.when) && !("prohibited" in r.when) && s.lines.some((l) => lineMeets(r, l, s)));
 }
+/** The words an invoice line's trademark field says the goods bear none in: box 31 writes «отсутствует» where they bear
+ * none (Решение Комиссии ТС № 257, гр. 31), and invoices write "none", "no brand", "N/A". Audit R2-109. */
+const NO_MARK = /^(?:товарный знак |торговая марка |trade ?mark |brand )?(?:отсутствует|отсутствуют|нет|не имеется|без товарного знака|без марки|none|no|no brand|no trade ?mark|unbranded|without (?:a )?(?:brand|trade ?mark)|not applicable|n ?a)$/;
+/** The trademark an invoice line names, none where it names none or says the goods bear none. */
+export const trademarkNamed = (l: Pick<Line, "brand">): string | undefined => {
+  const v = l.brand?.trim();
+  return v && !NO_MARK.test(v.toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim()) && /[\p{L}\p{N}]/u.test(v) ? v : undefined;
+};
 /**
  * Whether a goods line meets a requirement: its tariff line (one the tariff doesn't already bar), with the file's facts
  * but the line's own origin, the one customs declares for it (ТК ЕАЭС ст. 28; the owner, RC-03), the file's while the
@@ -1924,7 +1932,7 @@ export function lawConditions(s: Pick<Shipment, "lines" | "mode" | "origin"> & {
 function lineMeets(r: Requirement, l: Pick<Line, "hs" | "origin" | "brand">, s: Pick<Shipment, "mode" | "origin"> & { eta?: string }) {
   const t = l.hs ? lineOf(l.hs) : undefined;
   // (and whether its invoice names the goods' trademark, a fact of the line: QA RC-11)
-  const facts = { ...factsOf(l.origin ? { ...s, origin: { ...s.origin, country: l.origin } } : s), ...(l.brand?.trim() ? { branded: true } : {}) };
+  const facts = { ...factsOf(l.origin ? { ...s, origin: { ...s.origin, country: l.origin } } : s), ...(trademarkNamed(l) ? { branded: true } : {}) };
   return !!t && !t.prohibited.length && meets(r.when, t, facts) === true;
 }
 function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment): Check[] {

@@ -66,6 +66,13 @@ describe("a company named in Russian, as a Russian document prints it", () => {
     expect(sameCompany(gorizont, "ООО «Горизонт Логистик»")).toBe(false);
     expect(sameCompany(gorizont, "Gorizont Trade LLC (ООО «Горизонт Трейд»)")).toBe(true);
     expect(sameCompany(gorizont, "Gorizont Logistics LLC (ООО «Горизонт Логистик»)")).toBe(false);
+    // (a company Sila knows only by its Russian name, as a foreign seller's invoice prints it: in Latin letters, the
+    // address after it; audit R2-108)
+    const russianOnly = org("ООО «Импорт Аудит Два»");
+    expect(sameCompany(russianOnly, "OOO Import Audit Dva (ООО «Импорт Аудит Два»), Moscow, Russia")).toBe(true);
+    expect(sameCompany(russianOnly, "Import Audit Dva LLC, Moscow, Russia")).toBe(true);
+    expect(sameCompany(org("ООО «Ясная Поляна»"), "Yasnaya Polyana LLC")).toBe(true);
+    expect(sameCompany(russianOnly, "OOO Import Audit Tri, Moscow, Russia")).toBe(false);
   });
   it("a printed consignee is the file's company it names: by its ИНН, else by a name in either language, its address aside", () => {
     const parties = formParties(st, { importer: "gorizont", exporter: "ningbo", broker: "tpartner" });
