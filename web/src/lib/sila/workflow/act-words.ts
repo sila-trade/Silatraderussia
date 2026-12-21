@@ -17,7 +17,7 @@ import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, 
 import { hadEarlier, importerSide, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
 import { customsQuestions, declarationOf, declStage, draftDropped, filedInCustoms } from "../declared";
-import { dutyOnFiling } from "../filing";
+import { declarationGaps, declItems, dutyOnFiling, gapsSaid } from "../filing";
 import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
 import { modeTerms } from "../mode-words";
@@ -520,6 +520,8 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "credit.advise": (s) => ({ importer: { org: s.importer }, what: { text: requestName(s), noun: true } }),
   "declaration.prepare": () => ({ doc: { docType: "DECL" } }),
   "declaration.approve": () => ({ doc: { docType: "DECL" } }),
+  // (what it lacks, as the sheet says it: filing.ts gapsSaid)
+  "declaration.complete": (s, st) => { const g = st ? declarationGaps(st, s) : []; return { doc: { docType: "DECL" }, gaps: { text: st ? gapsSaid(g, declItems(st, s).length) : { en: "" } } }; },
   // (the same name the signing step gives it: «декларация на товары», never «декларация» beside it; demo, 1 December)
   "declaration.file": () => ({ doc: { docType: "DECL" } }),
   "do.collect": (s) => ({ doc: { docType: "DO" }, from: { key: s.agent || s.line ? "yes" : "no" }, agent: agent(s) }),

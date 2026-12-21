@@ -19,7 +19,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, key: string) => file(id).checklist.find((i) => i.key === key)!;
 const keyOf = (id: string, type: string, part?: number) => file(id).checklist.find((i) => i.type === type && i.part === part && !i.question)!.key;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs: "8414510000", desc: "Table fans", qty, unit: "PCE", unitPrice, value });
+const line = (qty: number, unitPrice: number, value = qty * unitPrice) => ({ hs: "8414510000", desc: { en: "Table fans" }, qty, unit: "PCE", unitPrice, value });
 const open = () => {
   const id = COMMANDS.createShipment(st, imp, withProducts({
     mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",

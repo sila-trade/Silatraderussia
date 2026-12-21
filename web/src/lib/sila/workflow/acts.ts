@@ -6,13 +6,14 @@ import { carriageBooker, sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, heldForAdvance, heldForCredit, heldForProforma, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
 import { byDue, isApproval, type StepKey } from "../process";
-import { AGENT_ISSUES, declaredFromRow, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
+import { AGENT_ISSUES, declaredFromRow, declStage, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
 import { importerSide, releasePlan, runsForClient } from "../view";
 import { atCustoms, bankJoined, bankSettlesOutside } from "../policy";
 import { CUSTOMS, isGov } from "../gov";
 import { choicesOf, holds, ORDERS } from "./flows";
 import { eblToAmend, observe, paperToBank } from "./trace";
+import { declarationGaps } from "../filing";
 import { guaranteeOf, guaranteeBank, billAmendAsked, billIssuerOnFile, billShipper, draftBill, eblDocsOf, eblHolderOf, eblInSila, eblPasser, eblLive, eblOnFile, originalsBackFrom, originalsToReturn, surrenderAsk } from "../bills";
 import { billRow } from "../catalog";
 import { originalsOwed } from "../originals";
@@ -419,6 +420,11 @@ export const ACTS: Act[] = [
     by: "clearing", stage: "arrival", done: "in:DO", when: { mode: ["sea", "air"] }, outside: true, onSila: "agent", exit: ["goods:released"] },
   { id: "declaration.prepare", fromRow: true, quietOpen: true, name: b("Prepare the customs declaration", "Подготовить декларацию на товары"), source: "ТК ЕАЭС ст. 104–106 (the goods declaration and its particulars); TRADE-FLOWS S14",
     by: "broker", asks: "importer", stage: "declaration", done: "decl:draft", due: ["docs:ready"], optional: true, inner: true },
+  // (what the declaration must state and doesn't yet, once the documents it comes from are in: the broker preparing it fills
+  // in what no document gives (the office of entry, the preliminary information's number) and has the rest corrected; signing
+  // waits for it, as the sheet does: filing.ts declarationGaps; the owner, 21 December 2026; audit R2-104, R2-105)
+  { id: "declaration.complete", inner: true, quietOpen: true, name: b("Complete the customs declaration", "Дополнить декларацию на товары"), source: "ТК ЕАЭС ст. 106 (what the declaration states); Решение КТС № 257, графы 29, 44",
+    by: "broker", stage: "declaration", done: "decl:complete", due: ["in:approvals", "docs:with-broker|docs:sent-on"], if: (st, s) => ["not_ready", "draft"].includes(declStage(s)) && !!declarationGaps(st, s).length },
   // (customs reviews the file it was sent, before the goods are released, at its own choice: a mark for its own officers,
   // on its own desk alone; no one else is told or waits on it)
   { id: "customs.review", ownOnly: true, name: b("Review the file", "Проверить досье"), source: "ТК ЕАЭС ст. 114 (the declaration before arrival), 378 (risk management); WCO SAFE Framework (advance information)",
@@ -428,7 +434,7 @@ export const ACTS: Act[] = [
   // (and never while a document it is made from is in but still with the importer to send on: its lead waits on that, as
   // the declaration sheet and the signing rule do; signingAheadBlockers, RA2 file 4)
   { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
-    by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "docs:with-broker|docs:sent-on"], fromRow: true, quietOpen: true },
+    by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "docs:with-broker|docs:sent-on", "decl:complete"], fromRow: true, quietOpen: true },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
     // (the broker running the file for its client off Sila marks it, as it does all the importer's part: actsNow, stands)

@@ -3,10 +3,10 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { setRates, setRatesByDay } from "@core/tariff";
-import { box31, box44, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { box31, box44, boxesToFill, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
-import { approveBlockers } from "@core/procedure";
+import { approveBlockers, signingAheadBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
 import { seed } from "@core/seed";
 import { leadWords } from "@core/workflow/act-words";
@@ -68,20 +68,51 @@ describe("signing waits for a declaration that states what customs requires", ()
   it("a weight the packing list leaves out holds signing, named by item", () => {
     weigh(1, { grossKg: 0 });
     expect(declarationGaps(st, file(ID))).toEqual([{ field: "grossKg", line: 2 }]);
-    expect(held(ID)).toBe("The declaration doesn't state item 2's gross weight yet, which customs requires. Approve it once the file gives it");
+    expect(held(ID)).toBe("The declaration doesn't state item 2's gross weight yet, which customs requires. Approve it once it states it");
   });
 
   it("a field every item lacks is said once, and one item's several fields together", () => {
     weigh(0, { netKg: 0, grossKg: 0 });
     weigh(1, { netKg: 0 });
-    expect(held(ID)).toBe("The declaration doesn't state item 1's gross weight and every item's net weight yet, which customs requires. Approve it once the file gives them");
+    expect(held(ID)).toBe("The declaration doesn't state item 1's gross weight and every item's net weight yet, which customs requires. Approve it once it states them");
     expect(gapsSaid([{ field: "grossKg", line: 1 }, { field: "netKg", line: 1 }, { field: "origin", line: 2 }], 2).en).toBe("item 1's gross and net weight, and item 2's origin");
     expect(gapsSaid([{ field: "grossKg", line: 1 }, { field: "netKg", line: 1 }, { field: "grossKg", line: 2 }, { field: "netKg", line: 2 }], 2)).toEqual({ en: "every item's gross and net weight" });
   });
 
+  // what no document gives the broker preparing the declaration fills in, and signing waits for it as for any box: the
+  // preliminary information's number by road (графа 44), the office of entry at a post inland (графа 29); the owner, 21
+  // December 2026 (audit R2-104, R2-105, Obs-8d)
+  it("by road the broker fills in the preliminary information's number, and signing waits for it", () => {
+    const id = COMMANDS.createShipment(st, { org: "dalprodukt", person: Object.values(st.people).find((p) => p.org === "dalprodukt")!.id }, withProducts({ mode: "land", country: "TR", post: "verkhny_lars", exporter: "toros", currency: "USD", incoterm: "DAP Vladikavkaz",
+      codes: ["0813100000"], share: true, broker: "tpartner", payment: "open", etd: "2026-09-28", eta: "2026-10-03" }) as never) as string;
+    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, actor(file(id).awaitingBroker!), id);
+    const apricots = { desc: { en: "Dried apricots, 5 kg cartons", ru: "Сушеные абрикосы, коробки по 5 кг" }, hs: "0813100000", qty: 100, unit: "ctn", unitPrice: 42, value: 4200, netKg: 500, grossKg: 530, packages: 100, origin: "TR" };
+    send(id, "INV", { number: "TGS-26-11500", date: "2026-09-27", currency: "USD", incoterm: "DAP Vladikavkaz", lines: [apricots] });
+    expect(declarationGaps(st, file(id)).map((g) => g.field)).not.toContain("preNo");
+    send(id, "CMR", { number: "TR-CMR-0098300", date: "2026-09-28", consignee: "dalprodukt", plate: "33 ABC 734", grossKg: 530, packages: 100 });
+    expect(declarationGaps(st, file(id)).filter((g) => g.field === "preNo")).toEqual([{ field: "preNo" }]);
+    expect(boxesToFill(st, file(id))).toEqual(["preNo"]);
+    // (held as the sheet says, before the declaration is prepared too: signingAheadBlockers)
+    const ahead = () => signingAheadBlockers(st, file(id), actor("tpartner")).find((b) => b.code === "incomplete")?.reason.en ?? "";
+    expect(ahead()).toMatch(/the preliminary information's number \(box 44\)/);
+    const broker = actor("tpartner");
+    expect(() => COMMANDS.stateDeclarationBoxes(st, broker, id, { preNo: "PC-26-004418" })).toThrow(/RU\/211226\/000000123/);
+    expect(() => COMMANDS.stateDeclarationBoxes(st, actor("dalprodukt"), id, { preNo: "RU/280926/000000123" })).toThrow(/can't take this step/);
+    COMMANDS.stateDeclarationBoxes(st, broker, id, { preNo: "ru/280926/000000123" });
+    expect(file(id).declaration.preNo).toBe("RU/280926/000000123");
+    expect(declarationGaps(st, file(id)).map((g) => g.field)).not.toContain("preNo");
+    expect(ahead()).not.toMatch(/preliminary information/);
+    // (kept on the form to change, and taken off by an empty value)
+    expect(boxesToFill(st, file(id))).toEqual(["preNo"]);
+    COMMANDS.stateDeclarationBoxes(st, broker, id, { preNo: "" });
+    expect(file(id).declaration.preNo).toBeUndefined();
+    // by sea there is no such box on the sheet
+    expect(() => COMMANDS.stateDeclarationBoxes(st, actor(file(ID).broker!), ID, { preNo: "RU/280926/000000123" })).toThrow(/carried by road/);
+  });
+
   it("the invoice's number is required as the file's own", () => {
     doc(ID, "INV")!.number = "";
-    expect(held(ID)).toBe("The declaration doesn't state the invoice number yet, which customs requires. Approve it once the file gives it");
+    expect(held(ID)).toBe("The declaration doesn't state the invoice number yet, which customs requires. Approve it once it states it");
   });
 
   // the customs value and the payments are in roubles at the Bank of Russia's rate on the day customs registers the
@@ -234,7 +265,7 @@ describe("goods in bulk are weighed by the weight certificate, so the declaratio
     expect(gapsSaid(declarationGaps(st, file(id)), 1).en).toBe("item 1's gross and net weight");
     // (as the broker prepares it: the gap is what holds the signature)
     const s = file(id), prepared = { ...s, declaration: { ...s.declaration, state: "draft" as const } };
-    expect(approveBlockers(st, prepared, actor(s.broker!)).find((b) => b.code === "incomplete")?.reason.en).toBe("The declaration doesn't state item 1's gross and net weight yet, which customs requires. Approve it once the file gives them");
+    expect(approveBlockers(st, prepared, actor(s.broker!)).find((b) => b.code === "incomplete")?.reason.en).toBe("The declaration doesn't state item 1's gross and net weight yet, which customs requires. Approve it once it states them");
   });
 
 });

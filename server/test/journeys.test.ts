@@ -58,7 +58,7 @@ import { PURPOSES, type DocType, type Shipment, type State, type UnpaidInstructi
 import { stepsAfter, stepsOf } from "@core/process";
 import { wcoDataset } from "@core/wco";
 import { seed } from "@core/seed";
-import { reportIdOf, sheetDuty } from "@core/filing";
+import { boxesToFill, reportIdOf, sheetDuty } from "@core/filing";
 import { owns, plainText } from "../../web/src/lib/i18n";
 import { bankAtWork, bankSpace, CUSTOMS, govShare, importerSide, needsDoc, releasePlan, seesDoc, toRelease, usersOf, viewFor } from "@core/view";
 import { breaches, record, type Trace } from "@core/workflow/check";
@@ -3269,6 +3269,10 @@ function moveOnce(): boolean {
     const holdForArrival = (pace === "cancel-arrived" || pace === "agent-declines") && !hasArrived(s, now);
     // (goods sent free of charge have no sale: the broker chooses the valuation method before it approves, WL-10)
     if (go && d.state === "draft" && s.payment === "ncv" && !d.method) { doing(s.broker, "chooses the valuation method", () => COMMANDS.chooseValuationMethod(st, actor(s.broker!), id, 6)); return true; }
+    // (what no document gives, the broker preparing the declaration fills in: the office of entry and, by road, the
+    // preliminary information's number; the owner, 21 December 2026)
+    const fill = boxesToFill(st, s).filter((b) => !d[b]);
+    if (go && fill.length && /^Complete the/i.test(p!.title)) { doing(s.broker, "fills in the declaration what no document gives", () => COMMANDS.stateDeclarationBoxes(st, actor(s.broker!), id, { ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}), ...(fill.includes("preNo") ? { preNo: `RU/${iso(now).slice(8, 10)}${iso(now).slice(5, 7)}${iso(now).slice(2, 4)}/${String(step).padStart(9, "0")}` } : {}) })); return true; }
     if (go && d.state === "draft" && /approve/i.test(p!.title) && !holdForArrival && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
     // (with the filing package Sila made on the server for the file's check report: api.ts)
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)

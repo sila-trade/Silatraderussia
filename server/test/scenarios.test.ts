@@ -5,6 +5,7 @@ import { FORM } from "./form";
 import { advancePending, awaitingOriginals, docsWithBank, dueFrom, heldBack } from "@core/bank";
 import { POSTS } from "@core/catalog";
 import { fromFiling, gateOf, isActionable, isOpen, waitsFor } from "@core/engine";
+import { boxesToFill } from "@core/filing";
 import { resetEnv, setEnv } from "@core/env";
 import { planFor, type Plan } from "@core/plan";
 import { canReceiveBills } from "@core/policy";
@@ -263,6 +264,9 @@ describe("every kind of import, walked through", () => {
       if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["tpartner"], unseen);
       COMMANDS.prepareDeclaration(st, { org: "tpartner", person: "p-orlov" }, id);
       problems.push(...invariants(id, "prepared"));
+      // what no document gives (by road the preliminary information's number, графа 44): the broker fills it in
+      const fill = boxesToFill(st, file(id));
+      if (fill.length) COMMANDS.stateDeclarationBoxes(st, { org: "tpartner", person: "p-orlov" }, id, { ...(fill.includes("preNo") ? { preNo: "RU/150126/000000001" } : {}), ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}) });
       COMMANDS.approveDeclaration(st, { org: "tpartner", person: "p-orlov" }, id);
       problems.push(...invariants(id, "approved"));
     } catch (e) { problems.push(`declaring: ${(e as Error).message}`); }

@@ -102,7 +102,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     "returnGuarantee", "returnGuaranteeToBank"),
   // The customs representative
   ...sentFrom(AT_BROKER,
-    "confirmCodes", "askImporter", "prepareDeclaration", "approveDeclaration", "chooseValuationMethod", "recordFiled",
+    "confirmCodes", "askImporter", "prepareDeclaration", "approveDeclaration", "chooseValuationMethod", "stateDeclarationBoxes", "recordFiled",
     "recordFilingUndone", "recordBrokerContract", "inviteClient", "recordClient", "acceptAppointment",
     "declineAppointment", "acceptShipment", "declineShipment"),
   // Customs
@@ -451,7 +451,10 @@ export const exemptLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer
 /** Recording a body's duty exemption for a shipment: the importer, once, while it isn't declared, for lines it may cover
  * (a file whose goods aren't classified yet may yet carry duty). */
 /** Choosing the valuation method (графа 43): the file's broker, before it approves the declaration (WL-10). */
-export const canChooseValuationMethod = (s: Shipment, a: Actor) => a.org === s.broker && !isCancelled(s) && (declStage(s) === "not_ready" || declStage(s) === "draft");
+/** The file's broker writing the declaration it prepares, before it is signed: the valuation method (графа 43) and what no
+ * document gives (графы 29 and 44). */
+export const canEditDeclaration = (s: Shipment, a: Actor) => a.org === s.broker && !isCancelled(s) && (declStage(s) === "not_ready" || declStage(s) === "draft");
+export const canChooseValuationMethod = canEditDeclaration;
 export const canRecordDutyExempt = (st: Pick<State, "orgs" | "people" | "mandates">, s: Shipment, a: Actor, basis?: DutyBasis) =>
   a.org === importerSide(st, s) && canSetCustomsCode(st, a) && !isCancelled(s) && !isClosed(s) && !isDeclared(s) && !s.dutyExempt
     && (basis ? exemptLines(st, s, basis).length > 0 : !s.lines.some((l) => !!l.hs) || exemptLines(st, s).length > 0);

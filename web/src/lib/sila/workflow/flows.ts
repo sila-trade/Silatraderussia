@@ -184,6 +184,9 @@ export const ORDERS: Order[] = [
   // (the broker may prepare its working draft as the documents come in, the sheet flagging what isn't: approved once it has them)
   { id: "approve-after-docs", step: "S14", does: "decl:approved", after: ["in:seller-docs", "in:transport"],
     why: "The declaration is made from the commercial invoice, the packing list where the invoice doesn't stand for it, the certificates and the transport document.", rule: "ТК ЕАЭС ст. 104, 105, 108; TRADE-FLOWS S14" },
+  // (the sheet holds the signing until it states what the law asks; the broker fills in what no document gives: filing.ts declarationGaps)
+  { id: "approve-after-complete", step: "S14", does: "decl:approved", after: ["decl:complete"],
+    why: "The declaration is signed once it states everything the law asks of it: what the documents give, and the office of entry and the preliminary information's number the broker preparing it fills in.", rule: "ТК ЕАЭС ст. 106; Решение КТС № 257, графы 29, 44; the owner, 21 December 2026" },
   { id: "file-after-approve", step: "S14", does: "decl:filed", after: ["decl:approved"],
     why: "Filed in the customs system once the authorised signatory approves it.", rule: "ТК ЕАЭС ст. 401; TRADE-FLOWS S14" },
   // (the importer marks the release; customs releases goods that are here, against the declaration: policy.ts canRecordRelease)
@@ -293,6 +296,7 @@ export const EVENTS: Record<string, string> = {
   "in:ENTRYDECL": "the transit declaration from the point of entry is in",
   "told:ready": "the broker is told the file is ready to declare",
   "decl:draft": "the declaration is prepared",
+  "decl:complete": "the declaration states everything the law asks of it: the documents give it, or the broker filled it in",
   "decl:approved": "the authorised signatory approves the declaration",
   "decl:filed": "the declaration is filed in the customs system",
   "amend:asked": "the importer asks its bank to amend the credit",

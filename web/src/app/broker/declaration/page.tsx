@@ -18,6 +18,7 @@ import { MetaLine, StepList } from "@/components/sila/steps";
 import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-page";
 import { AfterFiling, FilingUndone } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
+import { DeclarationBoxes } from "@/components/sila/declaration-boxes";
 import { attachOnItsOwn, box31, consignmentOf, consignments, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
 import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
@@ -244,6 +245,8 @@ function Inner() {
               </div>
             </Card>
           )}
+
+          <DeclarationBoxes st={me.st} actor={me.actor} s={s} consignor={one} />
 
           <Card>
             <CardHeader title={say(DECLARATION_UI.valuesForTheCustomsSystem)} sub={say(DECLARATION_UI.groupedAsOnTheCustoms)} />

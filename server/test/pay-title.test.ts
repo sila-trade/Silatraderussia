@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { FX_CBR, setRates } from "@core/tariff";
 import { COMMANDS, type Confirmed, type Entered, type NewShipment } from "@core/actions";
+import { boxesToFill } from "@core/filing";
 import { FORM } from "./form";
 import { nextActs, presentationDue } from "@core/bank";
 import { isActionable, isOpen } from "@core/engine";
@@ -261,7 +262,7 @@ describe("payment and title, every combination", () => {
     // (the declaration is filed without the delivery order and before arrival, ТК ЕАЭС ст. 104, 114, by every mode; and
     // paid through the banks it doesn't wait for their release either: the importer, the party to the deal, declares on
     // the copies the file holds, ст. 83 п. 1 пп. 1, ст. 80 п. 6, ст. 108 п. 3)
-    plan("tpartner", "all in", /^Approve and sign the (customs )?declaration$/, "do");
+    plan("tpartner", "all in", /^Approve and sign the (customs )?declaration$|^Complete the customs declaration: /, "do");
     if (refusals(prepareBlockers(st, file(), actor("tpartner"))).length) fail("all in", "the declaration can't be prepared");
     // nothing waits on the bank: preparing and approving go ahead while it still holds the documents or the goods
     if (prepareBlockers(st, file(), actor("tpartner")).some((b) => b.code === "bank_release")) fail("all in", "preparing waits on the bank");
@@ -383,6 +384,13 @@ describe("payment and title, every combination", () => {
       COMMANDS.addDocument(st, actor("gorizont"), id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-26-0001", storedOn: file().eta, warehouse: "АО «Петербургский контейнерный терминал»" } as never);
       const left = approveBlockers(st, file(), actor("tpartner")).map((b) => b.code);
       if (left.length) fail("delivery order in", `approval still waits: ${left}`);
+    }
+    // what no document gives (by road the preliminary information's number, графа 44): the broker fills it in, and
+    // signing waits for it (filing.ts boxesToFill)
+    const fill = boxesToFill(st, file());
+    if (fill.length) {
+      plan("tpartner", "to complete", /^Complete the customs declaration: /, "do");
+      COMMANDS.stateDeclarationBoxes(st, actor("tpartner"), id, { ...(fill.includes("preNo") ? { preNo: "RU/150126/000000001" } : {}), ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}) });
     }
     plan("tpartner", "to approve", /^Approve and sign the (customs )?declaration$/, "do");
     COMMANDS.approveDeclaration(st, actor("tpartner"), id);

@@ -362,7 +362,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     const gaps = declarationGaps(st, s);
     if (gaps.length) {
       const said = gapsSaid(gaps, declItems(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
-      out.push({ ...blocker("incomplete", `${fact.en}. Approve it once the file gives ${gaps.length > 1 ? "them" : "it"}`, `${ruOf(fact)}. Подпишите ее, когда в досье появятся эти сведения`), fact });
+      out.push({ ...blocker("incomplete", `${fact.en}. Approve it once it states ${gaps.length > 1 ? "them" : "it"}`, `${ruOf(fact)}. Подпишите ее, когда они будут указаны`), fact });
     }
     // box 31 in Russian: Latin letters are for the names the documents write so (trademarks, models, foreign companies);
     // Sila reads the invoice line's Russian description, never translates it, so an item without one is said to the broker,

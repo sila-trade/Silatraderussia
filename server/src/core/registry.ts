@@ -385,6 +385,8 @@ export const TYPED = {
   prepareDeclaration: spec(t(id, id.nullish()), onFile),
   approveDeclaration: spec(t(id, id.nullish()), onFile),
   chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile),
+  // what the declaration states that no document gives: the office of entry (графа 29) and the preliminary information's number (графа 44)
+  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional() }).strict(), id.nullish()), onFile),
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile),

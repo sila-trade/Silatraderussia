@@ -8,7 +8,7 @@ import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, DOC_GROUPS, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
-import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs } from "./declared";
+import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs, statedBoxes } from "./declared";
 import { valueInDt } from "./dts";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
@@ -504,8 +504,10 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
         // document this file has it from is named)
         // The office is named from its code in the classifier, never from the body that issued the transit declaration: a TIR
         // carnet's is the office of departure abroad (manual run RA-121)
-        const entry = td?.entryPost?.trim(), code = entry?.match(/\b\d{8}\b/)?.[0], office = code && officeName(code);
+        // (or as the broker stated it where the document gives none: entryPostOf)
+        const entry = entryPostOf(st, s), code = entry?.match(/\b\d{8}\b/)?.[0], office = code && officeName(code);
         if (at.inland && office) return `${office} · ${code}`;
+        if (at.inland && entry && !td?.entryPost?.trim()) return entry;
         if (at.inland) return td?.entryPost?.trim() ? [td.issuingBody ? L(td.issuingBody) : undefined, td.entryPost.trim()].filter((x, i, xs): x is string => !!x && !(i === 1 && xs[0]?.includes(x))).join(" · ")
           : inLang(tx, td?.type === "TIR" ? msg("filing.box29.notRecorded.tir", { d: { docType: "TIR" } })
             : msg(s.mode === "rail" && !s.multimodal && td?.type !== "ENTRYDECL" ? "filing.box29.notRecorded.railNote" : "filing.box29.notRecorded.transit"));
@@ -580,7 +582,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
       // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
       // neither: the terminal and the station hand the goods out on customs' release)
-      ...(s.mode === "land" ? [{ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? "—", from: pre, id: !!pre }]
+      ...(s.mode === "land" ? [((no?: string) => ({ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: no ?? "—", from: pre?.number?.trim() ? pre : undefined, id: !!no }))(preNoOf(st, s))]
         : s.mode === "sea" ? [{ k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true }] : []),
     ],
     [
@@ -756,13 +758,14 @@ export function tnvedHint(l: Pick<Line, "hs">): Bi | undefined {
  * the declaration instead. Signing waits for it (procedure.ts approveBlockers), and every walk holds every sheet that
  * can be signed to it (manual runs M1 and M10, 12-13 November: sheets ready to sign at 0 kg, with no packages).
  */
-export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost"; line?: number };
+export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost" | "preNo"; line?: number };
 const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
   hs: { en: "10-digit TN VED code", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ru: "описание" }, origin: { en: "origin", ru: "происхождение" },
   qty: { en: "quantity", ru: "количество" }, value: { en: "value", ru: "стоимость" }, packages: { en: "number of packages", ru: "количество мест" },
   grossKg: { en: "gross weight", ru: "вес брутто" }, netKg: { en: "net weight", ru: "вес нетто" },
   invoiceNo: { en: "the invoice number", ru: "номер инвойса" }, transportNo: { en: "the transport document's number", ru: "номер транспортного документа" },
   entryPost: { en: "the customs office of entry (box 29)", ru: "орган въезда (гр. 29)" },
+  preNo: { en: "the preliminary information's number (box 44)", ru: "номер предварительной информации (гр. 44)" },
 };
 export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): DeclarationGap[] {
   const inv = docOf(st, s, "INV");
@@ -792,8 +795,31 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   // SMGS note that serves as one: the declaration waits for it as for any box it must state; Решение КТС № 257, графа 29;
   // manual run RA-116, ready to sign with «Орган въезда (гр. 29) — не внесен»)
   const td = transitDeclaration(st, s);
-  if (POSTS[s.post]?.inland && td && !td.entryPost?.trim()) out.push({ field: "entryPost" });
+  if (POSTS[s.post]?.inland && td && !entryPostOf(st, s)) out.push({ field: "entryPost" });
+  // (by road, the preliminary information the carrier gave customs before the border, by its registration number: the
+  // declaration states it, filled in by whoever prepares it; the owner, 21 December 2026; audit Obs-8d)
+  if (s.mode === "land" && tr && !preNoOf(st, s)) out.push({ field: "preNo" });
   return out;
+}
+/** The customs office of entry the declaration states (графа 29): the transit declaration's (or the rail note's), else the
+ * one the broker preparing the declaration stated (actions.ts stateDeclarationBoxes; audit R2-104). */
+export function entryPostOf(st: Pick<State, "docs">, s: Shipment): string | undefined {
+  return transitDeclaration(st, s)?.entryPost?.trim() || statedBoxes(s).entryPost;
+}
+/** The boxes the broker preparing the declaration fills in on this file, because no document gives them: those it
+ * lacks, and those it stated itself (to change them). */
+export function boxesToFill(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): ("entryPost" | "preNo")[] {
+  const gaps = new Set(declarationGaps(st, s).map((g) => g.field)), td = transitDeclaration(st, s);
+  const pre = (docOf(st, s, "PRE") ?? addedDocOf(st, s, "PRE"))?.number?.trim(), stated = statedBoxes(s);
+  return [
+    ...(gaps.has("entryPost") || (!!stated.entryPost && !td?.entryPost?.trim()) ? ["entryPost" as const] : []),
+    ...(gaps.has("preNo") || (!!stated.preNo && !pre) ? ["preNo" as const] : []),
+  ];
+}
+/** The preliminary information's registration number the declaration states by road: the document a party added, else the
+ * number the broker stated. */
+export function preNoOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): string | undefined {
+  return (docOf(st, s, "PRE") ?? addedDocOf(st, s, "PRE"))?.number?.trim() || statedBoxes(s).preNo;
 }
 /**
  * The transit declaration the goods came on from where they entered the Union: its own, or by rail to a station inland

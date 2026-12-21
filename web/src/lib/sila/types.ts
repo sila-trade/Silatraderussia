@@ -824,6 +824,11 @@ export type Declaration = {
   inspection?: string; // when customs inspects the goods, if the declaration was referred for inspection
   /** the method of customs valuation the broker chose (графа 43, classifiers.ts VALUATION_METHODS): a file with no sale has none until then (WL-10) */
   method?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** what the broker preparing the declaration states itself where no document on the file gives it (the owner, 21 December
+   * 2026: whoever prepares the declaration fills them, and signing waits for them): the customs office the goods entered the
+   * Union at (графа 29, at a post inland) and the preliminary information's number by road (графа 44) */
+  entryPost?: string;
+  preNo?: string;
   /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */

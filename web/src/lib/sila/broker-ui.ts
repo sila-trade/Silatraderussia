@@ -19,6 +19,12 @@ export const DECLARATION_UI = {
   valuationMethod: b("Valuation method (box 43)", "Метод определения таможенной стоимости (гр. 43)"),
   // (the picker before a method is chosen: it showed method 2 as if chosen while the signing waited for a choice)
   noMethodYet: b("Choose a method", "Выберите метод"),
+  // (what no document on the file gives and whoever prepares the declaration fills in: the owner, 21 December 2026)
+  boxesYouFill: b("What the documents don't give", "Сведения, которых нет в документах"),
+  boxesYouFillSub: b("You fill these in as the one preparing the declaration; it is signed once they are in.", "Их вносит тот, кто готовит декларацию; подписать ее можно, когда они указаны."),
+  entryPost: b("Customs office of entry (box 29), its 8-digit code", "Таможенный орган въезда (гр. 29), 8-значный код"),
+  preNo: b("Preliminary information number (box 44)", "Номер предварительной информации (гр. 44)"),
+  saveBoxes: b("Save", "Сохранить"),
   dts1: b("Declaration of customs value (DVD-1)", "Декларация таможенной стоимости (ДТС-1)"),
   dts1Columns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Price (box 11a)", "Цена (гр. 11а)"), b("Price, RUB (box 12)", "Цена, руб. (гр. 12)"), b("Carriage (box 17)", "Перевозка (гр. 17)"),
     b("Insurance (box 19)", "Страхование (гр. 19)"), b("Taken off (box 24)", "Вычеты (гр. 24)"), b("Customs value, RUB (box 25a)", "Таможенная стоимость, руб. (гр. 25а)"), b("Customs value, USD (box 25b)", "Таможенная стоимость, долл. США (гр. 25б)")],

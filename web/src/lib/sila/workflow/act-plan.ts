@@ -242,7 +242,7 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "goods.release": return { primary: { kind: "link", href: space ? `/request/?t=${space.token}#goods` : `/trade/shipment/?id=${s.id}#goods`, label: label(msg("lead.planOf.423")) } };
     // (at the carrier's agent's counter, outside Sila: the agent is who it writes to)
     case "do.collect": return { primary: message(s.agent ?? s.line) };
-    case "declaration.prepare": case "declaration.approve": case "declaration.file": return me.ws === "broker" ? { primary: sheet } : {};
+    case "declaration.prepare": case "declaration.complete": case "declaration.approve": case "declaration.file": return me.ws === "broker" ? { primary: sheet } : {};
     case "credit.amend": { const lc = s.checklist.find((i) => i.type === "LC"); return lc ? { primary: { kind: "submit", key: lc.key, label: label(msg("lead.planOf.637")) } } : {}; }
     case "amendment.answer": return { primary: { kind: "link", href: "#amendment", label: label(msg("lead.planOf.621")) } };
     case "cancel.send": case "cancel.answer": case "cancel.record":
