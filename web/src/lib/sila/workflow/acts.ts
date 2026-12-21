@@ -425,8 +425,10 @@ export const ACTS: Act[] = [
     by: "customs", stage: "arrival", done: "customs:reviewed", exit: ["goods:released"], optional: true, if: (_st, s) => atCustoms(s), fromRow: true },
   // (never waiting for a bank's release of goods consigned to it: the importer declares on the copies the file holds, the
   // bank's hold is the delivery order's, procedure.ts bankHolds; ТК ЕАЭС ст. 83 п. 1 пп. 1, ст. 80 п. 6, ст. 108 п. 3)
+  // (and never while a document it is made from is in but still with the importer to send on: its lead waits on that, as
+  // the declaration sheet and the signing rule do; signingAheadBlockers, RA2 file 4)
   { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
-    by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals"], fromRow: true, quietOpen: true },
+    by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "docs:with-broker|docs:sent-on"], fromRow: true, quietOpen: true },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
     // (the broker running the file for its client off Sila marks it, as it does all the importer's part: actsNow, stands)

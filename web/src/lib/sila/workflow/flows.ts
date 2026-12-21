@@ -268,6 +268,7 @@ export const EVENTS: Record<string, string> = {
   "bill:amended": "the issuer amended the bill its holder asked to amend, and reissued it",
   "docs:sent-on": "the importer sent its documents on to the parties that use them",
   "in:approvals": "every approval the declaration needs is in",
+  "docs:with-broker": "nothing the declaration is made from is in and still with the importer to send on to its broker",
   "bill:approved": "the shipper approved the draft bill for issue",
   "bill:issuer": "the line or forwarder that issues the transport document is on the file",
   "issuer:verified": "Sila verified the company that issues the eBL",

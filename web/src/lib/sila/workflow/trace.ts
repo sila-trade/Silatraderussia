@@ -9,9 +9,10 @@ import { eblReady } from "../kyb";
 import { isApproval } from "../process";
 import { BANK_ACTS, throughBanks, type BankSet, type Shipment, type State } from "../types";
 import { readyTitle } from "../titles";
+import { usersOf } from "../view";
 import { customsReview, releasedEarly } from "../declared";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
-import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
+import { amendmentAsked, docIn, keptByImporter, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
 import { bankReleasedAt, betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, isCancelled, openedShipped, orderAnswer } from "../stage";
 import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, instructionOf, instructionKind, holdInstruction, holdingBank, adviceOf, replacementOf, bankHoldOf, holdReleased, paysAtMaturity, advanceReceivedOf, advanceSentOf, amendmentOf, amendmentState, bankReleaseOf, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, creditCancelOf, paperInOf, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "../money";
@@ -107,6 +108,8 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (s.checklist.filter((i) => isApproval(i.type) && i.due === "before_shipping").every((i) => docIn(i))) e.add("in:permits-first");
   // (every approval the declaration needs: those due before the release are the release's own)
   if (s.checklist.filter((i) => isApproval(i.type) && i.due !== "before_release").every((i) => docIn(i))) e.add("in:approvals");
+  // (nothing the broker declares from is in and still with the importer to send on to it: procedure.ts approveBlockers)
+  if (!s.broker || !s.checklist.some((i) => keptByImporter(i) && !sentBack(i) && usersOf({ docs: st.docs, orgs: st.orgs ?? {}, mandates: st.mandates ?? [] }, s, i.type).includes(s.broker!))) e.add("docs:with-broker");
   if (s.bank) e.add("bank:named");
   if (collectingAnswer(s) === "accepted") e.add("bank:taken");
   if (s.checklist.some((i) => i.type === "LC" && i.owner !== s.importer)) e.add("credit:asked");
@@ -312,7 +315,7 @@ export const eblToAmend = (st: Partial<Pick<State, "docs">>, s: Shipment) => {
 /** Whether `observe` records this event: what an order may be written in (a document type by the catalog's names). */
 export function recorded(ev: string, types: string[]): boolean {
   const [k, v = ""] = ev.split(":");
-  if (["open", "loaded", "arrived", "guarantee", "cancelled", "cancelled:credit", "order:accepted", "docs:ready", "goods:released", "goods:released-on-declaration", "maturing", "matured", "draft:paid", "originals:sent", "set:originals", "originals:held", "bank:advised", "bill:issuer", "issuer:verified", "shipper:verified", "holder:verified", "bank:verified", "bill:checking", "bill:approved", "bill:amended", "in:invoices", "bill:amend-asked", "ebl:amended", "docs:sent-on", "in:approvals", "ebl:to-bank", "ebl:with-importer", "ebl:surrendering", "ebl:surrendered", "ebl:paper", "ebl:outside", "goods:free"].includes(ev)) return true;
+  if (["open", "loaded", "arrived", "guarantee", "cancelled", "cancelled:credit", "order:accepted", "docs:ready", "goods:released", "goods:released-on-declaration", "maturing", "matured", "draft:paid", "originals:sent", "set:originals", "originals:held", "bank:advised", "bill:issuer", "issuer:verified", "shipper:verified", "holder:verified", "bank:verified", "bill:checking", "bill:approved", "bill:amended", "in:invoices", "bill:amend-asked", "ebl:amended", "docs:sent-on", "docs:with-broker", "in:approvals", "ebl:to-bank", "ebl:with-importer", "ebl:surrendering", "ebl:surrendered", "ebl:paper", "ebl:outside", "goods:free"].includes(ev)) return true;
   if (k === "guarantee") return ["free", "handedIn", "returned", "cancelled"].includes(v);
   if (k === "amend") return ["asked", "issued", "answered"].includes(v);
   if (k === "cancel") return ["asked", "sent", "answered", "recorded"].includes(v);

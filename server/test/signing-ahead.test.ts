@@ -7,6 +7,7 @@ import { canPrepare, refusals, signingAheadBlockers } from "@core/procedure";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { ACT_RULES } from "@core/workflow/act-rules";
+import { actsNow, leadAct } from "@core/workflow/acts";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // An authorised signatory's signing prepares and approves in one go: what would hold the approval once prepared holds
@@ -45,5 +46,15 @@ describe("signing a declaration not yet prepared", () => {
     expect(canPrepare(st, s, by(s.broker!))).toBe(true);
     expect(refusals(signingAheadBlockers(st, s, by(s.broker!))).length).toBeGreaterThan(0);
     expect(approveOffered()).toBe(false);
+    // (and its lead: in, but still with the importer to send on, the broker's signing waits on the importer, as the sheet
+    // and the rule say; RA2 file 4, where the lead said to sign while the sheet said the waybill wasn't sent on)
+    inv.doc = `DOC-INV-${FILE}`; inv.state = "checked"; inv.held = true;
+    expect(refusals(signingAheadBlockers(st, s, by(s.broker!))).map((b) => b.code)).toEqual(["not_released"]);
+    expect(approveOffered()).toBe(false);
+    expect(actsNow(st, s, Date.parse(AT)).find((x) => x.act.id === "declaration.approve")?.state).toBe("waiting");
+    const lead = leadAct(st, s, Date.parse(AT), s.broker!);
+    expect(lead.tone === "do" && lead.act.act.id === "declaration.approve").toBe(false);
+    inv.held = undefined;
+    expect(actsNow(st, s, Date.parse(AT)).find((x) => x.act.id === "declaration.approve")?.state).toBe("open");
   });
 });
