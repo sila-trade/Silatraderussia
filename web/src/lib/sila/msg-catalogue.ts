@@ -651,7 +651,7 @@ export const MESSAGES = {
   "notice.agenciesLeft.2": { en: "The supplier's invoice no longer lists goods you approve: {goods}", ru: "В инвойсе поставщика больше нет товаров, по которым требуется ваше разрешение: {goods}", p: { goods: "text" }, moved: true },
   "notice.createShipment.1": { en: "New file from {org}", ru: "Новое досье от компании {org}", p: { org: "org" }, moved: true },
   "notice.createShipment.2": { en: "{file} · {goods}", ru: "{file} · {goods}", p: { file: "code", goods: "text" }, moved: true },
-  "notice.createShipment.3": { en: "{org} opened a file for you: name your supplier", ru: "Компания {org} открыла для вас досье: укажите поставщика", p: { org: "org" }, moved: true },
+  "notice.createShipment.3": { en: "{org} opened a file for you{named, select, yes {} other {: name your supplier}}", ru: "Компания {org} открыла для вас досье{named, select, yes {} other {: укажите поставщика}}", p: { org: "org", named: "key" }, moved: true, note: "`named` yes where the opener named the supplier already (R2-35: the client was asked to name one the broker had named)." },
   "notice.askAfterProforma.1": { en: "{imp} has your proforma · {file}", ru: "Компания {imp} получила вашу проформу-инвойс · {file}", p: { imp: "org", file: "code" }, moved: true },
   "notice.nameSupplier.1": { en: "Supplier: {file} · {fileId}", ru: "Поставщик: {file} · {fileId}", p: { file: "org", fileId: "code" }, moved: true },
   "notice.nameSupplier.2": { en: "Named by {org}; its request is sent", ru: "Указан компанией {org}; запрос направлен", p: { org: "org" }, moved: true },

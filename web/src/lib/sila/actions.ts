@@ -1333,7 +1333,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // (the file given to a broker at once: one only asked hears of it in the ask, and gets it once it accepts)
   if (s.broker && s.broker !== a.org) notify(st, "broker", s.broker, msg("notice.createShipment.1", { org: { org: a.org } }), msg("notice.createShipment.2", { file: { code: `${id}` }, goods: { text: goods } }), `/broker/file/?id=${id}`, { mail: "new_file" });
   // (a client the broker recorded from its contract, not on Sila, hears nothing from Sila: its broker runs the file)
-  if (importer !== a.org && st.orgs[importer]?.member) notify(st, "trade", importer, msg("notice.createShipment.3", { org: { org: a.org } }), msg("notice.createShipment.2", { file: { code: `${id}` }, goods: { text: goods } }), `/trade/shipment/?id=${id}`, { mail: "new_file" });
+  if (importer !== a.org && st.orgs[importer]?.member) notify(st, "trade", importer, msg("notice.createShipment.3", { org: { org: a.org }, named: { key: s.exporter ? "yes" : "no" } }), msg("notice.createShipment.2", { file: { code: `${id}` }, goods: { text: goods } }), `/trade/shipment/?id=${id}`, { mail: "new_file" });
   audit(st, a, wsOf(st, a.org), renderBi(importer !== a.org ? msg("audit.createShipment.openedFor", { id: { code: id }, importer: { org: importer } }) : msg("audit.createShipment.opened", { id: { code: id } }), { st }));
   return id;
 }
