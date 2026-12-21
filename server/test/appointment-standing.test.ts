@@ -9,6 +9,7 @@ import { checklistRowWords } from "@core/checklist-words";
 import { docDetailsWords } from "@core/doc-words";
 import { currentDocs, inForce, importerSide, releasePlan, runsForClient, seesDoc, viewFor } from "@core/view";
 import { planFor } from "@core/plan";
+import { canShare } from "@core/policy";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -238,6 +239,8 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(runsForClient(st, file(id))).toBe(true);
     // (and the broker marks the release: the client is off Sila; manual run AU4 F14)
     expect(importerSide(st, file(id))).toBe("tpartner");
+    // (and sends it to the post before arrival, the client having no switch of its own: audit RA2 file 10)
+    expect(canShare(st, broker, file(id))).toBe(true);
     const seller = Object.values(st.people).find((p) => p.org === "ningbo" && !p.left)!;
     const pro = file(id).checklist.find((i) => i.type === "PROFORMA" && i.owner === "ningbo")!;
     COMMANDS.submitDocument(st, { org: "ningbo", person: seller.id }, id, pro.key, { name: "pi.pdf", size: 1, sha256: "d".repeat(64) }, "member", undefined, { number: "PI-1", date: "2026-08-21" } as never);

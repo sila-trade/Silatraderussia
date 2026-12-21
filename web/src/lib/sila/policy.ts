@@ -16,7 +16,7 @@ import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, Shipment, State, Verification, Ws } from "./types";
 import { financeable, throughBanks } from "./types";
-import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
+import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, runsForClient, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
@@ -747,9 +747,11 @@ export const goodsHere = (st: Pick<State, "bankSets">, s: Shipment) => hasArrive
     && ((actsOf(x)?.at(-1)?.kind === "returned" && !actsOf(x)!.some((y) => y.kind === "accepted")) || (s.payment === "cad" && !!actsOf(x)?.some((y) => y.kind === "delivered") && !instructionOf(x)?.drawee)));
 export const closeDeletes = (st: Pick<State, "mandates" | "docs" | "bankSets">, s: Shipment, a: Actor) =>
   canDelete(st, s, a) && !isCancelled(s) && !orderAnswered(s) && !othersSent(st, s, a.org);
-/** Sharing with customs: the importer, or its broker where the importer consented in the appointment. */
+/** Sharing with customs: the importer, or its broker where the importer consented in the appointment, or where it runs the
+ * file for its client off Sila, who has no switch of its own (view.ts runsForClient; the owner, 21 December: the broker
+ * fully runs its client's shipments; audit RA2 file 10, the post told "the importer decides" with no importer on Sila). */
 export const canShare = (st: St, a: Actor, s: Shipment) =>
-  isLive(s) && (a.org === s.importer || (a.org === s.broker && st.mandates.some((m) => m.importer === s.importer && m.broker === a.org && m.state === "active" && m.shareWithCustoms)));
+  isLive(s) && (a.org === s.importer || (a.org === s.broker && (runsForClient(st, s) || st.mandates.some((m) => m.importer === s.importer && m.broker === a.org && m.state === "active" && m.shareWithCustoms))));
 
 /**
  * Releasing documents on the file (docs/adr/0014): the importer, to any party the file names; its broker, to customs
