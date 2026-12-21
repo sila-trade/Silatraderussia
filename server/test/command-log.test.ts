@@ -33,7 +33,7 @@ describe("the command log", () => {
   it("marks the uploads a command named: two days on, only those nobody named are swept", async () => {
     const named = Buffer.from("%PDF-1.7 a registration certificate"), never = Buffer.from("%PDF-1.7 uploaded and left");
     for (const b of [named, never]) await storeBlob(pool, sha(b), b, "application/pdf", `user:${USER}`);
-    await execute(pool, seat, "addPaper", ["CR", { name: "cr.pdf", size: named.length, sha256: sha(named) }, { number: "CR-555123", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }], "cl-1");
+    await execute(pool, seat, "addPaper", ["CR", { name: "cr.pdf", size: named.length, sha256: sha(named) }, { number: "1127746555122", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }], "cl-1");
     const mark = async (b: Buffer) => (await pool.query<{ named_at: string | null }>("select named_at from blobs where sha256 = $1", [sha(b)])).rows[0]?.named_at;
     expect(await mark(named)).toBeTruthy();
     expect(await mark(never)).toBeNull();

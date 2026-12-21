@@ -28,7 +28,7 @@ const forwarderApplying = (email: string) => {
 };
 /** its company's papers: its record in the state register and its signatory's authority */
 const givePapers = (org: string, person: string, n: number) => {
-  COMMANDS.addPaper(st, { org, person }, "CR", pdf(`cr${n}`), { number: `CR-41${n}882`, validUntil: "2027-06-30T00:00:00.000Z" });
+  COMMANDS.addPaper(st, { org, person }, "CR", pdf(`cr${n}`), { number: ["1027700418822", "1027700428821"][n - 1], validUntil: "2027-06-30T00:00:00.000Z" });
   COMMANDS.addPaper(st, { org, person }, "SIG", pdf(`sig${n}`), { number: `SIG-2026-0${n}` }, { signatories: ["Marina Fadeeva"] });
 };
 

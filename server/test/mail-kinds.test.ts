@@ -20,7 +20,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); setEnv({ fabricate: false }); });
 const givePapers = (st: State, a: { org: string; person: string }) => {
   const o = st.orgs[a.org];
   for (const t of papersFor(o))
-    COMMANDS.addPaper(st, a, t, { name: `${t}.pdf`, size: 40_000, sha256: t.toLowerCase().padEnd(64, "0").replace(/[^0-9a-f]/g, "a") }, { number: `${t}-${a.org.slice(-4)}`, validUntil: "2027-09-30T00:00:00.000Z" });
+    COMMANDS.addPaper(st, a, t, { name: `${t}.pdf`, size: 40_000, sha256: t.toLowerCase().padEnd(64, "0").replace(/[^0-9a-f]/g, "a") }, { number: t === "CR" && o.ids.cr ? o.ids.cr : `${t}-${a.org.slice(-4)}`, validUntil: "2027-09-30T00:00:00.000Z" });
 };
 
 

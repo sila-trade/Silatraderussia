@@ -2232,7 +2232,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     // (the importer's identity the consignee is read against: its state registration, the paper on its account or the
     // number its account gives)
     const reg = docOf(st, s, "CR");
-    const regNo = reg?.number || st.orgs[s.importer]?.ids.cr;
+    const regNo = st.orgs[s.importer]?.ids.cr || reg?.number; // the account's ОГРН, checked at registration, before what a paper reads (RA2 file 6)
     const label = b("Importer is the consignee", "Импортер — грузополучатель");
     if (!tr || !regNo) checks.push({ key: "consignee", label, state: "pending", detail: !regNo ? b("Needs the importer's state registration on its account", "Нужна выписка из ЕГРЮЛ импортера в его учетной записи") : b("Waiting for the transport document", "Ожидается транспортный документ"), docs: [] });
     else {

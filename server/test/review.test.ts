@@ -27,9 +27,9 @@ describe("Sila's review of a brokerage's registration", () => {
     expect(states(st, org)).toMatchObject({ cr: "waiting", sig: "waiting", licence: "pass", unique: "pass", sanctions: "waiting", dd: "waiting" });
     expect(lines(st, org).find((c) => c.key === "sanctions")?.note.en).toBe("Screening runs within minutes");
     // the registration paper with another number, then expired, then right
-    addPaper(st, a, "CR", pdf("cr1"), { number: "1127847771021", validUntil: "2027-01-01T00:00:00.000Z" });
+    addPaper(st, a, "CR", pdf("cr1"), { number: "1127847771017", validUntil: "2027-01-01T00:00:00.000Z" });
     expect(states(st, org).cr).toBe("high");
-    expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toBe("The paper says 1127847771021; the company registered ОГРН 1127847771028");
+    expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toBe("The paper says 1127847771017; the company registered ОГРН 1127847771028");
     addPaper(st, a, "CR", pdf("cr2"), { number: "ОГРН-1127847771028", validUntil: "2026-09-30T00:00:00.000Z" });
     expect(states(st, org).cr).toBe("high");
     // the number as the extract prints it, without the register's label the company typed before it (M32)

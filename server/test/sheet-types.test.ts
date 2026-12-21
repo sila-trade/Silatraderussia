@@ -37,7 +37,7 @@ describe("a workbook as a document's file", () => {
     const book = workbook([["Registration no.", "CR-555123"]]);
     const sha256 = createHash("sha256").update(book).digest("hex");
     await storeBlob(pool, sha256, book, XLSX_MIME, `user:${USER}`);
-    await expect(execute(pool, seat, "addPaper", ["CR", { name: "cr.xlsx", size: book.length, sha256 }, { number: "CR-555123", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }], "sheet-1"))
+    await expect(execute(pool, seat, "addPaper", ["CR", { name: "cr.xlsx", size: book.length, sha256 }, { number: "1127746555122", issuingBody: "Federal Tax Service", validUntil: "2027-06-30T06:00:00.000Z" }], "sheet-1"))
       .rejects.toMatchObject({ status: 422, code: "sheet_not_here" });
   });
 });

@@ -5,6 +5,7 @@ import { msg, renderBi } from "./msg";
 import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS_TO, POSTS, transportDocType } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
+import { validOgrn } from "./parties";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
 import { afterImportField, freightAfterArrivalField, freightTruckField } from "./goods-words";
 import { BILL_UI } from "./bill-ui";
@@ -136,7 +137,9 @@ export function docFields(type: DocType): Row[] {
   const label = type === "CR" ? ENTRY_UI.ogrnAsOnTheExtract : type === "CBL" ? ENTRY_UI.numberInTheRegisterOfCustomsRepresentatives : ENTRY_UI.numberOnTheDocument;
   add(text("number", ui(label), { ltr: true, start: () => "",
     ...(conformity ? { need: () => conformity.say, empty: (v: unknown) => !conformity.form.test(String(v ?? "").trim()), placeholder: conformity.sample }
-      : type === "CR" ? { need: () => b("Enter the OGRN as the extract gives it.", "Укажите ОГРН, как в выписке.") }
+      // (the extract's ОГРН by its check digit, as registration takes it: the extract's own number «ЮЭ…» read into it is
+      // no ОГРН, RA2 file 6)
+      : type === "CR" ? { need: () => b("Enter the OGRN as the extract gives it.", "Укажите ОГРН, как в выписке."), empty: (v: unknown) => !validOgrn(String(v ?? "")), placeholder: "1027700132195" }
       : { need: () => b("Enter the number on the document.", "Укажите номер документа.") }) }));
   add(day("date", ui(ENTRY_UI.dateOnTheDocument)));
   if (COMMERCIAL.includes(type)) add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")),

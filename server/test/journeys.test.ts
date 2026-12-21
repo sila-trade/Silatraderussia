@@ -3824,7 +3824,7 @@ on("paths")("the paths that go wrong", () => {
     const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "ООО «Волга Трейдинг»", cr: "1127746100107", city: "Москва", email: "ops@severput-trading.example", licence: "", customsCode: "7701055120",
       person: { name: "Наталья Волкова", role: "Генеральный директор", email: "ivanova@severput-trading.example" } }, k);
     const me = { org: k, person: reg.person };
-    for (const t of rules.papersMissing(st, k)) COMMANDS.addPaper(st, me, t, PDF(`${t}.pdf`), { number: `${t}-55120`, validUntil: iso(AT + 400 * DAY) } as Entered, t === "SIG" ? { signatories: ["Natalia Volkova"] } : undefined);
+    for (const t of rules.papersMissing(st, k)) COMMANDS.addPaper(st, me, t, PDF(`${t}.pdf`), { number: t === "CR" ? "1127746100107" : `${t}-55120`, validUntil: iso(AT + 400 * DAY) } as Entered, t === "SIG" ? { signatories: ["Natalia Volkova"] } : undefined);
     const v = st.verifications.find((x) => x.org === k && !x.person && x.state === "pending_review")!;
     for (const c of handChecks(st, v)) if (!c.done) COMMANDS.checkByHand(st, actor("sila"), v.id, c.key);
     COMMANDS.decideVerification(st, actor("sila"), v.id, true, "Papers match their issuers");

@@ -188,7 +188,7 @@ export type IdField = "lei" | "bic" | "carrierCode";
  * and ЕГРИП's numbering). */
 export function validOgrn(x: string): boolean {
   // (as typed: "ОГРН 1027700000000" carries its name)
-  const s = x.replace(/^\s*(ОГРНИП|ОГРН|OGRNIP|OGRN)\s*:?/i, "").replace(/\s/g, "");
+  const s = x.replace(/^\s*(ОГРНИП|ОГРН|OGRNIP|OGRN)[\s.:№-]*/i, "").replace(/\s/g, "");
   const mod = (digits: string, m: number) => [...digits].reduce((r, c) => (r * 10 + Number(c)) % m, 0);
   if (/^\d{13}$/.test(s)) return mod(s.slice(0, 12), 11) % 10 === Number(s[12]);
   if (/^\d{15}$/.test(s)) return mod(s.slice(0, 14), 13) % 10 === Number(s[14]);

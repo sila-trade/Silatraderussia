@@ -107,6 +107,13 @@ describe("each document type's one table", () => {
     }
   });
 
+  it("an extract's ОГРН is taken by its check digit: the extract's own number read into it is refused (RA2 file 6)", () => {
+    const needs = (number: string) => stillNeeded({ type: "CR", value: { number } as Entered }).some((x) => x.key === "number");
+    expect(needs("ЮЭ9965-26-46002010")).toBe(true);
+    expect(needs("1027700132196")).toBe(true);
+    expect(needs("1027700132195")).toBe(false);
+  });
+
   // a bill's originals issued: read on the bills issued in a set of originals, and confirmed in the sending step for the
   // same ones (submit.tsx, actions.ts read issuesOriginals). Before 18 November the reader read them on the paper and
   // house bills, the sending step asked them on the paper bill alone, and the action kept them on the paper and
