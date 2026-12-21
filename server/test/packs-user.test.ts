@@ -83,6 +83,9 @@ describe("the user account's collection shipments through Sila's rules", () => {
     send(id, imp, "COC", "coc", { number: `ЕАЭС RU С-${f.certNo}`, date: "2026-12-02", validUntil: "2029-12-11", regs: "ТР ТС 018/2011" });
     expect(asks(id)).toEqual(["BL", "BOE", "COC", "CONTRACT", "DO", "INSCERT", "INV", "PL", "PROFORMA"]);
     COMMANDS.updateDates(st, imp, id, undefined, NOW);
+    // (the bank hands the original bills over once the draft is accepted, and the agent issues the order against one)
+    COMMANDS.nameBank(st, imp, id, { name: "VTB Bank", email: "tf@vtb.example", country: "RU" });
+    COMMANDS.recordBankRelease(st, imp, id, `ACC-${f.draft}`);
     send(id, agent, "DO", "do", { number: f.doNo, date: day(NOW) });
     expect(sent(id)).toEqual([]);
     expect(failing(id)).toEqual([]);

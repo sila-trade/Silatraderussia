@@ -1040,6 +1040,8 @@ describe("a forwarder the supplier handed its documents to, while they wait for 
     // (it heard nothing, and the supplier was asked for the four it handed over: the packing list with the invoice)
     const docs = ["Commercial invoice", "Packing list", "Sea waybill", "Insurance certificate"];
     expect(to(fwd)).toEqual([["documents_asked", `Ningbo Everbright Lighting asks you to send its documents · ${id}`, "4 documents to send for it, as it gives them to you.", docs]]);
-    expect([...new Set(to("ningbo").map((m) => JSON.stringify(m)))].map((m) => JSON.parse(m))).toEqual([["update", `Gorizont Trade has your proforma · ${id}`, "Ningbo Harbour Forwarding sends 4 documents for you, as you give them to it.", docs]]);
+    // (the supplier works in Sila: told on its desk)
+    expect(st.notices.filter((n) => n.org === "ningbo" && n.shipment === id && n.title.en.startsWith("Gorizont Trade has your proforma")).map((n) => n.body.en))
+      .toEqual([expect.stringMatching(/^Ningbo Harbour Forwarding sends 4 documents for you, as you give them to it\. Commercial invoice/)]);
   });
 });

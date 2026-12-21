@@ -315,23 +315,21 @@ describe("a notice that asks for documents names each, as its e-mail says they a
     const proforma = item(id, "PROFORMA");
     if (proforma && !proforma.doc) send(id, "PROFORMA", { number: "PF-26-1", total: 1000, currency: "USD" });
     // (one document named in its title, "needs your sea waybill"; several counted there and named below it)
-    const asked = st.mails.filter((m) => m.to === "severput" && m.shipment === id && m.kind === "documents_asked");
+    // (told on its desk, the documents named after what it says: actions.ts notify)
+    const asked = st.notices.filter((n) => n.org === "severput" && n.shipment === id && /needs (your|\d+ document)/.test(n.title.en));
     expect(asked.length).toBeGreaterThan(0);
-    for (const m of asked) {
-      const n = m.subject.en.match(/needs (\d+) document/)?.[1];
-      if (n) expect(m.lines?.map((x) => x.en)).toHaveLength(Number(n));
-      else expect(m.subject.en).toMatch(/needs your (sea waybill|bill of lading)/);
-      expect(`${m.subject.en} ${m.lines?.map((x) => x.en).join() ?? ""}`).not.toMatch(/Freight invoice|freight invoice/);
+    for (const n of asked) {
+      if (!/needs \d+ document/.test(n.title.en)) expect(n.title.en).toMatch(/needs your (sea waybill|bill of lading)/);
+      expect(`${n.title.en} ${n.body.en}`).not.toMatch(/Freight invoice|freight invoice/);
     }
   });
   it("the supplier, once its proforma is in, is told each document still to send by name (manual run 2, 15 November)", () => {
     const id = open({ incoterm: "FOB Ningbo", forwarder: "severput", payment: "open" });
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     if (item(id, "PROFORMA") && !item(id, "PROFORMA")!.doc) send(id, "PROFORMA", { number: "PF-26-3", total: 1000, currency: "USD" });
-    const m = st.mails.find((x) => x.to === "ningbo" && x.shipment === id && /has your proforma/.test(x.subject.en))!;
-    const n = Number(m.body!.en.match(/^(\d+) documents? to send/)![1]);
-    expect(m.lines?.map((x) => x.en)).toHaveLength(n);
-    expect(m.lines?.map((x) => x.en)).toContain("Commercial invoice");
+    const m = st.notices.find((x) => x.org === "ningbo" && x.shipment === id && /has your proforma/.test(x.title.en))!;
+    expect(m.body.en).toMatch(/^\d+ documents? to send/);
+    expect(m.body.en).toContain("Commercial invoice");
   });
 });
 
@@ -495,8 +493,8 @@ describe("a corrected document sent on to a party that had the first version say
     st.mails = [];
     // (the supplier sends it again, corrected: a new version)
     FORM.submitDocument(st, actor("ningbo"), id, item(id, "INV")!.key, pdf("inv-2"), "link", undefined, inv(900) as never);
-    const toBroker = st.mails.filter((m) => m.to === "tpartner" && m.shipment === id);
-    expect(toBroker.some((m) => /sent you the corrected commercial invoice/.test(m.subject.en) && /replaces the one you have/.test(m.body?.en ?? ""))).toBe(true);
+    const toBroker = st.notices.filter((n) => n.org === "tpartner" && n.shipment === id);
+    expect(toBroker.some((n) => /sent you the corrected commercial invoice/.test(n.title.en) && /replaces the one you have/.test(n.body.en))).toBe(true);
   });
 });
 
@@ -772,9 +770,10 @@ describe("the issuer is told the eBL is ready to issue only once both companies 
     COMMANDS.sendBlForCheck(st, line, id);
     st.orgs.ningbo.verified = "unverified";
     COMMANDS.answerBl(st, sup, id, true);
-    const toLine = () => st.mails.filter((m) => m.to === "pearl" && m.shipment === id);
-    expect(toLine()[0].body!.en).toMatch(/^Issued once Sila has verified .+: Sila tells you when\.$/);
-    expect(toLine()[0].body!.en).not.toMatch(/Ready to issue/);
+    // (the line works in Sila: told on its desk)
+    const toLine = () => st.notices.filter((n) => n.org === "pearl" && n.shipment === id);
+    expect(toLine()[0].body.en).toMatch(/^Issued once Sila has verified .+: Sila tells you when\.$/);
+    expect(toLine()[0].body.en).not.toMatch(/Ready to issue/);
     // (Sila verifies the shipper from what it gave on its link: the line hears it can issue now)
     const pdfA = (name: string) => ({ name, size: 48_000, sha256: "a".repeat(63) + name.length.toString(16).slice(-1), mime: "application/pdf" });
     COMMANDS.giveKyb(st, sup, { registryNo: "91330212MA2H000006", authority: "Ningbo Administration for Market Regulation", signatory: "Chen Wei", title: "Legal representative" }, pdfA("extract.pdf"));
@@ -783,8 +782,8 @@ describe("the issuer is told the eBL is ready to issue only once both companies 
     const app = st.verifications.find((v) => v.org === "ningbo" && !v.person && v.state === "pending_review")!;
     COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, app.id, true, "", "maker");
     expect(toLine().length).toBe(before + 1);
-    expect(toLine()[0].subject.en).toMatch(/Ready to issue the eBL/);
-    expect(toLine()[0].body!.en).toMatch(/^Sila has verified .+: issue the eBL now\.$/);
+    expect(toLine()[0].title.en).toMatch(/Ready to issue the eBL/);
+    expect(toLine()[0].body.en).toMatch(/^Sila has verified .+: issue the eBL now\.$/);
   });
 });
 

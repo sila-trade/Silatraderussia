@@ -25,13 +25,13 @@ describe("asking Sila's team", () => {
     expect(refusal(() => COMMANDS.sendMessage(st, as("gorizont", "p-volkov"), "sila", text("A question")))).toBe("not_related");
   });
 
-  it("goes from a company or a brokerage to Sila, and Sila's answer comes back in the same conversation, by e-mail too", () => {
+  it("goes from a company or a brokerage to Sila, and Sila's answer comes back in the same conversation, told on the desk", () => {
     COMMANDS.sendMessage(st, as("gorizont", "p-volkov"), "sila", text("How do I add a second invoice?"));
     COMMANDS.sendMessage(st, as("tpartner", "p-orlov"), "sila", text("Where is the declaration sheet?"));
-    expect(st.mails.some((m) => m.to === "sila" && m.href === "/admin/help/?file=general&with=gorizont")).toBe(true);
+    expect(st.notices.some((n) => n.org === "sila" && n.href === "/admin/help/?file=general&with=gorizont")).toBe(true);
     COMMANDS.sendMessage(st, as("sila", "p-grigorieva"), "gorizont", text("From the file's Documents, Add an invoice."));
     expect(messagesBetween(st, "gorizont", "sila", GENERAL).map((m) => m.from)).toEqual(["gorizont", "sila"]);
-    expect(st.mails.some((m) => m.to === "gorizont" && m.href === "/trade/messages/?file=general&with=sila")).toBe(true);
+    expect(st.notices.some((n) => n.org === "gorizont" && n.href === "/trade/messages/?file=general&with=sila")).toBe(true);
   });
 
   it("is about no file, and only between Sila and a company or a brokerage", () => {

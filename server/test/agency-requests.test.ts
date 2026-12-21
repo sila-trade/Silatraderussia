@@ -81,13 +81,12 @@ describe("documents an agency asks for again", () => {
     const mails = st.mails.length;
     COMMANDS.passOn(st, imp, id, keys);
     expect(file(id).checklist.filter((i) => i.question).map((i) => [i.owner, i.from])).toEqual([["ningbo", undefined], ["ningbo", undefined]]);
-    // the supplier works in Sila: one e-mail to each of its people, saying what is asked, with no link
-    const toSupplier = st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "ningbo");
-    expect(toSupplier.length).toBeGreaterThan(0);
-    expect(new Set(toSupplier.map((m) => m.person)).size).toBe(toSupplier.length);
-    expect(toSupplier.every((m) => !m.token && !!m.person)).toBe(true);
-    expect(toSupplier[0].body?.en).toMatch(/^Asked by the Federal Service for Veterinary and Phytosanitary Surveillance, before /);
-    expect(toSupplier[0].lines?.map((l) => l.en)).toEqual([expect.stringMatching(/^Amended packing list: No batch number/), expect.stringMatching(/^Replacement veterinary certificate: /)]);
+    // the supplier works in Sila: told on its desk what is asked, by whom and by when, and in the day's e-mail, not at
+    // once (the owner, 21 December: e-mail only for what is key)
+    expect(st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "ningbo")).toEqual([]);
+    const told = st.notices.find((n) => n.org === "ningbo" && n.shipment === id && /Federal Service for Veterinary/.test(n.body.en));
+    expect(told?.body.en).toMatch(/^Asked by the Federal Service for Veterinary and Phytosanitary Surveillance, before /);
+    expect(told?.mailed).toBeUndefined();
     expect(st.requests.find((r) => r.shipment === id && r.to === "ningbo" && r.state === "open")?.keys).toEqual(expect.arrayContaining(keys));
     // and once passed on, it isn't passed on again
     expect(() => COMMANDS.passOn(st, imp, id, keys)).toThrow();

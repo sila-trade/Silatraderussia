@@ -342,6 +342,7 @@
         "lines": "recorded",
         "total": "recorded",
         "packages": "recorded",
+        "pallets": "recorded",
         "grossKg": "recorded",
         "netKg": "recorded",
         "marks": "recorded",

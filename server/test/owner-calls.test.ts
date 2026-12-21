@@ -61,8 +61,8 @@ describe("the importer's bank, named from the banks licensed in Russia", () => {
     expect(bank.name).toEqual({ en: "VTB Bank", ru: "Банк ВТБ (ПАО)" });
     expect(file().bank).toBe(bank.id);
     expect(bankSpace(st, file(), bank.id)).toBeTruthy();
-    // a supplier on a link hears it by e-mail
-    expect(st.mails.some((m) => m.to === "jebel" && m.subject.en.includes("VTB Bank"))).toBe(true);
+    // the supplier hears it, on its desk
+    expect(st.notices.some((n) => n.org === "jebel" && n.title.en.includes("VTB Bank"))).toBe(true);
     // with every document the collection lists already in, they go for collection once the bank takes it on: it sees
     // those, and nothing else of the file's
     expect(sets().find((x) => x.to === bank.id)).toBeUndefined();

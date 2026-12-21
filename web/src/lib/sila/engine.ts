@@ -1842,6 +1842,18 @@ export const invoiceCurrency = (st: Pick<State, "docs">, s: Shipment) => docOf(s
  */
 // what a document doesn't state (0) is neither a match nor a difference
 // (a weight certificate's draft survey gives the net weight of goods in bulk, which have no tare: its weight either way)
+/**
+ * What an air waybill's pieces are compared with on a packing list: the carrier counts the units it handles, the pallets
+ * where the packages are on pallets (Решение КТС № 257, гр. 31 counts them apart): the pallets it states, else its
+ * packages unless it names them as another kind than pallets (sacks, cartons), when the pieces aren't compared (the
+ * owner, 21 December, Obs-15b). None without a packing list.
+ */
+export function piecesOn(pl: Doc | undefined): number | undefined {
+  if (!pl) return undefined;
+  if (pl.pallets) return pl.pallets;
+  const kinds = (pl.lines ?? []).map((l) => l.kind).filter((k): k is string => !!k);
+  return kinds.some((k) => k !== "PX") ? undefined : pl.packages;
+}
 const kgOf = (d: Doc) => d.grossKg || (d.type === "WEIGHT" ? d.netKg ?? 0 : 0) || 0, pkOf = (d: Doc) => d.packages ?? 0;
 /** The net weight a document states: its total, else its lines' (compared between the documents that state it, ГТД графа 38). */
 const netOf = (d: Doc) => d.netKg || (d.lines ?? []).reduce((a, l) => a + (l.netKg || 0), 0);
@@ -2013,19 +2025,25 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // (goods in bulk come in no packing list: the weight certificate weighs them, against the bill; manual run M10, 13
     // November: bulk cement's check waited on documents a bulk file never has, "1 waiting" beside "All in 8/8")
-    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).map((d) => (d.shutOut ? { ...d, packages: (d.packages ?? 0) + d.shutOut, grossKg: 0, netKg: 0 } : d)).filter((d) => kgOf(d) > 0 || netOf(d) > 0 || pkOf(d) > 0);
+    const awb = tr?.type === "AWB" ? tr : undefined, packed = wholeDocOf(st, s, "PL"), pieces = awb?.packages ? awb.packages : undefined;
+    const packedOuter = piecesOn(packed);
+    // the pieces against the pallets the packing list states, where they differ from its packages (160 sacks on 16 pallets)
+    const piecesOff = pieces !== undefined && !!packed?.pallets && packedOuter !== packed.packages && pieces !== packedOuter;
+    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).map((d) => (d.shutOut ? { ...d, packages: (d.packages ?? 0) + d.shutOut, grossKg: 0, netKg: 0 } : d))
+      // (an air waybill's pieces are compared with the packing list's pallets, never with packages it names as inner ones: piecesOn)
+      .map((d) => (d.type === "AWB" && packedOuter !== packed?.packages ? { ...d, packages: undefined } : d)).filter((d) => kgOf(d) > 0 || netOf(d) > 0 || pkOf(d) > 0);
     if (ds.length < 2) checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: "pending", detail: s.bulk
       ? b("Needs the weight certificate and the transport document", "Нужны сертификат веса и транспортный документ")
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });
     else {
-      const ok = weightsAgree(ds);
+      const ok = weightsAgree(ds) && !piecesOff;
       // (each document's figures in the reader's language: the Russian screen read "Weight certificate 25,000,000 kg", RA-99)
       const parts = (l: "en" | "ru") => ds.map((d) => `${l === "en" ? docOn(s, d.type, "short").en : ruOf(docOn(s, d.type, "short"))} ${[
         kgOf(d) ? (l === "en" ? `${fmt(kgOf(d))} kg` : `${fmt(kgOf(d), "ru")} кг`) : "",
         netOf(d) ? (l === "en" ? `${fmt(netOf(d))} kg net` : `${fmt(netOf(d), "ru")} кг нетто`) : "",
         d.packages ? (l === "en" ? `${d.packages} pkgs` : `мест: ${d.packages}`) : ""].filter(Boolean).join(" / ")}`).join(" · ");
       let detail = b(parts("en"), parts("ru"));
-      if (!ok) detail = weightMismatch(s, ds);
+      if (!ok) detail = piecesOff ? renderBi(msg("engine.weights.pieces", { awb: { docType: "AWB" }, pl: { docType: "PL" }, pieces: { n: pieces! }, pallets: { n: packed!.pallets! } })) : weightMismatch(s, ds);
       checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: ok ? "pass" : "fail", detail, docs: ds.map((d) => d.id) });
     }
   }

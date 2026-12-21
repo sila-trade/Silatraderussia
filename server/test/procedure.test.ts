@@ -126,9 +126,9 @@ describe("a food import by land, step by step", () => {
     // the importer's papers, uploaded as files
     for (const [t, n] of [["CR", "1127847377514"], ["SIG", "SIG-2026-38810"]] as const)
       await run(IMP, "addPaper", [t, pdf(t.toLowerCase()), { number: n, validUntil: day(300) }]);
-    // in, but with the importer: the broker can't prepare from documents it hasn't been given
-    const st = await dbState(pool);
-    expect(open(prepareBlockers(st, await file(), CLERK.actor))).toContain("not_released");
+    // the broker appointed on the file has each document as it comes in, without the importer forwarding it (the owner,
+    // 21 December, answer 18)
+    expect(open(prepareBlockers(await dbState(pool), await file(), CLERK.actor))).not.toContain("not_released");
     const docs = (await file()).checklist.filter((i) => i.doc && ["toros", "dalprodukt"].includes(i.owner)).map((i) => i.doc!);
     // sent on: the file reaches the post and Rosselkhoznadzor with them
     await run(IMP, "releaseDocuments", [FILE, ["tpartner", "fts", "rsn"], docs]);
@@ -137,6 +137,8 @@ describe("a food import by land, step by step", () => {
     expect(left, JSON.stringify(left.map((b) => b.reason.en))).toEqual([]);
     await run(CLERK, "prepareDeclaration", [FILE]);
     expect((await file()).declaration.state).toBe("draft");
+    // by road, the broker states the preliminary information's number (box 44) before signing (the owner, 21 December)
+    await run(CLERK, "stateDeclarationBoxes", [FILE, { preNo: "RU/" + day(0).slice(8, 10) + day(0).slice(5, 7) + day(0).slice(2, 4) + "/000000123" }]);
   });
 
   it("only an authorised signatory approves; approved, the file is declared and Sila's part ends", async () => {

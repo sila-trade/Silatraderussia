@@ -32,23 +32,22 @@ const open = () => {
   return id;
 };
 
-describe("A5-01: the e-mails of a customs question name the file they are about", () => {
-  it("the importer's and broker's 'Customs asks' e-mail and the officer's 'answered' e-mail carry the file", () => {
+describe("A5-01: the notices of a customs question name the file they are about", () => {
+  it("the importer's and broker's 'Customs asks' notice and the officer's 'answered' notice carry the file", () => {
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts" && p.email)!.id };
     const a = open(), b = open();
     for (const id of [a, b]) {
       COMMANDS.askQuestion(st, officer, id, { en: "Is the price the one in the proforma?", ru: "Цена та же, что в проформе?" });
-      const asked = st.mails.filter((m) => m.kind === "question" && m.href?.includes(id));
+      const asked = st.notices.filter((n) => (n.org === "gorizont" || n.org === "tpartner") && n.href.includes(id) && /asks/i.test(n.title.en));
       expect(asked.length).toBeGreaterThan(0);
-      // the question e-mail to the importer's side knows its file
-      expect(asked.map((m) => m.shipment)).toEqual(asked.map(() => id));
+      // the question notice to the importer's side knows its file
+      expect(asked.map((n) => n.shipment)).toEqual(asked.map(() => id));
       const q = file(id).customs.questions.find((x) => x.state === "open")!;
       COMMANDS.answerQuestion(st, imp, id, q.id, { en: "Yes, the same price.", ru: "Да, та же цена." });
     }
-    const answered = st.mails.filter((m) => m.kind === "answered");
+    const answered = st.notices.filter((n) => n.org === "fts" && !!n.person && (n.shipment === a || n.shipment === b));
     expect(answered.length).toBe(2);
-    // each answer names its own file: in the mail's file, and in its subject (the burst rule keys on the subject)
-    expect(answered.map((m) => m.shipment).sort()).toEqual([a, b].sort());
-    expect(new Set(answered.map((m) => m.subject.en)).size).toBe(2);
+    // each answer names its own file
+    expect(answered.map((n) => n.shipment).sort()).toEqual([a, b].sort());
   });
 });

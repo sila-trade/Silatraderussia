@@ -9,6 +9,7 @@ export function overLimit(e: Entered, tx: (en: string, ru?: string) => string): 
   if ((e.lines?.length ?? 0) > L.lines) return inLang(tx, msg("limits.overLimit.1", { lines: { code: `${L.lines}` } }));
   const bad = (e.lines ?? []).findIndex((l) => l.packages !== undefined && !Number.isInteger(l.packages));
   if (bad >= 0) return inLang(tx, msg("limits.overLimit.2", { bad: { code: `${bad + 1}` } }));
+  if (e.pallets !== undefined && !Number.isInteger(e.pallets)) return tx("The pallets are a whole number.", "Количество поддонов — целое число.");
   if (e.packages !== undefined && !Number.isInteger(e.packages)) return tx("The packages are a whole number.", "Количество мест — целое число.");
   const c = e.covers;
   if (c?.packages !== undefined && !Number.isInteger(c.packages)) return tx("The packages it covers are a whole number.", "Количество мест, на которое он распространяется, — целое число.");

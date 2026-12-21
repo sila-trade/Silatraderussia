@@ -2,7 +2,7 @@
 import { afterFilingOn } from "@/lib/sila/env";
 import Link from "next/link";
 import { WcoDownload } from "@/components/sila/wco";
-import { flags, numberBlockers } from "@/lib/sila/procedure";
+import { flags, numberBlockers, refusals } from "@/lib/sila/procedure";
 import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -137,7 +137,7 @@ function Inner() {
   // to prepare; the owner, 2 November), filing in the customs system from this sheet, recorded here with the customs system's number, and
   // the release; what each says is the model's, the page adds the buttons and the form
   // what is wrong with the number typed, said under it once something is typed (QA LB-16)
-  const wrongNo = numberBlockers(s, filedNo), noOk = !wrongNo.length;
+  const wrongNo = numberBlockers(s, filedNo), noOk = !refusals(wrongNo).length;
   const model = declarationSteps(st, s, me.actor), text = (k: string) => model.find((x) => x.key === k)?.text ?? [];
   const bodies: Record<string, React.ReactNode> = {
     sign: c.licensed

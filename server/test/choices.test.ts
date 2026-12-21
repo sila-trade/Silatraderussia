@@ -56,9 +56,8 @@ describe("how the goods travel, after opening", () => {
     expect(asked(id, "ningbo")).toContain(keyOf(id, "WEIGHT"));
     expect(asked(id, "ningbo")).not.toContain("PL");
     expect(told("gorizont", /In bulk on a chartered vessel/)).toBe(true);
-    // (and what it added and dropped, in the mail's lines)
-    const said = st.mails.filter((m) => m.to === "gorizont" && m.shipment === id).flatMap((m) => m.lines ?? []).map((x) => x.en);
-    expect(said).toEqual(expect.arrayContaining([expect.stringMatching(/^Added: weight certificate/i), expect.stringMatching(/^No longer needed: .*packing list/i)]));
+    // (on its desk, and in the day's e-mail: what was added and dropped is the file's list itself)
+    expect(st.mails.filter((m) => m.to === "gorizont" && m.shipment === id)).toEqual([]);
     // and back into containers, by the importer
     COMMANDS.setCarriage(st, imp, id, { bulk: false });
     expect(file(id).bulk).toBeUndefined();
@@ -307,11 +306,8 @@ describe("found walking every configuration against practice", () => {
     proforma(id);
     COMMANDS.handOver(st, sup, id, "severput");
     expect(file(id).handedTo?.[0]).toMatchObject({ from: "ningbo", to: "severput" });
-    // (its e-mail says "Upload what is asked above": the documents it is to send are named there, actions.ts notify;
-    // manual run 2, 15 November, found such a notice with nothing above)
-    const told = st.mails.find((m) => m.to === "severput" && m.shipment === id && /asks you to send its documents/.test(m.subject.en))!;
-    expect(told.kind).toBe("documents_asked");
-    expect(told.lines?.map((x) => x.en)).toEqual(expect.arrayContaining(["Commercial invoice"]));
+    // (it works in Sila: told on its desk, and in the day's e-mail; what it is to send is its own list on the file)
+    expect(st.notices.some((n) => n.org === "severput" && n.shipment === id && /asks you to send its documents/.test(n.title.en) && !n.mailed)).toBe(true);
     expect(asked(id, "severput")).toEqual(expect.arrayContaining([keyOf(id, "BL"), keyOf(id, "INV")]));
     FORM.submitDocument(st, as("severput"), id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "INV-1", currency: "USD", total: 9000 });
     expect(st.docs[item(id, "INV")!.doc!]).toMatchObject({ issuer: "ningbo", submittedBy: "severput" });

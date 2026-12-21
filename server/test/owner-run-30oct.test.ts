@@ -39,11 +39,11 @@ describe("a message to a person", () => {
   const orlov = { org: "tpartner", person: "p-orlov" }, volkov = { org: "gorizont", person: "p-volkov" };
   const hi = { en: "Alexey, a word about the next shipment" };
 
-  it("is written to them, and e-mailed to them alone", () => {
+  it("is written to them, and told to them alone", () => {
     COMMANDS.sendMessage(st, imp, "tpartner", hi, undefined, undefined, "p-orlov");
     const m = st.messages[st.messages.length - 1];
     expect(m).toMatchObject({ from: "gorizont", by: "p-sokolova", to: "tpartner", toPerson: "p-orlov" });
-    expect(st.mails.filter((x) => x.kind === "message" && x.body?.en === hi.en).map((x) => x.person)).toEqual(["p-orlov"]);
+    expect(st.notices.filter((x) => x.org === "tpartner" && x.body.en === hi.en).map((x) => x.person)).toEqual(["p-orlov"]);
   });
 
   it("only to someone who works at that company", () => {
@@ -63,7 +63,7 @@ describe("a message to a person", () => {
     expect(m.read).toBe(true);
   });
 
-  it("to a company working from a link reaches its contact; its answer is e-mailed to whoever wrote, and both stay the companies'", () => {
+  it("to a company working from a link reaches its contact; its answer is told to whoever wrote, and both stay the companies'", () => {
     const org = COMMANDS.inviteOrg(st, imp, "Shenzhen Brightway Lighting", "CN", "tester@example.com") as string;
     const contact = Object.values(st.people).find((p) => p.org === org)!.id;
     const id = open({ exporter: org });
@@ -74,6 +74,6 @@ describe("a message to a person", () => {
     void contact;
     COMMANDS.sendMessage(st, { org, person: contact }, "gorizont", { en: "Tomorrow" }, id);
     expect(st.messages[st.messages.length - 1].toPerson).toBeUndefined();
-    expect(st.mails.find((m) => m.to === "gorizont" && m.kind === "message")).toMatchObject({ person: "p-sokolova" });
+    expect(st.notices.find((n) => n.org === "gorizont" && n.body.en === "Tomorrow")).toMatchObject({ person: "p-sokolova" });
   });
 });

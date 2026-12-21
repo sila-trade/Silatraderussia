@@ -91,6 +91,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name} принял инкассо к исполнению · {file}"
@@ -566,6 +567,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "decision"
    ],
    "ru": "{name} отклонил изменение условий документа «аккредитив» · {file}"
@@ -600,6 +602,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name} отказался принять инкассо · {file}"
@@ -621,6 +624,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name} отклонил заявление на аккредитив · {file}"
@@ -677,6 +681,7 @@
    ],
    "mail": [
     "bank_act",
+    "bank_decision",
     "decision"
    ],
    "ru": "{name} не отказывается от возражений по расхождениям · {file}"
@@ -698,6 +703,7 @@
     "importer"
    ],
    "mail": [
+    "filed",
     "update"
    ],
    "ru": "{name}: декларация подана в таможенную систему · {file}"
@@ -759,6 +765,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name} предоставляет финансирование · {file}"
@@ -954,6 +961,7 @@
     "broker"
    ],
    "mail": [
+    "goods_released",
     "update"
    ],
    "ru": "Компания {name} отметила выпуск товаров · {file}"
@@ -1653,6 +1661,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "decision"
    ],
    "ru": "{name} выдал документы другой стороне · {file}"
@@ -2382,6 +2391,7 @@
    ],
    "mail": [
     "bank_act",
+    "bank_decision",
     "decision"
    ],
    "ru": "{name} отказывается от возражений по расхождениям · {file}"
@@ -2424,6 +2434,7 @@
     "supplier's bank"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: соответствующее представление, аккредитив исполнен · {file}"
@@ -2444,6 +2455,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: документы выданы импортеру · {file}"
@@ -2454,6 +2466,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: документы выданы импортеру · {file}"
@@ -2465,6 +2478,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: документы возвращены представляющему лицу · {file}"
@@ -2475,6 +2489,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: документы возвращены продавцу · {file}"
@@ -2485,6 +2500,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: документы возвращены продавцу · {file}"
@@ -2495,6 +2511,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: тратта акцептована, документы выданы импортеру · {file}"
@@ -2505,6 +2522,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: тратта акцептована, документы выданы импортеру · {file}"
@@ -2515,6 +2533,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "decision"
    ],
    "ru": "{name}: импортер не акцептовал тратту · {file}"
@@ -2525,6 +2544,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: импортер не акцептовал тратту · {file}"
@@ -2537,6 +2557,7 @@
     "supplier's bank"
    ],
    "mail": [
+    "bank_decision",
     "decision",
     "update"
    ],
@@ -2550,6 +2571,7 @@
     "supplier's bank"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: тратта оплачена · {file}"
@@ -2570,6 +2592,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: тратта опротестована, документы возвращены продавцу · {file}"
@@ -2620,6 +2643,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: исполнено после отказа приказодателя от возражений · {file}"
@@ -2630,6 +2654,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "decision"
    ],
    "ru": "{name}: импортер не оплатил · {file}"
@@ -2640,6 +2665,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: импортер не оплатил · {file}"
@@ -2650,6 +2676,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: оплачено, документы выданы импортеру · {file}"
@@ -2660,6 +2687,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: оплачено, документы выданы импортеру · {file}"
@@ -2681,6 +2709,7 @@
     "supplier's bank"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: представлено импортеру для акцепта · {file}"
@@ -2691,6 +2720,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: представлено импортеру для оплаты · {file}"
@@ -2702,6 +2732,7 @@
     "supplier's bank"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: выручка переведена продавцу · {file}"
@@ -2712,6 +2743,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: выручка переведена продавцу · {file}"
@@ -2772,6 +2804,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: выдано по указанию продавца · {file}"
@@ -3031,6 +3064,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file}"
@@ -3964,6 +3998,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "Аккредитив {ref} открыт банком {name} · {file}"
@@ -3975,6 +4010,7 @@
     "supplier"
    ],
    "mail": [
+    "bank_decision",
     "decision"
    ],
    "ru": "Аккредитив {ref} остается в силе · {file}"

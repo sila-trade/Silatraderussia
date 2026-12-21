@@ -132,15 +132,11 @@ describe("e-mails for people working in Sila", () => {
     expect(digests.every((m) => !m.lines?.some((l) => /Appointed by/.test(l.en)))).toBe(true);
   });
 
-  it("a message reaches the other company by e-mail once, until it reads the conversation", () => {
+  it("a message reaches the other company on its desk, and in the day's e-mail, never at once (the owner, 21 December)", () => {
     const n = st.mails.length;
     COMMANDS.sendMessage(st, imp, "tpartner", { en: "Can you check the invoice?" }, "SF-26-0412");
-    const first = fresh(n);
-    expect(first.length).toBeGreaterThan(0);
-    expect(first.every((m) => m.to === "tpartner" && m.kind === "message" && m.shipment === "SF-26-0412")).toBe(true);
-    const m2 = st.mails.length;
-    COMMANDS.sendMessage(st, imp, "tpartner", { en: "And the packing list." }, "SF-26-0412");
-    expect(fresh(m2)).toEqual([]);
+    expect(fresh(n)).toEqual([]);
+    expect(st.notices.some((x) => x.org === "tpartner" && x.shipment === "SF-26-0412" && !x.mailed && x.href.includes("messages"))).toBe(true);
   });
 
   it("a party on a link gets its own kind, with its link", () => {

@@ -79,7 +79,7 @@ describe("the supplier's invoice decides the approvals", () => {
     const req = st.requests.find((r) => r.shipment === id && r.to === "toros")!;
     expect(req.keys).toEqual(expect.arrayContaining(owed));
     // (in one request with what else the invoice's lines call for of it, each named: the act table, C2)
-    expect(st.mails.some((m) => m.to === "toros" && m.kind === "documents_asked" && (m.lines ?? []).some((l) => l.en === "Phytosanitary certificate"))).toBe(true);
+    expect(st.notices.some((n) => n.org === "toros" && n.shipment === id && n.body.en.includes("Phytosanitary certificate"))).toBe(true);
   });
 
 });
@@ -150,8 +150,9 @@ describe("the goods are their lines in the EAEU tariff", () => {
     expect(types(s)).toContain("PHYTO");
     expect(s.events.map((e) => e.action.en)).toEqual(expect.arrayContaining([expect.stringMatching(/^Details corrected: goods/)]));
     // the parties are told what changed, from what to what
-    const told = (await pool.query<{ data: { to: string; subject: { en: string }; lines?: { en: string }[] } }>("select data from mails where data->>'shipment' = $1", [id])).rows.map((r) => r.data).filter((m) => /corrected the shipment.s details · /.test(m.subject.en));
-    expect(told.find((m) => m.to === "toros")?.lines?.map((l) => l.en)).toEqual([`Goods: ${goodsName(tariffLines([{ hs: "2009891100" }])!).en} → ${s.goods.en}`]);
+    // (on their desks: the owner, 21 December, answer 23)
+    const told = (await pool.query<{ org: string; data: { title: { en: string }; body: { en: string } } }>("select org, data from notices where data->>'shipment' = $1", [id])).rows.filter((r) => /corrected the shipment.s details/.test(r.data.title.en));
+    expect(told.find((n) => n.org === "toros")?.data.body.en).toContain(`Goods: ${goodsName(tariffLines([{ hs: "2009891100" }])!).en} → ${s.goods.en}`);
     // the supplier's invoice lists the goods: from then on they are its lines, one code for each
     const supplier = await supplierOf(id, "toros", "p-demir");
     await run(supplier, "submitDocument", [id, s.checklist.find((i) => i.type === "INV")!.key, pdf("inv-molasses"), null, null, {

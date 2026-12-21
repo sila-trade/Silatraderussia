@@ -3,15 +3,16 @@ import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
-import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { addDays, addedDocOf, declaredFromRow, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isReleased, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { originalsAt, eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
+import { paperBills, addDays, addedDocOf, declaredFromRow, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isReleased, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
+import { throughBanks } from "./types";
 import { dateFormat, fmtDate } from "../format";
 import { fabricating } from "./env";
 import { importerSide, inForce, seesDoc, usersOf, withImporterFor } from "./view";
-import { docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
+import { billOn, docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
 import { homeDay, homeDays } from "../format";
 import { PERIODS } from "./periods";
@@ -89,7 +90,23 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
         : `${ruOf(bank)}: документы вместе с оригиналами коносамента выданы другой стороне по поручению компании ${ruOf(seller)}; деливери-ордер выдается против сданного оригинала`)];
   }
   const how = w.ask === "settle" ? { en: "settles under the credit", ru: "производит расчет по аккредитиву" } : w.ask === "accept" ? { en: "accepts the draft", ru: "акцептует тратту" } : { en: "pays for the documents", ru: "оплачивает документы" };
-  return [flag("bill_at_bank", `The original bills of lading are with ${bank.en} until ${imp.en} ${how.en}: the delivery order is issued against one handed in, or against the bank's shipping guarantee`, `Оригиналы коносамента находятся в ${ruOf(bank)}, пока ${ruOf(imp)} ${ruOf(how)}: деливери-ордер выдается против сданного оригинала или против банковской гарантии`)];
+  // (issued only against one handed in or the guarantee: the line issued it while they were at the bank, R2-70)
+  return [blocker("bill_at_bank", `The original bills of lading are with ${bank.en} until ${imp.en} ${how.en}: the delivery order is issued against one handed in, or against the bank's shipping guarantee`, `Оригиналы коносамента находятся в ${ruOf(bank)}, пока ${ruOf(imp)} ${ruOf(how)}: деливери-ордер выдается против сданного оригинала или против банковской гарантии`)];
+};
+
+/**
+ * A paper bill's delivery order is issued against an original handed in, endorsed by the importer where the bill is to
+ * order (КТМ РФ ст. 148, 158), or against the bank's shipping guarantee: not while the originals haven't reached the
+ * importer (the owner, 21 December, R2-70: the line issued it the moment the goods arrived, the originals still with the
+ * courier). Through the banks, billAtBank says where they are.
+ */
+export const originalsNotIn = (st: St, s: Shipment): Blocker[] => {
+  if (s.mode !== "sea" || !paperBills(s) || throughBanks(s) || guaranteeOf(s) || bankHoldOf(s)) return [];
+  const at = originalsAt(st, s);
+  if (at === "importer" || at === "agent") return [];
+  const imp = short(st, s.importer, { en: "the importer", ru: "импортер" });
+  const said = renderBi(msg("procedure.originalsNotIn", { imp: { text: imp }, bill: { text: billOn(s) }, order: { docType: "DO" } }));
+  return [blocker("originals_not_in", said.en, ruOf(said))];
 };
 
 // ------------------------------------------------------------------ documents
@@ -196,7 +213,7 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
   // (one in and sent back for correction is in: the carrier's side may not see it, but it was issued)
   const bill = it.type === "DO" && !fabricating() ? s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && toSend(i)) : undefined;
   if (bill) out.push(blocker("no_transport_doc", `The delivery order is issued against the ${lower(docOn(s, bill.type).en)}, which isn't in yet`, `Деливери-ордер выдается против документа «${ruOf(docOn(s, bill.type))}», которого еще нет`));
-  if (it.type === "DO") out.push(...bankHolds(st, s), ...billAtBank(st, s), ...eblHeld(st, s, a.org));
+  if (it.type === "DO") out.push(...bankHolds(st, s), ...billAtBank(st, s), ...originalsNotIn(st, s), ...eblHeld(st, s, a.org));
   return out;
 }
 
@@ -447,10 +464,17 @@ const NOT_APPOINTED = blocker("not_appointed", "The importer's appointment of th
  * control zone by `last`, and customs refuses their release where, by the file's arrival date, they come later (`late`).
  * None where the customs system takes no declaration before the goods arrive, or no arrival is known.
  */
-export function preliminaryLapse(s: Pick<Shipment, "declaration" | "eta" | "post">): { from: string; last: string; late: boolean; registered: boolean } | undefined {
+export function preliminaryLapse(s: Pick<Shipment, "declaration" | "eta" | "post">, no = tempNoOf(s)): { from: string; last: string; late: boolean; registered: boolean } | undefined {
   if (!HOME.declaration.beforeArrival || !s.eta) return undefined;
-  const day = registeredOn(tempNoOf(s)), from = day ?? postToday(s.post);
+  const day = registeredOn(no), from = day ?? postToday(s.post);
   return { from, last: addDays(from, PERIODS.preArrivalDays), late: homeDays(s.eta, from) > PERIODS.preArrivalDays, registered: !!day };
+}
+
+/** A declaration registered more than 30 days before the goods arrive, as said where its number is recorded and after:
+ * the day it was registered, the last day to place the goods, their arrival (ТК ЕАЭС ст. 114 п. 6). None otherwise. */
+export function lapseWords(s: Pick<Shipment, "declaration" | "eta" | "post">, no = tempNoOf(s)) {
+  const lapse = preliminaryLapse(s, no);
+  return lapse?.late && lapse.registered && no && s.eta ? renderBi(msg("procedure.lapse", { no: { code: no }, on: { date: lapse.from }, last: { date: lapse.last }, eta: { date: s.eta } })) : undefined;
 }
 
 /** The goods are in under a declaration registered ahead of them and not yet released: the broker's notice of their placement
@@ -497,7 +521,8 @@ export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blo
   // a broker files under the importer's appointment only: one ended before the filing is recorded authorises no filing,
   // and the importer may hand the file to another broker (ТК ЕАЭС ст. 401, 405; QA WL-13)
   if (!inForce(st, s.importer, a.org)) out.push(NOT_APPOINTED);
-  out.push(...beforeGoods(s));
+  // (the 30 days counted from the number's own day: numberBlockers says it, the day of the number recorded)
+  out.push(...beforeGoods(s).filter((x) => x.code !== "arrives_late" || !registeredOn(number)));
   if (beingPrepared(s)) out.push(blocker("not_approved", "The authorised signatory approves the declaration first", "Сначала декларацию подписывает уполномоченное лицо"));
   else if (declStage(s) !== "approved") out.push(blocker("already_filed", "The filing is already recorded", "Подача уже отмечена"));
   out.push(...numberBlockers(s, number));
@@ -515,8 +540,12 @@ export const declarationNoOk = (number: string) => !!registeredOn(number);
  * эти решения брать на себя? Зачем в этот микроменеджмент входить»): an electronic declaration centre registers most
  * declarations under its own code, not the post's.
  */
-export function numberBlockers(_s: Shipment, number: string): Blocker[] {
-  if (registeredOn(number)) return [];
+export function numberBlockers(s: Shipment, number: string): Blocker[] {
+  // a number registered more than 30 days before the goods arrive: customs refuses their release where they aren't
+  // placed in its zone by then, said as the number is recorded, from the number's own day (ТК ЕАЭС ст. 114 п. 6; the
+  // owner, 21 December, Obs-10j)
+  if (registeredOn(number)) { const said = lapseWords(s, number.trim().toUpperCase());
+    return said ? [flag("arrives_late", said.en, ruOf(said))] : []; }
   return [blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417")];
 }
 

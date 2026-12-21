@@ -18,6 +18,7 @@ import { hadEarlier, importerSide, releasePlan, seesDoc, usersOf } from "../view
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
 import { customsQuestions, declarationOf, declStage, draftDropped, filedInCustoms } from "../declared";
 import { declarationGaps, declItems, dutyOnFiling, gapsSaid } from "../filing";
+import { lapseWords } from "../procedure";
 import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
 import { modeTerms } from "../mode-words";
@@ -967,7 +968,7 @@ function creditIn(s: Shipment, st: St, to: string, by: string, amended: boolean)
   const am = amendmentOf(doc);
   const title = am ? msg("title.submitDocument.1", { credit: { docType: "LC", short: true }, no: { code: `${am.no}` }, number: { code: `${doc.number}` }, bank: { text: bank } })
     : msg("title.submitDocument.2", { credit: { docType: "LC", short: true }, number: { code: `${doc.number}` }, bank: { text: bank } });
-  return { title: say(fileTitle(s, renderBi(title, { st: st as never, s }))), body: am ? msg("notice.submitDocument.10", { exporter: { org: s.exporter } }) : msg("notice.submitDocument.11", { bank: { text: bank } }), mail: "update" };
+  return { title: say(fileTitle(s, renderBi(title, { st: st as never, s }))), body: am ? msg("notice.submitDocument.10", { exporter: { org: s.exporter } }) : msg("notice.submitDocument.11", { bank: { text: bank } }), mail: "bank_decision" };
 }
 /** The letter of credit on the file as it stands: the latest the bank sent, its amendment if it is one. */
 const latestLc = (st: St, s: Shipment): Doc | undefined => { const it = s.checklist.find((i) => i.type === "LC"), id = it ? rowDocId(it) : undefined; return id ? st.docs?.[id] : undefined; };
@@ -1353,7 +1354,7 @@ const bankActNews = (act: string) => (s: Shipment, st: St, to: string, by: strin
   const also = kind === "discrepant" && k.disposal ? fragment(msg("act.bankAct.disposal", { what: { text: DISPOSAL[k.disposal] } }))
     : kind === "accepted" && k.maturity ? fragment(msg("act.bankAct.1", { maturity: { date: k.maturity } })) : { en: "", ru: "" };
   return { title: msg("notice.instructBankOnGoods.1", { seller: { text: bank }, what: { text: actTo(what, to === s.importer ? "importer" : to === s.exporter ? "seller" : undefined), noun: true }, file: { code: s.id } }),
-    body: msg("notice.bankAct.11", { file: { code: set.id }, r: { key: ref ? "yes" : "no" }, ref: { code: ref }, also: { text: also }, note: { code: note ? ` · ${note}` : "" } }), mail: "update" };
+    body: msg("notice.bankAct.11", { file: { code: set.id }, r: { key: ref ? "yes" : "no" }, ref: { code: ref }, also: { text: also }, note: { code: note ? ` · ${note}` : "" } }), mail: "bank_decision" };
 };
 /** The set the seller presented last, to the importer's bank. */
 const presentedSet = (st: St, s: Shipment) => {
@@ -1380,7 +1381,7 @@ const cancelNews = (st: St, s: Shipment, to: string, by: string, step: "send" | 
   }
   if (creditCancelled(s) !== false || (to !== s.importer && to !== s.exporter)) return null;
   const ref = cancelOutcome(s)?.ref ?? "";
-  return { title: msg("notice.recordCreditCancel.1", { credit, ref: { code: `${k.ref}` }, file }), body: msg("notice.recordCreditCancel.2", { bank: name(by), part2: { code: refIn(ref) }, until: { text: until } }), mail: "decision" };
+  return { title: msg("notice.recordCreditCancel.1", { credit, ref: { code: `${k.ref}` }, file }), body: msg("notice.recordCreditCancel.2", { bank: name(by), part2: { code: refIn(ref) }, until: { text: until } }), mail: "bank_decision" };
 };
 /** The importer's answer to its bank's refusal (actions.ts answerWaiver), on the set it answered last. */
 const waiverNews = (st: St, s: Shipment, to: string, by: string): Form | null => {
@@ -1390,7 +1391,7 @@ const waiverNews = (st: St, s: Shipment, to: string, by: string): Form | null =>
   if (!set || !bank) return null;
   const title = msg("title.answerWaiver.1", { org: name(by), waive: { key: waive ? "yes" : "no" }, file: { code: s.id } });
   if (to === bank) return { title, body: msg("notice.answerWaiver.1", { file: { code: set.id } }), mail: "bank_act" };
-  return to === s.exporter && st.orgs?.[s.exporter] ? { title, body: msg(waive ? "notice.answerWaiver.2" : "notice.answerWaiver.3", { bank: name(bank) }), mail: "decision" } : null;
+  return to === s.exporter && st.orgs?.[s.exporter] ? { title, body: msg(waive ? "notice.answerWaiver.2" : "notice.answerWaiver.3", { bank: name(bank) }), mail: "bank_decision" } : null;
 };
 /** The originals of a set sent to the importer's bank, and received there (actions.ts sendSetOriginals, receiveOriginals). */
 const originalsNews = (st: St, s: Shipment, to: string, by: string, step: OriginalsStep): Form | null => {
@@ -1498,7 +1499,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
       const ref = ans.ref ?? "", named = { ...shortOf(st, bank), org: bank }, what = fragment(msg("word.financing"));
       const body = granted ? renderBi(msg("act.answerFinancing.2", { what: { text: what }, theirs: { code: refIn(ref) }, until: { text: fragment(msg("word.financingUntil")) }, due: { date: ans.due } }), { st: st as never })
         : fragment(msg("act.answerFinancing.3", { theirs: { code: ref }, replace: { code: (ans.reason ?? "").replace(/[.\s]+$/, "") } }));
-      return { title: titled(st, s, msg(granted ? "title.answerFinancing.1" : "title.answerFinancing.2", { bank: { text: named } })), body: body as never, mail: "update", href: `/trade/shipment/?id=${s.id}` };
+      return { title: titled(st, s, msg(granted ? "title.answerFinancing.1" : "title.answerFinancing.2", { bank: { text: named } })), body: body as never, mail: "bank_decision", href: `/trade/shipment/?id=${s.id}` };
     }
     return null;
   },
@@ -1565,7 +1566,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
     const c = collectingOf(s), bank = s.bank;
     if (!c || !bank || collectingAnswer(s) !== "accepted" || (to !== s.importer && to !== s.exporter) || !st.orgs?.[to]) return null;
     const r = c.ref ?? "", goods = holdingBank(s) === bank && !holdReleased(s), named = { ...shortOf(st, bank), org: bank };
-    return { title: msg("notice.answerCollection.1", { bank: { text: named }, file: { code: s.id } }), mail: "update",
+    return { title: msg("notice.answerCollection.1", { bank: { text: named }, file: { code: s.id } }), mail: "bank_decision",
       body: msg("notice.answerCollection.2", { r: { key: r ? "yes" : "no" }, ref: { code: r }, you: { key: to === s.exporter ? "yes" : "no" }, owed: { key: s.collectionTerms ? "no" : "yes" }, seller: { org: s.exporter }, sellers: { org: s.exporter, owns: true }, goods: { key: goods ? "yes" : "no" } }) };
   },
   "set.originals": (s, st, to, by) => originalsNews(st, s, to, by, "sent"),
@@ -1584,7 +1585,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
   // (its temporary number: to the importer with the duty and the agencies' decisions)
   "declaration.file": (s, st, to, by) => { const no = declarationOf(s).tempNo ?? "";
     return to === CUSTOMS ? { title: msg("notice.recordFiled.2", { file: { code: s.id } }), body: msg("notice.recordFiled.3", { no: { code: no } }) }
-      : { title: msg("notice.recordFiled.1", { broker: { text: shortOf(st, by) }, file: { code: s.id } }), body: lines([renderBi(msg("notice.recordFiled.3", { no: { code: no } })), dutyOnFiling(st as State, s), agencyDecides(st as never, s)]), mail: "update" }; },
+      : { title: msg("notice.recordFiled.1", { broker: { text: shortOf(st, by) }, file: { code: s.id } }), body: lines([renderBi(msg("notice.recordFiled.3", { no: { code: no } })), lapseWords(s) ?? { en: "", ru: "" }, dutyOnFiling(st as State, s), agencyDecides(st as never, s)]), mail: "filed" }; },
   // (the brokerage took the shipment, to the importer: one it was taken from hears so on its own, toldTaken; the brokerage
   // named, to the importer)
   "broker.accept": (s, _st, to, by) => to === s.importer ? { title: msg("notice.acceptShipment.1", { org: { org: by, role: true }, file: { code: s.id } }), body: msg("notice.acceptShipment.2"), mail: "appointment_answered" } : null,
@@ -1621,7 +1622,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
   // (who marked it: customs' desk by name, the broker with customs' reference where given)
   "release.record": (s, _st, to, by) => { const ref = releaseOf(s)?.ref;
     return to === CUSTOMS ? { title: msg("notice.recordRelease.2", { file: { code: s.id } }), body: msg("notice.recordRelease.3", { org: { org: by, role: true } }) }
-      : { title: msg("notice.recordRelease.1", { org: { org: by, role: true }, file: { code: s.id } }), ...(ref ? { body: msg("act.recordRelease.2", { ref: { code: ref } }) } : {}), mail: "update" }; },
+      : { title: msg("notice.recordRelease.1", { org: { org: by, role: true }, file: { code: s.id } }), ...(ref ? { body: msg("act.recordRelease.2", { ref: { code: ref } }) } : {}), mail: "goods_released" }; },
 };
 /** What Sila tells an act's doer it did for it (acts.ts `receipt`): the seller's documents presented with the last of them. */
 const RECEIPT: Record<string, (s: Shipment, st: St) => { title: Msg; body?: Msg } | undefined> = {

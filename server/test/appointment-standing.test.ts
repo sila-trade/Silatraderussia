@@ -196,7 +196,8 @@ describe("a broker's appointment, signed once for every shipment", () => {
     // (the file lost its broker with nothing on it, nor to the importer)
     expect(file(a).events.some((e) => /is no longer asked to clear the file: its appointment ended/.test(e.action.en))).toBe(true);
     const told = st.mails.filter((x) => x.to === "gorizont");
-    expect(told.some((x) => x.shipment === a && x.subject.en === `Choose a broker for ${a}`)).toBe(true);
+    // (to choose another broker: on its desk, and in the day's e-mail)
+    expect(st.notices.some((x) => x.org === "gorizont" && x.shipment === a && x.title.en === `Choose a broker for ${a}`)).toBe(true);
     expect(told.some((x) => x.kind === "appointment_answered" && /ended its appointment as your customs broker/.test(x.subject.en))).toBe(true);
   });
 
@@ -278,9 +279,9 @@ describe("the words around a standing appointment (the runs of 8 November)", () 
   it("an importer whose own broker is named by the arranger is told so, not asked to sign (Y4-e)", () => {
     const id = COMMANDS.createShipment(st, imp, withProducts({ ...FILE, clearance: { as: "forwarder", org: "severput" } })) as string;
     COMMANDS.nameBroker(st, { org: "severput", person: "p-smirnov" }, id, "tpartner");
-    const told = mailsTo("gorizont").filter((m) => m.shipment === id && /named Tamozhenny Partner|named .*to clear/.test(m.subject.en));
-    expect(told.length).toBeGreaterThan(0);
-    expect(told.map((m) => m.kind)).not.toContain("broker_named");
+    // (told on its desk, and in the day's e-mail: there is nothing for it to sign)
+    expect(st.notices.some((n) => n.org === "gorizont" && n.shipment === id && /named Tamozhenny Partner|named .*to clear/.test(n.title.en))).toBe(true);
+    expect(mailsTo("gorizont").filter((m) => m.shipment === id).map((m) => m.kind)).not.toContain("broker_named");
   });
 
   it("the arranger reads that a broker the importer appointed takes the shipment at once, and a reason typed with its stop ends once (Y3-d, Y3-e)", () => {

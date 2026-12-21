@@ -70,13 +70,12 @@ describe("one document asked, answered in words, then followed up (manual run E3
     const id = open();
     st.mails.length = 0;
     COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: why }]);
-    const mails = st.mails.filter((m) => m.shipment === id && m.to === "gorizont");
-    expect(mails.length).toBeGreaterThan(0);
+    const told = st.notices.filter((n) => n.shipment === id && n.org === "gorizont" && /asks for the sales contract/.test(n.title.en));
+    expect(told.length).toBeGreaterThan(0);
     // (it read "... asks for the sales contract, asked by customs", the line "Sales contract, asked by customs: ...")
-    for (const m of mails) {
-      expect(m.subject.en).toMatch(/asks for the sales contract · /);
-      expect(m.subject.en).not.toMatch(/asked by/);
-      expect((m.lines ?? []).map((l) => l.en)).toEqual(["Sales contract: Does the price include the pallets?"]);
+    for (const n of told) {
+      expect(n.title.en).toMatch(/asks for the sales contract$/);
+      expect(n.title.en).not.toMatch(/asked by/);
     }
   });
 

@@ -9,7 +9,8 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export type MailKind =
   | "request" | "invite_client" | "invite_broker" | "registered" | "appointed" | "appointment_asked" | "appointment_answered" | "new_file" | "order" | "order_change" | "amendment" | "documents_asked" | "reminder"
   | "received" | "released" | "correction" | "ready" | "approve" | "bill_of_lading" | "ebl" | "bank" | "bank_act" | "collection_asked" | "presented" | "paid" | "decision" | "customs_file"
-  | "question" | "answered" | "agency_file" | "message" | "verification" | "account" | "update" | "digest" | "clearance_asked" | "broker_named" | "declined" | "balance";
+  | "question" | "answered" | "agency_file" | "message" | "verification" | "account" | "update" | "digest" | "clearance_asked" | "broker_named" | "declined" | "balance"
+  | "filed" | "goods_released" | "bank_decision";
 
 /** `seat`: what someone working in Sila is asked instead, where a link party is asked something else. */
 export type MailTemplate = { ask?: Bi; cta: Bi; seat?: { ask?: Bi; cta: Bi } };
@@ -66,7 +67,26 @@ export const MAIL: Record<MailKind, MailTemplate> = {
   // and who names the next one; nothing was sent to correct (they went as "correction" e-mails, 9 November)
   declined: { cta: b("Open the file", "Открыть досье") },
   digest: { cta: b("Open Sila", "Открыть Sila") },
+  // (the declaration filed, with its number; the goods released, with customs' reference; a bank's decision on the
+  // file: the credit issued or declined, the documents taken up or refused, a collection taken on, financing answered)
+  filed: { cta: b("Open the file", "Открыть досье") },
+  goods_released: { cta: b("Open the file", "Открыть досье") },
+  bank_decision: { cta: b("Open the file", "Открыть досье") },
 };
+
+/**
+ * What Sila e-mails to the people working in it at once (the owner, 21 December): an invitation, a document returned
+ * for correction, the file ready to declare, the declaration filed, the goods released, a bank's decision, a deadline
+ * near or past; and the account's own e-mails and the day's. Everything else is a notice in Sila (the bell, and on the
+ * screen as it comes in) and goes in the day's e-mail, one a day (actions.ts sendDigests): the supplier's documents
+ * coming in among them. A party that works from its link has no bell: what Sila tells it is e-mailed (actions.ts notify).
+ */
+export const MAILED: ReadonlySet<MailKind> = new Set<MailKind>([
+  // (an invitation: to Sila, to an appointment, or into a file, and its answer)
+  "invite_client", "invite_broker", "registered", "appointed", "appointment_asked", "appointment_answered", "broker_named", "new_file", "order",
+  "correction", "ready", "filed", "goods_released", "bank_decision", "presented", "reminder",
+  // (the account's own)
+  "verification", "account", "balance", "digest"]);
 
 /**
  * News about a file (a document in, an update, a message) waits a few minutes and goes out together, one e-mail to each
@@ -77,10 +97,10 @@ export const MAIL: Record<MailKind, MailTemplate> = {
  * e-mailed about files (actions.ts notify): customs_file and agency_file only name e-mails sent before that.
  */
 export const AT_ONCE: ReadonlySet<MailKind> = new Set<MailKind>(["order", "order_change", "amendment", "documents_asked", "correction", "question", "ready", "approve", "bank", "bank_act", "collection_asked", "presented", "paid", "decision", "bill_of_lading", "ebl",
-  "new_file", "customs_file", "agency_file", "reminder", "declined", "invite_client", "invite_broker", "registered", "appointed", "appointment_asked", "appointment_answered", "verification", "account", "digest", "clearance_asked", "broker_named"]);
+  "new_file", "customs_file", "agency_file", "reminder", "declined", "invite_client", "invite_broker", "registered", "appointed", "appointment_asked", "appointment_answered", "verification", "account", "digest", "clearance_asked", "broker_named", "filed", "goods_released", "bank_decision"]);
 
 /** Of several e-mails sent as one, the kind whose ask and button lead it: what asks the reader to act, before news. */
-export const LEADS: readonly MailKind[] = ["correction", "declined", "question", "order", "order_change", "amendment", "documents_asked", "received", "bank_act", "collection_asked", "presented", "paid", "decision", "ready", "approve", "bill_of_lading", "ebl", "bank", "request", "released", "customs_file", "agency_file", "answered", "message", "new_file", "update"];
+export const LEADS: readonly MailKind[] = ["correction", "declined", "question", "order", "order_change", "amendment", "documents_asked", "received", "bank_act", "collection_asked", "presented", "paid", "bank_decision", "decision", "ready", "filed", "goods_released", "approve", "bill_of_lading", "ebl", "bank", "request", "released", "customs_file", "agency_file", "answered", "message", "new_file", "update"];
 
 /** The kind of an e-mail written before kinds existed: a request link, or a link into Sila. */
 export const mailKind = (m: { kind?: MailKind; token?: string; lines?: Bi[] }): MailKind => m.kind ?? (m.token ? "request" : m.lines?.length ? "digest" : "update");

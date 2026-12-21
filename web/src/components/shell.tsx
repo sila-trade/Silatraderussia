@@ -218,6 +218,7 @@ function Notifications({ me }: { me: Me }) {
               </li>
             ))}
           </ul>
+          <Link href={`/${me.ws}/notices/`} onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-center text-[13px] font-medium text-accent-text hover:bg-surface-2">{said(lang, "shell.allNotifications")}</Link>
         </div>
       )}
     </div>

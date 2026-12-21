@@ -3912,7 +3912,7 @@ on("paths")("the paths that go wrong", () => {
     COMMANDS.answerWaiver(st, actor("gorizont"), id, set.id, false);
     expect(`${titleOf("severny")} ${bodyOf("severny")}`).toMatch(/doesn't waive|chose not to waive/);
     expect(`${titleOf("ningbo")} ${bodyOf("ningbo")}`).toMatch(/doesn't waive/);
-    expect(st.mails.some((m) => m.to === "ningbo" && m.kind === "decision")).toBe(true);
+    expect(st.mails.some((m) => m.to === "ningbo" && m.kind === "bank_decision")).toBe(true);
     // the corrected invoice goes in as a new version, and the documents are presented again
     const inv = file().checklist.find((i) => i.type === "INV")!;
     expect(refusals(submitBlockers(st, file(), actor("ningbo"), inv))).toEqual([]);
@@ -4044,7 +4044,7 @@ on("paths")("the paths that go wrong", () => {
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "unpaid", "SV-UNP-1");
     for (const org of ["gorizont", "ningbo", "severny"]) expect(`${titleOf(org)} ${bodyOf(org)}`).not.toMatch(/\(\)|Reference \.|Reference ,|reference ·/);
     expect(st.mails.filter((m) => m.shipment === id).map((m) => `${m.subject.en} ${m.body?.en ?? ""}`).join("\n")).not.toMatch(/\(\)|Reference \.|Reference ,/);
-    expect(st.mails.some((m) => m.to === "ningbo" && m.kind === "decision" && /arrived short/.test(m.body?.en ?? ""))).toBe(true);
+    expect(st.mails.some((m) => m.to === "ningbo" && m.kind === "bank_decision" && /arrived short/.test(m.body?.en ?? ""))).toBe(true);
     expect(`${titleOf("ningbo")} ${bodyOf("ningbo")}`).toMatch(/didn't pay|Its reason|The importer's reason/);
     expect(bodyOf("ningbo")).toMatch(/Your collection instruction tells the bank to hold the documents while the importer may still pay/);
     expect(titleOf("severny")).toMatch(/^Holding the documents|^Waiting for .* to give instructions on the documents/);
@@ -4083,7 +4083,7 @@ on("paths")("the paths that go wrong", () => {
     submit(swb.key);
     expect(file().bankHold?.bank).toBe("severny");
     // the seller and the importer hear it plainly: the bank agrees by taking on the collection
-    expect(st.mails.some((m) => m.to === "ningbo" && asRe(/consigns the goods to Severny Kapital Bank/).test(m.subject.en) && /agrees by taking on the collection/.test(m.body?.en ?? ""))).toBe(true);
+    expect(st.notices.some((n) => n.org === "ningbo" && asRe(/consigns the goods to Severny Kapital Bank/).test(n.title.en) && /agrees by taking on the collection/.test(n.body.en))).toBe(true);
     expect(bodyOf("severny")).toMatch(/The goods are consigned to you, so the carrier delivers them only on your release, and handling the collection means agreeing to that\./);
     // it declines: the goods stay consigned to a bank that hasn't agreed, and the seller has the carrier change it
     COMMANDS.answerCollection(st, actor("severny"), id, false, "", "Not our customer");

@@ -120,8 +120,10 @@ describe("when a file reaches customs and the agencies", () => {
     COMMANDS.askQuestion(st, { org: "fts", person: "p-vasiliev" }, id, { en: "Which vessel carries it?" });
     COMMANDS.askQuestion(st, { org: "rsn", person: "p-pkuznetsov" }, id, { en: "Which plant packed it?" });
     for (const q of file(id).customs.questions) COMMANDS.answerQuestion(st, imp, id, q.id, { en: "Answered" });
-    const told = st.mails.slice(0, st.mails.length - before).filter((m) => m.to === "fts" || m.to === "rsn");
-    expect(told.map((m) => m.person).sort()).toEqual(["p-pkuznetsov", "p-vasiliev"]);
+    // (on the officer's desk, and in the day's e-mail: the owner, 21 December)
+    expect(st.mails.slice(0, st.mails.length - before).filter((m) => m.to === "fts" || m.to === "rsn")).toEqual([]);
+    const told = st.notices.filter((n) => (n.org === "fts" || n.org === "rsn") && n.shipment === id && !!n.person);
+    expect([...new Set(told.map((n) => n.person))].sort()).toEqual(["p-pkuznetsov", "p-vasiliev"]);
   });
 
   it("goods re-exported from another country are no claim to the tariff preference", () => {

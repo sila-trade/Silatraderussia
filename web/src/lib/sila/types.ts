@@ -419,6 +419,9 @@ export type Doc = {
   lines?: Line[];
   total?: number;
   packages?: number;
+  /** the pallets its packages are on, where a packing list states them (Решение КТС № 257, гр. 31): an air waybill counts
+   *  these as its pieces */
+  pallets?: number;
   grossKg?: number;
   netKg?: number;
   /** the shipping marks printed on the packages, as a packing list gives them */

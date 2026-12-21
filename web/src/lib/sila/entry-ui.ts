@@ -120,6 +120,7 @@ export const ENTRY_UI = {
   otherDocuments: b("Other documents", "Другие документы"),
   packages: b("Packages", "Места"),
   packagesInTotal: b("Packages in total", "Всего мест"),
+  palletsInTotal: b("Pallets in total, where the packages are on pallets", "Всего поддонов, если места на поддонах"),
   grossWeightInTotal: b("Gross weight in total, kg", "Вес брутто всего, кг"),
   netWeightInTotal: b("Net weight in total, kg", "Вес нетто всего, кг"),
   partialShipment: b("Partial shipment", "Частичная отгрузка"),

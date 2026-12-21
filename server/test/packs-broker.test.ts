@@ -127,6 +127,8 @@ describe("the broker account's pack through Sila's rules", () => {
     // (no insurance under FOB: the importer's to arrange, and the customs value takes it only where paid)
     expect(asks(id)).toEqual(["BL", "COC", "CONTRACT", "DO", "FREIGHT", "INV", "PL", "PROFORMA", "SETTLE"]);
     arrive(id);
+    // (the original bills reached the importer by courier: the order is issued against one handed in)
+    COMMANDS.receiveBills(st, imp, id);
     send(id, fwd, "DO", "do", { number: f.doNo, date: day(NOW) });
     expect(failing(id)).toEqual([]);
   });

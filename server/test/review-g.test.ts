@@ -33,10 +33,10 @@ describe("run G", () => {
     COMMANDS.correctDetails(st, broker, s.id, { codes: [to, ...s.lines.slice(1).map((l) => l.hs)] });
     const f = st.shipments.find((x) => x.id === s.id)!;
     expect(f.events.at(-1)!.action.en).toBe(`Details corrected: goods; code ${dot(was)} → ${dot(to)}`);
-    const told = st.mails.find((m) => m.to === s.importer && m.shipment === s.id && /corrected the shipment.s details · /.test(m.subject.en))!;
-    expect(told.lines?.map((l) => l.en)).toContain(`Tariff code: ${dot(was)} → ${dot(to)}`);
+    const told = st.notices.find((n) => n.org === s.importer && n.shipment === s.id && /corrected the shipment.s details/.test(n.title.en))!;
+    expect(told.body.en).toContain(`Tariff code: ${dot(was)} → ${dot(to)}`);
     // a classification is the importer's side's: the supplier, whose invoice stays as it is, isn't told its goods changed
-    expect(st.mails.some((m) => m.to === s.exporter && m.shipment === s.id && /corrected the shipment.s details · /.test(m.subject.en))).toBe(false);
+    expect(st.notices.some((n) => n.org === s.exporter && n.shipment === s.id && /corrected the shipment.s details/.test(n.title.en))).toBe(false);
   });
 
   it("a code changed under the same goods' name says the code alone, no goods line from a name to itself (manual run E1)", () => {
@@ -47,12 +47,14 @@ describe("run G", () => {
     const rest = s.lines.slice(1).map((l) => l.hs);
     COMMANDS.correctDetails(st, broker, s.id, { codes: ["6907211000", ...rest] });
     const goods = st.shipments.find((x) => x.id === s.id)!.goods.en;
-    const mails = st.mails.length;
+    const notices = st.notices.length;
     COMMANDS.correctDetails(st, broker, s.id, { codes: ["6907221000", ...rest] });
     expect(st.shipments.find((x) => x.id === s.id)!.goods.en).toBe(goods);
-    // (the newest first: notify puts each new e-mail at the head)
-    const told = st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === s.importer && m.shipment === s.id);
-    expect(told.map((m) => [m.subject.en, m.lines?.map((l) => l.en)])).toEqual([[expect.stringMatching(/corrected the shipment.s details/), ["Tariff code: 6907 21 100 0 → 6907 22 100 0"]]]);
+    // (the newest first: notify puts each new notice at the head)
+    const told = st.notices.slice(0, st.notices.length - notices).filter((n) => n.org === s.importer && n.shipment === s.id);
+    expect(told.map((n) => n.title.en)).toEqual([expect.stringMatching(/corrected the shipment.s details/)]);
+    expect(told[0].body.en).toContain("Tariff code: 6907 21 100 0 → 6907 22 100 0");
+    expect(told[0].body.en).not.toMatch(/Goods: /);
   });
 
   it("an authorised signatory signing in one go sees what the checks only flag before it signs: a container whose check digit fails", () => {

@@ -37,14 +37,6 @@ const fate = async (ids: string[]) => (await pool.query<{ status: string; held: 
 
 describe("e-mail without bursts", () => {
   it("sends the same e-mail to the same address once in half an hour", async () => {
-    const chen = link("SF-26-0412", "ningbo", "p-chen");
-    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString();
-    const first = await run(chen, "updateDates", ["SF-26-0412", day(3), day(24)]);
-    expect(first.mails.length).toBeGreaterThan(0);
-    expect((await fate(first.mails)).every((r) => r.status === "pending")).toBe(true);
-    // other dates are other news (A5-03): e-mailed
-    const moved = await run(chen, "updateDates", ["SF-26-0412", day(4), day(25)]);
-    expect((await fate(moved.mails)).every((r) => r.status === "pending")).toBe(true);
     // the same words to the same address, minutes later: in Sila, not in their inbox again
     const twice = await tx(pool, async (q) => {
       for (const id of ["ML-SAME-1", "ML-SAME-2"]) await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, 'gorizont', now())",
@@ -55,18 +47,19 @@ describe("e-mail without bursts", () => {
     expect((await fate(twice)).map((r) => r.held ?? r.status)).toEqual(["pending", "same"]);
   });
 
-  it("e-mails a conversation once until it is read, however many messages", async () => {
+  it("tells of a conversation once until it is read, however many messages", async () => {
+    // (on the desk now, not by e-mail: the owner, 21 December, answer 23; once until read all the same)
+    const told = async () => Number((await pool.query("select count(*) from notices where org = 'gorizont' and data->>'href' like '%/messages/%with=ningbo%'")).rows[0].count);
     const chen = link("SF-26-0412", "ningbo", "p-chen");
-    const one = await run(chen, "sendMessage", ["gorizont", { en: "The invoice is ready" }, "SF-26-0412"]);
-    const two = await run(chen, "sendMessage", ["gorizont", { en: "And the packing list" }, "SF-26-0412"]);
-    const three = await run(chen, "sendMessage", ["gorizont", { en: "Both are uploaded" }, "SF-26-0412"]);
-    expect(one.mails.length).toBeGreaterThan(0);
-    expect(two.mails).toEqual([]);
-    expect(three.mails).toEqual([]);
-    // read, the next message e-mails again
+    const before = await told();
+    await run(chen, "sendMessage", ["gorizont", { en: "The invoice is ready" }, "SF-26-0412"]);
+    await run(chen, "sendMessage", ["gorizont", { en: "And the packing list" }, "SF-26-0412"]);
+    await run(chen, "sendMessage", ["gorizont", { en: "Both are uploaded" }, "SF-26-0412"]);
+    expect(await told()).toBe(before + 1);
+    // read, the next message tells again
     await run(seat("trade", "gorizont", "p-sokolova"), "readMessages", ["ningbo", "SF-26-0412"]);
-    const four = await run(chen, "sendMessage", ["gorizont", { en: "One more thing" }, "SF-26-0412"]);
-    expect(four.mails.length).toBeGreaterThan(0);
+    await run(chen, "sendMessage", ["gorizont", { en: "One more thing" }, "SF-26-0412"]);
+    expect(await told()).toBe(before + 2);
   });
 
   it("holds an address's e-mails past its hourly number, and a company's past its own", async () => {

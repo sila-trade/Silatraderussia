@@ -4,6 +4,7 @@ import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { gateOf, stage } from "@core/engine";
 import { canPrepare, prepareBlockers } from "@core/procedure";
+import { canReceiveBills } from "@core/policy";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { CUSTOMS, seesDoc, toRelease, viewFor } from "@core/view";
@@ -85,6 +86,8 @@ describe("a document sent into a file", () => {
         i.type === "BL" ? { originals: { issued: 3 } } : undefined);
       for (const r of st.reviews.filter((x) => x.shipment === FILE && x.state === "open")) COMMANDS.resolveReview(st, by(st.docs[r.doc].submittedBy), r.id);
     }
+    // (the delivery order is issued against an original bill handed in: the importer has them by courier first)
+    if (canReceiveBills(st, file(), imp)) COMMANDS.receiveBills(st, imp, FILE);
     for (const i of due()) FORM.submitDocument(st, by(i.owner), FILE, i.key, { name: `${i.type}.pdf`, size: 1000 }, "member");
     expect(due()).toEqual([]);
     expect(file().wentAhead, JSON.stringify(file().wentAhead?.map((w) => w.open.map((o) => o.reason.en)))).toBeUndefined();
@@ -200,6 +203,7 @@ describe("the shipping agent's delivery order", () => {
     // (the delivery order is issued against the bill of lading: its line sends it first, as on any file)
     const bl = file().checklist.find((i) => i.type === "BL")!;
     if (!bl.doc) FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((p) => p.org === bl.owner)!.id }, FILE, bl.key, { name: "bl.pdf", size: 1000 }, "link");
+    if (canReceiveBills(st, file(), imp)) COMMANDS.receiveBills(st, imp, FILE);
     FORM.submitDocument(st, agent, FILE, itemOf("DO").key, { name: "do.pdf", size: 1000 }, "link", undefined, { number: "GMA-DO-1" });
     const order = itemOf("DO").doc!;
     expect(seesDoc(st, file(), "tpartner", order)).toBe(true);

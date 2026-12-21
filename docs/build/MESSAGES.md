@@ -76,7 +76,7 @@ for the file's particulars.
 | {name} is active on {name} again · {file} | Доступ компании {name} к {name} восстановлен · {file} | update |
 | {name} is on UN Security Council list · {file} | {name} — в списке Список Совета Безопасности ООН · {file} | update |
 | {name} is suspended on {name} · {file} | Доступ компании {name} к {name} приостановлен · {file} | update |
-| {name} marked the goods released by customs · {file} | Компания {name} отметила выпуск товаров · {file} | update |
+| {name} marked the goods released by customs · {file} | Компания {name} отметила выпуск товаров · {file} | goods_released, update |
 | {name} needs {n} documents | {name} запрашивает {n} документа / {name} запрашивает {n} документов | notice only |
 | {name} needs {n} documents · {file} | {name} запрашивает {n} документа · {file} / {name} запрашивает {n} документов · {file} | documents_asked, update |
 | {name} needs your {name} contract | {name} запрашивает у вас документ «внешнеторговый контракт» | notice only |
@@ -163,7 +163,7 @@ for the file's particulars.
 | Air waybill: {name} sends it · {file} | Авиагрузовая накладная: направляет {name} · {file} | update |
 | Amended commercial invoice: {name} sends it | Измененный документ: коммерческий инвойс: направляет {name} | notice only |
 | Amended commercial invoice: {name} sends it · {file} | Измененный документ: коммерческий инвойс: направляет {name} · {file} | update |
-| Amendment {n} to letter of credit {ref} from {name} · {file} | Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file} | update |
+| Amendment {n} to letter of credit {ref} from {name} · {file} | Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file} | bank_decision, update |
 | Beneficiary's certificate submitted · {file} | Представлено: сертификат бенефициара · {file} | received |
 | Bill of exchange submitted · {file} | Представлено: переводной вексель · {file} | received |
 | Bill of lading amended · {file} | Коносамент: внесены изменения · {file} | bill_of_lading |
@@ -207,7 +207,7 @@ for the file's particulars.
 | Import ban on the goods: {name} act {ref} · {file} | Запрет ввоза в отношении товаров: решение {name} {ref} · {file} | update |
 | Inspection certificate submitted · {file} | Представлено: сертификат инспекции · {file} | received |
 | Insurance certificate submitted · {file} | Представлено: страховой сертификат · {file} | received |
-| Letter of credit {ref} issued by {name} · {file} | Аккредитив {ref} открыт банком {name} · {file} | update |
+| Letter of credit {ref} issued by {name} · {file} | Аккредитив {ref} открыт банком {name} · {file} | bank_decision, update |
 | Message from {name} · {file} | Сообщение от компании {name} · {file} | message |
 | Multimodal bill of lading: {name} sends it | Мультимодальный коносамент: направляет {name} | notice only |
 | Multimodal bill of lading: {name} sends it · {file} | Мультимодальный коносамент: направляет {name} · {file} | update |
@@ -372,7 +372,7 @@ for the file's particulars.
 | {name} accepted the purchase order · {file} | Компания {name} приняла документ «заказ на поставку» · {file} | update |
 | {name} accepted your appointment | Компания {name} согласилась стать вашим таможенным представителем | notice only |
 | {name} accepted your appointment · {file} | Компания {name} согласилась стать вашим таможенным представителем · {file} | appointment_answered |
-| {name} agreed to handle the collection · {file} | {name} принял инкассо к исполнению · {file} | update |
+| {name} agreed to handle the collection · {file} | {name} принял инкассо к исполнению · {file} | bank_decision, update |
 | {name} agrees to cancel letter of credit {ref} · {file} | Компания {name} согласна на аннулирование: аккредитив {ref} · {file} | decision |
 | {name} asks for {n} documents | {name} запрашивает: {n} документа | notice only |
 | {name} asks for {n} documents · {file} | {name} запрашивает: {n} документа · {file} | question |
@@ -392,20 +392,20 @@ for the file's particulars.
 | {name} cancelled its shipping guarantee · {file} | {name} аннулировал свою гарантию на выдачу груза · {file} | update |
 | {name} confirmed your payment arrived · {file} | Компания {name} подтвердила поступление вашего платежа · {file} | update |
 | {name} declined shipment {file} | Компания {name} отказалась от оформления поставки {file} | appointment_answered |
-| {name} declined the amendment to the letter of credit · {file} | {name} отклонил изменение условий документа «аккредитив» · {file} | decision |
+| {name} declined the amendment to the letter of credit · {file} | {name} отклонил изменение условий документа «аккредитив» · {file} | bank_decision, decision |
 | {name} declined the bill of lading · {file} | {name}: отказ — коносамент · {file} | declined |
 | {name} declined the booking · {file} | {name}: отказ — бронирование · {file} | declined |
-| {name} declined the collection · {file} | {name} отказался принять инкассо · {file} | update |
+| {name} declined the collection · {file} | {name} отказался принять инкассо · {file} | bank_decision, update |
 | {name} declined the delivery order · {file} | {name}: отказ — деливери-ордер · {file} | declined |
-| {name} declined the letter of credit · {file} | {name} отклонил заявление на аккредитив · {file} | update |
+| {name} declined the letter of credit · {file} | {name} отклонил заявление на аккредитив · {file} | bank_decision, update |
 | {name} declined the order · {file} | Компания {name} отклонила заказ · {file} | decision, declined |
 | {name} declined the sea waybill · {file} | {name}: отказ — морская накладная · {file} | declined |
 | {name} declined your appointment | Компания {name} отказалась стать вашим таможенным представителем | notice only |
 | {name} declined your appointment · {file} | Компания {name} отказалась стать вашим таможенным представителем · {file} | appointment_answered |
-| {name} filed the declaration in the customs system · {file} | {name}: декларация подана в таможенную систему · {file} | update |
-| {name} gave its release to {name} for Kolos Foods, Russia · {file} | {name} передал распоряжение о выдаче груза агенту {name} для компании Kolos Foods, Russia · {file} | update |
+| {name} filed the declaration in the customs system · {file} | {name}: декларация подана в таможенную систему · {file} | filed, update |
+| {name} gave its release to {name} for Kolos Foods, Russia · {file} | {name} передал распоряжение о выдаче груза агенту, выдающему груз ({name}), для компании Kolos Foods, Russia · {file} | update |
 | {name} gave the carrier its release for Kolos Foods, Russia · {file} | {name} дал перевозчику разрешение на выдачу груза компании Kolos Foods, Russia · {file} | update |
-| {name} grants the financing · {file} | {name} предоставляет финансирование · {file} | update |
+| {name} grants the financing · {file} | {name} предоставляет финансирование · {file} | bank_decision, update |
 | {name} had the bill of lading released by telex · {file} | Компания {name} оформила телекс-релиз: коносамент · {file} | update |
 | {name} honours {name}'s documents under the credit: settle EUR {n}{ref} · {file} | {name} исполняет аккредитив по документам компании {name}: возместите банку {n} EUR · {file} | presented |
 | {name} honours {name}'s documents under the credit: settle USD {n}{ref} · {file} | {name} исполняет аккредитив по документам компании {name}: возместите банку {n} USD · {file} | presented |
@@ -422,7 +422,7 @@ for the file's particulars.
 | {name} received the originals · {file} | {name} получил оригиналы · {file} | update |
 | {name} refused the documents · {file} | {name} отказал в принятии документов · {file} | correction, presented |
 | {name} rejected amendment {n} · {file} | {name}: изменение № {n} отклонено · {file} | update |
-| {name} released the documents to another party · {file} | {name} выдал документы другой стороне · {file} | decision |
+| {name} released the documents to another party · {file} | {name} выдал документы другой стороне · {file} | bank_decision, decision |
 | {name} sends the documents for {name} · {file} | {name} отправляет документы от имени компании {name} · {file} | notice only |
 | {name} sent the cancellation of the credit · {file} | {name}: запрос на аннулирование аккредитива направлен · {file} | notice only |
 | {name} sent the documents for collection to {name} · {file} | Компания {name} направила документы на инкассо в банк {name} · {file} | update |
@@ -430,17 +430,17 @@ for the file's particulars.
 | {name} sent the originals to {name} · {file} | Компания {name} направила оригиналы в банк {name} · {file} | update |
 | {name} took up the documents on your waiver · {file} | {name} принял документы на основании вашего отказа от возражений по расхождениям · {file} | decision |
 | {name} was removed from {name} · {file} | Компания {name} удалена из {name} · {file} | update |
-| {name}: documents released to you · {file} | {name}: документы выданы импортеру · {file} | update |
-| {name}: documents returned to the presenter · {file} | {name}: документы возвращены представляющему лицу · {file} | update |
-| {name}: documents returned to the seller · {file} | {name}: документы возвращены продавцу · {file} | update |
-| {name}: draft accepted, documents released to you · {file} | {name}: тратта акцептована, документы выданы импортеру · {file} | update |
-| {name}: draft not accepted by you · {file} | {name}: импортер не акцептовал тратту · {file} | update |
-| {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | decision, update |
-| {name}: draft paid · {file} | {name}: тратта оплачена · {file} | update |
+| {name}: documents released to you · {file} | {name}: документы выданы импортеру · {file} | bank_decision, update |
+| {name}: documents returned to the presenter · {file} | {name}: документы возвращены представляющему лицу · {file} | bank_decision, update |
+| {name}: documents returned to the seller · {file} | {name}: документы возвращены продавцу · {file} | bank_decision, update |
+| {name}: draft accepted, documents released to you · {file} | {name}: тратта акцептована, документы выданы импортеру · {file} | bank_decision, update |
+| {name}: draft not accepted by you · {file} | {name}: импортер не акцептовал тратту · {file} | bank_decision, update |
+| {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | bank_decision, decision, update |
+| {name}: draft paid · {file} | {name}: тратта оплачена · {file} | bank_decision, update |
 | {name}: draft protested, documents returned to the seller · {file} | {name}: тратта опротестована, документы возвращены продавцу · {file} | update |
-| {name}: not paid by you · {file} | {name}: импортер не оплатил · {file} | update |
-| {name}: paid, documents released to you · {file} | {name}: оплачено, документы выданы импортеру · {file} | update |
-| {name}: proceeds remitted to the seller · {file} | {name}: выручка переведена продавцу · {file} | update |
+| {name}: not paid by you · {file} | {name}: импортер не оплатил · {file} | bank_decision, update |
+| {name}: paid, documents released to you · {file} | {name}: оплачено, документы выданы импортеру · {file} | bank_decision, update |
+| {name}: proceeds remitted to the seller · {file} | {name}: выручка переведена продавцу · {file} | bank_decision, update |
 | Air waybill corrected · {file} | Исправлено: авиагрузовая накладная · {file} | update |
 | Air waybill needs correction · {file} | Требуется исправление: Авиагрузовая накладная · {file} | correction, update |
 | Air waybill sent back to {name} · {file} | Авиагрузовая накладная: возвращено компании {name} · {file} | notice only |
@@ -449,7 +449,7 @@ for the file's particulars.
 | Air waybill: {name} sends it · {file} | Авиагрузовая накладная: направляет {name} · {file} | update |
 | Also needed: Certificate of state registration ({name}) · {file} | Требуется также: Свидетельство о государственной регистрации ({name}) · {file} | documents_asked |
 | Also needed: Registration certificate (medicine or medical device) · {file} | Требуется также: Регистрационное удостоверение (лекарственный препарат или медицинское изделие) · {file} | documents_asked |
-| Amendment {n} to letter of credit {ref} from {name} · {file} | Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file} | update |
+| Amendment {n} to letter of credit {ref} from {name} · {file} | Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file} | bank_decision, update |
 | Beneficiary's certificate submitted · {file} | Представлено: сертификат бенефициара · {file} | received |
 | Bill of exchange corrected · {file} | Исправлено: переводной вексель · {file} | update |
 | Bill of exchange submitted · {file} | Представлено: переводной вексель · {file} | received |
@@ -516,8 +516,8 @@ for the file's particulars.
 | Insurance certificate: {name} sends it | Страховой сертификат: направляет {name} | notice only |
 | Insurance certificate: {name} sends it · {file} | Страховой сертификат: направляет {name} · {file} | update |
 | Invoice sent back to {name} · {file} | Инвойс: возвращено компании {name} · {file} | notice only |
-| Letter of credit {ref} issued by {name} · {file} | Аккредитив {ref} открыт банком {name} · {file} | update |
-| Letter of credit {ref} stands · {file} | Аккредитив {ref} остается в силе · {file} | decision |
+| Letter of credit {ref} issued by {name} · {file} | Аккредитив {ref} открыт банком {name} · {file} | bank_decision, update |
+| Letter of credit {ref} stands · {file} | Аккредитив {ref} остается в силе · {file} | bank_decision, decision |
 | Message from {name} · {file} | Сообщение от компании {name} · {file} | message |
 | Multimodal bill of lading submitted · {file} | Представлено: мультимодальный коносамент · {file} | notice only |
 | Multimodal bill of lading: {name} sends it | Мультимодальный коносамент: направляет {name} | notice only |
@@ -584,7 +584,7 @@ for the file's particulars.
 | {name} asks you for the letter of credit, against proforma invoice {ref} · {file} | {name} запрашивает у вас: аккредитив, по проформе-инвойсу {ref} · {file} | bank |
 | {name} asks you to cancel letter of credit {ref} · {file} | {name} просит вас аннулировать аккредитив {ref} · {file} | update |
 | {name} asks you to finance the goods · {file} | {name} просит вас предоставить финансирование под товары · {file} | update |
-| {name} doesn't waive the discrepancies · {file} | {name} не отказывается от возражений по расхождениям · {file} | bank_act, decision |
+| {name} doesn't waive the discrepancies · {file} | {name} не отказывается от возражений по расхождениям · {file} | bank_act, bank_decision, decision |
 | {name} keeps letter of credit {ref} · {file} | Компания {name} оставляет в силе: аккредитив {ref} · {file} | decision |
 | {name} marked the accepted draft paid · {file} | Компания {name} отметила акцептованную тратту как оплаченную · {file} | bank_act |
 | {name} marked the draft accepted · {file} | Компания {name} отметила акцепт тратты · {file} | bank_act |
@@ -598,7 +598,7 @@ for the file's particulars.
 | {name} sent the originals · {file} | Компания {name} направила оригиналы · {file} | bank_act, update |
 | {name} sent the sales contract you asked for · {file} | Компания {name} направила запрошенный вами документ «внешнеторговый контракт» · {file} | bank |
 | {name} sent you the corrected proforma invoice · {file} | Компания {name} направила вам исправленный документ «проформа-инвойс» · {file} | bank |
-| {name} waives the discrepancies · {file} | {name} отказывается от возражений по расхождениям · {file} | bank_act, decision |
+| {name} waives the discrepancies · {file} | {name} отказывается от возражений по расхождениям · {file} | bank_act, bank_decision, decision |
 | {name} won't pay the accepted draft when it falls due · {file} | Компания {name} не оплатит акцептованную тратту в срок · {file} | bank_act |
 | {name}: have the accepted draft protested and return it · {file} | {name}: опротестовать акцептованную тратту и вернуть ее · {file} | bank_act |
 | {name}: have the draft protested and return the documents · {file} | {name}: опротестовать тратту и вернуть документы · {file} | bank_act |
@@ -634,7 +634,7 @@ for the file's particulars.
 | English | Russian | E-mail |
 |---|---|---|
 | {n} overdue on {file} | {file}: {n} документ не представлен в срок / {file}: {n} документа не представлены в срок | reminder |
-| {name} agreed to handle the collection · {file} | {name} принял инкассо к исполнению · {file} | update |
+| {name} agreed to handle the collection · {file} | {name} принял инкассо к исполнению · {file} | bank_decision, update |
 | {name} asks for the amended commercial invoice | {name} запрашивает: «Измененный документ: коммерческий инвойс» | notice only |
 | {name} asks for the amended commercial invoice · {file} | {name} запрашивает: «Измененный документ: коммерческий инвойс» · {file} | question |
 | {name} asks for the documents of direct delivery: route, transshipment, through transport document | {name} запрашивает документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ | notice only |
@@ -644,9 +644,9 @@ for the file's particulars.
 | {name} changed its order · {file} | Компания {name} изменила свой заказ · {file} | order_change |
 | {name} corrected the shipment's details · {file} | Компания {name} исправила сведения о поставке · {file} | update |
 | {name} declined the bill of lading · {file} | {name}: отказ — коносамент · {file} | declined |
-| {name} declined the collection · {file} | {name} отказался принять инкассо · {file} | update |
+| {name} declined the collection · {file} | {name} отказался принять инкассо · {file} | bank_decision, update |
 | {name} declined the sea waybill · {file} | {name}: отказ — морская накладная · {file} | declined |
-| {name} doesn't waive the discrepancies · {file} | {name} не отказывается от возражений по расхождениям · {file} | bank_act, decision |
+| {name} doesn't waive the discrepancies · {file} | {name} не отказывается от возражений по расхождениям · {file} | bank_act, bank_decision, decision |
 | {name} has your proforma · {file} | Компания {name} получила вашу проформу-инвойс · {file} | documents_asked, update |
 | {name} is waiting for {n} document | {name} ожидает: {n} документ | notice only |
 | {name} is waiting for {n} document · {file} | {name} ожидает: {n} документ · {file} | reminder |
@@ -685,25 +685,25 @@ for the file's particulars.
 | {name} sent the {named} you asked for · {file} | Компания {name} направила запрошенный вами документ «{named}» · {file} | update |
 | {name} sent the original bills of lading back · {file} | Компания {name} вернула оригиналы коносамента · {file} | update |
 | {name} sent you the import permit ({name}) · {file} | Компания {name} направила вам документ «разрешение на ввоз ({name})» · {file} | released |
-| {name} waives the discrepancies · {file} | {name} отказывается от возражений по расхождениям · {file} | bank_act, decision |
+| {name} waives the discrepancies · {file} | {name} отказывается от возражений по расхождениям · {file} | bank_act, bank_decision, decision |
 | {name} was removed from {name} · {file} | Компания {name} удалена из {name} · {file} | update |
-| {name}: complying presentation, honoured · {file} | {name}: соответствующее представление, аккредитив исполнен · {file} | update |
+| {name}: complying presentation, honoured · {file} | {name}: соответствующее представление, аккредитив исполнен · {file} | bank_decision, update |
 | {name}: documents not as listed · {file} | {name}: документы не соответствуют перечню · {file} | correction |
-| {name}: documents released to the importer · {file} | {name}: документы выданы импортеру · {file} | update |
-| {name}: documents returned to the presenter · {file} | {name}: документы возвращены представляющему лицу · {file} | update |
-| {name}: documents returned to you · {file} | {name}: документы возвращены продавцу · {file} | update |
-| {name}: draft accepted, documents released to the importer · {file} | {name}: тратта акцептована, документы выданы импортеру · {file} | update |
-| {name}: draft not accepted by the importer · {file} | {name}: импортер не акцептовал тратту · {file} | decision |
-| {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | decision, update |
-| {name}: draft paid · {file} | {name}: тратта оплачена · {file} | update |
-| {name}: draft protested, documents returned to you · {file} | {name}: тратта опротестована, документы возвращены продавцу · {file} | update |
-| {name}: honoured on the applicant's waiver · {file} | {name}: исполнено после отказа приказодателя от возражений · {file} | update |
-| {name}: not paid by the importer · {file} | {name}: импортер не оплатил · {file} | decision |
-| {name}: paid, documents released to the importer · {file} | {name}: оплачено, документы выданы импортеру · {file} | update |
-| {name}: presented to the importer for acceptance · {file} | {name}: представлено импортеру для акцепта · {file} | update |
-| {name}: presented to the importer for payment · {file} | {name}: представлено импортеру для оплаты · {file} | update |
-| {name}: proceeds remitted to you · {file} | {name}: выручка переведена продавцу · {file} | update |
-| {name}: released on your instruction · {file} | {name}: выдано по указанию продавца · {file} | update |
+| {name}: documents released to the importer · {file} | {name}: документы выданы импортеру · {file} | bank_decision, update |
+| {name}: documents returned to the presenter · {file} | {name}: документы возвращены представляющему лицу · {file} | bank_decision, update |
+| {name}: documents returned to you · {file} | {name}: документы возвращены продавцу · {file} | bank_decision, update |
+| {name}: draft accepted, documents released to the importer · {file} | {name}: тратта акцептована, документы выданы импортеру · {file} | bank_decision, update |
+| {name}: draft not accepted by the importer · {file} | {name}: импортер не акцептовал тратту · {file} | bank_decision, decision |
+| {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | bank_decision, decision, update |
+| {name}: draft paid · {file} | {name}: тратта оплачена · {file} | bank_decision, update |
+| {name}: draft protested, documents returned to you · {file} | {name}: тратта опротестована, документы возвращены продавцу · {file} | bank_decision, update |
+| {name}: honoured on the applicant's waiver · {file} | {name}: исполнено после отказа приказодателя от возражений · {file} | bank_decision, update |
+| {name}: not paid by the importer · {file} | {name}: импортер не оплатил · {file} | bank_decision, decision |
+| {name}: paid, documents released to the importer · {file} | {name}: оплачено, документы выданы импортеру · {file} | bank_decision, update |
+| {name}: presented to the importer for acceptance · {file} | {name}: представлено импортеру для акцепта · {file} | bank_decision, update |
+| {name}: presented to the importer for payment · {file} | {name}: представлено импортеру для оплаты · {file} | bank_decision, update |
+| {name}: proceeds remitted to you · {file} | {name}: выручка переведена продавцу · {file} | bank_decision, update |
+| {name}: released on your instruction · {file} | {name}: выдано по указанию продавца · {file} | bank_decision, update |
 | {name}'s bank: {name} · {file} | Банк компании {name}: {name} · {file} | update |
 | Air waybill: {name} sends it | Авиагрузовая накладная: направляет {name} | notice only |
 | Air waybill: {name} sends it · {file} | Авиагрузовая накладная: направляет {name} · {file} | update |
@@ -739,7 +739,7 @@ for the file's particulars.
 | How the goods travel · {file} | Способ перевозки · {file} | update |
 | Insurance certificate needs correction · {file} | Требуется исправление: Страховой сертификат · {file} | correction |
 | Invoice needs correction · {file} | Требуется исправление: Инвойс · {file} | correction |
-| Letter of credit {ref} stands · {file} | Аккредитив {ref} остается в силе · {file} | decision |
+| Letter of credit {ref} stands · {file} | Аккредитив {ref} остается в силе · {file} | bank_decision, decision |
 | Message from {name} · {file} | Сообщение от компании {name} · {file} | message |
 | New dates · {file} | Новые даты · {file} | update |
 | No longer needed: Packing list · {file} | Больше не требуется: Упаковочный лист · {file} | update |
@@ -773,11 +773,11 @@ for the file's particulars.
 |---|---|---|
 | {name} names you as the bank the credit nominates · {file} | Компания {name} указала вас в досье. Роль: банк, указанный в аккредитиве · {file} | bank |
 | {name} received the originals · {file} | {name} получил оригиналы · {file} | update |
-| {name}: complying presentation, honoured · {file} | {name}: соответствующее представление, аккредитив исполнен · {file} | update |
-| {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | decision, update |
-| {name}: draft paid · {file} | {name}: тратта оплачена · {file} | update |
-| {name}: presented to the importer for acceptance · {file} | {name}: представлено импортеру для акцепта · {file} | update |
-| {name}: proceeds remitted to the seller · {file} | {name}: выручка переведена продавцу · {file} | update |
+| {name}: complying presentation, honoured · {file} | {name}: соответствующее представление, аккредитив исполнен · {file} | bank_decision, update |
+| {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | bank_decision, decision, update |
+| {name}: draft paid · {file} | {name}: тратта оплачена · {file} | bank_decision, update |
+| {name}: presented to the importer for acceptance · {file} | {name}: представлено импортеру для акцепта · {file} | bank_decision, update |
+| {name}: proceeds remitted to the seller · {file} | {name}: выручка переведена продавцу · {file} | bank_decision, update |
 | Cancelled · {file} | Досье отменено · {file} | update |
 | Documents presented through you under the letter of credit · {file} | Документы представлены через вас по документу «аккредитив» · {file} | update |
 | Documents sent for collection through you · {file} | Документы направлены на инкассо через вас · {file} | update |
