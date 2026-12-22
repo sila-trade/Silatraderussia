@@ -14,3 +14,10 @@ export const passportLatin = (w: string) => write(w, ICAO);
 export const latinSpellings = (w: string): string[] => [...new Set([write(w, ICAO), write(w, OLDER)])];
 /** Whether a word is in Cyrillic letters. */
 export const isCyrillic = (w: string) => /^[а-яё]+$/i.test(w);
+/** A company's name given in Cyrillic, in Latin letters as a Russian passport writes them, each letter's case kept and
+ * the guillemets as English quotes: «Импорт Аудит Один» reads "Import Audit Odin" on an English page (audit R2-38). */
+export const latinName = (w: string) => [...w].map((c) => {
+  const l = c.toLowerCase(), m = ICAO[l];
+  if (c === "«" || c === "»") return '"';
+  return m === undefined ? c : c === l ? m : m.charAt(0).toUpperCase() + m.slice(1);
+}).join("");

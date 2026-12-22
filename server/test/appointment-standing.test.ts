@@ -202,14 +202,12 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(told.some((x) => x.kind === "appointment_answered" && /ended its appointment as your customs broker/.test(x.subject.en))).toBe(true);
   });
 
-  // (readiness audit R2-35: the client was asked to name a supplier the broker had named on the form)
-  it("the client of a file its broker opens is asked to name the supplier only when none is named", () => {
+  // (readiness audit R2-35: the client was asked to name a supplier the broker named a minute later; the broker names it,
+  // as it runs the rest of its client's file: the owner, 21 December)
+  it("the client of a file its broker opens is told of it, never asked to name the supplier", () => {
     const { exporter: _e, ...rest } = FILE;
     const title = (id: string) => st.mails.find((x) => x.to === "gorizont" && x.shipment === id && x.kind === "new_file")!.subject.en;
-    const named = COMMANDS.createShipment(st, broker, withProducts({ ...FILE, importer: "gorizont" })) as string;
-    expect(title(named)).not.toMatch(/name your supplier/);
-    const open = COMMANDS.createShipment(st, broker, withProducts({ ...rest, importer: "gorizont" })) as string;
-    expect(title(open)).toMatch(/name your supplier/);
+    for (const d of [FILE, rest]) expect(title(COMMANDS.createShipment(st, broker, withProducts({ ...d, importer: "gorizont" })) as string)).toMatch(/^Tamozhenny Partner opened a file for you · /);
   });
 
   it("a broker runs its client's file alone, under its appointment in force: opens it, names the supplier, sends the client's documents (the owner, 15 December)", () => {

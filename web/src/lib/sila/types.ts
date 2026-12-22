@@ -1024,6 +1024,9 @@ export type Shipment = {
   /** (in a party's view of the file only, view.ts releasedTo) the file's steps in the order the whole file has them,
    * worked out from everything on it: every party reads its steps in that one order, whatever it is not shown */
   stepOrder?: string[];
+  /** (in the importer's and its broker's view of the file only, view.ts) each step's day and who does it, as the whole file
+   * has them: both read one date and one name per step, whatever either is not shown (audit R2-54, Obs-7g) */
+  stepFacts?: Record<string, { who: string[]; when?: string; since?: string }>;
   post: string; // arrival post id
   /** when the goods leave and arrive, once known: rough from the proforma or a booking, then the carrier's; not needed
    * to open the file, and deadlines that count from them start once they are set */

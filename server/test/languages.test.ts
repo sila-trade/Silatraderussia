@@ -41,14 +41,14 @@ describe("the languages a company is written to in", () => {
 
 describe("a file's goods named in English", () => {
   beforeAll(() => { loadTariffFile(tariffPath()); });
-  it("by each line's heading as the Harmonized System names it, short; the Russian stays the tariff's own line", () => {
+  it("by each line's subheading as the Harmonized System names it, short; the Russian stays the tariff's own line", () => {
     expect(enHeadingName("Luminaires and light fittings; including searchlights, spotlights and parts thereof, n.e.c.")).toBe("Luminaires and light fittings");
     expect(enHeadingName("Medicaments (excluding goods of heading no. 3002, 3005 or 3006); consisting of mixed products")).toBe("Medicaments");
     expect(enHeadingName("Automatic data processing machines and units thereof, magnetic or optical readers, machines for transcribing data")).toBe("Automatic data processing machines and units thereof");
     expect(enHeadingName("Furniture and parts thereof, n.e.c. in chapter 94")).toBe("Furniture and parts thereof");
     const lamp = lineOf("9405420039")!, rice = lineOf("1006309809")!, fan = lineOf("8414510000")!;
-    expect(goodsName([lamp])).toEqual({ en: "Luminaires and light fittings", ru: expect.stringMatching(/^Светильники/) });
-    expect(goodsName([lamp, rice]).en).toBe("Luminaires and light fittings and rice");
-    expect(goodsName([lamp, rice, fan]).en).toBe("Luminaires and light fittings and 2 more");
+    expect(goodsName([lamp])).toEqual({ en: "Luminaires and light fittings, electric", ru: expect.stringMatching(/^Светильники/) });
+    expect(goodsName([lamp, rice]).en).toBe("Luminaires and light fittings, electric and rice, semi-milled or wholly milled");
+    expect(goodsName([lamp, rice, fan]).en).toBe("Luminaires and light fittings, electric and 2 more");
   });
 });

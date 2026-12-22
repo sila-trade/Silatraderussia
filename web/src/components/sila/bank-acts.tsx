@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { verifiedAccounts } from "@/lib/sila/kyb";
 import { Fragment, useState } from "react";
-import { Check, Circle, FileStack, FileText, FileUp, Landmark, PackageCheck, Printer, Send } from "lucide-react";
+import { Check, ChevronDown, Circle, FileStack, FileText, FileUp, Landmark, PackageCheck, Printer, Send } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { clock } from "@/lib/sila/env";
 import { actMatures, adviceWords, answerLine,  answerCollectionWords,   collectionTermsLine, collectionTermsWords, decisionWords,  goodsAtBankWords, goodsInstructionWords, instructBankWords, instructionLine, presentationAnswerWords, presentSetWords, receiveOriginalsWords, recordActWords, sendAdviceWords, sendOriginalsWords,  toBankLabel, unpaidDo, waiverAnswerWords } from "@/lib/sila/bank-words";
@@ -827,6 +827,7 @@ export function CollectionSteps({ s, me, token, lead }: { s: Shipment; me: Me; t
   const { L, lang } = useT();
   const say = useSay();
   const [view, setView] = useState<string | null>(null);
+  const [unfolded, setUnfolded] = useState(false);
   const st = me.st, now = useNow();
   // where each step stands, what it offers and what it says: the rules core decides (bank-card.ts collectionCard)
   const m = collectionCard(st, s, me.org.id, me.actor);
@@ -890,6 +891,15 @@ export function CollectionSteps({ s, me, token, lead }: { s: Shipment; me: Me; t
     {(() => { const hrefs = linksInStep(list[i]?.form, [lead.primary, lead.secondary].flatMap((a) => a?.kind === "link" && a.href ? [a.href] : []));
       return hrefs.length > 0 && <div className="flex flex-wrap gap-2">
         {[lead.primary, lead.secondary].map((a) => a?.kind === "link" && a.href && hrefs.includes(a.href) ? <Link key={a.href} href={a.href} className={btn.secondary}>{a.label}</Link> : null)}</div>; })()}</> }) : steps;
+  // (a collection ended, every step done: finished work folds to one line, its last act's who, reference and day, the
+  // steps on demand; audit Obs-6h, the proceeds transferred and every step still open)
+  const ended = list.every((x) => x.state === "done" || x.state === "skipped") ? [...list].reverse().find((x) => x.state === "done") : undefined;
+  if (ended && !unfolded) return (
+    <Card className={lead ? "mt-4" : "mt-6"}>
+      <CardHeader title={<>{say(w.title)}<TermHelp term="collection" className="ms-1" /></>} sub={<>{say(ended.done)}{ended.meta && <> · <MetaLine m={ended.meta} /></>}</>}
+        action={<button onClick={() => setUnfolded(true)} className="inline-flex items-center gap-1 text-[13px] font-medium text-accent-text">{say(BANK_ACTS_UI.collectionSteps)}<ChevronDown className="size-4" /></button>} />
+    </Card>
+  );
   return (
     <>
       {/* (the seller's collection instruction, which the bank acts on: its rows in the page model, bank-card.ts collectionTermsRows,

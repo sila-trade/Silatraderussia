@@ -11,6 +11,8 @@ export const BANK_ACTS_UI = {
   afterSight: b("After sight", "После предъявления"),
   afterTheTransportDocumentS: b("After the transport document's date", "После даты транспортного документа"),
   amendment: b("Amendment", "Изменение"),
+  /** a finished collection, folded to its last act: its steps open on demand */
+  collectionSteps: b("Steps", "Шаги"),
   anotherParty: b("Another party", "Другая сторона"),
   asListed: b("As listed", "Как указано в перечне"),
   howItDiffers: b("How it differs, as you advise it", "В чем отличие (по вашему уведомлению)"),

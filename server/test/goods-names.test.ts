@@ -33,10 +33,18 @@ describe("a line by its own words", () => {
     expect(ru("0904110000")).toBe("Перец рода Piper: недробленый и немолотый");
     expect(ru("2805191000")).toBe("Стронций и барий");
   });
-  it("a rate's season is no part of the name, and a heading that lists its goods names none of them alone in English (A5-08)", () => {
+  it("a rate's season is no part of the name; in English a line is named by its HS subheading, the most precise English there is, its head kept where the rest only qualifies it, never cut inside a clause (A5-08, R2-98, Obs-9e)", () => {
     expect(ru("0702000007")).toBe("Томаты свежие или охлажденные");
-    expect(goodsName([lineOf("0702000007")!]).en).toBe("Tomatoes");
-    expect(goodsName([lineOf("0804201000")!]).en).toBe("Dates, figs, pineapples, avocados, guavas, mangoes and mangosteens");
+    const en = (c: string, whole = false) => goodsName([lineOf(c)!], whole).en;
+    expect(en("0702000007")).toBe("Tomatoes, fresh or chilled");
+    expect(en("0804201000")).toBe("Figs, fresh or dried");
+    expect(en("0810201000")).toBe("Raspberries, blackberries, mulberries, and loganberries");
+    expect(en("0302140000")).toBe("Fish, fresh or chilled, Atlantic salmon and Danube salmon");
+    expect(en("0302140000", true)).toBe("Fish, fresh or chilled, Atlantic salmon (Salmo salar) and Danube salmon (Hucho hucho)");
+    expect(en("9018120000")).toBe("Ultrasonic scanning apparatus");
+    expect(en("8414510000")).toBe("Table, floor, wall, window, ceiling or roof fans");
+    // (a subheading that names nothing of its own, "other articles n.e.c.", leaves the heading's name)
+    expect(en("3926909709")).toBe("Articles of plastics and articles of other materials of heading no. 3901 to 3914");
   });
   it("is cut at a word past 70 characters, never inside a bracket", () => {
     for (const l of linesUnder("29", 2000)) {

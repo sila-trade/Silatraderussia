@@ -54,6 +54,7 @@
         "mode": "recorded",
         "origin": "recorded",
         "stepOrder": "recorded",
+        "stepFacts": "recorded",
         "post": "recorded",
         "importer": "recorded",
         "exporter": "recorded",

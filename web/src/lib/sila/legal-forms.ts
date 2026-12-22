@@ -1,3 +1,4 @@
+import { latinName } from "./translit";
 import type { Bi } from "../i18n";
 /**
  * Company legal forms: the one list every place that reads a company's name uses (the reader running a name on to its
@@ -77,4 +78,13 @@ export function shortNameOf(full: string): string {
   return x;
 }
 /** The short name for a name in both languages. */
+/** A company's full and short names, as Sila keeps them: a name given only in Cyrillic gets its English in Latin letters
+ * (translit.ts latinName), its short name made from the Russian first ("OOO "Import Audit Odin""); one given in Latin
+ * stays as given. Every company Sila records is named by this. */
+export function partyNames(n: Bi): { name: Bi; short: Bi } {
+  const cyr = /[А-Яа-яЁё]/.test(n.en) && !/[A-Za-z]/.test(n.en);
+  if (!cyr) return { name: n, short: shortOf(n) };
+  const ru = n.ru ?? n.en, sh = shortNameOf(ru);
+  return { name: { en: latinName(ru), ru }, short: { en: latinName(sh), ru: sh } };
+}
 export const shortOf = (n: Bi): Bi => ({ ...n, en: shortNameOf(n.en), ...(n.ru ? { ru: shortNameOf(n.ru) } : {}) });

@@ -6,7 +6,8 @@ import { useState } from "react";
 import { ArrowUpRight, CircleCheck, CircleDashed, CircleX, FileText, MessageSquareText, TriangleAlert, ChevronDown } from "lucide-react";
 import { fmtDate, fmtMoney } from "@/lib/format";
 import { CHECK_STATE, docNamed, docOn, STAGE, stageName } from "@/lib/sila/catalog";
-import { asksCorrected, docOf, reusedOn, stage, CHECK } from "@/lib/sila/engine";
+import { asksCorrected, docOf, reusedOn, CHECK } from "@/lib/sila/engine";
+import { fileStage } from "@/lib/sila/view";
 import type { Me } from "@/lib/sila/me";
 import { askDocuments, confirmPriceChange, returnItem } from "@/lib/sila/store";
 import { checkLaw } from "@/lib/sila/check-law";
@@ -172,7 +173,7 @@ function OtherFile({ s, other, st, me }: { s: Shipment; other: Shipment; st: Sta
   if (!href) return <p className="border-b border-line bg-bad-soft/40 px-3.5 py-2.5 text-fg">{say(CHECKS_UI.alsoOnFile)} <span className="ltr font-mono font-medium">{other.id}</span> <span className="text-muted">· {say(CHECKS_UI.notSentToYou)}</span></p>;
   const a = docOf(st, s, "INV"), o = docOf(st, other, "INV");
   // narrow columns: names and stages wrap instead of running into each other
-  const stageText = (x: Shipment) => { const k = STAGE[stage(x)]; return <span className={cx("font-medium", k.tone === "bad" ? "text-bad" : k.tone === "ok" ? "text-ok" : k.tone === "warn" ? "text-warn" : k.tone === "mark" ? "text-mark" : k.tone === "info" ? "text-info" : "text-muted")}>{L(stageName(x, stage(x)))}</span>; };
+  const stageText = (x: Shipment) => { const k = STAGE[fileStage(st, x)]; return <span className={cx("font-medium", k.tone === "bad" ? "text-bad" : k.tone === "ok" ? "text-ok" : k.tone === "warn" ? "text-warn" : k.tone === "mark" ? "text-mark" : k.tone === "info" ? "text-info" : "text-muted")}>{L(stageName(x, fileStage(st, x)))}</span>; };
   const org = (id: string) => { const x = st.orgs[id]; return x ? <span className="inline-flex items-start gap-1.5"><Flag cc={x.country} /><span>{L(x.short)}</span></span> : "—"; };
   const rows: [React.ReactNode, React.ReactNode, React.ReactNode][] = [
     [say(CHECKS_UI.goods), L(s.goods), L(other.goods)],

@@ -20,6 +20,14 @@ for code, h in d["headings"].items():
     if code in en:
         d["headings"][code] = [h[0], en[code]]
         given += 1
+# each subheading's (6 digits): the most precise English the HS has, the ТН ВЭД ЕАЭС following it to 6 digits; a file's goods
+# are named by it in English, never by the heading alone ("Fruit, fresh" for raspberries; audit R2-98, Obs-9e). Kept as the
+# HS words it, "Fruit, edible; raspberries, …, fresh", less the clauses that only point elsewhere ("excluding …")
+def tidy(x):
+    x = re.sub(r"^\d{6}\s*-\s*", "", x).strip()
+    x = re.sub(r",?\s*(excluding|other than those of|not elsewhere specified)\b.*$", "", x, flags=re.I)
+    return x.strip(" ,;")
+d["hs6en"] = {r["id"]: tidy(r["text"]) for r in ref["results"] if r.get("aggrlevel") == 6}
 missing = sorted(set(d["headings"]) - set(en))
 json.dump(d, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(f"{given} headings in English; {len(missing)} without: {' '.join(missing[:20])}")
+print(f"{len(d['hs6en'])} subheadings and {given} headings in English; {len(missing)} without: {' '.join(missing[:20])}")

@@ -2,7 +2,7 @@ import { type Bi, ruOf } from "../i18n";
 import { fmtDate } from "../format";
 import { eblBill, originGroup } from "./catalog";
 import { appointStage } from "./checklist-words";
-import { agentOf, availableFrom, deliveredAgainst, dueOf, isAsk, isDeclared, isLater, isOpen, isOverdue, reusedHere, waitsFor } from "./engine";
+import { agentOf, availableFrom, deliveredAgainst, transportDoc, dueOf, isAsk, isDeclared, isLater, isOpen, isOverdue, reusedHere, waitsFor } from "./engine";
 import { laterWords, notYet } from "./item-words";
 import { type Actor, canAskForOrder } from "./policy";
 import { agencyOf, isApproval } from "./process";
@@ -30,6 +30,12 @@ export type SheetStepState = "done" | "now" | "next" | "problem";
  * calls for (engine.ts deliveredAgainst). The agent's step said "once the air waybill is presented" on an air waybill
  * consigned to the collecting bank, whose release was on the file (the review of 10 November).
  */
+/** The file's transport document issued by a forwarder (a house bill): the forwarder booked the carriage and bills it. */
+const forwarderIssued = (st: Pick<State, "docs" | "orgs">, s: Shipment) => {
+  const by = transportDoc(st, s)?.submittedBy;
+  return !!by && by !== s.exporter && st.orgs[by]?.profile === "forwarder";
+};
+
 export function issueDeliveryWords(st: Pick<State, "orgs" | "docs">, s: Shipment): Bi {
   const hold = bankHoldOf(s), r = holdReleased(s), bank = hold ? st.orgs[holdingBank(s)!]?.short : undefined;
   if (s.mode !== "sea" && hold && r && bank) {
@@ -90,9 +96,11 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
       : v(`collect it from ${agentName.en}, which issues it against ${against.en} once the charges are paid,`,
         `collects it from ${agentName.en}, which issues it against ${against.en} once the charges are paid,`, `получить у агента (${agentName.ru ?? agentName.en}), который выдает его (основание: ${against.ru ?? against.en}) после оплаты сборов,`, `получает у агента (${agentName.ru ?? agentName.en}), который выдает его (основание: ${against.ru ?? against.en}) после оплаты сборов,`),
     // the freight invoice from whoever carries the goods, or books their carriage (manual run 7, M112: "get it")
+    // (and a forwarder that issued the transport document, a house air waybill on an EXW file, bills the carriage it
+    // booked: never "from the airline"; audit Obs-9g)
     FREIGHT: it.owner === s.forwarder ? v("issue it", "issues it", "выставить", "выставляет")
       : s.bulk && s.mode === "sea" ? v("get it from the vessel's owners", "gets it from the vessel's owners", "получить у судовладельцев", "получает у судовладельцев")
-      : s.forwarder ? v("get it from your forwarder", "gets it from its forwarder", "получить у экспедитора", "получает у экспедитора")
+      : s.forwarder || forwarderIssued(st, s) ? v("get it from your forwarder", "gets it from its forwarder", "получить у экспедитора", "получает у экспедитора")
       : s.mode === "air" ? v("get it from the airline", "gets it from the airline", "получить у авиакомпании", "получает у авиакомпании")
       : s.mode === "land" ? v("get it from the road carrier", "gets it from the road carrier", "получить у автоперевозчика", "получает у автоперевозчика")
       : s.mode === "rail" ? v("get it from the railway carrier", "gets it from the railway carrier", "получить у железнодорожного перевозчика", "получает у железнодорожного перевозчика")

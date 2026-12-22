@@ -29,6 +29,9 @@ export type TariffData = {
   /** HS subheading names (6 digits) and the groups above them (5 digits), in English, for lines whose own name only
    * makes sense under them ("Other", "Crushed or ground") */
   subheadings: Record<string, string>;
+  /** the HS 2022 subheadings (6 digits) in English, as the UN publishes the WCO's text ("Fruit, edible; raspberries, …,
+   * fresh"): the most precise English the tariff has, the ТН ВЭД ЕАЭС being Russian only below them (hs6Name) */
+  hs6en?: Record<string, string>;
   groups: Record<string, string>;
   decrees: string[];
   /** the EAEU Integrated Customs Tariff's whole description of a line whose own name says little ("Other"), [name, second name] */
@@ -107,7 +110,7 @@ export type TnvedLine = {
   cites?: 1 | 2 | 3;
   /** the file's description of the goods names a built-in radio transmitter, and the code is of goods that carry one (tariffLines) */
   radio?: true;
-  code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
+  code: string; desc: Bi; heading: Bi; sub?: string; subEn?: string; group?: string; rate: number | null; note: string; unit: Bi;
   /** the last day of the rate in force today, where a note of the ЕТТ sets it until then (ettRateOn) */
   until?: string;
   /** a note's rate «с даты вступления в силу Решения …» that isn't applied yet, the decision named, because the portal's card of it gives no day (ettOn) */
@@ -231,7 +234,7 @@ const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const full = d.names?.[code];
   // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
-  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, ...(until ? { until } : {}), ...(pending ? { pending } : {}), unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
+  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], ...(d.hs6en?.[code.slice(0, 6)] ? { subEn: d.hs6en[code.slice(0, 6)] } : {}), group: d.groups[code.slice(0, 5)], rate, note, ...(until ? { until } : {}), ...(pending ? { pending } : {}), unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
     ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}),
     ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code]) } : {}),
     ...ftaMarks(d, code, rate, note, d.pref?.[code]) };
@@ -365,8 +368,11 @@ export function tariffLines(lines: { hs: string; desc?: Bi; model?: string; spec
   // are: it asks its document, QA RG-07; and Roszdravnadzor's registration only for goods the declarant said are medical
   // devices: the code is a proxy, the purpose makes the device, QA RG-08)
   return (out as TnvedLine[]).map((tl, i) => {
-    // (and the CITES appendix the goods are of, where the description on the file names a species the table lists)
-    const cites = citesOf(tl.code, lines[i].desc?.en, lines[i].desc?.ru), radio = builtInRadio(tl.code, lines[i].desc?.en, lines[i].desc?.ru, lines[i].model, lines[i].specs);
+    // (and the CITES appendix the goods are of, where the description on the file names a species the table lists: the
+    // parties' description, never the tariff's own name the line opens with, "Birds, live, Psittaciformes", which names
+    // the order its code covers, not the goods)
+    const d = lines[i].desc, said = d && d.en !== enLineName(tl) && d.en !== enLineName(tl, true) ? d : undefined;
+    const cites = citesOf(tl.code, said?.en, said?.ru), radio = builtInRadio(tl.code, said?.en, said?.ru, lines[i].model, lines[i].specs);
     const l = cites || radio ? { ...tl, ...(cites ? { cites } : {}), ...(radio ? { radio: true as const } : {}) } : tl;
     const device = !l.agencies.includes(DEVICE_AGENCY) || !!unlisted?.some((u) => u.hs === l.code && u.row === DEVICE_ROW);
     return !unlisted?.length && device ? l : { ...l, ...(device ? {} : { agencies: l.agencies.filter((a) => a !== DEVICE_AGENCY) }), ...(l.listed ? { listed: saidOf(l.code, l.listed, unlisted) } : {}) };
@@ -841,12 +847,44 @@ export function enHeadingName(h: string): string {
   return first.length > 48 && first.includes(",") ? first.slice(0, first.indexOf(",")).trim() : first;
 }
 
+/**
+ * A line named in English by its HS subheading (6 digits), the most precise English there is: the ТН ВЭД ЕАЭС is Russian
+ * only below it. The WCO writes "Head; what": "Fruit, edible; raspberries, blackberries, mulberries, and loganberries,
+ * fresh" names "Raspberries, blackberries, mulberries, and loganberries, fresh", and "Fish; fresh or chilled, Atlantic
+ * salmon …" keeps its head, the words after it only qualifying it. A subheading that names nothing of its own ("other
+ * articles n.e.c.") names none. Shortened, a name loses its brackets and then whole clauses, never a word in the middle
+ * (audit R2-98, Obs-9e: "Fish", "Instruments and appliances used in medical").
+ */
+export function hs6Name(text: string, uncut = false): string | undefined {
+  const at = text.indexOf(";"), head = at < 0 ? "" : text.slice(0, at).trim();
+  let what = (at < 0 ? text : text.slice(at + 1)).replace(/\b(fruits?|goods|articles|products)?\s*n\.e\.c\.[^,;]*/gi, "").replace(/\s*,\s*,/g, ",").trim().replace(/^[,\s]+|[,\s]+$/g, "");
+  if (!what || /^others?\b/i.test(what)) return undefined;
+  // (the words after the head only qualify it, "electric, designed for use solely with LED light sources": the head
+  // stays, "Luminaires and light fittings, electric, …"; a word alone before the first comma that reads as an
+  // adjective is one)
+  const first = what.split(",")[0].trim();
+  const qualifies = /^(fresh|chilled|frozen|dried|live|still|sparkling|raw|refined|crude|roasted|unroasted|salted|smoked|boneless|bone-in|of|with|without|for|in|containing|whether|not|weighing|portable|new|used|in the form|put up|having|whole|cut|crushed|ground|unwrought|worked|knitted|other than)\b/i.test(what)
+    || (!/\s/.test(first) && /(ic|ical|ed|ous|ive|less|ful)$/i.test(first));
+  if (qualifies && head) what = `${head}, ${what}`;
+  const name = what.charAt(0).toUpperCase() + what.slice(1);
+  if (uncut) return name;
+  const bare = name.replace(/\s*\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim();
+  if (bare.length <= 60) return bare;
+  const cuts = [...bare.matchAll(/,\s/g)].map((m) => m.index!).filter((i) => i >= 20 && i <= 60);
+  return cuts.length ? bare.slice(0, cuts[cuts.length - 1]) : bare;
+}
+
+/** A ТН ВЭД line in English, one function for every name of it: by its HS subheading where that names goods of its own
+ * (hs6Name), else by its heading as the HS names it; "" where the HS gives no English (the Russian then stands in both). */
+export const enLineName = (l: Pick<TnvedLine, "subEn" | "heading">, uncut = false): string =>
+  (l.subEn && hs6Name(l.subEn, uncut)) || (l.heading.en && l.heading.en !== l.heading.ru && !/[А-Яа-яЁё]/.test(l.heading.en) ? enHeadingName(noStop(l.heading.en)) : "");
+
 export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi {
   // (the ЕТТ's lines are Russian only: in English a line is named by its heading as the Harmonized System gives it in
   // English, its code beside it on every screen; the Russian name is the ЕТТ's own. A heading with no English keeps the
   // Russian name in both: audit 14.12, PS-04, FD-07)
   if (l.desc.ru !== undefined) {
-    const ru = ruLineName(l, uncut), en = l.heading.en && !/[А-Яа-яЁё]/.test(l.heading.en) ? enHeadingName(noStop(l.heading.en)) : "";
+    const ru = ruLineName(l, uncut), en = enLineName(l, uncut);
     return en ? { en, ru } : ruBi(ru);
   }
   const vague = vagueWords;
@@ -984,9 +1022,9 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
   if (kw.length && kw.every((l) => l.desc.ru !== undefined)) {
     const ns = [...new Set(kw.map((l) => ruLineName(l, whole)))];
     const ru = ns.length === 1 ? ns[0] : ns.length === 2 ? `${ns[0]} и ${lowerFirstRu(ns[1])}` : `${ns[0]} и еще ${ns.length - 1} ${ruN(ns.length - 1, ["позиция", "позиции", "позиций"])}`;
-    // (in English, by each line's heading as the Harmonized System names it: a party abroad reads that, the Russian
-    // staying the tariff's own line; a heading without English, the Russian in both)
-    const es = [...new Set(kw.map((l) => (l.heading.en !== l.heading.ru ? enHeadingName(l.heading.en) : "")))];
+    // (in English, as the Harmonized System names each line, its subheading where that names goods of its own: a party
+    // abroad reads that, the Russian staying the tariff's own line; no English, the Russian in both; enLineName)
+    const es = [...new Set(kw.map((l) => enLineName(l, whole)))];
     if (es.some((x) => !x)) return ruBi(ru);
     return { en: es.length === 1 ? es[0] : es.length === 2 ? `${es[0]} and ${lowerFirst(es[1])}` : `${es[0]} and ${es.length - 1} more`, ru };
   }

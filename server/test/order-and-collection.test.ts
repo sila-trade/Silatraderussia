@@ -153,7 +153,7 @@ describe("the collecting bank named by the broker running the file for a client 
     expect(brokerPlan.title).toMatch(/^Record your client's payment/);
     expect(brokerPlan.body).toMatch(/to your client/);
     expect(bankPlan.tone).toBe("wait");
-    expect(bankPlan.title).toMatch(/Waiting for ООО «Текстиль Тест» to pay/);
+    expect(bankPlan.title).toMatch(/Waiting for OOO "Tekstil Test" to pay/);
     // and the request the broker answers on: the client pays, the broker records it or the client's refusal (R2-92)
     const pa = presentationAnswerWords(viewFor(st, "tpartner"), file(id), sets(id)[0])!;
     expect(pa.what?.ru).toMatch(/^Клиент оплачивает 30\s000\sUSD через банк/);

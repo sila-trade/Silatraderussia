@@ -473,7 +473,9 @@ const FINANCED: Record<Financing, Bi> = {
   trust_receipt: b("The importer asked its bank for an import loan (post-financing): the bank decides it under its own reference, pays for the documents from the loan and releases them once the importer signs its drawdown request.", "Импортер обратился в свой банк за импортным кредитом (постфинансирование): банк принимает решение под своим номером, оплачивает документы за счет кредита и выдает их после того, как импортер подпишет заявление на выдачу транша."),
 };
 /** A step's name on a file, by its mode (a sea waybill named as one) and how it is paid for. */
-export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal" | "post">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)
+export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal" | "post" | "checklist" | "importer">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)
+  // (the importer's foreign trade contract is the declarant's, given with the broker's appointment: acts.ts stageOfRow)
+  || (k === "papers" && s.checklist?.some((i) => i.type === "CONTRACT" && i.owner === s.importer) && PAPERS_WITH_CONTRACT)
   // (under a collection the step also holds the importer naming its bank and the bank taking the collection on: acts.ts)
   || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION_TITLE)
   || (s.multimodal && k === "shipping" && MULTIMODAL.title) || (s.billKind === "swb" && k === "shipping" && STEP[k].swb)
@@ -481,6 +483,7 @@ export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & P
   || (k === "arrival" && inlandRoad(s) && renderBi(msg("process.arrival.inlandTitle")))
   // (by sea and on by rail to a station inland, the goods arrive there, under customs transit from the port: catalog.ts onByRail)
   || (k === "arrival" && byRailOn(s) && ON_BY_RAIL.title) || STEP[k][s.mode] || STEP[k].title;
+const PAPERS_WITH_CONTRACT = b("The customs broker and the contract", "Таможенный представитель и контракт");
 /** By sea to an EAEU port, then on by rail in customs transit to a station inland, declared there (catalog.ts onByRail). */
 const byRailOn = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "post">>) => !!s.post && onByRail({ mode: s.mode, post: s.post });
 /** By road to a customs post inland: the goods come on from the crossing under customs transit. */

@@ -663,7 +663,7 @@ export const MESSAGES = {
   "notice.agenciesLeft.2": { en: "The supplier's invoice no longer lists goods you approve: {goods}", ru: "В инвойсе поставщика больше нет товаров, по которым требуется ваше разрешение: {goods}", p: { goods: "text" }, moved: true },
   "notice.createShipment.1": { en: "New file from {org}", ru: "Новое досье от компании {org}", p: { org: "org" }, moved: true },
   "notice.createShipment.2": { en: "{file} · {goods}", ru: "{file} · {goods}", p: { file: "code", goods: "text" }, moved: true },
-  "notice.createShipment.3": { en: "{org} opened a file for you{named, select, yes {} other {: name your supplier}}", ru: "Компания {org} открыла для вас досье{named, select, yes {} other {: укажите поставщика}}", p: { org: "org", named: "key" }, moved: true, note: "`named` yes where the opener named the supplier already (R2-35: the client was asked to name one the broker had named)." },
+  "notice.createShipment.3": { en: "{org} opened a file for you", ru: "Компания {org} открыла для вас досье", p: { org: "org" }, moved: true, note: "the broker that opens a file for its client names the supplier itself, as it runs the rest (the owner, 21 December: the broker runs everything for its client): the client is never asked to (R2-35, the client asked to name a supplier the broker named a minute later)" },
   "notice.askAfterProforma.1": { en: "{imp} has your proforma · {file}", ru: "Компания {imp} получила вашу проформу-инвойс · {file}", p: { imp: "org", file: "code" }, moved: true },
   "notice.nameSupplier.1": { en: "Supplier: {file} · {fileId}", ru: "Поставщик: {file} · {fileId}", p: { file: "org", fileId: "code" }, moved: true },
   "notice.nameSupplier.2": { en: "Named by {org}; its request is sent", ru: "Указан компанией {org}; запрос направлен", p: { org: "org" }, moved: true },
@@ -2774,6 +2774,7 @@ export const MESSAGES = {
   "engine.exportCheck.5": { en: "{desc}: declared for export from {from} at {value} {export}, while the invoice says {value2} {invoice}, {pct}% {lower, select, yes {less} other {more}}", ru: "{desc}: в экспортной декларации (страна отправления — {from}) заявлено {value} {export}, а в инвойсе — {value2} {invoice}, на {pct}% {lower, select, yes {меньше} other {больше}}", p: { lower: "key", desc: "text", from: "text", value: "money", export: "code", value2: "money", invoice: "code", pct: "code" }, moved: true },
   // (engine.ts: the checks' own sentences, D758)
   "engine.permit.licence": { en: "{body}: licence", ru: "{body}: лицензия", p: { body: "text" } },
+  "engine.permit.ifListed": { en: "{body}: a permit, where the goods are on its list", ru: "{body}: разрешение, если товар в перечне", p: { body: "text" } },
   "engine.permit.approval": { en: "{body}: permit", ru: "{body}: разрешение", p: { body: "text" } },
   "engine.permit.registration": { en: "{body}: registration", ru: "{body}: регистрация", p: { body: "text" } },
   "engine.linesTotal": { en: "Lines total {sum} but the invoice says {total}", ru: "Итого по позициям {sum}, а в инвойсе — {total}", p: { sum: "n", total: "n" } },

@@ -649,6 +649,10 @@ export function permitsFor(l: TnvedLine): Bi[] {
     if (q.body === "ru-fts" || !["licence", "approval", "registration"].includes(q.kind) || meets(q.when, l, {}) !== true) continue;
     const auth = authorityOf(q.body) as BodyId, n = bodyShort(BODY[auth] ? auth : q.body as BodyId);
     const was = out.get(auth);
+    // (one that applies only to goods its list names by their name as well as their code, "where the goods are
+    // radio-electronic means", says so: the file asks it only once the goods are said to be such, never as a permit the
+    // code alone needs; audit Obs-9f, a Roskomnadzor chip on ultrasound scanners with no row behind it)
+    if (q.onList) { if (!was) out.set(auth, fragment(msg("engine.permit.ifListed", { body: { text: n } }))); continue; }
     out.set(auth, q.paper ? fragment(msg("check.place.same", { doc: { text: n }, here: { text: q.paper } }))
       : q.kind === "licence" || (was && /licence/.test(was.en)) ? fragment(msg("engine.permit.licence", { body: { text: n } }))
       : q.kind === "registration" ? fragment(msg("engine.permit.registration", { body: { text: n } }))

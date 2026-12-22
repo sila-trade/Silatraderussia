@@ -2,6 +2,8 @@ import { CARRIAGE_TYPES, isBill } from "./catalog";
 import { stepOrderOf } from "./process";
 import { agencyDue, bodyOf, forAgency } from "./agency";
 import { authority } from "./law";
+import { stage, madeFrom } from "./engine";
+import { fileSteps } from "./workflow/act-plan";
 import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, plainError, RELEASED_BY, strangersOn, suppliersActedFor, UNNAMED_AGENT } from "./engine";
 import { answersFor, CUSTOMS, govNeeds, govSkips, isGov } from "./gov";
 import { valuationUses } from "./value";
@@ -10,7 +12,7 @@ import { actsSeenBy, MONEY_STAGES } from "./workflow/acts";
 import { sellerCarries } from "./incoterms";
 import { advancePending, bankSetDefault, creditConfirmed, creditOf, creditPending, docsWithBank, notForBank, proformaPending } from "./bank";
 import { goodsName, tariffLines } from "./tariff";
-import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, State } from "./types";
+import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { checkSentBack, keptByImporter, rowDocId, sentBack } from "./rows";
 import { wentAheadAudience } from "./went-ahead";
@@ -402,6 +404,23 @@ export function toRelease(st: St, s: Shipment): { doc: string; to: string[] }[] 
   return out;
 }
 
+/** Each step's day and who does it, as the whole file has them (Shipment.stepFacts): kept from the first view made of the
+ * file, so a view made again of a view, as the browser makes its party's, never works them out from its part. */
+const stepFactsOf = (st: State, s: Shipment): NonNullable<Shipment["stepFacts"]> =>
+  s.stepFacts ?? Object.fromEntries(fileSteps(st, s, clock()).map((x) => [x.key, { who: x.who, ...(x.when ? { when: x.when } : {}), ...(x.since ? { since: x.since } : {}) }]));
+
+/**
+ * The file's stage, the same on every seat: a file whose documents are all in is ready to declare only once the broker
+ * that declares it has them, so the importer's own view of it waits for its release too, as the broker's does (audit
+ * Obs-11g: «Готово к декларированию» to the importer, «Сбор документов» to its broker).
+ */
+export function fileStage(st: St, s: Shipment): Stage {
+  const k = stage(s);
+  if (k !== "ready" || !s.broker) return k;
+  const owed = toRelease(st, s).some((x) => x.to.includes(s.broker!) && s.checklist.some((i) => i.doc === x.doc && madeFrom(i)));
+  return owed ? "collecting" : k;
+}
+
 /**
  * What sharing a file with customs sends in the same signed step: each document in now that the post or one of the
  * file's agencies uses (gov.ts: their standard requirements, and what they asked for), that the sharer sees and that
@@ -597,7 +616,7 @@ function releasedTo(st: State, org: string): State {
       if (!theirs.size && s.checklist.every((i) => inAsk(i, org))) return s;
       hiddenOn.set(s.id, theirs);
       changed = true;
-      return { ...s, stepOrder: s.stepOrder ?? stepOrderOf(s, clock(), !creditPending(st, s), st.bankSets ?? [], st.docs), docs: s.docs.filter((id) => !theirs.has(id)), checklist: s.checklist.filter((i) => inAsk(i, org)),
+      return { ...s, stepOrder: s.stepOrder ?? stepOrderOf(s, clock(), !creditPending(st, s), st.bankSets ?? [], st.docs), stepFacts: stepFactsOf(st, s), docs: s.docs.filter((id) => !theirs.has(id)), checklist: s.checklist.filter((i) => inAsk(i, org)),
         checks: s.checks.filter((c) => !c.docs.some((id) => theirs.has(id))),
         releases: s.releases?.filter((r) => !r.docs.length || r.docs.some((id) => !theirs.has(id))).map((r) => ({ ...r, docs: r.docs.filter((id) => !theirs.has(id)) })) };
     }
@@ -707,6 +726,7 @@ function releasedTo(st: State, org: string): State {
       // inFileOrder; a view made again of a view, as the browser makes its party's of what the server sent, keeps the
       // order the whole file gave, never one worked out from the party's part of it: manual run 7, M113)
       stepOrder: s.stepOrder ?? stepOrderOf(s, clock(), !creditPending(st, s), st.bankSets ?? [], st.docs),
+      ...(org === s.broker || org === s.awaitingBroker ? { stepFacts: stepFactsOf(st, s) } : {}),
       docs: s.docs.filter(ok),
       // the number of a document it isn't sent stays with the document: the commercial invoice's is the sale's (manual
       // run E1 again: the shipping agent's link read "SF-26-01024 · CAZ-EXP-26-0818")

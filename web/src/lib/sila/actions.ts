@@ -32,7 +32,7 @@ import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy,
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { hasJoined, isAdmin, isLicensed } from "./roles";
-import { shortNameOf, shortOf } from "./legal-forms";
+import { partyNames, shortNameOf } from "./legal-forms";
 import { lapseWords, placementDue, preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
@@ -1337,7 +1337,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // (the file given to a broker at once: one only asked hears of it in the ask, and gets it once it accepts)
   if (s.broker && s.broker !== a.org) notify(st, "broker", s.broker, msg("notice.createShipment.1", { org: { org: a.org } }), msg("notice.createShipment.2", { file: { code: `${id}` }, goods: { text: goods } }), `/broker/file/?id=${id}`, { mail: "new_file" });
   // (a client the broker recorded from its contract, not on Sila, hears nothing from Sila: its broker runs the file)
-  if (importer !== a.org && st.orgs[importer]?.member) notify(st, "trade", importer, msg("notice.createShipment.3", { org: { org: a.org }, named: { key: s.exporter ? "yes" : "no" } }), msg("notice.createShipment.2", { file: { code: `${id}` }, goods: { text: goods } }), `/trade/shipment/?id=${id}`, { mail: "new_file" });
+  if (importer !== a.org && st.orgs[importer]?.member) notify(st, "trade", importer, msg("notice.createShipment.3", { org: { org: a.org } }), msg("notice.createShipment.2", { file: { code: `${id}` }, goods: { text: goods } }), `/trade/shipment/?id=${id}`, { mail: "new_file" });
   audit(st, a, wsOf(st, a.org), renderBi(importer !== a.org ? msg("audit.createShipment.openedFor", { id: { code: id }, importer: { org: importer } }) : msg("audit.createShipment.opened", { id: { code: id } }), { st }));
   return id;
 }
@@ -2161,7 +2161,7 @@ function carrierOf(st: State, c: ReceivedEbl["carrier"]) {
   const known = c.code ? Object.values(st.orgs).find((o) => o.carrier?.code === c.code) : undefined;
   if (known) return known;
   const id = newOrgId(), n = { en: c.name.trim() };
-  return (st.orgs[id] = { id, kind: "carrier", name: n, short: shortOf(n), country: "", city: b(""), verified: "unverified", member: false, email: "", ids: {}, ...(c.code ? { carrier: { code: c.code, provider: c.provider ?? "SMDG" } } : {}) });
+  return (st.orgs[id] = { id, kind: "carrier", ...partyNames(n), country: "", city: b(""), verified: "unverified", member: false, email: "", ids: {}, ...(c.code ? { carrier: { code: c.code, provider: c.provider ?? "SMDG" } } : {}) });
 }
 
 /** A new eBL from DCSA data, on the holder's file for that shipment when one clearly matches (by the bill's number, or
@@ -2525,7 +2525,7 @@ function partyFor(st: State, x: string | NewParty, kind: "carrier" | "bank", mod
   if (known) return known.id;
   const id = newOrgId();
   const n = (kind === "bank" ? homeBank(x.name)?.name : undefined) ?? { en: x.name.trim() };
-  st.orgs[id] = { id, kind, name: n, short: shortOf(n), country: x.country, city: b(""), verified: "unverified", member: false, email: x.email.trim(), ids: {}, ...(kind === "carrier" && mode ? { modes: [mode] } : {}) };
+  st.orgs[id] = { id, kind, ...partyNames(n), country: x.country, city: b(""), verified: "unverified", member: false, email: x.email.trim(), ids: {}, ...(kind === "carrier" && mode ? { modes: [mode] } : {}) };
   st.people[`p-${id}`] = contactFor(id, x.email, kind);
   return id;
 }
@@ -5795,7 +5795,7 @@ export function nameBroker(st: State, a: Actor, shipId: string, pick: string | {
   const id = known?.id ?? newOrgId();
   if (!known) {
     const n = { en: (typeof pick === "string" ? "" : pick.name?.trim()) || email };
-    st.orgs[id] = { id, kind: "broker", name: n, short: shortOf(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email, ids: {} };
+    st.orgs[id] = { id, kind: "broker", ...partyNames(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email, ids: {} };
   }
   if (!known?.member) st.mails.unshift({ id: uid("ML"), at: now(), to: id, email: known?.email ?? email, shipment: s.id,
     subject: fragment(msg("act.nameBroker.1", { actor: { org: a.org }, importer: { org: s.importer, owns: true } }), { st }), href: `/register/?invite=${id}`, kind: "invite_broker" });
@@ -6332,7 +6332,7 @@ export function inviteOrg(st: State, a: Actor, name: string, country: string, em
   if (at) return at.org;
   const id = newOrgId();
   {
-    st.orgs[id] = { id, kind: "trading", ...(profile ? { profile } : {}), name: { en: name }, short: { en: shortNameOf(name) }, country, city: { en: "", ru: "" }, verified: "unverified", member: false, email, ids: {},
+    st.orgs[id] = { id, kind: "trading", ...(profile ? { profile } : {}), ...partyNames({ en: name }), country, city: { en: "", ru: "" }, verified: "unverified", member: false, email, ids: {},
       // a foreign supplier is verified and monitored from the start: its three checks wait for Sila to make them
       ...(profile === "exporter" && !isHome(country) ? { kyb: { checks: UNCHECKED(), alerts: [] } } : {}) };
     st.people[`p-${id}`] = { id: `p-${id}`, org: id, name: { en: email.split("@")[0] }, admin: true, email, unnamed: true,
@@ -6352,7 +6352,7 @@ export function inviteClient(st: State, a: Actor, name: string, email: string): 
   {
     need(invitesClients(st, a), "not_broker", "Only a customs brokerage invites clients", "Приглашать клиентов может только таможенный представитель");
     const n = { en: name.trim() };
-    st.orgs[id] = { id, kind: "trading", profile: "importer", name: n, short: shortOf(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email: email.trim(), ids: {} };
+    st.orgs[id] = { id, kind: "trading", profile: "importer", ...partyNames(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email: email.trim(), ids: {} };
     st.mandates.push({ id: uid("MDT"), importer: id, broker: a.org, state: "pending", invitedBy: a.org, from: now(), shareWithCustoms: false });
     st.mails.unshift({ id: uid("ML"), at: now(), to: id, email: email.trim(), subject: fragment(msg("act.inviteClient.1", { actor: { org: a.org } }), { st }), href: `/register/?invite=${id}`, kind: "invite_client" });
     audit(st, a, "broker", renderBi(msg("audit.inviteClient.1", { n: { text: n }, trim: { code: `${email.trim()}` } })));
@@ -6387,7 +6387,7 @@ export function recordClient(st: State, a: Actor, c: { name: string; inn: string
   const known = Object.values(st.orgs).find((o) => !o.removed && o.kind === "trading" && o.ids.customsCode === inn);
   need(!known?.member, "client_on_sila", "This company is on Sila: it appoints you there", "Эта компания работает в Sila: она назначает вас там");
   const id = known?.id ?? newOrgId();
-  if (!known) st.orgs[id] = { id, kind: "trading", profile: "importer", name: { en: name }, short: { en: shortNameOf(name) }, country: HOME.country, city: { en: address }, verified: "unverified", member: false, email,
+  if (!known) st.orgs[id] = { id, kind: "trading", profile: "importer", ...partyNames({ en: name }), country: HOME.country, city: { en: address }, verified: "unverified", member: false, email,
     ids: { customsCode: inn, cr: ogrn, ...(kpp ? { kpp } : {}) } };
   const m = st.mandates.find((x) => x.importer === id && x.broker === a.org && x.state !== "ended");
   if (m) Object.assign(m, { state: "active", outside: true, contract: { no, on } });
@@ -6432,7 +6432,7 @@ export function inviteBroker(st: State, a: Actor, name: string, email: string, f
   }
   const id = known?.id ?? newOrgId();
   const n = { en: name.trim() || email.trim() };
-  if (!known) st.orgs[id] = { id, kind: "broker", name: n, short: shortOf(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email: email.trim(), ids: {} };
+  if (!known) st.orgs[id] = { id, kind: "broker", ...partyNames(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email: email.trim(), ids: {} };
   if (!st.mandates.some((m) => m.importer === a.org && m.broker === id && m.state !== "ended"))
     st.mandates.push({ id: uid("MDT"), importer: a.org, broker: id, state: "pending", ...(s ? { file: s.id } : {}), from: now(), shareWithCustoms: false });
   st.mails.unshift({ id: uid("ML"), at: now(), to: id, email: email.trim(), subject: fragment(msg("act.inviteBroker.1", { actor: { org: a.org } }), { st }), href: `/register/?invite=${id}`, kind: "invite_broker" });
@@ -6744,7 +6744,7 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
     const t = now();
     const name = { en: r.name.trim() };
     st.orgs[org] = {
-      id: org, kind: r.kind, profile: r.kind === "trading" ? "importer" : undefined, name, short: { en: shortNameOf(name.en) }, country: HOME.country, city: { en: r.city.trim() || HOME.city.en, ru: r.city.trim() || ruOf(HOME.city) },
+      id: org, kind: r.kind, profile: r.kind === "trading" ? "importer" : undefined, ...partyNames(name), country: HOME.country, city: { en: r.city.trim() || HOME.city.en, ru: r.city.trim() || ruOf(HOME.city) },
       verified: "pending", member: true, email: r.email.trim(),
       ids: r.kind === "trading" ? { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined } : { cr: r.cr.trim(), brokerLicence: r.licence?.trim() } };
     st.people[person] = { id: person, org, name: { en: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ru: r.person.role.trim() || "Подписант" }, admin: true, licence: r.kind === "broker" ? r.licence?.trim() : undefined, email: r.person.email.trim() };
@@ -7010,7 +7010,7 @@ export function addOrg(st: State, a: Actor, d: NewOrg): string | undefined {
   const id = newOrgId();
   const name = (d.kind === "bank" ? homeBank(d.name.en)?.name : undefined) ?? { en: d.name.en.trim(), ru: ruOf(d.name).trim() };
   const city = d.city?.trim() ?? "";
-  st.orgs[id] = { id, kind: d.kind, name, short: shortOf(name), country: d.country, city: { en: city }, verified: "verified", member: false, email: d.email.trim(), ids: {},
+  st.orgs[id] = { id, kind: d.kind, ...partyNames(name), country: d.country, city: { en: city }, verified: "verified", member: false, email: d.email.trim(), ids: {},
     ...(d.kind === "carrier" && d.modes?.length ? { modes: MODES.filter((m) => d.modes!.includes(m)) } : {}) };
   // its desk, who opens the links Sila sends and signs on them by name
   st.people[`p-${id}`] = contactFor(id, d.email, d.kind);

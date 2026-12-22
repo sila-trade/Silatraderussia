@@ -567,7 +567,9 @@ const byStage = (s: Shipment) => (x: ActNow, y: ActNow) => at(s, x.act.stage) - 
 
 /** The step a checklist row's sending belongs to. */
 function stageOfRow(s: Shipment, i: ChecklistItem): StepKey {
-  if (i.type === "MANDATE") return "papers";
+  // (the broker's appointment, and the importer's own foreign trade contract, a document the declarant gives for the
+  // declaration, never the supplier's: audit Obs-6i, listed under «Документы поставщика» with the importer acting)
+  if (i.type === "MANDATE" || (i.type === "CONTRACT" && i.owner === s.importer && !withinUnion(s))) return "papers";
   if (withinUnion(s) && (i.type === "TAXAPP" || i.type === "STATFORM" || i.type === "CONTRACT")) return "taxes";
   // (the proforma is the credit's step under a credit, the advance's when paid in advance, the deal's own otherwise)
   if (i.type === "LC") return "credit";

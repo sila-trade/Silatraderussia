@@ -59,7 +59,7 @@ import { stepsAfter, stepsOf } from "@core/process";
 import { wcoDataset } from "@core/wco";
 import { seed } from "@core/seed";
 import { boxesToFill, reportIdOf, sheetDuty } from "@core/filing";
-import { owns, plainText } from "../../web/src/lib/i18n";
+import { owns, plainText, ruOf } from "../../web/src/lib/i18n";
 import { bankAtWork, bankSpace, CUSTOMS, govShare, importerSide, needsDoc, releasePlan, seesDoc, toRelease, usersOf, viewFor } from "@core/view";
 import { breaches, record, type Trace } from "@core/workflow/check";
 import { holds, ORDERS } from "@core/workflow/flows";
@@ -1267,7 +1267,9 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     // (a sea file may go on by rail from the port to a station inland, declared there, QA WL-08: the sentences that say so
     // (the rail leg, the station, the post's own name) keep the rail words; the rest of a sea file's texts do not)
     // (a change of carriage says which documents it no longer needs: those are the old mode's, named so)
-    const said = w.words.en.replace(/No longer needed: [^.\n]*/gi, "");
+    // (and the goods' own name, the tariff's words: "Unmanned aircraft, for remote-controlled flight only" by road)
+    const said = [s.goods?.en, ...s.lines.map((l) => l.desc?.en)].filter((g): g is string => !!g && g.length > 3)
+      .reduce((x, g) => x.split(g).join(""), w.words.en.replace(/No longer needed: [^.\n]*/gi, ""));
     const other = OTHER_MODES_WORDS[s.mode]?.exec(onByRail(s) ? said.split(/(?<=[.!?])\s+/).filter((x) => !/\b(by rail|rail leg|railway|station of destination)\b/i.test(x)).join(" ") : said);
     if (other) problems.push(`${where}: ${at(w)} says "${other[0]}" on a file by ${s.mode}: "${w.words.en.slice(0, 200)}"`);
     // (a record that names every party by name, the reader too: the eBL's chain of title, as printed with it)
@@ -2758,7 +2760,7 @@ function moveOnce(): boolean {
   }
   // the importer asks another agent at arrival for the delivery order, once the transport document named the line's
   // (in a shared container the consolidator issues it: there is no other agent to ask)
-  if (how.agent === "asked" && s.agent && s.agent !== s.forwarder && st.orgs[s.agent]?.name.en !== ASKED_AGENT.name && s.checklist.some((i) => TRANSPORT.includes(i.type) && !!i.doc) && rules.canAskForOrder(s, actor(imp))) {
+  if (how.agent === "asked" && s.agent && s.agent !== s.forwarder && ruOf(st.orgs[s.agent]?.name ?? { en: "" }) !== ASKED_AGENT.name && s.checklist.some((i) => TRANSPORT.includes(i.type) && !!i.doc) && rules.canAskForOrder(s, actor(imp))) {
     ofItsOwn(imp, "asks another agent for the delivery order", () => COMMANDS.askForOrder(st, actor(imp), id, ASKED_AGENT)); return true;
   }
   // documents sent on by hand, where the importer chose so: each to the parties that use it, as its step offers

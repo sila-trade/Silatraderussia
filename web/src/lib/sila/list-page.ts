@@ -6,7 +6,8 @@ import { docsWithBank } from "./bank";
 import type { Tone } from "../labels";
 import { BITS_UI } from "./shell-ui";
 import { dueOnWords } from "./count-words";
-import { beingPrepared, byArrival, customsQuestions as questionsOnFile, dueOf, isOpen, isReleased, leavesFrom, partiesOf, progress, stage } from "./engine";
+import { beingPrepared, byArrival, customsQuestions as questionsOnFile, dueOf, isOpen, isReleased, leavesFrom, partiesOf, progress } from "./engine";
+import { fileStage } from "./view";
 import { fromPlatformVesselWords, issuedByVesselWords } from "./ebl-words";
 import { agenciesOn, clock } from "./env";
 import { onImporterSide, openFor, partDone } from "./policy";
@@ -33,10 +34,10 @@ export function fileList(st: State, rows: Shipment[], me?: Me, now = clock()) {
   // the archive: the files that aren't open for the reader any more (policy.ts openFor), whichever side it is on
   const archived = (s: Shipment) => !openFor(st, s, self);
   const kept = rows.filter(archived).length;
-  const stages = [...STAGES, ...(rows.some((s) => stage(s) === "held") ? ["held" as const] : [])];
+  const stages = [...STAGES, ...(rows.some((s) => fileStage(st, s) === "held") ? ["held" as const] : [])];
   const tabs: { value: ListTab; label: Bi; count: number }[] = [
     { value: "all", label: b("Open", "Открытые"), count: rows.length - kept },
-    ...(rows.some((s) => !away(s)) ? stages.map((k) => ({ value: k as ListTab, label: STAGE[k].label, count: rows.filter((s) => !away(s) && stage(s) === k).length })) : []),
+    ...(rows.some((s) => !away(s)) ? stages.map((k) => ({ value: k as ListTab, label: STAGE[k].label, count: rows.filter((s) => !away(s) && fileStage(st, s) === k).length })) : []),
     ...(kept ? [{ value: "archive" as const, label: b("Archive", "Архив"), count: kept }] : []),
   ];
   return {
@@ -46,7 +47,7 @@ export function fileList(st: State, rows: Shipment[], me?: Me, now = clock()) {
     first: (rows.length && rows.every(archived) ? "archive" : "all") as ListTab,
     /** the files a tab holds (a search looks through the archive too): the open ones by arrival, the archive latest first */
     inTab: (tab: ListTab, searching: boolean) => {
-      const inIt = (s: Shipment) => tab === "archive" ? archived(s) : tab === "all" ? searching || !archived(s) : !away(s) && stage(s) === tab;
+      const inIt = (s: Shipment) => tab === "archive" ? archived(s) : tab === "all" ? searching || !archived(s) : !away(s) && fileStage(st, s) === tab;
       const xs = rows.filter(inIt);
       return tab === "archive" ? xs : byArrival(xs);
     },
@@ -64,7 +65,7 @@ export type FileList = ReturnType<typeof fileList>;
  * the originals, the eBL to pass on, a draft dishonoured), the goods released, everything sent (policy.ts partDone), or
  * nothing needed now.
  */
-export function fileBadge(st: Pick<State, "orgs" | "docs" | "bankSets">, s: Shipment, part?: Me, now = clock()): { tone: Tone; text: Bi } {
+export function fileBadge(st: Pick<State, "orgs" | "docs" | "bankSets" | "mandates">, s: Shipment, part?: Me, now = clock()): { tone: Tone; text: Bi } {
   if (part) {
     if (isCancelled(s)) return { tone: "neutral", text: BITS_UI.cancelled };
     // (its step first: a draft dishonoured at maturity is the seller's to act on after the goods are released)
@@ -74,14 +75,14 @@ export function fileBadge(st: Pick<State, "orgs" | "docs" | "bankSets">, s: Ship
     if (isReleased(s)) return { tone: "ok", text: BITS_UI.done };
     return partDone(s, part.org.id) ? { tone: "ok", text: BITS_UI.documentsSent } : { tone: "neutral", text: BITS_UI.nothingNeededNow };
   }
-  const k = stage(s);
+  const k = fileStage(st, s);
   if (k === "ready" && (beingPrepared(s)) && docsWithBank(st as State, s)) return { tone: "info", text: BITS_UI.documentsAtTheBank };
   return { tone: STAGE[k].tone as Tone, text: stageName(s, k) };
 }
 
 /** A file on a list of files (table.tsx ShipmentTable): its goods, who sends it from where, who receives it where, its
  * documents checked, its badge, when it arrives. `part`: the reader is off the importer's side and reads its own part. */
-export function fileRow(st: Pick<State, "orgs" | "docs" | "bankSets">, s: Shipment, me?: Me, part?: boolean, now = clock()) {
+export function fileRow(st: Pick<State, "orgs" | "docs" | "bankSets" | "mandates">, s: Shipment, me?: Me, part?: boolean, now = clock()) {
   const self = me?.org.id;
   // (a further supplier, whose view leaves the first supplier's place empty, sends its own goods: view.ts strangersLeft)
   const from = s.exporter || (self && s.suppliers?.includes(self) ? self : "");

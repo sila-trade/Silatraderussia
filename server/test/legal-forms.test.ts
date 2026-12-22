@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endsInForm, isSoleTrader, LEGAL_FORMS, nameWords, shortNameOf } from "@core/legal-forms";
+import { endsInForm, isSoleTrader, LEGAL_FORMS, nameWords, partyNames, shortNameOf } from "@core/legal-forms";
 import { printedParty, sameCompany } from "@core/parties";
 import { withReading } from "@core/form-reading";
 import { seed } from "@core/seed";
@@ -93,5 +93,15 @@ describe("a company named in Russian, as a Russian document prints it", () => {
     expect(r.doubt).not.toContain("consignee");
     // (a bill «по приказу отправителя» is to the shipper's own order)
     expect(withReading({}, { mode: "prefill", type: "BL", entered: { number: "B1", consigneeName: "По приказу отправителя" } }, parties, "ningbo")!.entered.consignee).toBe("ningbo");
+  });
+});
+
+describe("a company's names", () => {
+  it("given in Cyrillic, read in Latin letters on an English page, the short name from the Russian; given in Latin, as given (audit R2-38)", () => {
+    expect(partyNames({ en: "Общество с ограниченной ответственностью «Импорт Аудит Один»" })).toEqual({
+      name: { en: 'Obshchestvo s ogranichennoi otvetstvennostiu "Import Audit Odin"', ru: "Общество с ограниченной ответственностью «Импорт Аудит Один»" },
+      short: { en: 'OOO "Import Audit Odin"', ru: "ООО «Импорт Аудит Один»" },
+    });
+    expect(partyNames({ en: "Ningbo Brightway Co., Ltd." }).name).toEqual({ en: "Ningbo Brightway Co., Ltd." });
   });
 });
