@@ -483,7 +483,7 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "originals.receive": (s, st) => ({ what: owedWords(s, st) }),
   "goods.release": (s) => ({ importer: { org: s.importer } }),
   // (the supplier accepts its buyer's order: "Accept or decline Gorizont Trade's order", as its sheet names it)
-  "order.accept": (s) => ({ doc: { docType: "PO" }, buyer: { org: s.importer }, owner: { org: s.importer, owns: true } }),
+  "order.accept": (s) => ({ buyer: { org: s.importer }, owner: { org: s.importer, owns: true } }),
   // (a broker reads many files: the one it accepts by its number)
   "broker.accept": (s) => ({ file: { code: s.id } }),
   "credit.apply": () => ({ doc: { docType: "LC" } }),
@@ -848,9 +848,11 @@ function owed(st: St, s: Shipment, org: string, owner: string, now: number): { l
   // bank; manual run 04)
   const waited = awaitedBy(s, acts, org);
   const rest = [...new Set(acts.filter((a) => a.state === "open" && !!a.row && !a.offline && !!a.org && a.org !== owner && a.org !== org && waited.has(a.org)).map((a) => a.org!))];
+  // (what each still sends, by name: a lead names the act awaited, never a company alone; audit Obs-7a)
+  const owedBy = (o: string) => acts.filter((a) => a.org === o && a.state === "open" && !a.offline).map(rowOf).filter((i): i is ChecklistItem => !!i).sort(byDue);
   const reminded = remindedToday(st.requests, s, owner, now), asked = askedRecently(st.requests, s, owner, now);
   const canRemind = (org === s.importer || org === s.broker) && theirs.some((i) => isDueSoon(i, now)) && !reminded && !asked && remindable(st as never, s, owner);
-  return { lines: [first, ...back, ...asking(st, s, org, owner, now), ...(rest.length ? [msg("plan.alsoWaiting", { orgs: { list: rest.map((o) => ({ org: o })) } })] : [])],
+  return { lines: [first, ...back, ...asking(st, s, org, owner, now), ...(rest.length ? [msg("plan.alsoWaiting", { orgs: { list: rest.map((o) => ({ msg: msg("plan.owedBy", { docs: rowsList(s, owedBy(o)), org: { org: o } }) })) } })] : [])],
     last: theirs.some((i) => isOverdue(i, now)) && canRemind ? msg("lead.planOf.800") : msg("lead.planOf.801") };
 }
 
@@ -1118,7 +1120,7 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
     const lateOrgs = [...new Set(lateActs.map((a) => a.org!))];
     const lateSince = lateActs.map((a) => dueOf(s.checklist.find((x) => x.key === a.row)!)).filter((d): d is string => !!d).sort()[0];
     const late = lateOrgs.length && lateSince ? [msg("lead.planOf.lateWith", { length: { key: lateOrgs.length > 1 ? "yes" : "no" }, late: { list: lateOrgs.map((o) => ({ org: o })) }, due: { date: lateSince } })] : [];
-    const also = [...more, ...late, ...(sendOn ? [msg("plan.also", { act: { msg: actMsg(s, sendOn, "other", st) } })] : [])];
+    const also = [...more, ...late, ...(sendOn ? [actMsg(s, sendOn, "do", st)] : [])];
     // (an act of its own, not a document it may send ahead, held by the day the goods load where the sailing is known: the
     // eBL issued once on board, never before; DCSA eBL 3.0 (shipped on board). With no sailing day, the issuer states it)
     const ahead = time === "loaded" && !l.act.row && !!s.etd;

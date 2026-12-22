@@ -43,7 +43,7 @@ export const BANK_ACTS_UI = {
   maturesOn: b("Matures on", "Срок платежа"),
   maturityDateOfTheAccepted: b("Maturity date of the accepted draft", "Дата платежа по акцептованной тратте"),
   no: b("No", "Нет"),
-  notAllAsTheCollection: b("Not all as the collection instruction lists them", "Не все документы соответствуют перечню в инкассовом поручении"),
+  notAllAsTheCollection: b("Advise documents not as the collection instruction lists them", "Сообщить, что документы не совпадают с перечнем в инкассовом поручении"),
   note: b("Note", "Примечание"),
   noteOptional: b("Note (optional)", "Примечание (необязательно)"),
   noteToTheBankOptional: b("Note to the bank (optional)", "Примечание для банка (необязательно)"),

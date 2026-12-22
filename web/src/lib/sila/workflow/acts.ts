@@ -766,7 +766,11 @@ export function leadAct(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // never one the release needs or the filing gives, nor the delivery order: engine.ts declaredFromRow; broker-alone walks, docs/build/CONSOLIDATION.md)
   const madeFrom = (m: ActNow) => { const it = s.checklist.find((i) => i.key === m.row); return !!it && declaredFromRow(it) && gateOf(it) !== "release" && !fromFiling(it); };
   const after = (x: ActNow) => !x.row && x.act.stage === "declaration" && mine.some((m) => m.state === "open" && madeFrom(m) && byStage(s)(m, x) < 0);
-  const ranked = mine.filter((a) => a.state === "open").sort((x, y) => Number(!fixes(x)) - Number(!fixes(y)) || Number(after(x)) - Number(after(y)) || Number(timed(x)) - Number(timed(y)) || Number(!!x.offline) - Number(!!y.offline) || due(x).localeCompare(due(y)) || rowOrder(x, y));
+  // (the contract the broker declares from, the importer's own and in its hands already, before sending the documents
+  // on: the broker's blocker leads; the owner, 22 December 2026, audit R2-67. A document it still has to obtain, as a
+  // declaration of conformity, doesn't hold up what it can send on now)
+  const contractFirst = (x: ActNow) => madeFrom(x) && s.checklist.find((i) => i.key === x.row)?.type === "CONTRACT" && mine.some((m) => m.state === "open" && m.act.id === "documents.sendOn");
+  const ranked = mine.filter((a) => a.state === "open").sort((x, y) => Number(!fixes(x)) - Number(!fixes(y)) || Number(after(x)) - Number(after(y)) || Number(!contractFirst(x)) - Number(!contractFirst(y)) || Number(timed(x)) - Number(timed(y)) || Number(!!x.offline) - Number(!!y.offline) || due(x).localeCompare(due(y)) || rowOrder(x, y));
   // (an act that leads another of its party's once both are open: the release mark before settling with the bank, RA-165)
   const open = ranked.find((a) => !!ranked[0] && !!a.act.before?.includes(ranked[0].act.id)) ?? ranked[0];
   // (what it asked for: by its role, or an exception it asked for itself, which it waits on first)

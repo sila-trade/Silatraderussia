@@ -8,7 +8,7 @@ import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef, picksName } from "@/lib/sila/conformity-words";
 import { ProductChoice } from "./product-choice";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, declareWithoutPreference, chooseProducts, notListed, listedAgain, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, declareWithoutPreference, chooseProducts, listedAgain, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -554,9 +554,10 @@ function Exempt({ s, me, it }: { s: Shipment; me: Me; it: ChecklistItem }) {
 }
 
 /**
- * The technical regulations' list rows a certificate or declaration of conformity is asked on: each names its products
- * by name and code together, so the declarant says where its goods aren't the products a row names, and that row asks
- * nothing more of them (actions.ts notListed). What it said stays here, to take back.
+ * The technical regulations' list rows a certificate or declaration of conformity is asked on, each by name and code.
+ * The set-up settled what the goods are (the products asked with each code a row doesn't settle by itself), so the row
+ * asks nothing more (the owner, 22 December 2026, audit R2-41); a row said earlier not to be the goods stays here, to
+ * take back (actions.ts listedAgain).
  */
 function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistItem; readOnly?: boolean }) {
   const say = useSay();
@@ -575,7 +576,6 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
       {asking.map((x) => (
         <div key={`${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 flex-1 basis-64">{row(x)}</div>
-          {may && <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
         </div>
       ))}
       {said.map((x) => (
@@ -637,7 +637,9 @@ function CarriageQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?:
 /** What the goods are imported for where it lifts the proof of conformity: the declarant says it, or takes it back (actions.ts setPurpose). */
 function PurposeOf({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
   const say = useSay();
-  if (readOnly || !canSetPurpose(me.st, s, me.actor)) return null;
+  // (the set-up settles what the goods are: the row asks nothing more, and shows a purpose only where one was stated, to
+  // take back; the owner, 22 December 2026, audit R2-41)
+  if (readOnly || !s.purpose || !canSetPurpose(me.st, s, me.actor)) return null;
   return (
     <label className="mt-2 block text-[12.5px] font-medium">{say(CHECKLIST_UI.purposeOfImport)}
       <Select value={s.purpose ?? ""} onChange={(e) => setPurpose(me.actor, s.id, e.target.value as never)} className={cx(field, "mt-1 py-1.5")}>

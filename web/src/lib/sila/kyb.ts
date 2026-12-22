@@ -2,6 +2,7 @@ import { ruOf, listIn } from "../i18n";
 import { msg, fragment } from "./msg";
 import type { Bi } from "../i18n";
 import type { KybAlert, KybKey, Org, SanctionMatch, State, Verification } from "./types";
+import { isHome } from "./home";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
@@ -238,11 +239,17 @@ export function turnedDown(st: Pick<State, "verifications">, o: Pick<Org, "id" |
  * papers' card, the card it sees until it is verified): being checked, or turned down with the reviewer's reason and
  * what to do (audit A6, 9 November: the papers still read "Verification pending" after a refusal).
  */
-export function verifyingWords(st: Pick<State, "verifications">, o: Pick<Org, "id" | "verified">): { title: Bi; banner: Bi; why?: Bi[] } {
+export function verifyingWords(st: Pick<State, "verifications">, o: Pick<Org, "id" | "verified" | "country">): { title: Bi; banner: Bi; todo?: Bi; why?: Bi[] } {
   const t = turnedDown(st, o);
   if (!t) return { title: b("Verification pending", "Проверка ожидается"), banner: b("Sila is verifying your company. You work on shipments once it is verified.", "Sila проверяет вашу компанию. Вы сможете работать с поставками после проверки.") };
   const why = t.reasons?.length ? t.reasons : t.note?.trim() ? [b(t.note.trim())] : undefined;
+  const home = isHome(o.country);
+  const todo = home ? b("Correct the taxpayer number (INN) or upload the corrected paper on its row: Sila checks the company again.", "Исправьте ИНН или загрузите исправленный документ в его строке: Sila снова проверит компанию.")
+    : b("Upload the corrected paper on its row: Sila checks the company again.", "Загрузите исправленный документ в его строке: Sila снова проверит компанию.");
   return { title: b("Sila couldn't verify your company", "Sila не удалось проверить вашу компанию"),
-    banner: b("Sila couldn't verify your company. Upload the corrected paper on its row: Sila checks the company again.", "Sila не удалось проверить вашу компанию. Загрузите исправленный документ в его строке: Sila снова проверит компанию."),
+    // (what to do, said once on the papers' card under its title; the banner on every page says it with the subject: audit
+    // R2-31. A corrected taxpayer number goes back to the reviewer too: actions.ts setCustomsCode, R2-30)
+    banner: home ? b("Sila couldn't verify your company. Correct the taxpayer number (INN) or upload the corrected paper on its row: Sila checks the company again.", "Sila не удалось проверить вашу компанию. Исправьте ИНН или загрузите исправленный документ в его строке: Sila снова проверит компанию.")
+      : b("Sila couldn't verify your company. Upload the corrected paper on its row: Sila checks the company again.", "Sila не удалось проверить вашу компанию. Загрузите исправленный документ в его строке: Sila снова проверит компанию."), todo,
     ...(why ? { why } : {}) };
 }

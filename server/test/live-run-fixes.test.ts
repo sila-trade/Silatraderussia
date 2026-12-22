@@ -35,7 +35,7 @@ describe("the live run of 14 December", () => {
     file(id).declaration = { ...file(id).declaration, state: "filed", release: { on: AT, by: "p-sokolova", org: "gorizont", at: AT } };
     const page = deskPage(meOf(bank), Date.parse(AT));
     expect(JSON.stringify(page)).not.toContain(id);
-    if (!st.shipments.some((s) => s.id !== id && (s.bank === bank || s.sellerBank === bank))) expect(page.find((x) => x.id === "no files")).toMatchObject({ line: { en: "No open files" } });
+    if (!st.shipments.some((s) => s.id !== id && (s.bank === bank || s.sellerBank === bank))) expect(page.find((x) => x.id === "no files")).toMatchObject({ line: { en: "None at the moment" } });
   });
 
   it("an arrival a supplier's document gives, already come, stays off the file and is said to the broker", () => {

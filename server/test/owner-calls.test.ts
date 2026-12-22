@@ -55,7 +55,7 @@ describe("the importer's bank, named from the banks licensed in Russia", () => {
     paidBy("cad");
     setEnv({ fabricate: false });
     expect(() => COMMANDS.nameBank(st, imp, FILE, { name: "Made-up Bank", email: "x@made.example", country: "RU" })).toThrow(expect.objectContaining({ code: "bank_not_licensed" }));
-    expect(() => COMMANDS.nameBank(st, broker, FILE, NBK)).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.nameBank(st, seller, FILE, NBK)).toThrow(expect.objectContaining({ code: "not_importer" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf();
     expect(bank.name).toEqual({ en: "VTB Bank", ru: "Банк ВТБ (ПАО)" });

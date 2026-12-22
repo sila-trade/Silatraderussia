@@ -275,7 +275,7 @@ export const AD_VERIFICATIONS_UI = {
   itsRegistryExtractShowsIt: b("Its registry extract shows it", "Подтверждается выпиской из реестра"),
   makesTheGoodsAProducer: b("Makes the goods (a producer)", "Производит товары (производитель)"),
   medium: b("Medium", "Средняя"),
-  notOnSilaAlready: b("Not on Sila already", "Еще нет в Sila"),
+  notOnSilaAlready: b("Same number on Sila", "Совпадение номера в Sila"),
   notStated: b("Not stated", "Не указано"),
   note: b("Note", "Примечание"),
   nothingDecidedYet: b("Nothing decided yet", "Решений пока нет"),

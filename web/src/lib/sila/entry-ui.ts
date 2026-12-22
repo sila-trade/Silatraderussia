@@ -73,6 +73,7 @@ export const ENTRY_UI = {
   issuedBy: b("Issued by", "Кем выдан"),
   issuedByTheAirlineOr: b("Issued by (the airline or forwarder)", "Кем выдана (авиакомпания или экспедитор)"),
   issuedByTheCarrierOr: b("Issued by (the carrier or forwarder)", "Кем выдан (перевозчик или экспедитор)"),
+  tirIssuedBy: b("Issued by (the national association that issued the TIR carnet)", "Кем выдана (национальное объединение, выдавшее книжку МДП)"),
   issuedByTheChamberOrAuthority: b("Issued by (the chamber or authority)", "Кем выдан (торгово-промышленная палата или уполномоченный орган)"),
   issuedByTheAuthorisedBody: b("Issued by (the authorised body)", "Кем выдан (уполномоченный орган)"),
   madeOutByTheExporter: b("Made out by (the producer, seller or consignor)", "Кем оформлена (производитель, продавец или отправитель)"),

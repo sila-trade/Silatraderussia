@@ -47,6 +47,12 @@ describe("the importer's taxpayer number (INN)", () => {
     expect(st.orgs.gorizont.verified).toBe("pending");
     expect(st.verifications[0]).toMatchObject({ org: "gorizont", state: "pending_review" });
     expect(st.verifications[0].evidence.map((e) => e.label.en)).toEqual(["Taxpayer number (INN)"]);
+    // (and a company the reviewer refused, which corrects it, goes back to the reviewer: the owner, 22 December, R2-30)
+    st.verifications[0].state = "rejected"; st.orgs.gorizont.verified = "unverified";
+    const before = st.verifications.length;
+    COMMANDS.setCustomsCode(st, imp, "7704123450");
+    expect(st.verifications.length).toBe(before + 1);
+    expect([st.orgs.gorizont.verified, st.verifications[0].state]).toEqual(["pending", "pending_review"]);
   });
 });
 

@@ -84,6 +84,9 @@ describe("several suppliers in one shipment", () => {
     // (each fabricated invoice carries all the file's lines, so the two together fail the line count: the checks are
     // the engine's tests, this one reads the card)
     for (const i of file(id).checklist.filter((x) => x.type === "INV")) { i.state = "checked"; i.reason = undefined; }
+    // (a file whose contract the broker has already: the importer's own contract, owed, would lead sending on, and once
+    // sent takes the documents on with it; R2-67)
+    file(id).checklist = file(id).checklist.filter((i) => i.type !== "CONTRACT");
     const p = planOf(id, "gorizont");
     expect(p.title).toMatch(/^Send the commercial invoices to /);
     expect(p.body).toMatch(/^The commercial invoices from Ningbo Everbright Lighting and Yiwu Sunrise Toys Co\., Ltd\. are in\./);

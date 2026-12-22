@@ -56,7 +56,6 @@ export const CHECKLIST_UI = {
   proformaServes: b("The proforma invoice serves as the invoice", "Проформа-инвойс служит инвойсом"),
   proformaServesNot: b("Take it back: the proforma and the invoice are separate", "Отменить: проформа и инвойс отдельно"),
   listedRows: b("The lists that name these goods' code: the document is needed where the goods are the products a row names", "Перечни, в которых указан код этих товаров: документ нужен, если товар относится к продукции, названной в позиции"),
-  notTheseProducts: b("The goods aren't these products", "Товар не относится к этой продукции"),
   saidNotListed: b("Stated not to be these products", "Указано, что товар не относится к этой продукции"),
   takeItBack: b("Take it back", "Отменить"),
   theWholeRow: b("The row in full", "Позиция полностью"),

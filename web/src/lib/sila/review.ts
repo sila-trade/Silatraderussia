@@ -127,7 +127,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   const dupCr = twin((x) => x.ids.cr, o.ids.cr), dupLic = o.kind === "broker" ? twin((x) => x.ids.brokerLicence, o.ids.brokerLicence) : undefined;
   // a trading company's taxpayer number (ИНН) is its own as much as its ОГРН is (RA2: a second company by the same ИНН)
   const dupInn = o.kind === "trading" ? twin((x) => (x.kind === "trading" ? x.ids.customsCode : undefined), o.ids.customsCode) : undefined;
-  const unique = b("Not on Sila already", "Еще нет в Sila");
+  const unique = b("Same number on Sila", "Совпадение номера в Sila");
   const named = sameNameOn(st, o);
   out.push(dupCr || dupLic || dupInn
     ? issue("unique", unique, "high", dupCr
@@ -146,7 +146,7 @@ export function sameNameOn(st: Pick<State, "orgs">, o: Org): Org | undefined {
   const key = nameKey(o.name.en);
   return key ? Object.values(st.orgs).find((x) => x.id !== o.id && !x.removed && nameKey(x.name.en) === key) : undefined;
 }
-const sameNameLine = (x: Org): ReviewCheck => issue("unique", b("Not on Sila already", "Еще нет в Sila"), "high",
+const sameNameLine = (x: Org): ReviewCheck => issue("unique", b("Same number on Sila", "Совпадение номера в Sila"), "high",
   fragment(msg("review.sameNameLine.1", { v: { text: x.name } })));
 
 /**

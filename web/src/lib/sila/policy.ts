@@ -845,9 +845,10 @@ export const canPassOn = (s: Shipment, a: Actor, it: ChecklistItem) =>
   onImporterSide(s, a.org) && fromQuestion(it) && !!toAskOf(it) && onImporterSide(s, it.owner) && isOpen(it) && !isCancelled(s);
 export const canReplyQuestion = (st: St, a: Actor, s: Shipment, q: { org?: string }) =>
   !!person(st, a) && !isCancelled(s) && (onImporterSide(s, a.org) || (q.org ? a.org === q.org && agencyActs(st, a, s) : customsSees(st, a, s)));
-/** Naming the bank a credit or a collection goes through: the importer, on a file paid through the banks. */
+/** Naming the bank a credit or a collection goes through: the importer or its broker, on a file paid through the banks. */
 export const canNameBank = (st: St, s: Shipment, a: Actor) =>
-  bankingLive(s) && throughBanks(s) && a.org === importerSide(st, s) && !!person(st, a)
+  // (the importer, or its broker, which runs the file for it: the owner, 22 December 2026, audit Obs-7d)
+  bankingLive(s) && throughBanks(s) && onImporterSide(s, a.org) && !!person(st, a)
   // a bank that issued the file's credit is bound by it from issue (UCP 600, Art. 7(b)): another bank only once it is cancelled
   && !(s.payment === "lc" && !!s.bank && st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank);
 /**

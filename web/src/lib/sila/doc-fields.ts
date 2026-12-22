@@ -218,7 +218,7 @@ export function docFields(type: DocType): Row[] {
     text("payBic", ui(ENTRY_UI.swiftCodeBic), { ltr: true, placeholder: "HDFCINBBDEL", show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
     text("payAccount", (c) => payBankLabels(c.s, c.by).account, { ltr: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }));
   if (TRANSPORT.includes(type)) {
-    add(text("issuingBody", (c) => AIR.includes(c.type) ? ENTRY_UI.issuedByTheAirlineOr : ENTRY_UI.issuedByTheCarrierOr, { wide: true }));
+    add(text("issuingBody", (c) => AIR.includes(c.type) ? ENTRY_UI.issuedByTheAirlineOr : c.type === "TIR" ? ENTRY_UI.tirIssuedBy : ENTRY_UI.issuedByTheCarrierOr, { wide: true, ...(type === "TIR" ? { start: () => "" } : {}) }));
     if (SEA.includes(type)) add(text("vessel", ui(SEA_BILL_FIELDS.vessel), { ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.voyage), { ltr: true, start: () => "" }),
       // (who ships and who is notified, whether the freight is prepaid or collect, and the day the goods went on board, which
       // is the date of shipment: КТМ РФ ст. 144, UCP 600 Art. 20(a)(ii); QA DCT-10)

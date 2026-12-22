@@ -262,6 +262,9 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     // owner, 21 December 2026, R2-43)
     file(id).releases = [...(file(id).releases ?? []), { id: "RL-1", at: AT, org: "gorizont", by: "p-sokolova", to: ["fts"], docs: file(id).checklist.filter((i) => i.doc).map((i) => i.doc!) }];
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv2.pdf", size: 1000, sha256: "f".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", total: 100, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA / 2", lines });
+    // (the importer's own contract in, which would lead sending on while owed: R2-67)
+    const contract = file(id).checklist.find((i) => i.type === "CONTRACT" && !i.doc);
+    if (contract) FORM.submitDocument(st, imp, id, contract.key, { name: "contract.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined, { number: "RU-77/2026" } as never);
     const v = viewFor(st, "gorizont"), s = v.shipments.find((x) => x.id === id)!;
     const me = { ws: "trade", org: v.orgs.gorizont, person: v.people["p-sokolova"], actor: imp, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
     const step = planFor(s, me, Date.parse(AT), words as never);

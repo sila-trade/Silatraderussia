@@ -47,16 +47,16 @@
    "ru": "{name} признал документы соответствующими условиям аккредитива · {file}"
   },
   {
-   "en": "{name} accepted the purchase order",
+   "en": "{name} accepted the order",
    "to": [
     "broker",
     "importer"
    ],
    "mail": [],
-   "ru": "Компания {name} приняла документ «заказ на поставку»"
+   "ru": "Компания {name} приняла заказ"
   },
   {
-   "en": "{name} accepted the purchase order · {file}",
+   "en": "{name} accepted the order · {file}",
    "to": [
     "broker",
     "importer"
@@ -64,7 +64,7 @@
    "mail": [
     "update"
    ],
-   "ru": "Компания {name} приняла документ «заказ на поставку» · {file}"
+   "ru": "Компания {name} приняла заказ · {file}"
   },
   {
    "en": "{name} accepted your appointment",

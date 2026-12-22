@@ -4586,7 +4586,7 @@ export function nameBank(st: State, a: Actor, shipId: string, bank: string | New
   const issued = s.payment === "lc" && s.bank ? creditOf(st, s) : undefined;
   need(!(issued && a.org === importerSide(st, s) && st.docs[issued.doc]?.submittedBy === s.bank), "credit_issued",
     `Letter of credit ${issued?.ref ?? ""} is issued by ${orgName(st, s.bank).en}: it binds it until it is cancelled with ${orgName(st, s.exporter).en}'s agreement, and only then can another bank be named`, `Аккредитив ${issued?.ref ?? ""} открыт банком ${ruOf(orgName(st, s.bank))}: обязательство банка действует, пока аккредитив не аннулирован с согласия ${ruOf(orgName(st, s.exporter))}, и только после этого можно указать другой банк`);
-  need(canNameBank(st, s, a), "not_importer", "Only the importer names its bank, on a file paid through the banks", "Свой банк указывает только импортер — в досье с расчетами через банки");
+  need(canNameBank(st, s, a), "not_importer", "Only the importer or its broker names its bank, on a file paid through the banks", "Банк импортера указывает импортер или его таможенный представитель — в досье с расчетами через банки");
   need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу электронной почты его подразделения торгового финансирования");
   licensedBank(st, a, bank);
   const id = named(st, bank, "bank");
@@ -6520,10 +6520,14 @@ export function setCustomsCode(st: State, a: Actor, code: string, kpp?: string) 
   const { kpp: _was, ...ids } = o.ids;
   o.ids = { ...ids, customsCode: c, ...(keep ? { kpp: keep } : {}) };
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setCustomsCode.1", { c: { code: keep ? `${c}/${keep}` : c } })));
-  // (a verified company's number changed: Sila's reviewer checks it again, as at registration)
-  if (was && was !== c && o.verified === "verified") {
+  // (a verified company's number changed: Sila's reviewer checks it again, as at registration; and a company refused,
+  // which corrected it, goes back to the reviewer with the papers it gave: the owner, 22 December 2026, audit R2-30)
+  const mine = st.verifications.filter((v) => v.org === o.id && !v.person);
+  const refused = mine[0]?.state === "rejected" && !mine.some((v) => v.state === "pending_review");
+  if (was && was !== c && (o.verified === "verified" || refused)) {
     st.verifications.unshift({ id: uid("KYB"), org: o.id, at: now(), state: "pending_review", evidence: [{ label: b("Taxpayer number (INN)", "ИНН"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: c } })) }] });
     o.verified = "pending";
+    if (refused) for (const p of st.papers.filter((x) => x.org === o.id)) attachToVerification(st, o.id, p.type, p.doc);
   }
 }
 

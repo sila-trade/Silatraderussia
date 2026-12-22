@@ -48,7 +48,7 @@ describe("updating the company's details", () => {
     COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, v.id, false, "The OGRN isn't in the state register");
     const w = verifyingWords(st, st.orgs.gorizont);
     expect(w.title.en).toBe("Sila couldn't verify your company");
-    expect(w.banner.en).toMatch(/^Sila couldn't verify your company\. Upload the corrected paper/);
+    expect(w.banner.en).toMatch(/^Sila couldn't verify your company\. Correct the taxpayer number \(INN\) or upload the corrected paper/);
     expect(w.why?.map((x) => x.en)).toEqual(["The OGRN isn't in the state register"]);
     // the corrected paper opens a new review: being checked again
     COMMANDS.addPaper(st, gorizont, "CR", file("cr5"), { number: "1027700000790" });
