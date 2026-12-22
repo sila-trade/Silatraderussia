@@ -224,7 +224,7 @@ export function docFields(type: DocType): Row[] {
       // is the date of shipment: КТМ РФ ст. 144, UCP 600 Art. 20(a)(ii); QA DCT-10)
       text("shipper", ui(ENTRY_UI.shipperAsNamed), { read: undefined, wide: true, start: () => "" }), text("notify", ui(ENTRY_UI.notifyPartyAsNamed), { read: undefined, wide: true, start: () => "" }),
       { key: "freight", widget: "choice", read: "freight", label: ui(ENTRY_UI.freightIs), unpicked: ENTRY_UI.notStated, put: (v) => ({ freight: (v || undefined) as Entered["freight"] }),
-        options: () => [{ value: "prepaid", label: ENTRY_UI.freightPrepaid }, { value: "collect", label: ENTRY_UI.freightCollect }] },
+        options: (c) => [{ value: "prepaid", label: ENTRY_UI.freightPrepaid }, { value: "collect", label: ENTRY_UI.freightCollect }, ...(c.type === "BL" && c.s?.bulk ? [{ value: "charter", label: ENTRY_UI.freightCharter }] : [])] },
       day("onBoard", ui(ENTRY_UI.shippedOnBoardOn), { read: undefined }));
     // (bulk on a chartered vessel: the bill is subject to the charter party, of which date, UCP 600 Art. 22 a)
     if (type === "BL") add(day("charterParty", ui(ENTRY_UI.charterPartyDatedAsThe), { show: (c) => !!c.s?.bulk }));

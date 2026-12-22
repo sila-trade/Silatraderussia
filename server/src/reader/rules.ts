@@ -2866,7 +2866,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   // a bill's freight, prepaid or payable at destination, under its box ("Freight" over "Prepaid", "FREIGHT PREPAID" in
   // its words): live run of 14 December left it to be picked
   if (asked("freight")) {
-    const how = (x: string) => (/\b(prepaid|pre-paid)\b|предоплач|оплачен/i.test(x) ? "prepaid" : /\b(collect|payable at destination)\b|к оплате в порту|оплата в порту/i.test(x) ? "collect" : undefined);
+    // ("payable as per charter party", CONGENBILL's box: a charter's, said before "payable" reads as collect; audit Obs-9b)
+    const how = (x: string) => (/as per charter[- ]?party|согласно чартер|по чартеру/i.test(x) ? "charter" : /\b(prepaid|pre-paid)\b|предоплач|оплачен/i.test(x) ? "prepaid" : /\b(collect|payable at destination)\b|к оплате в порту|оплата в порту/i.test(x) ? "collect" : undefined);
     const f = labeled(rows, /^(freight|freight (payable|terms|charges|payment)|фрахт|оплата фрахта|условия оплаты фрахта)$/, false, (x) => how(x) !== undefined);
     const said = f ? undefined : rows.find((x) => /\bfreight (prepaid|collect)\b|фрахт (оплачен|к оплате)/i.test(x.text));
     if (f) put("freight", how(f.s), f.way, Math.min(0.9, f.conf));

@@ -41,7 +41,7 @@ function Inner() {
     if (!invite?.existing && f.get("password") !== f.get("again")) return setProblem(say(A_ACCEPT_UI.theTwoPasswordsAreDifferent));
     setPending(true); setProblem(null);
     try {
-      const r = await api<{ signIn: string }>("POST", "/api/auth/invite/accept", { token, ...(invite?.existing ? {} : { password: String(f.get("password")) }) });
+      const r = await api<{ signIn: string }>("POST", "/api/auth/invite/accept", { token, lang, ...(invite?.existing ? {} : { password: String(f.get("password")) }) });
       // on to Keycloak's sign-in, the address filled in
       window.location.assign(withLang(r.signIn, lang));
     } catch (err) { setProblem(problemText(err, tx)); setPending(false); }

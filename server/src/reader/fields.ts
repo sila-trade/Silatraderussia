@@ -73,7 +73,7 @@ const F: Record<Scalar, Spec> = {
   payBic: { type: "string", about: "the SWIFT code (BIC) of the seller's bank, as printed" },
   payAccount: { type: "string", about: "the seller's account number or IBAN at that bank, as printed" },
   customsOffice: { type: "string", about: "on a transit declaration: the customs office of departure (port or border post) it was registered at, as printed" },
-  freight: { type: "string", about: "on a bill of lading: whether the freight is prepaid or payable at destination, as \"prepaid\" or \"collect\", only when it states which" },
+  freight: { type: "string", about: "on a bill of lading: whether the freight is prepaid, payable at destination, or payable as per the charter party, as \"prepaid\", \"collect\" or \"charter\", only when it states which" },
   originals: { type: "number", about: "on a bill of lading: the number of original bills issued (the full set), as its own box states it (\"3 (three)\", \"THREE\"), only when it prints one; never on a sea waybill" },
   inspectedAt: { type: "string", format: "date", about: "on an inspection report: the date the goods were inspected, as it states it (YYYY-MM-DD), only when it prints one" },
   charterParty: { type: "string", format: "date", about: "on a bill of lading to be used with charter parties: the date of the charter party it is subject to, as it states it (\"charter party dated 2 November 2026\"), only when it prints one (YYYY-MM-DD)" },

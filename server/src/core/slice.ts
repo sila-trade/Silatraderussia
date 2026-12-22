@@ -150,11 +150,15 @@ export class Slice {
     const o = this.st.orgs[id];
     const keys = [o?.ids?.cr, o?.ids?.brokerLicence, o?.ids?.customsCode].filter((x): x is string => !!x).map((x) => x.replace(/[\s\-–./]/g, "").toUpperCase());
     const norm = (f: string) => `upper(regexp_replace(coalesce(data->'ids'->>'${f}', ''), '[[:space:]./–-]', '', 'g'))`;
-    // a name: every company whose name, letters and digits only, begins as this one's does, for the rules to compare
-    const head = (o?.name?.en ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 6);
-    if (!keys.length && head.length < 3) return;
+    // a name: every company whose name, letters and digits only, begins as this one's does, for the rules to compare; a
+    // Cyrillic name too, folded by hand so the database's locale doesn't decide it (audit R2-15: only a-z0-9 were kept)
+    const UP = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ", LOW = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя";
+    const fold = (x?: string) => (x ?? "").toLowerCase().replace(/[^a-z0-9а-яё]/g, "").slice(0, 6);
+    const heads = [...new Set([fold(o?.name?.en), fold(o?.name?.ru)].filter((h) => h.length >= 3))];
+    if (!keys.length && !heads.length) return;
+    const named = (f: string) => `regexp_replace(translate(lower(coalesce(data->'name'->>'${f}', '')), '${UP}', '${LOW}'), '[^a-z0-9а-яё]', '', 'g')`;
     const found = await this.q.query<{ id: string }>(`select id from orgs where id <> $2 and (${norm("cr")} = any($1) or ${norm("brokerLicence")} = any($1) or ${norm("customsCode")} = any($1)
-      or ($3 <> '' and regexp_replace(lower(data->'name'->>'en'), '[^a-z0-9]', '', 'g') like $3 || '%'))`, [keys, id, head.length >= 3 ? head : ""]);
+      or exists (select 1 from unnest($3::text[]) h where ${named("en")} like h || '%' or ${named("ru")} like h || '%'))`, [keys, id, heads]);
     if (found.rows.length) await this.orgs(found.rows.map((r) => r.id));
   }
 

@@ -513,7 +513,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
   });
 
   route("POST", "/api/auth/invite/accept", async (req, reply) => {
-    const b = body(z.object({ token: z.string().max(100), password: password.optional() }), req);
+    const b = body(z.object({ token: z.string().max(100), password: password.optional(), lang }), req);
     const t = await peekAuthToken(pool, "invite", b.token);
     if (!t?.person || !t.email) throw new HttpError(410, "invitation_expired");
     const p = await pool.query<{ data: Person; user_id: string | null }>("select data, user_id from people where id = $1", [t.person]);
@@ -529,7 +529,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     };
     if (!u) {
       // the invitation came to this address: it is confirmed
-      const made = await createAccount(pool as never, config, { email: t.email, name: person.name.en, password: fresh(), emailVerified: true });
+      const made = await createAccount(pool as never, config, { email: t.email, name: person.name.en, password: fresh(), emailVerified: true, lang: b.lang ?? HOME.language });
       u = await userById(made.id);
     } else if (!u.email_verified_at) {
       // an account made with this address but never confirmed: whoever made it chose its password, and this invitation

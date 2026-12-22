@@ -30,9 +30,20 @@ const emit = () => subs.forEach((f) => f());
 export const subscribeMe = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const currentMe = () => me;
 
+/** The language the account reads, on a device that has chosen none: a party that registered on its English link reads
+ *  its account and the app in English from its first sign-in (audit R2-61; i18n-provider.tsx keeps the device's choice). */
+function adoptAccountLang(lang?: string) {
+  if (typeof window === "undefined" || (lang !== "en" && lang !== "ru")) return;
+  try {
+    if (localStorage.getItem("lang")) return;
+    localStorage.setItem("lang", lang);
+    window.dispatchEvent(new Event("sila-lang"));
+  } catch { /* storage blocked */ }
+}
+
 export function refreshMe(): Promise<void> {
   loading = api<Me>("GET", "/api/auth/me")
-    .then((m) => { me = m; setCsrf(m.csrf); })
+    .then((m) => { me = m; setCsrf(m.csrf); adoptAccountLang(m.user?.lang); })
     .catch((e) => { if (e instanceof ApiError && e.status === 401) me = null; else throw e; })
     .finally(() => { loading = null; emit(); });
   return loading;

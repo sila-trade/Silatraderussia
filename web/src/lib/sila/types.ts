@@ -545,7 +545,8 @@ export type Doc = {
   /** a transit declaration the goods came on from where they entered the Union: the code of the customs office they
    * entered by (the declaration's box 29, В-23), in its state's classifier of customs bodies */
   entryPost?: string;
-  freight?: "prepaid" | "collect";
+  /** (a bill under a charter party: "freight payable as per charter party", CONGENBILL 2016; audit Obs-9b) */
+  freight?: "prepaid" | "collect" | "charter";
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
   fileReads?: { field: import("./doc-fields").HeldField | `lines.${number}.${import("./doc-fields").HeldLineField}`; read: string }[];

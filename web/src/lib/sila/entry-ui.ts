@@ -198,6 +198,7 @@ export const ENTRY_UI = {
   freightIs: b("Freight", "Фрахт"),
   freightPrepaid: b("Prepaid", "Оплачен"),
   freightCollect: b("Collect (payable by the consignee)", "К оплате получателем"),
+  freightCharter: b("Payable as per the charter party", "Оплачивается по чартеру"),
   shippedOnBoardOn: b("Shipped on board on", "Дата погрузки на борт"),
   takenOverOn: b("Date of loading", "Дата погрузки"),
   documentsAttached: b("Documents attached, as the note lists them", "Приложенные документы, как они указаны в накладной"),
