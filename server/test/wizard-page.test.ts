@@ -47,6 +47,15 @@ describe("the new-file form's steps", () => {
     const rail = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "rail", incoterm: "CPT", payment: "open", multimodal: true, post: "zabaikalsk" }), "");
     expect(rail.posts.map(([k]) => k)).toEqual(["moscow_rail"]);
     expect([rail.post, rail.multimodal]).toEqual(["moscow_rail", true]);
+    // (how the goods come in is the route's choice with the transport document, never a box to tick beside it: by train
+    // across the border, by sea on the line's bill and on by rail, or under one bill; Obs-7b, the owner, 22 December)
+    const by = (x: Partial<WizardForm>) => wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "rail", incoterm: "CPT", payment: "open", post: "moscow_rail", ...x }), "");
+    expect(by({}).routeBill).toBe("M-BL-RAIL");
+    expect(by({}).optional.map((r) => r.id)).not.toContain("M-BL-RAIL");
+    expect([by({}).askedAtOpening, by({ asked: ["M-BL-RAIL"] }).askedAtOpening, by({ asked: ["M-BL-RAIL"], multimodal: true }).askedAtOpening]).toEqual([[], ["M-BL-RAIL"], []]);
+    expect(by({ multimodal: true }).routeBill).toBe("M-BL-RAIL");
+    // (by train to the border crossing there is no sea leg to choose)
+    expect(by({ post: "zabaikalsk", incoterm: "CPT" }).routeBill).toBeUndefined();
   });
 
   it("a new supplier is named by its name, e-mail and country; the origin of a supplier in a country using the tariff preferences is stated, never assumed", () => {

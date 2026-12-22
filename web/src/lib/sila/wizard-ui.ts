@@ -135,6 +135,8 @@ export const WIZARD_UI = {
   theSupplierSendsYouThe: b("The supplier sends you the originals.", "Поставщик направляет вам оригиналы."),
   forClientOriginals: b("The supplier sends the originals to the client.", "Поставщик направляет оригиналы клиенту."),
   theSupplierSurrendersTheOriginals: b("The supplier surrenders the originals at origin. None travel.", "Поставщик сдает оригиналы в месте отправления. Оригиналы не пересылаются."),
+  seaBillThenRailNote: b("Sea bill of lading and the rail note", "Коносамент и ЖД-накладная"),
+  bySeaThenRailOnTwo: b("By sea to an EAEU port on the line's own bill, then on by rail in customs transit on the railway's note.", "Морем до порта ЕАЭС по коносаменту линии, далее железной дорогой в режиме таможенного транзита по ЖД-накладной."),
   theTrainSOwnNote: b("The railway's own consignment note, from the station the goods are loaded at.", "Накладная железной дороги, оформляемая на станции погрузки."),
   theTruckSOwnDocument: b("The truck's own document, from wherever it is loaded.", "Накладная автоперевозчика, оформляемая в месте погрузки."),
   thisShipment: b("This shipment", "Эта поставка"),
