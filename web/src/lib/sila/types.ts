@@ -1549,10 +1549,9 @@ export type Rule = {
    */
   optional?: Bi;
   /**
-   * An optional document that is part of the route, chosen as the file opens with its transport document (the sea bill
-   * of a sea leg before the rail), never ticked as a document to add: never offered as good to add afterwards either, so a
-   * file opened without it isn't offered a leg it doesn't have (the owner, 21 and 22 December 2026, RA-114, Obs-7b: the
-   * shipment's configuration says how the goods come in, not a question beside it).
+   * An optional document that is part of the route, chosen as the file opens (the sea bill of a sea leg before the rail):
+   * never offered as good to add afterwards, so a file opened without it isn't offered a leg it doesn't have (the owner,
+   * 21 December 2026, RA-114).
    */
   atOpening?: true;
   active: boolean;

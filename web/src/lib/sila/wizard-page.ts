@@ -240,16 +240,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const theirs = (k: number) => [inv1, pl1].filter((i): i is ChecklistItem => !!i).map((i) => ({ ...i, key: `${i.key}-${k + 2}`, owner: `__other_${k}`, part: k + 2 }));
   const checklist = [...firstList, ...(inv1 ? others.flatMap((_, k) => theirs(k)) : [])];
   // documents no rule requires that would help these goods through: the importer ticks the ones to ask for too
-  const optional = rulesAt(st).filter((r) => r.optional && !r.atOpening && known[r.layer] && ruleApplies(r, draft, kw ?? undefined));
-  // the document of a leg of the route, where the route has one: chosen with the transport document, never ticked as a
-  // document to add (by rail to a station inland, the sea bill of a sea leg on the line's own bill: Obs-7b)
-  // (whichever transport document is chosen now: the choice offers it beside the multimodal bill)
-  const { multimodal: _one, ...ownNotes } = draft;
-  const routeBill = rulesAt(st).find((r) => r.optional && r.atOpening && ruleApplies(r, ownNotes as typeof draft, kw ?? undefined))?.id;
+  const optional = rulesAt(st).filter((r) => r.optional && known[r.layer] && ruleApplies(r, draft, kw ?? undefined));
   const asking = (id: string) => (f.asked ?? []).includes(id);
-  // what the file is opened asking for beyond its rules: the documents ticked to add, and the route's own bill once the
-  // route is chosen (never beside one multimodal bill, which covers the sea leg itself)
-  const askedAtOpening = [...optional.map((r) => r.id), ...(routeBill && !f.multimodal ? [routeBill] : [])].filter(asking);
   // what the carrier's agent issues, while the file names no agent: the role, as the file names it, never a company (one
   // the opening names, a forwarder in Russia, issues them under its own name: issuerOf, as the file asks; manual run 5,
   // 16 November: the preview said "Airline's cargo agent" where the file opened asking the forwarder)
@@ -290,6 +282,6 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { routeBill, askedAtOpening, union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
+  return { union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

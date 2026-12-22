@@ -116,7 +116,7 @@ function Wizard({ client }: { client: string }) {
 
   const importer = byBroker ? client : me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { routeBill, askedAtOpening, union, noPost, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
+  const { union, noPost, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
   // Sila's fee for opening the file, while it is on (decision В-41): shown before the file opens, and the opening carries it
   const due = fee && "rub" in fee ? fee : undefined;
   const m = (x: Parameters<typeof renderBi>[0]) => say(renderBi(x));
@@ -176,7 +176,7 @@ function Wizard({ client }: { client: string }) {
       ...(parts ? { parts } : {}),
       ...(f.auto ? { autoRelease: true } : {}),
       ...(more.length ? { others: more } : {}),
-      ...(askedAtOpening.length ? { asked: askedAtOpening } : {}),
+      ...(optional.some((r) => asking(r.id)) ? { asked: optional.filter((r) => asking(r.id)).map((r) => r.id) } : {}),
       // the clearance left to another party: a forwarder or line on Sila by its id, a new one by its e-mail
       ...(arranging ? { clearance: { as: arranging, ...(arranging === "supplier" ? {} : { org: clrPick === "__fwd" ? forwarder! : clrPick === "__new" ? { name: f.clrName!.trim(), email: f.clrEmail!.trim(), country: f.clrCountry! } : clrPick }) } } : {}),
     });
@@ -440,20 +440,13 @@ function Wizard({ client }: { client: string }) {
                     by rail to a station inland, the railway's note, or one bill by sea to an EAEU port, then by rail in transit (QA WL-08) */}
                 {(mode === "land" || mode === "rail") && incoterm && f.payment && <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whichTransportDocument)}</h2>
-                  {/* (by rail to a station inland, the route says how the goods come in: by train across the border, by sea on the
-                      line's bill and on by rail, or under one bill from origin; the sea bill is the route's, never a box to tick: Obs-7b) */}
-                  <div className={`mt-3 grid gap-2 ${routeBill ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-                    {([["own", say(mode === "rail" ? DOC.CIM.name : DOC.CMR.name), say(mode === "rail" ? WIZARD_UI.theTrainSOwnNote : WIZARD_UI.theTruckSOwnDocument)],
-                      ...(routeBill ? [["sea", say(WIZARD_UI.seaBillThenRailNote), say(WIZARD_UI.bySeaThenRailOnTwo)] as const] : []),
-                      ["one", say(WIZARD_UI.multimodalBillOfLading), say(mode === "rail" ? WIZARD_UI.oneBillFromOriginByRail : WIZARD_UI.oneBillFromOriginBy)]] as const).map(([k, n, h]) => {
-                      const on = f.multimodal ? k === "one" : routeBill && asking(routeBill) ? k === "sea" : k === "own";
-                      const rest = (f.asked ?? []).filter((x) => x !== routeBill);
-                      return (
-                        <button key={k} onClick={() => set({ multimodal: k === "one", asked: k === "sea" && routeBill ? [...rest, routeBill] : rest })} aria-pressed={on} className={choice(on)}>
-                          <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {([[false, say(mode === "rail" ? DOC.CIM.name : DOC.CMR.name), say(mode === "rail" ? WIZARD_UI.theTrainSOwnNote : WIZARD_UI.theTruckSOwnDocument)],
+                      [true, say(WIZARD_UI.multimodalBillOfLading), say(mode === "rail" ? WIZARD_UI.oneBillFromOriginByRail : WIZARD_UI.oneBillFromOriginBy)]] as const).map(([k, n, h]) => (
+                      <button key={String(k)} onClick={() => set({ multimodal: k })} aria-pressed={!!f.multimodal === k} className={choice(!!f.multimodal === k)}>
+                        <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>}
                 {/* by sea, the bill the buyer and seller agreed on: whoever books the transport asks the carrier for it */}
