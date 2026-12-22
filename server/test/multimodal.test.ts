@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { billOfTitle, billOn, givesSailing, seaLeg, transportRow, transportRowType, travelsBy } from "@core/catalog";
+import { billOfTitle, billOn, givesSailing, transportRow, transportRowType, travelsBy } from "@core/catalog";
 import { carriageCard } from "@core/party-cards";
 import { sheetRows, transitDeclaration } from "@core/filing";
 import { readFileSync } from "node:fs";
@@ -45,26 +45,27 @@ describe("one multimodal bill from origin", () => {
     const r = open({ multimodal: false, country: "TR", exporter: "toros", post: "verkhny_lars" });
     expect(item(r, "CMR")).toBeDefined();
     expect(item(r, "FBL")).toBeUndefined();
-    // and only a file arriving by road, or by rail to a station inland: never at a port or a rail crossing
+    // and only a file arriving by road: never by sea, nor by rail (by sea and on by rail inland, the file is a sea file)
     expect(() => open({ mode: "sea", post: "spb", billKind: "paper", incoterm: "CIF Saint Petersburg" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
-    expect(() => open({ mode: "rail", post: "zabaikalsk", incoterm: "CPT Zabaikalsk" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
+    expect(() => open({ mode: "rail", post: "moscow_rail", incoterm: "CPT Moscow" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
   });
 
-  it("by sea to an EAEU port, then by rail in customs transit to a station inland: the transit declaration with it (QA WL-08)", () => {
-    // (TRADE-FLOWS S9b; ТК ЕАЭС ст. 105 п. 3, 142 п. 3 подп. 2, 145 п. 2)
-    const id = open({ mode: "rail", post: "moscow_rail" });
-    expect(file(id)).toMatchObject({ multimodal: true, transit: true });
-    expect(item(id, "FBL")).toMatchObject({ owner: "ningbo" });
+  it("by sea to an EAEU port, then on by rail to a station inland: a sea file declared there, with the transit declaration (QA WL-08)", () => {
+    // (TRADE-FLOWS S9b; ТК ЕАЭС ст. 105 п. 3, 142 п. 3 подп. 2, 145 п. 2; the owner, 22 December: the transport chosen
+    // at the opening decides the documents, so a sea file carries its bill, a rail file never a sea document)
+    const id = open({ mode: "sea", post: "moscow_rail", billKind: "paper", multimodal: false });
+    expect(file(id)).toMatchObject({ transit: true });
+    expect(file(id).multimodal).toBeUndefined();
+    expect(item(id, "BL")).toMatchObject({ owner: "ningbo" });
     expect(item(id, "CIM")).toBeUndefined();
+    expect(item(id, "FBL")).toBeUndefined();
     expect(item(id, "ENTRYDECL")).toMatchObject({ owner: "ningbo", label: { ru: "Транзитная декларация" } });
-    expect(transportRowType(file(id))).toBe("FBL");
-    expect(billOfTitle(file(id))).toBe(true);
+    expect(transportRowType(file(id))).toBe("BL");
     expect(travelsBy(file(id)).ru).toBe("Море и железная дорога");
-    // the transit declaration, by the number customs registered it under, is the declaration's previous document
+    // (the bill discharging at the EAEU port is the file's way in: the station inland is where it is declared)
     const ningbo = { org: "ningbo", person: "p-chen" };
-    FORM.submitDocument(st, ningbo, id, item(id, "FBL")!.key, pdf("fbl"), "link", undefined,
-      { number: "FBL-26-0518", date: "2026-10-06", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", container: "TGHU1234567", grossKg: 3200, packages: 120, pod: "Moscow railway stations" } as never);
-    // (delivering at the station of destination, as the file's post)
+    FORM.submitDocument(st, ningbo, id, item(id, "BL")!.key, pdf("bl"), "link", undefined,
+      { number: "BL-26-0518", date: "2026-10-06", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", container: "TGHU1234567", grossKg: 3200, packages: 120, pod: "Port of Vladivostok" } as never);
     expect(file(id).checks.find((c) => c.key === "place")?.state).toBe("pass");
     const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     const td = () => sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Transit declaration (previous document)");
@@ -72,43 +73,21 @@ describe("one multimodal bill from origin", () => {
     // (the goods entered the Union by sea: box 25 is the sea's, box 21 the vessel, Решение КТС № 257)
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Sea transport · 10");
-    expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
+    expect(rows.find((r) => r.k === "Vessel · voyage")?.v).toBe("Orient Star · 2611W");
     // (box 29 names the office the goods entered by from its code in the classifier, never the body that issued the transit
     // declaration: RA-121)
     FORM.submitDocument(st, ningbo, id, item(id, "ENTRYDECL")!.key, pdf("td"), "link", undefined, { number: "10702030/081026/0012345", date: "2026-10-08", issuingBody: "Владивостокская таможня", entryPost: "10702030" } as never);
     expect(td()?.v).toBe("10702030/081026/0012345");
+    expect(transitDeclaration(st, file(id))?.number).toBe("10702030/081026/0012345");
     expect(sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Customs office of entry")?.v).toBe("Таможенный пост Морской порт Владивосток · 10702030");
-  });
-
-  it("by sea to an EAEU port, then by rail: the sea bill and the rail note, two documents of one file, the carriage card naming both legs (QA WL-08)", () => {
-    const id = open({ mode: "rail", post: "moscow_rail", multimodal: false, asked: ["M-BL-RAIL"] } as never);
-    expect(item(id, "BL")).toMatchObject({ owner: "ningbo" });
-    expect(item(id, "CIM")).toBeDefined();
-    expect(item(id, "FBL")).toBeUndefined();
-    // (the rail note stays the transport document, in transit; the goods came in by sea: boxes 25 and 21 are the sea's)
-    expect(transportRowType(file(id))).toBe("CIM");
-    expect(seaLeg(file(id))).toBe(true);
-    // (both legs on the carriage card; the rule only where the goods come to a station inland, and only when asked)
-    expect(carriageCard(st, file(id))?.now.en).toMatch(/^By sea to an EAEU port under the sea bill of lading, then by rail/);
-    expect(carriageCard(st, file(open({ mode: "rail", post: "moscow_rail", multimodal: true })))?.now.en).toMatch(/^Under one multimodal bill of lading from origin: by sea to an EAEU port, then by rail/);
-    // (and once the bill is in, the goods are gone: nothing to change)
-    FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "BL")!.key, pdf("bl"), "link", undefined,
-      { number: "BL-26-0518", date: "2026-10-06", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", container: "TGHU1234567", grossKg: 3200, packages: 120 } as never);
-    const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
-    const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
-    expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Sea transport · 10");
-    expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
-    // (the rail note, not the sea bill, serves as the transit declaration: box 29 is read from it)
-    expect(transitDeclaration(st, file(id))).toBeUndefined();
-    FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "CIM")!.key, pdf("cim"), "link", undefined,
-      { number: "CIM-26-0518", date: "2026-10-12", consignee: "gorizont", grossKg: 3200, packages: 120, entryPost: "10702030" } as never);
-    expect(transitDeclaration(st, file(id))?.number).toBe("CIM-26-0518");
-    // (a file opened by rail alone has no sea leg: the sea bill is the route's, chosen as the file opens, and isn't
-    // offered afterwards, RA-114)
+    // (the carriage card: containers or bulk, as for any sea file)
+    expect(carriageCard(st, file(open({ mode: "sea", post: "moscow_rail", billKind: "paper", multimodal: false })))?.now.en).toBe("In containers.");
+    // (a rail file carries the railway's note alone: no sea bill, no transit declaration to file at a port)
     const railOnly = open({ mode: "rail", post: "moscow_rail", multimodal: false });
     expect(item(railOnly, "BL")).toBeUndefined();
-    expect(goodToAdd(st, file(railOnly)).map((r) => r.id)).not.toContain("M-BL-RAIL");
-    expect(item(open({ mode: "rail", post: "zabaikalsk", multimodal: false, incoterm: "CPT Zabaikalsk", asked: ["M-BL-RAIL"] } as never), "BL")).toBeUndefined();
+    expect(item(railOnly, "CIM")).toBeDefined();
+    expect(item(railOnly, "ENTRYDECL")).toBeUndefined();
+    expect(goodToAdd(st, file(railOnly)).map((r) => r.type)).not.toContain("BL");
   });
 
   it("is a document of title: its originals go by courier, or through the banks under a credit", () => {

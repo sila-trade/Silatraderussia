@@ -5,7 +5,7 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { COUNTRY, DOC_GROUPS, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { COUNTRY, DOC_GROUPS, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, originDocs, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs, statedBoxes } from "./declared";
@@ -464,10 +464,10 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };
   // (by rail: the wagons' numbers in box 18, or the containers in boxes 19 and 31; box 21 names no train, Решение КТС
   // № 257, графы 18, 21)
-  // (by sea the vessel the goods arrive on: the agent's, where they were transshipped onto another, QA CF-08; under one
-  // multimodal bill by rail the goods entered the Union by sea, so box 21 is that vessel and box 25 the sea's code,
-  // Решение КТС № 257, графы 21, 25; QA WL-08)
-  const atBorder = seaLeg(s) ? "sea" : s.mode;
+  // (by sea the vessel the goods arrive on: the agent's, where they were transshipped onto another, QA CF-08; by sea and
+  // on by rail to a station inland, still the vessel and the sea's code: the goods entered the Union by sea, Решение КТС
+  // № 257, графы 21, 25; QA WL-08)
+  const atBorder = s.mode;
   const vessel = atBorder === "sea" ? arrivalVessel(st, s) : undefined;
   const means = s.mode === "sea" && vessel ? [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");

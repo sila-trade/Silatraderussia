@@ -20,7 +20,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BellRing, CalendarClock, Eye, FileSignature, History, Mail, MessagesSquare, PencilLine, Plus, Share2, ShieldCheck, ShieldOff, XCircle } from "lucide-react";
 import { fmtDate,  homeDay, homeDayOf, homeStart } from "@/lib/format";
-import { billChoices, billRow, BILLS, countriesBy, DOC, docOn, GOODS, hasAgent, incotermOf, INCOTERMS, isBill, MODE, multimodalTo, paymentOf, PAYMENTS, POSTS, postTakes } from "@/lib/sila/catalog";
+import { billChoices, billRow, BILLS, countriesBy, DOC, docOn, GOODS, hasAgent, incotermOf, INCOTERMS, isBill, MODE, multimodalTo, paymentOf, PAYMENTS, postBy, POSTS, postTakes } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { requestChat, requestMessage } from "@/lib/sila/request-message";
 import { InvitationLink, InvitationShare, ShareLink } from "./share-link";
@@ -753,9 +753,9 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
           {sel("cd-origin", say(FILE_UI.countryOfOrigin), origin, setOrigin, countriesBy(L).map(([k, v]) => ({ v: k, l: L(v) })))}
           {sel("cd-mode", say(FILE_UI.howTheGoodsTravel), way.mode, (v) => setWay({ mode: v as Mode, post: v === s.mode ? s.post : firstPost(v as Mode), bulk: false, multimodal: false }), MODES.map((m) => ({ v: m, l: L(MODE[m]) })), wayFixed ?? modeFixed)}
           {/* (by road, the border the goods come in at from where they leave: none other is offered, as Sila holds it) */}
-          {!withinUnion(s) && sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), [...(way.post ? [] : [{ v: "", l: "—" }]), ...Object.entries(POSTS).filter(([k, p]) => p.mode === way.mode && postTakes(k, leaves)).map(([k, p]) => ({ v: k, l: L(p.name) }))], wayFixed)}
+          {!withinUnion(s) && sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), [...(way.post ? [] : [{ v: "", l: "—" }]), ...Object.entries(POSTS).filter(([k]) => postBy(k, way.mode) && postTakes(k, leaves)).map(([k, p]) => ({ v: k, l: L(p.name) }))], wayFixed)}
           {way.mode === "sea" && (bill || "paper") === "paper" && sel("cd-bulk", say(FILE_UI.cargo), way.bulk ? "bulk" : "containers", (v) => setWay({ ...way, bulk: v === "bulk" }), [{ v: "containers", l: say(FILE_UI.inContainers) }, { v: "bulk", l: say(BULK_CARGO) }], wayFixed)}
-          {multimodalTo(way.mode, way.post) && sel("cd-multimodal", say(FILE_UI.transportDocument), way.multimodal ? "fbl" : "cmr", (v) => setWay({ ...way, multimodal: v === "fbl" }), [{ v: "cmr", l: say(way.mode === "rail" ? DOC.CIM.name : DOC.CMR.name) }, { v: "fbl", l: say(FILE_UI.multimodalBillOfLadingFrom) }], wayFixed)}
+          {multimodalTo(way.mode) && sel("cd-multimodal", say(FILE_UI.transportDocument), way.multimodal ? "fbl" : "cmr", (v) => setWay({ ...way, multimodal: v === "fbl" }), [{ v: "cmr", l: say(DOC.CMR.name) }, { v: "fbl", l: say(FILE_UI.multimodalBillOfLadingFrom) }], wayFixed)}
           {way.mode === "sea" && sel("cd-bill", say(FILE_UI.transportDocument), bill, (v) => setBill(v as BlKind), [...(s.billKind ? [] : [{ v: "", l: "—" }]), ...billChoices(s.billKind).map((k) => ({ v: k.k, l: L(k.name) }))], billFixed ? say(FILE_UI.itSInTheFile) : undefined)}
           {telexOpen && sel("cd-originals", say(FILE_UI.originalBillsOfLading), telex ? "telex" : "courier", (v) => setTelex(v === "telex"), [{ v: "courier", l: say(FILE_UI.sentByCourier) }, { v: "telex", l: say(FILE_UI.releasedByTelexAtOrigin) }])}
           {f.payment === "lc" && draws.length > 0 && sel("cd-credit", say(DOC.LC.name), credit, setCredit, [{ v: "", l: say(FILE_UI.aNewCreditForThis) }, ...draws.map((k) => ({ v: k.file, l: say(creditDrawWords(k)) }))])}

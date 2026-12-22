@@ -1,6 +1,6 @@
 import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { HOME } from "./home";
-import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, POSTS, postTakes, transportRowType } from "./catalog";
+import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, postBy, POSTS, postTakes, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
 import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, choicesAnswered, choicesSaid, validPicks, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion, viaThird } from "./engine";
 import { buyerCarries } from "./incoterms";
@@ -164,9 +164,9 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // goods of an origin the law bars outright open no file either
   const barred = barredOrigin(country);
   const mode = f.mode || undefined;
-  // (by rail under one multimodal bill, a station inland: QA WL-08)
-  // (a crossing only for goods from its neighbour or through it: QA CA-02, RL-03)
-  const posts = Object.entries(POSTS).filter(([k, p]) => p.mode === mode && (mode !== "rail" || !f.multimodal || multimodalTo(mode, k)) && postTakes(k, leaves || undefined));
+  // (by sea, the ports and the stations inland the goods go on to by rail from the port, declared there: catalog.ts postBy;
+  // a crossing only for goods from its neighbour or through it: QA CA-02, RL-03)
+  const posts = Object.entries(POSTS).filter(([k]) => !!mode && postBy(k, mode) && postTakes(k, leaves || undefined));
   // a mode with one customs post arrives there; by sea the importer says which port
   // (goods of the Union cross no customs border: no post, QA CW-06, RC-05; except through a third country, where they
   // keep their crossing under customs transit, ТК ЕАЭС ст. 302 п. 3, as createShipment asks)
@@ -187,8 +187,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // a telex release, for a paper bill no bank holds title through
   const telex = mode === "sea" && f.bill === "paper" && !!f.payment && !throughBanks(f) && !!f.telex;
   const bulk = mode === "sea" && f.bill === "paper" && !!f.bulk;
-  // one multimodal bill: by road, or by rail to a station inland (QA WL-08)
-  const multimodal = !!mode && multimodalTo(mode, post) && !!f.multimodal;
+  // one multimodal bill: by road only (by sea to an EAEU port and on by rail, the file is a sea file on its bill)
+  const multimodal = !!mode && multimodalTo(mode) && !!f.multimodal;
   // the importer's credits to this supplier a further shipment may be drawn under, and the one picked
   const credits = f.exporter && f.exporter !== "__new" ? creditsToDraw(st, importer, f.exporter) : [];
   const drawing = f.payment === "lc" ? credits.find((k) => k.file === f.credit) : undefined;

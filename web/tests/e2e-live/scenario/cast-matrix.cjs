@@ -278,14 +278,15 @@ const LINEN = {
   certs: { conformity: "08061" },
 };
 
-/** P7: LED panels and bulbs from China by sea to Saint Petersburg and on by rail under customs transit to Moscow (Khovrino),
- * one FIATA FBL from Ningbo issued by the importer's forwarder (FCA), under a letter of credit */
+/** P7: LED panels and bulbs from China by sea to Saint Petersburg and on by rail under customs transit to Moscow (Khovrino):
+ * a sea file declared at the station inland, on the line's bill of lading, the importer's forwarder booking it (FCA),
+ * under a letter of credit (the owner, 22 December: the transport chosen at the opening decides the documents) */
 const LED = {
-  key: "led", goods: "LED panel lights and bulbs", importer: C.PROSTOR, payment: /Letter of credit/, mode: /^Rail$/, multimodal: true, incoterm: "FCA Ningbo", currency: "USD", post: "moscow_rail",
+  key: "led", goods: "LED panel lights and bulbs", importer: C.PROSTOR, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "FCA Ningbo", currency: "USD", post: "moscow_rail",
   supplier: supplier({ name: "Ningbo Everbright Lighting Co., Ltd.", email: "export@everbright-light.example", country: "CN", contact: "Chen Wei", addr: ["No. 88 Mingzhou Road, Beilun District", "Ningbo, Zhejiang, China"], reg: "91330206MA2H7K3L5Q",
     bank: { name: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "3578 5812 0461 9902" } }),
   forwarder: SEVPUT,
-  pol: "Ningbo", place: "Ningbo", to: "Moscow, Khovrino station (Moscow Railway)", vessel: "PEARL HORIZON", voyage: "2656W", container: "SPLU2656618, SPLU2656773", seal: "SP2656611, SP2656612", bl: "SPL-FBL-26-0807",
+  pol: "Ningbo", place: "Ningbo", to: "Moscow, Khovrino station (Moscow Railway)", vessel: "PEARL HORIZON", voyage: "2656W", container: "SPLU2656618, SPLU2656773", seal: "SP2656611, SP2656612", bl: "SPL-BL-26-0807",
   // (filed by the forwarder at the port the goods entered the Union by, for the rail leg on: ТК ЕАЭС ст. 143 п. 3)
   transit: { at: "Турухтанный таможенный пост", code: "10216100", country: "RU" },
   lines: [

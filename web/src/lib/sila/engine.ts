@@ -9,7 +9,7 @@ import { modeTerms } from "./mode-words";
 import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { carriageBooker } from "./incoterms";
-import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, type OnFile, TRANSIT_OPTIONAL, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
+import { invoiceIsProforma, onByRail, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, type OnFile, TRANSIT_OPTIONAL, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
 import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, freeInEtt, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -1483,8 +1483,7 @@ export const transportDoc = (st: Pick<State, "docs"> & Partial<Pick<State, "pape
 export function arrivalVessel(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { vessel?: string; voyage?: string; doc?: Doc } {
   const order = docOf(st, s, "DO");
   if (order?.vessel?.trim()) return { vessel: order.vessel, voyage: order.voyage, doc: order };
-  // (by rail after a sea leg on a sea bill of its own: that bill, not the railway's note, WL-08)
-  const tr = (s.mode === "rail" && docOf(st, s, "BL")) || transportDoc(st, s);
+  const tr = transportDoc(st, s);
   return { vessel: tr?.vessel, voyage: tr?.voyage, doc: tr };
 }
 
@@ -2260,13 +2259,15 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     post decides the customs office that sees the file and clears the goods; a document naming another post is
   //     sent back to its sender, and a file that names the wrong one is the importer's to correct (Correct the details).
   //     A place that is none of the posts (a port abroad a multimodal bill's sea leg ends at) is no comparison
-  //     (manual run 8, M122)
+  //     (manual run 8, M122). By sea on to a station inland, the bill discharges at an EAEU port, or delivers at the
+  //     station itself: either is the file's way in (catalog.ts onByRail)
   if (tr) {
     const at = Object.keys(POSTS).find((k) => (!!tr.podCode && POSTS[k].locode === tr.podCode) || (!!tr.pod?.en && POSTS[k].name.en === tr.pod.en));
     if (at) {
+      const same = at === s.post || (onByRail(s) && POSTS[at].mode === "sea");
       const doc = { text: docOn(s, tr.type, "short") }, there = { text: POSTS[at].name }, here = { text: POSTS[s.post]?.name ?? b(s.post) };
-      checks.push({ key: "place", label: b("Transport document names the file's port of entry", "В транспортном документе указан пункт ввоза, заявленный в досье"), state: at === s.post ? "pass" : "fail",
-        detail: renderBi(at === s.post ? msg("check.place.same", { doc, here }) : msg("check.place.other", { doc, there, here })), docs: [tr.id] });
+      checks.push({ key: "place", label: b("Transport document names the file's port of entry", "В транспортном документе указан пункт ввоза, заявленный в досье"), state: same ? "pass" : "fail",
+        detail: renderBi(same ? msg("check.place.same", { doc, here: there }) : msg("check.place.other", { doc, there, here })), docs: [tr.id] });
     }
   }
   // 4. the importer, the declarant, named as consignee (ТК ЕАЭС ст. 83 п. 1 пп. 1: the declarant is the party to the deal or

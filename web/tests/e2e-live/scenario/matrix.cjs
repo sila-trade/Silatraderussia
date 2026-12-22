@@ -131,8 +131,8 @@ function matrix(k) {
     add(/certificate of origin|Certificate of origin/, { pdf: () => C.origin(g, { number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, date: D.cert, chamber: cooIssuer(), issuedIn: sup.country, form: cooForm() }),
       fill: () => all(fields({ number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, issuingBody: cooIssuer(), date: D.cert, form: cooForm(), issuedIn: sup.country }),
         async (p) => { if (cooForm() === "general") await p.getByText(T("as the producer"), { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
-    // one multimodal bill from origin (FIATA FBL), the importer's forwarder's under FCA: by sea to the EAEU port, then on
-    // by rail under customs transit; freight to pay where the buyer books it; under a credit, to the issuing bank's order
+    // one multimodal bill from origin (FIATA FBL), the importer's forwarder's under FCA: by sea to a port abroad, then on
+    // by truck; freight to pay where the buyer books it; under a credit, to the issuing bank's order
     // where the credit asks it so (else the importer)
     const fbl = transport("FIATA multimodal transport bill of lading", f.bl ?? `${f.key.toUpperCase()}-FBL-${R.n}`);
     add(/^Multimodal bill of lading|^FIATA multimodal/, { pdf: fbl.pdf,

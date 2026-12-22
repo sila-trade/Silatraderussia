@@ -99,12 +99,13 @@ export const carriageWords = (sea: boolean, bulk: boolean, multimodal: boolean):
   : multimodal ? { now: b("Under one multimodal bill of lading from origin.", "По одному мультимодальному коносаменту от пункта отправления."), ask: b("The truck's consignment note instead?", "Или по накладной CMR?") }
     : { now: b("By road, under the truck's consignment note.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от пункта отправления?"), then: b("By sea to a port abroad and on by truck, on one bill in place of the road consignment note.", "Морем до зарубежного порта и далее автомобилем — по одному коносаменту вместо накладной CMR.") };
 
-/** How the goods travel by rail to a station inland, both legs: by sea to an EAEU port, then by rail in customs transit, under
- * one multimodal bill from origin, or under a sea bill of lading and the railway's note (party-cards.ts carriageCard; QA WL-08). */
-export const railCarriageWords = (multimodal: boolean, seaBill: boolean): { now: Bi; ask: Bi; then?: Bi } => multimodal
-  ? { now: b("Under one multimodal bill of lading from origin: by sea to an EAEU port, then by rail in customs transit.", "По одному мультимодальному коносаменту от места отправления: морем до порта ЕАЭС, далее железной дорогой под таможенным транзитом."), ask: b("The railway's note instead?", "Или по накладной СМГС?") }
-  : { now: seaBill ? b("By sea to an EAEU port under the sea bill of lading, then by rail in customs transit under the SMGS consignment note.", "Морем до порта ЕАЭС по коносаменту, далее железной дорогой под таможенным транзитом по накладной СМГС.") : b("By rail, under the SMGS consignment note.", "Железной дорогой по накладной СМГС."),
-    ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от места отправления?") };
+/** By sea to an EAEU port, then on by rail in customs transit to a station inland, declared there (catalog.ts onByRail): the
+ * arrival step's title, and the rail leg after the arrival at the port (process.ts stepDetail). */
+export const ON_BY_RAIL = {
+  title: b("Arrival at the station of destination", "Прибытие на станцию назначения"),
+  detail: b("From the port the goods go on by rail under customs transit, on the transit declaration the forwarder files there, to the station of destination, where customs and the agencies check them and release them.",
+    "Из порта товары следуют железной дорогой в режиме таможенного транзита по транзитной декларации, которую экспедитор подает в порту, до станции назначения, где таможня и ведомства проверяют и выпускают их."),
+};
 
 /** An eBL's vessel and voyage, as its card lays them out (an eBL is a sea document: party-words.ts PARTY_UI.ebl). */
 /** What the importer's forwarder does when it arranges the clearance: by sea it collects the delivery order from the
@@ -157,13 +158,6 @@ export const SEA_BILL_SCREEN = {
   preFilled: b("Pre-filled from the shipment file. Add the vessel, containers and seals, send it to the shipper to check, then issue it.", "Заполнено по данным досье. Укажите судно, контейнеры и пломбы, направьте проект грузоотправителю на проверку, затем выдайте коносамент."),
   dischargeAgent: b("Your agent at the port of discharge (issues the delivery order)", "Ваш агент в порту выгрузки (выдает деливери-ордер)"),
 } as const;
-
-/** The sea bill of lading of the first leg beside the railway's note on to a station inland (catalog.ts M-BL-RAIL, QA WL-08). */
-export const SEA_LEG_BILL = {
-  label: b("Sea bill of lading (sea leg)", "Морской коносамент (морское плечо)"),
-  note: b("The line's bill of lading for the sea leg to the EAEU port, beside the SMGS consignment note the goods travel on from the port, in customs transit, to the station of destination", "Коносамент линии на морское плечо до порта ЕАЭС рядом с накладной СМГС, по которой товары идут от порта под таможенным транзитом до станции назначения"),
-  optional: b("If the goods come to the EAEU port by sea first, on a bill of lading of their own and not one multimodal bill from origin: the sea bill, with the vessel the goods entered the Union on", "Если товары сначала прибывают морем в порт ЕАЭС по отдельному коносаменту, а не по одному мультимодальному коносаменту от места отправления: морской коносамент с судном, на котором товары ввезены в Союз"),
-};
 
 /** Who lets the goods out once customs released them, by how they came: the port on the delivery order (by sea only, the
  * agent's), the airport's or the station's temporary storage, the truck out of the customs control zone (live run of 14

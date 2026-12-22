@@ -11,7 +11,7 @@ import { autoSendWords, dealMeansWords, openingWords, wizardWords, orderGoesWord
 import { GoodsPicker, useTariff } from "./tariff-codes";
 import { btn, Card, CardHeader, cx, field, label, PageHeader, Select } from "../ui";
 import { type Bi, lowerFirst, listBi } from "@/lib/i18n";
-import { billChoices, billHint, countriesBy, COUNTRY, DOC, docOn, dueWords, MODE, MODE_WAY, originGroup, PAYMENTS, RULES } from "@/lib/sila/catalog";
+import { billChoices, billHint, countriesBy, COUNTRY, DOC, docOn, dueWords, MODE, MODE_WAY, originGroup, PAYMENTS, postChoiceName, RULES } from "@/lib/sila/catalog";
 import { customsSide, packingKept, ruleOptional } from "@/lib/sila/engine";
 import { citeText } from "@/lib/sila/law";
 import { buyerCarries } from "@/lib/sila/incoterms";
@@ -436,13 +436,12 @@ function Wizard({ client }: { client: string }) {
                     </div>
                   </div>}
                 </div>}
-                {/* by road, the truck's own consignment note, or one multimodal bill from origin (by sea to a port abroad, then by truck: UCP 600 Art. 19);
-                    by rail to a station inland, the railway's note, or one bill by sea to an EAEU port, then by rail in transit (QA WL-08) */}
-                {(mode === "land" || mode === "rail") && incoterm && f.payment && <div>
+                {/* by road, the truck's own consignment note, or one multimodal bill from origin (by sea to a port abroad, then by truck: UCP 600 Art. 19) */}
+                {mode === "land" && incoterm && f.payment && <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whichTransportDocument)}</h2>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {([[false, say(mode === "rail" ? DOC.CIM.name : DOC.CMR.name), say(mode === "rail" ? WIZARD_UI.theTrainSOwnNote : WIZARD_UI.theTruckSOwnDocument)],
-                      [true, say(WIZARD_UI.multimodalBillOfLading), say(mode === "rail" ? WIZARD_UI.oneBillFromOriginByRail : WIZARD_UI.oneBillFromOriginBy)]] as const).map(([k, n, h]) => (
+                    {([[false, say(DOC.CMR.name), say(WIZARD_UI.theTruckSOwnDocument)],
+                      [true, say(WIZARD_UI.multimodalBillOfLading), say(WIZARD_UI.oneBillFromOriginBy)]] as const).map(([k, n, h]) => (
                       <button key={String(k)} onClick={() => set({ multimodal: k })} aria-pressed={!!f.multimodal === k} className={choice(!!f.multimodal === k)}>
                         <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
                       </button>
@@ -495,7 +494,7 @@ function Wizard({ client }: { client: string }) {
             <div className="space-y-6">
               <div>
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
-                {!noPost && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k, p]) => <option key={k} value={k}>{L(p.name)}</option>)}</Select></div>}
+                {!noPost && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k]) => <option key={k} value={k}>{L(postChoiceName(k, mode))}</option>)}</Select></div>}
                 <p className="mt-2 text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder))}</p>
               </div>
               {buyerCarries(incoterm) && <div className="max-w-sm">

@@ -52,8 +52,7 @@ function flows(k) {
     if (opts.bill) await p.getByRole("button", { name: T(opts.bill)}).click();
     // a paper bill no bank holds title through: surrendered at origin (a telex release), as agreed with the supplier
     if (opts.telex) await p.getByRole("button", { name: T(/^Telex release/) }).click();
-    // by road or rail, one multimodal bill from origin (by sea to an EAEU port, then on by rail in transit) instead of the
-    // carrier's own note
+    // by road, one multimodal bill from origin (by sea to a port abroad, then by truck) instead of the truck's own note
     if (opts.multimodal) await p.getByRole("button", { name: T(/^Multimodal bill of lading/) }).first().click();
     await snap("deal");
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);

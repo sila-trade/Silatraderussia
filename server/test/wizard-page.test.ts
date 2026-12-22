@@ -43,10 +43,13 @@ describe("the new-file form's steps", () => {
     expect([valued("").ok.goods, valued("120000").ok.goods, valued("1 000,50").amount]).toEqual([true, true, 1000.5]);
     // by sea the bill is chosen, never assumed
     expect(wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open" }), "").ok.deal).toBe(false);
-    // by rail under one multimodal bill, only a station inland is offered, and taken (QA WL-08)
-    const rail = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "rail", incoterm: "CPT", payment: "open", multimodal: true, post: "zabaikalsk" }), "");
-    expect(rail.posts.map(([k]) => k)).toEqual(["moscow_rail"]);
-    expect([rail.post, rail.multimodal]).toEqual(["moscow_rail", true]);
+    // by sea, the ports and the stations inland the goods go on to by rail, declared there; by rail, never a sea document
+    // (the owner, 22 December; QA WL-08)
+    const sea = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CPT", payment: "open", post: "moscow_rail" }), "");
+    expect(sea.posts.map(([k]) => k)).toContain("moscow_rail");
+    expect(sea.post).toBe("moscow_rail");
+    const rail = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "rail", incoterm: "CPT", payment: "open", multimodal: true, post: "moscow_rail" }), "");
+    expect(rail.multimodal).toBe(false);
   });
 
   it("a new supplier is named by its name, e-mail and country; the origin of a supplier in a country using the tariff preferences is stated, never assumed", () => {

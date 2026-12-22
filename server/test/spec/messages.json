@@ -4844,6 +4844,52 @@
     "answered"
    ],
    "ru": "На ваш вопрос ответили · {file}"
+  },
+  {
+   "en": "{name} needs your transit declaration",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «транзитная декларация»"
+  },
+  {
+   "en": "{name} needs your transit declaration · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «транзитная декларация» · {file}"
+  },
+  {
+   "en": "Transit declaration: {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Транзитная декларация: направляет {name}"
+  },
+  {
+   "en": "Transit declaration: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Транзитная декларация: направляет {name} · {file}"
+  },
+  {
+   "en": "Transit declaration submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Представлено: транзитная декларация · {file}"
   }
  ]
 }

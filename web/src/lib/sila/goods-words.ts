@@ -201,7 +201,7 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
         : to(b("The paper originals come to you by courier.", "Оригиналы на бумаге доставляются вам курьером."), b("The paper originals come to your client by courier.", "Оригиналы на бумаге доставляются клиенту курьером."))
       : to(b("No originals: the goods are released to you as named consignee.", "Оригиналы не нужны: товары выдаются вам как грузополучателю, указанному в документе."), b("No originals: the goods are released to your client as named consignee.", "Оригиналы не нужны: товары выдаются клиенту как грузополучателю, указанному в документе.")));
   // (under one multimodal bill, its originals as the file's payment sends them: through the banks, else by courier)
-  if ((d.mode === "rail" || d.mode === "land") && d.multimodal) out.push(renderBi(msg(d.mode === "rail" ? "goods.multimodal.rail" : "goods.multimodal.road", { fbl: { docType: "FBL" }, how: { key: banks ? "bank" : "courier" } }), { s: { mode: d.mode, multimodal: true } }));
+  if (d.mode === "land" && d.multimodal) out.push(renderBi(msg("goods.multimodal.road", { fbl: { docType: "FBL" }, how: { key: banks ? "bank" : "courier" } }), { s: { mode: d.mode, multimodal: true } }));
   if (d.bulk) out.push(b(`In bulk on a chartered vessel: the transport document is a charter party bill of lading, and ${sup.en} sends a weight certificate in place of a packing list.`, `Навалом на зафрахтованном судне: транспортный документ — коносамент на условиях чартер-партии, и ${ruOf(sup)} направляет сертификат веса вместо упаковочного листа.`));
   return out;
 }

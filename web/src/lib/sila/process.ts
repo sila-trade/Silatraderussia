@@ -3,9 +3,9 @@ import { homeAt, homeDay } from "../format";
 import { triggerText } from "./regulation/words";
 import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT, withinUnion } from "./engine";
 import { agencyNames, agencyRef } from "./tariff";
-import { GOODS, MODE, PERMIT_DOCS, POSTS, TRANSPORT_ITEMS } from "./catalog";
+import { GOODS, MODE, onByRail, PERMIT_DOCS, POSTS, TRANSPORT_ITEMS } from "./catalog";
 import { msg, renderBi } from "./msg";
-import { modeTerms } from "./mode-words";
+import { modeTerms, ON_BY_RAIL } from "./mode-words";
 import type { BankSet, ChecklistItem, ClearanceBy, Doc, DocType, Financing, Mode, Rule, Shipment } from "./types";
 import { throughBanks } from "./types";
 import { advancePending, BEFORE_PAYMENT, bankOpen, docsWithBank, proformaPending } from "./bank";
@@ -446,9 +446,6 @@ const PROFORMA_COLLECTION = b("Once the supplier accepts the order, its proforma
 const MULTIMODAL = {
   title: b("Carriage and the multimodal bill of lading", "Перевозка и мультимодальный коносамент"),
   // (to a post at the crossing; to one inland the goods move on under customs transit: stepDetail, by the post)
-  // (by sea to an EAEU port, then by rail in customs transit to a station inland: QA WL-08)
-  rail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg and the rail leg on to the station of destination. From where they enter the EAEU the goods move under customs transit, on the transit declaration, and are declared at the station.",
-    "Экспедитор принимает груз в месте отправления и выдает один мультимодальный коносамент — на морской и железнодорожный участки до станции назначения. От места ввоза в ЕАЭС товары следуют в режиме таможенного транзита по транзитной декларации и декларируются на станции назначения."),
 };
 const COLLECTION = {
   title: b("Payment under the documentary collection", "Оплата по документарному инкассо"),
@@ -481,7 +478,11 @@ export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & P
   || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION_TITLE)
   || (s.multimodal && k === "shipping" && MULTIMODAL.title) || (s.billKind === "swb" && k === "shipping" && STEP[k].swb)
   // (by road to a post inland the truck arrives there, under customs transit from the crossing: never "at the border")
-  || (k === "arrival" && inlandRoad(s) && renderBi(msg("process.arrival.inlandTitle"))) || STEP[k][s.mode] || STEP[k].title;
+  || (k === "arrival" && inlandRoad(s) && renderBi(msg("process.arrival.inlandTitle")))
+  // (by sea and on by rail to a station inland, the goods arrive there, under customs transit from the port: catalog.ts onByRail)
+  || (k === "arrival" && byRailOn(s) && ON_BY_RAIL.title) || STEP[k][s.mode] || STEP[k].title;
+/** By sea to an EAEU port, then on by rail in customs transit to a station inland, declared there (catalog.ts onByRail). */
+const byRailOn = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "post">>) => !!s.post && onByRail({ mode: s.mode, post: s.post });
 /** By road to a customs post inland: the goods come on from the crossing under customs transit. */
 const inlandRoad = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "post">>) => s.mode === "land" && !!s.post && !!POSTS[s.post]?.inland;
 /**
@@ -496,7 +497,7 @@ export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" |
   // collection's against payment or against acceptance, URC 522 Art. 7)
   const arrivalBanks = () => renderBi(msg("process.arrival.banks", { order: { docType: "DO" }, bl: { docType: "BL" }, pay: { key: s.payment === "lc" ? "lc" : s.collection === "da" ? "da" : "dp" } }), { s });
   // (one multimodal bill by road: declared at the crossing, or on under customs transit to a post inland)
-  const multimodal = () => (s.mode === "rail" ? MULTIMODAL.rail : renderBi(msg(inlandRoad(s) ? "process.multimodal.roadInland" : "process.multimodal.roadBorder", { fbl: { docType: "FBL" } }), { s }));
+  const multimodal = () => renderBi(msg(inlandRoad(s) ? "process.multimodal.roadInland" : "process.multimodal.roadBorder", { fbl: { docType: "FBL" } }), { s });
   const base = (k === "payment" && s.payment === "cad" && ((s.collection && COLLECTION[s.collection]) || COLLECTION.detail)) || (k === "proforma" && s.payment === "advance" && PROFORMA_ADVANCE) || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION) || (k === "proforma" && s.payment === "open" && PROFORMA_DEAL)
     || (k === "papers" && clearanceOf(s) && PAPERS_ARRANGED[clearanceRole(s)!]) || (k === "shipping" && s.multimodal && multimodal())
     || (k === "supplier" && openedShipped(s) && SUPPLIER_SHIPPED) || (k === "supplier" && s.payment === "lc" && SUPPLIER_CREDIT)
@@ -507,5 +508,7 @@ export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" |
   // (the agent that issues the delivery order as the file's bill makes it, where it isn't the carrier's: under a
   // forwarder's house bill, the forwarder's agent at the port; run I, D388)
   const by = modeTerms(s.mode).theAgent, said = agent && agent.en !== by.en ? { en: base.en.split(by.en).join(agent.en), ru: ruOf(base).split(ruOf(by)).join(ruOf(agent)) } : base;
-  return financed ? { en: `${said.en} ${financed.en}`, ru: `${ruOf(said)} ${ruOf(financed)}` } : said;
+  // (and what follows it: the financing of a payment; by sea on to a station inland, the rail leg from the port in transit)
+  const more = financed ?? (k === "arrival" && byRailOn(s) ? ON_BY_RAIL.detail : undefined);
+  return more ? { en: `${said.en} ${more.en}`, ru: `${ruOf(said)} ${ruOf(more)}` } : said;
 }

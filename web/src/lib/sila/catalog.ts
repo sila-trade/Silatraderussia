@@ -10,7 +10,7 @@ import { goodsRules } from "./regulation/checklist";
 import { FTA_PROOF } from "./regulation/fta";
 import { EMBARGO } from "./regulation/lists";
 import type { Trigger } from "./regulation/trigger";
-import { modeTerms, SEA_LEG_BILL } from "./mode-words";
+import { modeTerms } from "./mode-words";
 import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, Doc, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
 import { financeable } from "./types";
 import { ENTRY_UI } from "./entry-ui";
@@ -270,7 +270,7 @@ export const MODE_CLASS: Record<Mode, { code: string; name: Bi }> = {
 /** How the goods travel, as a route says it: by sea to a port abroad and on by truck under one multimodal bill is "Sea and
  * land", never "Land" alone; the mode at the border, as the declaration states it, stays the file's (MODE). Manual run
  * 8, M119: the supplier's order read "Land from China to Zabaikalsk border". */
-export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (!s.multimodal ? MODE[s.mode] : s.mode === "rail" ? b("Sea and rail", "Море и железная дорога") : b("Sea and land", "Море и автотранспорт"));
+export const travelsBy = (s: { mode: Mode; multimodal?: boolean; post?: string }): Bi => (s.post && onByRail({ mode: s.mode, post: s.post }) ? b("Sea and rail", "Море и железная дорога") : !s.multimodal ? MODE[s.mode] : b("Sea and land", "Море и автотранспорт"));
 /** How the goods travel, as a sentence says it ("by sea"). */
 export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air: b("by air", "воздухом"), land: b("by road", "автомобильным транспортом"), rail: b("by rail", "железнодорожным транспортом") };
 /** Who issues the delivery order at arrival, by mode: the line's shipping agent at the port. By air the terminal, a
@@ -391,7 +391,9 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   /** a post inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС ст. 142 п. 3
    * подп. 2, ст. 143–145): by rail to a station of destination, by a crossing in the Far East or through Kazakhstan; by
    * road from the border, through Belarus from the European Union's states, or from a crossing in the Caucasus */
-  inland?: true }> = {
+  inland?: true;
+  /** a station inland, as a sea file names it: the goods come on to it by rail from the port they were unloaded at (postBy) */
+  bySea?: Bi }> = {
   spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, sanitary: "fsvps", code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED",
     controls: [post("Kronshtadt customs post", "Кронштадтский таможенный пост"), post("Shkiperskiy customs post", "Шкиперский таможенный пост"), post("Turukhtannyy customs post", "Турухтанный таможенный пост"),
       post("Lesnoy Port customs post", "Таможенный пост Лесной порт"), post("Gavan customs post", "Таможенный пост Гавань"), post("Bronka customs post", "Таможенный пост Бронка"), post("Ust-Luga customs post", "Усть-Лужский таможенный пост")]
@@ -430,7 +432,7 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   zabaikalsk: { name: post("Zabaikalsk rail crossing", "ЖДПП Забайкальск"), customs: post("Zabaikalsk rail crossing customs post", "Таможенный пост ЖДПП Забайкальск"), mode: "rail", pilot: false, sanitary: "fts", code: "10719100", parent: post("Chita Customs", "Читинская таможня"), zone: "Asia/Chita", locode: "RUZBK", faces: "CN" },
   grodekovo: { name: post("Pogranichny rail crossing (Grodekovo)", "ЖДПП Пограничный (Гродеково)"), customs: post("Pogranichny rail crossing customs post", "Таможенный пост ЖДПП Пограничный"), mode: "rail", pilot: false, sanitary: "fts", code: "10716070", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", locode: "RUGRK", faces: "CN" },
   naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, sanitary: "fts", code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN", through: ["CN"] },
-  moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
+  moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), bySea: post("Moscow railway stations, on by rail from the port", "Железнодорожные станции Москвы (из порта по железной дороге)"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
   verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, sanitary: "fsvps", code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR", "AM"] },
   yarag_kazmalyar: { name: post("Yarag-Kazmalyar road crossing", "МАПП Яраг-Казмаляр"), customs: post("Magaramkent customs post", "Магарамкентский таможенный пост"), mode: "land", pilot: false, sanitary: "fts", code: "10801060", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR"] },
   // (the road crossings to Abkhazia on the Psou, and to South Ossetia through the Roki tunnel: their goods are imported
@@ -451,14 +453,19 @@ export const postTakes = (post: string, from: string | undefined) => {
   const p = POSTS[post];
   return !p?.faces || !from || p.faces === from || !!p.through?.includes(from);
 };
-/** Whether the goods came into the Union by sea before the rail leg: under one multimodal bill from origin, or on a sea bill of
- * lading of their own beside the railway's note (QA WL-08). */
-export const seaLeg = (s: Pick<Shipment, "mode" | "multimodal"> & { checklist?: { type: DocType; question?: unknown }[] }) =>
-  s.mode === "rail" && (!!s.multimodal || !!s.checklist?.some((i) => i.type === "BL" && !i.question));
-/** Where one multimodal bill from origin brings the goods: by sea to a port abroad and on by road to the border post
- * they enter by, or by sea to an EAEU port and on by rail in customs transit to a station inland (TRADE-FLOWS S9b;
- * ТК ЕАЭС ст. 142 п. 3 подп. 2, ст. 145 п. 2; QA WL-08). Never to a seaport or a rail crossing: there the goods arrive on their own document. */
-export const multimodalTo = (mode: Mode, post: string) => mode === "land" || (mode === "rail" && !!POSTS[post]?.inland);
+/** Whether a post takes goods arriving that way: its own mode's; and by sea a station inland too, where the goods come on by
+ * rail in customs transit from the EAEU port they were unloaded at (ТК ЕАЭС ст. 142 п. 3 подп. 2, ст. 143 п. 3). Such a file
+ * is a sea file declared there: how the goods come in is the mode chosen as the file opens, and a rail file carries no sea
+ * documents (the owner, 22 December 2026). */
+export const postBy = (post: string, mode: Mode) => { const p = POSTS[post]; return !!p && (p.mode === mode || (mode === "sea" && p.mode === "rail" && !!p.inland)); };
+/** By sea to an EAEU port, then on by rail in customs transit to a station inland, where the file is declared (postBy). */
+/** A post as the opening lists it for the way the goods travel: a station inland, by sea, says they come on by rail from the port. */
+export const postChoiceName = (post: string, mode?: Mode): Bi => (mode === "sea" && POSTS[post]?.bySea) || POSTS[post]?.name || b(post);
+export const onByRail = (s: Pick<Shipment, "mode" | "post">) => s.mode === "sea" && POSTS[s.post]?.mode === "rail";
+/** Where one multimodal bill from origin brings the goods: by sea to a port abroad and on by road to the border post they
+ * enter by, or on under customs transit to a post inland (TRADE-FLOWS S9b; ТК ЕАЭС ст. 142 п. 3 подп. 2). By sea to an EAEU
+ * port and on by rail, the file is a sea file on its bill (postBy); never by rail or air. */
+export const multimodalTo = (mode: Mode) => mode === "land";
 /** Customs at a post, as every party, list and sentence names it: "Customs at Pogranichny border", "Таможенный пост МАПП Пограничный".
  *  One name per party (manual run 6, M95: "Customs (Pogranichny border)" in the lead over "Customs at Pogranichny border"
  *  in the switch below it, from three namers). */
@@ -927,7 +934,7 @@ export const RULES: Rule[] = [
     note: b("The onward tractor's registration certificate, its driver's name and identity document, and its lease or power of attorney where it isn't the onward carrier's own", "Свидетельство о регистрации тягача после перецепки, ФИО и документ, удостоверяющий личность его водителя, и договор аренды или доверенность, если тягач не в собственности перевозчика") },
   // by rail the СМГС consignment note (or the common CIM/SMGS note), the carrier's on arrival, with the documents the
   // sender attaches to it for customs (СМГС ст. 15, 22)
-  { id: "M-CIM", layer: "mode", type: "CIM", owner: "forwarder", due: "before_arrival", when: { modes: ["rail"], multimodal: false }, active: true,
+  { id: "M-CIM", layer: "mode", type: "CIM", owner: "forwarder", due: "before_arrival", when: { modes: ["rail"] }, active: true,
     source: b("EAEU Customs Code, Art. 89(1)(4): the railway carrier's transport documents on arrival; SMGS, Arts. 15 and 22: the consignment note and the documents the sender attaches to it", "ТК ЕАЭС, ст. 89 п. 1 подп. 4: транспортные (перевозочные) документы железнодорожного перевозчика при прибытии; СМГС, ст. 15 и 22: накладная и документы, которые отправитель прикладывает к ней"),
     note: b("The SMGS consignment note, or the common CIM/SMGS note: the stations of departure and destination, the wagon or container, and the consignee. The invoice, the packing list and the certificates go attached to it", "Накладная СМГС или общая накладная ЦИМ/СМГС: станции отправления и назначения, вагон или контейнер, грузополучатель. К ней прикладываются инвойс, упаковочный лист и сертификаты") },
   // (by road under one multimodal bill from origin: the forwarder issues it, the truck's documents are the road carrier's
@@ -935,13 +942,10 @@ export const RULES: Rule[] = [
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
     source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; at the border the road carrier presents its own documents for the goods (EAEU Customs Code, Art. 89(1)(1))", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; на границе автоперевозчик представляет свои документы на товары (ТК ЕАЭС, ст. 89 п. 1 подп. 1)"),
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border", "Выдается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы") },
-  // (by sea to an EAEU port, then by rail in customs transit to a station inland under one bill from origin: the bill
-  // covers both legs, and the goods move on from the port under the transit declaration, the declaration's previous
-  // document; TRADE-FLOWS S9b, QA WL-08)
-  { id: "M-FBL-RAIL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["rail"], multimodal: true }, active: true,
-    source: b("EAEU Customs Code, Art. 143(3): goods carried by two or more modes of transport under customs transit; Art. 145(2): by rail, the place of delivery is the customs control zone at the station of destination the transport documents name", "ТК ЕАЭС, ст. 143 п. 3: товары, перевозимые с использованием двух и более видов транспорта, под таможенной процедурой таможенного транзита; ст. 145 п. 2: место доставки товаров, перемещаемых железнодорожным транспортом, — зона таможенного контроля на станции назначения, указанной в транспортных документах"),
-    note: b("Issued by the forwarder at origin, covering the sea leg to the EAEU port and the rail leg on to the station of destination", "Выдается экспедитором в стране отправления и охватывает морское плечо до порта ЕАЭС и железнодорожное до станции назначения") },
-  { id: "M-TRANSIT", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration", when: { modes: ["rail"], multimodal: true }, active: true,
+  // (by sea to an EAEU port, then on by rail in customs transit to a station inland, declared there (postBy): the goods
+  // move on from the port under the transit declaration the forwarder files there, the declaration's previous document;
+  // TRADE-FLOWS S9b, QA WL-08)
+  { id: "M-TRANSIT", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration", when: { modes: ["sea"], posts: Object.keys(POSTS).filter((k) => POSTS[k].mode === "rail" && POSTS[k].inland) }, active: true,
     source: b("EAEU Customs Code, Art. 105(3): the transit declaration places the goods under customs transit; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office", "ТК ЕАЭС, ст. 105 п. 3: транзитная декларация используется при помещении товаров под таможенную процедуру таможенного транзита; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа"),
     note: b("Filed at the EAEU port the goods entered by, for the rail leg on to the station of destination. Its registration number is the declaration's previous document", "Подается в порту ЕАЭС, через который ввезены товары, на железнодорожное плечо до станции назначения. Ее регистрационный номер — предшествующий документ декларации") },
   // (by road to a post inland: the goods come on from the border they entered the Union by under customs transit, on the
@@ -950,13 +954,6 @@ export const RULES: Rule[] = [
     when: { modes: ["land"], posts: Object.keys(POSTS).filter((k) => POSTS[k].mode === "land" && POSTS[k].inland) }, active: true,
     source: b("EAEU Customs Code, Art. 105(1)(2): the transit declaration; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office; Art. 144: the term of customs transit", "ТК ЕАЭС, ст. 105 п. 1 подп. 2: транзитная декларация; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа; ст. 144: срок таможенного транзита"),
     note: b("Filed at the post the truck enters the Union by (in Belarus, for goods from the European Union's states), for the road leg to the post inland, within the term customs sets; a TIR carnet may stand for it. Its registration number is the declaration's previous document", "Подается на посту, через который автомобиль въезжает на территорию Союза (для товаров из государств Евросоюза — в Беларуси), на перевозку до внутреннего таможенного поста в установленный таможней срок; ее может заменять книжка МДП. Ее регистрационный номер — предшествующий документ декларации") },
-  // (by sea to an EAEU port, then by rail to a station inland on two documents: the sea bill of lading of the first leg,
-  // beside the railway's note the goods travel on from the port under transit; asked by the importer, QA WL-08)
-  { id: "M-BL-RAIL", layer: "mode", type: "BL", label: SEA_LEG_BILL.label, owner: "forwarder", due: "before_arrival",
-    when: { modes: ["rail"], multimodal: false, posts: Object.keys(POSTS).filter((k) => POSTS[k].mode === "rail" && POSTS[k].inland) }, active: true,
-    source: b("EAEU Customs Code, Art. 143(3): goods carried by two or more modes of transport under customs transit; Art. 89(1)(4): the railway carrier's transport documents on arrival", "ТК ЕАЭС, ст. 143 п. 3: товары, перевозимые с использованием двух и более видов транспорта, под таможенным транзитом; ст. 89 п. 1 подп. 4: транспортные (перевозочные) документы железнодорожного перевозчика при прибытии"),
-    note: SEA_LEG_BILL.note,
-    optional: SEA_LEG_BILL.optional, atOpening: true },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea"] }, active: true, source: S.order,

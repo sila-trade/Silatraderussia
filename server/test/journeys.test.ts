@@ -47,7 +47,7 @@ import { creditCancelWords } from "@core/acts-words";
 import { agencyChecks, agencyFiles, agencyItems, agencyScope, checkSummary, finalFor, forAgency, isRefusal, needsBooking, outcomesOf, suggestPath } from "@core/agency";
 import { applicationComplete, atCustoms, canAnswerPresentation, canDate, canDeclineOrder, canSendAdvice, creditStands, declinableAs } from "@core/policy";
 import * as rules from "@core/policy";
-import { DOC, docAs, docOn, incotermOf, originGroup, papersFor, paymentOf, POSTS, postTakes, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
+import { DOC, docAs, docOn, incotermOf, onByRail, originGroup, papersFor, paymentOf, postBy, POSTS, postTakes, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
 import { AGENCY_BODIES, authority } from "@core/law";
 import { handChecks, highOn } from "@core/review";
 import { isLicensed } from "@core/roles";
@@ -332,7 +332,8 @@ const buyerBooks = (c: Combo) => BUYER_BOOKS.includes(c.term);
 /** what can be opened at all, and what each turn needs to happen: each rule read once what it reads is chosen */
 const VALID: [string[], (c: Combo) => boolean][] = [
   [["term", "carriage"], (c) => !SEA_ONLY.includes(c.term) || c.carriage.startsWith("sea")],
-  [["post", "carriage"], (c) => POSTS[c.post].mode === CARRIAGE[c.carriage].mode],
+  // (by sea, a port, or a station inland the goods go on to by rail from the port: catalog.ts postBy)
+  [["post", "carriage"], (c) => postBy(c.post, CARRIAGE[c.carriage].mode!)],
   // by road from China at Pogranichny or Kani-Kurgan; from Türkiye and Iran through Verkhny Lars; nothing by road from
   // Jebel Ali (its goods come by sea or air)
   [["post", "seller", "carriage"], (c) => c.carriage !== "land" || (c.seller === "ningbo" ? c.post === "pogranichny" || c.post === "kani_kurgan" : c.seller !== "jebel" && c.post === "verkhny_lars")],
@@ -1263,11 +1264,11 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     // to the other ("Transport document: Bill of lading → Sea waybill")
     const bill = s.mode === "sea" && s.billKind === "swb" ? /\bbills? of lading\b|\bB\/L\b/i.exec(w.words.en.replace(/[^.:;]*\b(?:not|no|nor|instead of|rather than)\b[^.:;]*\bbills? of lading\b[^.:;]*|[^.:;\n]*\bbills? of lading\b[^.:;\n]*→[^.:;\n]*/gi, "")) : null;
     if (bill) problems.push(`${where}: ${at(w)} says "${bill[0]}" on a file under a sea waybill: "${w.words.en.slice(0, 200)}"`);
-    // (a rail file may go by sea first, on a bill of lading of the sea leg or one multimodal bill, QA WL-08: the sentences that
-    // say so (the sea leg, the multimodal bill, by sea first) keep the sea words; the rest of a rail file's texts do not)
+    // (a sea file may go on by rail from the port to a station inland, declared there, QA WL-08: the sentences that say so
+    // (the rail leg, the station, the post's own name) keep the rail words; the rest of a sea file's texts do not)
     // (a change of carriage says which documents it no longer needs: those are the old mode's, named so)
     const said = w.words.en.replace(/No longer needed: [^.\n]*/gi, "");
-    const other = OTHER_MODES_WORDS[s.mode]?.exec(s.mode === "rail" ? said.split(/(?<=[.!?])\s+/).filter((x) => !/\b(multimodal|sea leg|sea bill|by sea)\b/i.test(x)).join(" ") : said);
+    const other = OTHER_MODES_WORDS[s.mode]?.exec(onByRail(s) ? said.split(/(?<=[.!?])\s+/).filter((x) => !/\b(by rail|rail leg|railway|station of destination)\b/i.test(x)).join(" ") : said);
     if (other) problems.push(`${where}: ${at(w)} says "${other[0]}" on a file by ${s.mode}: "${w.words.en.slice(0, 200)}"`);
     // (a record that names every party by name, the reader too: the eBL's chain of title, as printed with it)
     const selfLine = w.screen === "the eBL's chain of title" ? undefined : opensWithSelf(w.words.en);
