@@ -271,7 +271,7 @@ const out = [];
   } else ok(false, `the supplier has no originals to send: ${(await sp.locator("#originals").innerText().catch(() => "no card"))}`);
   await until(imp, (x) => !!x.shipments.find((s) => s.id === fileId)?.originalsSent);
   await imp.goto("about:blank"); await imp.goto(`${B}/trade/shipment/?id=${fileId}`); await imp.waitForTimeout(1800);
-  { const b = imp.getByRole("button", { name: T(/^Record them received$/) });
+  { const b = imp.getByRole("button", { name: T(/^Record the originals received$/) });
     ok(await b.count() > 0, "the importer records the original bills received");
     if (await b.count()) { await b.first().click(); await imp.waitForTimeout(400); await imp.getByRole("dialog").getByRole("button", { name: T(/^Record them received$/) }).click(); await imp.waitForTimeout(1200); } }
   ok(!!(await until(imp, (x) => !!x.shipments.find((s) => s.id === fileId)?.originals?.receivedAt)), "the original bills of lading are in the importer's hands");

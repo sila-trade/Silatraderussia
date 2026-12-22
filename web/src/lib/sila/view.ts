@@ -10,7 +10,7 @@ import { valuationUses } from "./value";
 import { clock } from "./env";
 import { actsSeenBy, MONEY_STAGES } from "./workflow/acts";
 import { sellerCarries } from "./incoterms";
-import { advancePending, bankSetDefault, creditConfirmed, creditOf, creditPending, docsWithBank, notForBank, proformaPending } from "./bank";
+import { advancePending, bankFixed, bankSetDefault, creditConfirmed, creditOf, creditPending, docsWithBank, notForBank, proformaPending } from "./bank";
 import { goodsName, tariffLines } from "./tariff";
 import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -814,6 +814,8 @@ function releasedTo(st: State, org: string): State {
         // (the forwarder's transport document waits for the credit's terms, and the broker waits on the supplier's
         // documents that follow it: whether the credit is in, not its terms; customs and the agencies, nothing)
         creditPending: s.payment === "lc" && !gov ? creditPending(st, s) : undefined,
+        // (and whether the importer's bank can still be named, which the broker does for its client: not why)
+        bankFixed: throughBanks(s) && broker ? bankFixed(st, s) : undefined,
         // (likewise, paid in advance, whether the seller has confirmed the money reached it, to those waiting on it, the
         // broker included: not when or by whom)
         // (and what the importer says it paid is the sale's own: only whether the seller has confirmed)

@@ -21,7 +21,7 @@
   }
  },
  "composed": {
-  "total": 456,
+  "total": 455,
   "files": {
    "web/src/lib/sila/actions.ts": 58,
    "web/src/lib/sila/engine.ts": 23,
@@ -54,10 +54,10 @@
    "web/src/lib/sila/agency.ts": 5,
    "web/src/lib/sila/credit.ts": 5,
    "web/src/lib/sila/doc-words.ts": 5,
-   "web/src/lib/sila/incoterm-words.ts": 5,
    "web/src/lib/sila/catalog.ts": 4,
    "web/src/lib/sila/desk.ts": 4,
    "web/src/lib/sila/entry-rules.ts": 4,
+   "web/src/lib/sila/incoterm-words.ts": 4,
    "web/src/lib/sila/item-words.ts": 4,
    "web/src/lib/sila/platform-words.ts": 4,
    "web/src/lib/sila/tariff.ts": 4,
@@ -104,5 +104,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 1586
+ "moved": 1585
 }

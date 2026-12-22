@@ -99,9 +99,16 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
         body: label(msg("plan.licence.checking", { licence: { code: checking.licence ?? "" }, name: { person: checking.id } })), primary: { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: label(msg("lead.planOf.479")) } }
       : { tone: "do", title: label(msg("lead.planOf.509")), body: label(msg("lead.planOf.510", { part2: { code: words.L(me.org.short) } })), primary: { kind: "link", href: "/broker/team/", label: label(msg("lead.planOf.511")) } };
   }
+  // what the party records when it happens, whatever else it has to do: the originals reaching the importer, the money
+  // reaching the seller, the guarantee coming back. Offered beside its own task too, or a contract still to upload hides
+  // the originals' arrival and the delivery order waits on it (CI release run, 22 December 2026)
+  const own: Action | undefined = org === s.exporter && canConfirmPayment(st, s, me.actor) ? { kind: "payment", act: "arrived", label: label(msg("lead.planOf.604")) }
+    : org === s.importer && canReceiveBills(st, s, me.actor) ? { kind: "billsIn", label: label(msg("lead.originalsIn")) }
+    : org === s.agent && canReturnGuarantee(st, s, me.actor) ? { kind: "guaranteeBack", label: label(msg("lead.planOf.456")) }
+    : org === guaranteeBank(s) && canCancelGuarantee(st, s, me.actor) ? { kind: "guaranteeCancel", label: label(msg("lead.planOf.318")) } : undefined;
   if (l.tone === "do") {
     const at = placeOf(s, me, l.act, label, message, words, !!w.held), asker = l.act.act.asks ? orgIn(s, l.act.act.asks) : undefined;
-    const second = at.secondary ?? message(asker);
+    const second = (own && own.kind !== at.primary?.kind ? own : undefined) ?? at.secondary ?? message(asker);
     return { ...base, ...(at.primary ? { primary: at.primary } : {}), ...(second && second.kind !== at.primary?.kind ? { secondary: second } : {}), ...(at.step ? { step: at.step } : {}) };
   }
   const on = l.on && !("time" in l.on) ? l.on : undefined, by = on?.org ?? (l.act.org !== org ? l.act.org : undefined);
@@ -116,10 +123,6 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // (the seller paid in advance confirms the money in its account whenever it comes, the importer's word or not; the
   // importer that said it paid may still send its bank's transfer confirmation: the owner, 1 November)
   const settle = s.checklist.find((i) => i.type === "SETTLE" && !docIn(i));
-  const own: Action | undefined = org === s.exporter && canConfirmPayment(st, s, me.actor) ? { kind: "payment", act: "arrived", label: label(msg("lead.planOf.604")) }
-    : org === s.importer && canReceiveBills(st, s, me.actor) ? { kind: "billsIn", label: label(msg("lead.originalsIn")) }
-    : org === s.agent && canReturnGuarantee(st, s, me.actor) ? { kind: "guaranteeBack", label: label(msg("lead.planOf.456")) }
-    : org === guaranteeBank(s) && canCancelGuarantee(st, s, me.actor) ? { kind: "guaranteeCancel", label: label(msg("lead.planOf.318")) } : undefined;
   const sendProof: Action | undefined = org === s.importer && !!settle && !!advanceSentOf(s) ? { kind: "submit", key: settle.key, label: label(msg("lead.planOf.678")) } : undefined;
   // (its transfer to another account than the proforma's: the new transfer's confirmation, one click away; manual run 9,
   // M132)
@@ -205,7 +208,7 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "originals.return": return { primary: { kind: "link", href: "#originals-back", label: label(msg("lead.planOf.251")) } };
     case "originals.send": return { primary: { kind: "link", href: "#originals", label: label(msg("lead.planOf.251")) } };
     // (the goods in before the original bills: the importer's bank's shipping guarantee may stand in, offered beside it)
-    case "originals.receive": return { primary: { kind: "billsIn", label: label(msg("lead.planOf.220")) }, ...(canRecordGuarantee(st, s, me.actor) ? { secondary: { kind: "guarantee", label: label(msg("lead.planOf.90")) } } : {}) };
+    case "originals.receive": return { primary: { kind: "billsIn", label: label(msg("lead.originalsIn")) }, ...(canRecordGuarantee(st, s, me.actor) ? { secondary: { kind: "guarantee", label: label(msg("lead.planOf.90")) } } : {}) };
     // (the eBL's own page: its link's for a company working from one, its workspace's otherwise)
     // (verified from its link where it works from one, else on its account's papers)
     // (the eBL's holder: registers from its link first; then gives its papers on its account, a member, else from its link)

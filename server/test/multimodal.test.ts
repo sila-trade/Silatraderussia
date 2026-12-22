@@ -81,7 +81,10 @@ describe("one multimodal bill from origin", () => {
     expect(transitDeclaration(st, file(id))?.number).toBe("10702030/081026/0012345");
     expect(sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Customs office of entry")?.v).toBe("Таможенный пост Морской порт Владивосток · 10702030");
     // (the carriage card: containers or bulk, as for any sea file)
-    expect(carriageCard(st, file(open({ mode: "sea", post: "moscow_rail", billKind: "paper", multimodal: false })))?.now.en).toBe("In containers.");
+    expect(carriageCard(st, file(open({ mode: "sea", post: "moscow_rail", billKind: "paper", multimodal: false })))).toMatchObject({ now: { en: "In containers." }, data: { next: { bulk: true } } });
+    // (by road: one multimodal bill from origin or not; by rail, the railway's note says how, no card)
+    expect(carriageCard(st, file(open({ multimodal: false })))?.data.next).toEqual({ multimodal: true });
+    expect(carriageCard(st, file(open({ mode: "rail", post: "moscow_rail", multimodal: false })))).toBeUndefined();
     // (a rail file carries the railway's note alone: no sea bill, no transit declaration to file at a port)
     const railOnly = open({ mode: "rail", post: "moscow_rail", multimodal: false });
     expect(item(railOnly, "BL")).toBeUndefined();

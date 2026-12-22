@@ -122,6 +122,11 @@ describe("the file's participants, from its configuration", () => {
     expect(parts(lc)).toContain("bank:by gorizont");
     const bank = participantsOf(st, file(lc), Date.now()).find((p) => p.part === "bank")!;
     expect(toNameWords(st, file(lc), bank, "gorizont")).toMatchObject({ label: { en: "Issuing bank" }, line: { en: "Not named yet · you name it" } });
+    // (the line a bill in names, its company not on the file: by the name the bill prints; audit Obs-17h)
+    const cfr = open(), bl = file(cfr).checklist.find((i) => i.type === "BL")!;
+    FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner)!.id }, cfr, bl.key, { name: "bl.pdf", size: 1000, sha256: "3".padStart(64, "0") }, "link", undefined, { number: "BL-1", issuingBody: "COSCO SHIPPING Lines" } as never);
+    const line = participantsOf(st, file(cfr), Date.now()).find((p) => p.part === "line")!;
+    expect(toNameWords(st, file(cfr), line, "gorizont").line.en).toBe("COSCO SHIPPING Lines · as the bill of lading names it");
     // (never to a party the sale's banks are hidden from: the broker read "Issuing bank: not named yet" on a credit already
     // issued; matrix run, fridges, 17 December)
     COMMANDS.appointBroker(st, imp, "tpartner", true, lc);

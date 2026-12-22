@@ -1347,6 +1347,9 @@ export type Shipment = {
   creditAskedAt?: string;
   /** in the view of a party that doesn't see the credit: whether the file still waits for it to count */
   creditPending?: boolean;
+  /** in the view of a party outside the banks (the broker): whether the importer's bank can no longer be named (bank.ts
+   *  bankFixed), worked out where the credit and the bank's settlement are seen */
+  bankFixed?: boolean;
   /**
    * Under advance payment: the seller confirmed the importer's payment reached its account (`on`, the day it says it
    * arrived). It ships, and is asked for its shipping documents, from then.

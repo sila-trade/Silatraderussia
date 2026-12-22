@@ -864,11 +864,13 @@ export function hs6Name(text: string, uncut = false): string | undefined {
   // adjective is one)
   const first = what.split(",")[0].trim();
   const qualifies = /^(fresh|chilled|frozen|dried|live|still|sparkling|raw|refined|crude|roasted|unroasted|salted|smoked|boneless|bone-in|of|with|without|for|in|containing|whether|not|weighing|portable|new|used|in the form|put up|having|whole|cut|crushed|ground|unwrought|worked|knitted|other than)\b/i.test(what)
-    || (!/\s/.test(first) && /(ic|ical|ed|ous|ive|less|ful)$/i.test(first));
+    || (!/\s/.test(first) && /(ic|ical|ed|ous|ive|less|ful)$/i.test(first))
+    // (a bracket first only qualifies the head too: "Peat; (including peat litter), whether or not agglomerated")
+    || first.startsWith("(");
   if (qualifies && head) what = `${head}, ${what}`;
   const name = what.charAt(0).toUpperCase() + what.slice(1);
   if (uncut) return name;
-  const bare = name.replace(/\s*\([^)]*\)/g, "").replace(/\s{2,}/g, " ").trim();
+  const bare = name.replace(/\s*\([^)]*\)/g, "").replace(/\s*,(\s*,)+/g, ",").replace(/^[,\s]+/, "").replace(/\s{2,}/g, " ").trim();
   if (bare.length <= 60) return bare;
   const cuts = [...bare.matchAll(/,\s/g)].map((m) => m.index!).filter((i) => i >= 20 && i <= 60);
   return cuts.length ? bare.slice(0, cuts[cuts.length - 1]) : bare;

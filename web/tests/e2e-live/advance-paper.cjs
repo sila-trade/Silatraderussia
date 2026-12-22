@@ -165,7 +165,7 @@ let t;
   // ---- the originals arrive: recorded received, one goes to the agent, which returns the guarantee
   await t.release(col, PW.colleague, fileId, [/^Customs/]);
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  { const b = col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record them received$/) });
+  { const b = col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record the originals received$/) });
     ok(await b.count() > 0, `the importer records the original bills received (${(await col.getByLabel(T("Next step")).innerText().catch(() => "")).split("\n").slice(0, 2).join(" / ")})`);
     if (await b.count()) { await b.first().click(); await col.waitForTimeout(400); await col.getByRole("dialog").getByRole("button", { name: T(/^Record them received$/) }).click(); } }
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.originals?.receivedAt);

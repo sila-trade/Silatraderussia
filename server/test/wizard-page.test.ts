@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
 import { codeChoices, NONE_CHOSEN, supplierChoices } from "@core/engine";
+import { POSTS, postChoiceName } from "@core/catalog";
 import type { State } from "@core/types";
 import { emptyForm, type WizardForm, wizardModel } from "@core/wizard-page";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -48,6 +49,12 @@ describe("the new-file form's steps", () => {
     const sea = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CPT", payment: "open", post: "moscow_rail" }), "");
     expect(sea.posts.map(([k]) => k)).toContain("moscow_rail");
     expect(sea.post).toBe("moscow_rail");
+    // (the station inland named, by sea, as the place the goods go on to by rail from the port)
+    expect(postChoiceName("moscow_rail", "sea").en).toMatch(/on by rail from the port$/);
+    expect(postChoiceName("moscow_rail", "rail")).toEqual(POSTS.moscow_rail.name);
+    // goods of the Union cross no customs border: no post asked, and no broker to name (QA CW-06, RC-05)
+    const union = wizardModel(st, "gorizont", form({ exporter: "__new", newName: "Минский завод", newEmail: "sales@audit-sila.ru", newCountry: "BY", codes: [LAMPS], mode: "land", post: "smolensk" }), "");
+    expect([union.post, union.ok.broker]).toEqual(["", true]);
     const rail = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "rail", incoterm: "CPT", payment: "open", multimodal: true, post: "moscow_rail" }), "");
     expect(rail.multimodal).toBe(false);
   });

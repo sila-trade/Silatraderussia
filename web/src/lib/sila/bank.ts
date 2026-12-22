@@ -8,7 +8,7 @@ import { nowIso } from "./env";
 import { PERIODS } from "./periods";
 import { closedOn, isHome } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
-import { bankReleaseOf, collectingAnswer, releasedToImporter } from "./money";
+import { bankReleaseOf, bankSettledAt, collectingAnswer, releasedToImporter } from "./money";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 /** The transport documents a file's carriage is shown by, any of which a credit's call for one accepts (UCP 600, Art. 19–25). */
@@ -137,6 +137,15 @@ export const heldForCredit = (st: Pick<State, "docs" | "orgs">, s: Shipment, i: 
  */
 const buyersCarriage = (s: Shipment, i: { owner: string; type: string }) =>
   !s.forwarder && i.owner === s.importer && CARRIAGE_TYPES.includes(i.type as DocType) && incotermOf(s.incoterm ?? "").rule === "EXW";
+/**
+ * The importer's bank on a file paid through the banks can no longer be named: its part is settled, or a credit it issued
+ * binds it from issue (UCP 600, Art. 7(b)); another bank only once that credit is cancelled. Worked out where the credit
+ * and the bank's settlement are seen, and carried to the broker's view, which names the bank for its client too (view.ts;
+ * the owner, 22 December 2026, audit Obs-7d).
+ */
+export const bankFixed = (st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment) => s.bankFixed
+  ?? (!!bankSettledAt(s) || (s.payment === "lc" && !!s.bank && st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank));
+
 /** Whether the file waits for its credit to count (in a view without the credit, as worked out where it is seen). */
 export const creditPending = (st: Pick<State, "docs" | "orgs">, s: Shipment) => s.creditPending
   ?? (s.payment === "lc" && !isDeclared(s) && s.checklist.some((x) => x.type === "PROFORMA" || x.rule === "P-PROFORMA") && !creditConfirmed(st, s));

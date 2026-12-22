@@ -1,7 +1,7 @@
 import { HOME } from "./home";
 import { agencyScope, forAgency } from "./agency";
 import { isHome } from "./home";
-import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf, docsWithBank, eucp, importerAsk, nextActs, proformaPending, shortDue, shortOwed, unpaidInstruction, unpaidInstructionKind } from "./bank";
+import { advancePending, adviceDue, bankFixed, awaitingOriginals, creditConfirmed, creditOf, docsWithBank, eucp, importerAsk, nextActs, proformaPending, shortDue, shortOwed, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { carriageBooker } from "./incoterms";
 import { LIBRARY } from "./library";
@@ -852,9 +852,7 @@ export const canReplyQuestion = (st: St, a: Actor, s: Shipment, q: { org?: strin
 /** Naming the bank a credit or a collection goes through: the importer or its broker, on a file paid through the banks. */
 export const canNameBank = (st: St, s: Shipment, a: Actor) =>
   // (the importer, or its broker, which runs the file for it: the owner, 22 December 2026, audit Obs-7d)
-  bankingLive(s) && throughBanks(s) && onImporterSide(s, a.org) && !!person(st, a)
-  // a bank that issued the file's credit is bound by it from issue (UCP 600, Art. 7(b)): another bank only once it is cancelled
-  && !(s.payment === "lc" && !!s.bank && st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank);
+  !isCancelled(s) && throughBanks(s) && onImporterSide(s, a.org) && !!person(st, a) && !bankFixed(st, s);
 /**
  * Asking another bank for the credit: the importer, until a credit is issued (a credit binds its issuing bank only from
  * issue, UCP 600 Art. 7(b); nothing binds the applicant to the bank it asked first), while its request is out with the
@@ -862,7 +860,7 @@ export const canNameBank = (st: St, s: Shipment, a: Actor) =>
  */
 export const canAskAnotherBank = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
   bankingLive(s) && s.payment === "lc" && a.org === importerSide(st, s) && !!person(st, a) && !!s.bank
-  && !(st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy === s.bank)
+  && !bankFixed(st, s)
   && s.checklist.some((i) => i.type === "LC" && i.owner === s.bank && isOpen(i))
   && !(st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank);
 /**

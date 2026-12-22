@@ -136,6 +136,7 @@
         "bankRelease": "money",
         "creditAskedAt": "money",
         "creditPending": "money",
+        "bankFixed": "money",
         "advanceReceived": "money",
         "advanceSent": "money",
         "advancePending": "money",

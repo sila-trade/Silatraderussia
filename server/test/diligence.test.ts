@@ -489,6 +489,7 @@ describe("a company that can't be what it says", () => {
     const next = (await verification("ningbo"))!;
     expect(next.id).not.toBe(v.id);
     expect(next.state).toBe("pending_review");
+    { const now = await admin.state(); for (const c of handChecks(now, next)) expect((await admin.cmd("checkByHand", [next.id, c.key])).json().changed).toBe(true); }
     expect((await admin.cmd("decideVerification", [next.id, true, "Account corrected; the bank's letter follows"])).json().changed).toBe(true);
     const lifted = await admin.state();
     expect(lifted.orgs.ningbo.kyb?.refused).toBeUndefined();
