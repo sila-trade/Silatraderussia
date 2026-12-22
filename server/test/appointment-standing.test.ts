@@ -52,7 +52,8 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(file(a).broker).toBe("tpartner");
     expect(isOpen(appointment(a))).toBe(false);
     const doc = st.docs[appointment(a).doc!];
-    expect(doc).toMatchObject({ type: "MANDATE", shipment: a, holder: "tpartner", issuer: "gorizont", number: m.id, date: m.signed!.at });
+    expect(doc).toMatchObject({ type: "MANDATE", shipment: a, holder: "tpartner", issuer: "gorizont", number: "", date: m.signed!.at });
+    // (no contract number recorded: never Sila's own id for the appointment, audit R2-45)
     // the importer's row reads the appointment's own signature, and nothing is left to sign
     expect(checklistRowWords(st, file(a), appointment(a), imp).status?.en).toMatch(/^Signed /);
     // another shipment: its own copy of the same appointment
@@ -60,7 +61,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     COMMANDS.acceptShipment(st, broker, b);
     expect(appointment(b).state).toBe("checked");
     expect(appointment(b).doc).not.toBe(appointment(a).doc);
-    expect(st.docs[appointment(b).doc!]).toMatchObject({ shipment: b, number: m.id });
+    expect(st.docs[appointment(b).doc!]).toMatchObject({ shipment: b, number: "" });
     // its signer, on the copy's details
     expect(docDetailsWords(st, doc).signature.en).toBe(`Signed and sent by ${st.people["p-sokolova"].name.en}`);
   });
@@ -105,7 +106,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     COMMANDS.chooseBroker(st, yugstroy, a, "deklarant", false);
     COMMANDS.acceptShipment(st, { org: "deklarant", person: Object.values(st.people).find((p) => p.org === "deklarant")!.id }, a);
     expect(file(a).broker).toBe("deklarant");
-    expect(st.docs[appointment(a).doc!]).toMatchObject({ holder: "deklarant", number: st.mandates.find((m) => m.importer === "yugstroy" && m.broker === "deklarant")!.id });
+    expect(st.docs[appointment(a).doc!]).toMatchObject({ holder: "deklarant", number: "" });
   });
 
   it("a file shared with customs that changes broker sends on the new broker's appointment only, the earlier one replaced", () => {

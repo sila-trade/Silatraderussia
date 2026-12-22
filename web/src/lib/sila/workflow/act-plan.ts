@@ -166,7 +166,7 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "carriage.book": { const doc = s.etd ? s.checklist.find((i) => i.owner === me.org.id && TRANSPORT_ITEMS.includes(i.type) && !docIn(i)) : undefined;
       if (doc) return { primary: message(s.exporter), secondary: { kind: "submit", key: doc.key, label: label(msg("lead.planOf.637")) } };
       // (naming a forwarder to book it is the importer's: never offered to the forwarder that books it; manual run 01)
-      return { primary: { kind: "dates", label: label(msg("lead.bookCarriage.dates")) }, ...(me.org.id === s.importer ? { secondary: { kind: "details", label: label(msg("lead.planOf.643")), only: "forwarder" } } : {}) }; }
+      return { primary: { kind: "dates", label: label(msg("lead.bookCarriage.dates", { rail: { key: s.mode === "rail" ? "yes" : "no" } })) }, ...(me.org.id === s.importer ? { secondary: { kind: "details", label: label(msg("lead.planOf.643")), only: "forwarder" } } : {}) }; }
     case "order.accept": return { primary: { kind: "link", href: "#order", label: label(msg("lead.planOf.653")) } };
     // (the link to a bank not on Sila: the importer sends it as it reaches that bank)
     case "bank.link": { const bank = bankToLink(st, s), r = bank ? st.requests.filter((x) => x.shipment === s.id && x.to === bank && requestOpen(x) && !!x.token).pop() : undefined;

@@ -4526,9 +4526,10 @@ function spaceFor(st: State, s: Shipment, from: string, bank: string) {
 export function sendOriginals(st: State, a: Actor, shipId: string, courier = "", ref = "") {
   const s = ship(st, shipId);
   need(!s.cancelled, "cancelled", "The file was cancelled", "Досье отменено");
-  const owed = originalsFor(st, s, a.org), other = !!s.suppliers?.includes(a.org);
+  // (another supplier, or the supplier sending its certificates apart from the bills, records its own sending)
+  const owed = originalsFor(st, s, a.org), other = !!s.suppliers?.includes(a.org) || originalsOwed(st, s)?.from !== a.org;
   need(owed && canSendOriginals(st, s, a), "not_yours", "Only whoever holds the originals records sending them", "Отправку оригиналов отмечает только тот, у кого они находятся");
-  need(!originalsSentBy(s, a.org), "already_sent", "Sending the originals is already recorded", "Отправка оригиналов уже отмечена");
+  need(!originalsSentBy(st, s, a.org), "already_sent", "Sending the originals is already recorded", "Отправка оригиналов уже отмечена");
   need(owed.how !== "courier" || courier.trim(), "no_courier", "Name the courier", "Укажите курьерскую службу");
   const rec = { by: a.person, at: now(), ...(courier.trim() ? { courier: courier.trim() } : {}), ...(ref.trim() ? { ref: ref.trim() } : {}), what: { bills: owed.bills, certs: [...owed.certs] } };
   if (other) s.originalsSentBy = { ...(s.originalsSentBy ?? {}), [a.org]: rec };
@@ -5987,9 +5988,10 @@ function attachAppointment(st: State, s: Shipment, broker: string) {
   let docId = `DOC-${m.id}-${s.id}`;
   for (let n = 2; st.docs[docId] && replaced(docId); n++) docId = `DOC-${m.id}-${s.id}-${n}`;
   // (one the broker recorded from its contract signed outside Sila: the contract, by its number and date, as the broker
-  // received it from its client)
+  // received it from its client; one signed in Sila carries the contract's number once the broker records it, never Sila's
+  // own id for the appointment: audit R2-45, «Договор с таможенным представителем MDT-…»)
   const outside = m.outside && m.contract;
-  if (!st.docs[docId]) st.docs[docId] = { id: docId, type: "MANDATE", number: outside ? m.contract!.no : m.id, shipment: s.id, issuer: s.importer, submittedBy: outside ? broker : s.importer, person: m.signed?.by ?? "", at: now(),
+  if (!st.docs[docId]) st.docs[docId] = { id: docId, type: "MANDATE", number: m.contract?.no ?? "", shipment: s.id, issuer: s.importer, submittedBy: outside ? broker : s.importer, person: m.signed?.by ?? "", at: now(),
     version: before ? before.version + 1 : 1, ...(before ? { supersedes: before.id } : {}),
     fingerprint: digest(`${docId}|${now()}`), source: "member", date: outside ? m.contract!.on : m.signed?.at ?? m.from, holder: broker, ...(outside ? { addedFor: s.importer } : {}) };
   it.doc = docId; it.state = "checked"; delete it.reason;

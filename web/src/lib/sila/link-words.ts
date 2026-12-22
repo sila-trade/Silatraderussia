@@ -1,3 +1,4 @@
+import { modeTerms } from "./mode-words";
 import { type Bi, listBi, lowerFirst, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
 import { billIssuedOnce, billIssuer, billShipper, billStage, draftBill, eblIssuerOf, originalsRecord, telexRelease } from "./bills";
 import { fmtDate, homeDay, relDays } from "../format";
@@ -94,7 +95,7 @@ export function linkHeadWords(st: Pick<State, "orgs">, s: Shipment, org: Org, { 
     named: clearanceParty(s) === org.id && clearanceNaming(s) ? renderBi(msg("link.linkHeadWords.9", { broker: { text: short(st, namedBroker(s)) }, at: { date: clearanceNaming(s)!.at } })) : undefined,
     when: s.eta ? day(s.eta) ? renderBi(msg("link.linkHeadWords.10", { eta: { date: s.eta } })) : renderBi(msg("link.linkHeadWords.11", { eta: { date: s.eta } }))
       : s.etd ? day(s.etd) ? renderBi(msg("link.linkHeadWords.12", { etd: { date: s.etd } })) : renderBi(msg("deskCard.whereNow.1", { etd: { date: s.etd } }))
-      : bookedOn(s) ?? b("Not booked yet", "Еще не забронировано"),
+      : bookedOn(s) ?? modeTerms(s.mode).notArranged,
     // the shipper answered the draft bill: where it stands until it is issued
     draft: billShipper(s) === org.id && !billIssuedOnce(s) && (billStage(s) === "changes" || billStage(s) === "approved") ? billStage(s) === "changes"
       // (a draft in Sila is an eBL's, said so as the lead says it, D463, D473)
@@ -337,7 +338,7 @@ export function originalsCardWords(st: Pick<State, "orgs" | "docs" | "bankSets">
     how: b("") };
   const owed = originalsFor(st, s, org);
   if (!owed || owed.from !== org || owed.how === "bank") return undefined;
-  const sent = originalsSentBy(s, org), set = sent ? sentSet(sent, owed) : owed, what = originalsWhat(s, set), to = short(st, owed.to);
+  const sent = originalsSentBy(st, s, org), set = sent ? sentSet(sent, owed) : owed, what = originalsWhat(s, set), to = short(st, owed.to);
   // (one original or several: the Russian verb agrees, «оригинал … направлен», «оригиналы … направлены»; manual run 06)
   const said = { what: { text: b(upperFirst(what.en), upperFirst(ruOf(what))) }, how: { key: owed.how === "truck" || owed.how === "train" ? owed.how : "courier" } } as const;
   const several = { key: set.bills || set.certs.length > 1 ? "yes" : "no" };
@@ -440,7 +441,9 @@ export function linkDoneWords(): { title: Bi; sub: Bi } {
   return { title: b("Nothing more is needed from you", "Больше от вас ничего не требуется"),
     // (the seller's link stays open past the approval while its credit or collection runs, and closes once the bank
     // settles: the page gave the approval as the reason there too, audit of 15 November)
-    sub: b("The declaration for this shipment is approved and your part in it is finished, so this link has closed.", "Декларация по этой поставке подписана, ваша часть работы завершена, поэтому ссылка закрыта.") };
+    // (it closes on the approval, the bank's settlement or the goods' release, whichever ends the party's part: the
+    // page names none of them, as one said "approved" to a supplier after the goods were released, audit R2-47)
+    sub: b("Your part in this shipment is finished, so this link has closed.", "Ваша часть работы по этой поставке завершена, поэтому ссылка закрыта.") };
 }
 
 /** A link its party declined, opened again (D247): it says so, and opens nothing of the file. */

@@ -1,3 +1,4 @@
+import { modeTerms } from "./mode-words";
 import { countOf, msg, renderBi, fragment, counted, edged } from "./msg";
 import { type Bi, inLangOf, ruOf, listIn } from "../i18n";
 import { homeDay, relDays } from "../format";
@@ -63,7 +64,7 @@ export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = homeD
       const left = x.etd ? (reached(x.etd, today) ? renderBi(msg("requests.askedBriefWords.3", { etd: { date: x.etd } })) : renderBi(msg("requests.askedBriefWords.4", { etd: { date: x.etd } }))) : undefined;
       const at = x.eta ? arrivalWords(x.eta, today) : undefined;
       return b([left?.en ?? "", at?.en ?? ""].filter(Boolean).join(" · "), [left ? ruOf(left) : "", at ? ruOf(at) : ""].filter(Boolean).join(" · "));
-    })() : b("With the booking", "Даты появятся после бронирования"),
+    })() : modeTerms(x.mode).datesOnceArranged,
     customs: x.customs === undefined ? undefined : x.customs ? (agenciesOn() ? fragment(msg("requests.askedBriefWords.5", { imp: { text: imp } }))
       : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "Не ранее прибытия") };
 }

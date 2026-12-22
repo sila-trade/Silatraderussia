@@ -1,3 +1,4 @@
+import { modeTerms } from "./mode-words";
 import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
 import { financingWords } from "./acts-words";
@@ -52,7 +53,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
       act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : clearanceOf(s) && !clearanceNaming(s) ? b("Choose it yourself", "Выбрать самому") : b("Choose the broker", "Выбрать таможенного представителя"),
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
-    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "Date once booked"} · ${postName(s.post).en}`, `${s.eta ? fmtDate(s.eta, "ru") : "Дата — после бронирования"} · ${ruOf(postName(s.post))}`) },
+    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : modeTerms(s.mode).dateOnceArranged.en} · ${postName(s.post).en}`, `${s.eta ? fmtDate(s.eta, "ru") : ruOf(modeTerms(s.mode).dateOnceArranged)} · ${ruOf(postName(s.post))}`) },
     // ready by arrival: what the declaration still waits for against the days left, to the importer's side (readiness.ts)
     ready: importerSide ? (() => { const r = readyByArrival(s, clock()); return r ? readinessWords(r) : undefined; })() : undefined,
     freeUntil: s.freeUntil ? bi((lang) => fmtDate(s.freeUntil, lang)) : undefined,

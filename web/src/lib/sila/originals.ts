@@ -26,7 +26,8 @@ export const withGoods = (s: Pick<Shipment, "mode">): "truck" | "train" | undefi
  * through the banks under a credit or a collection, with the documents (bank-set); by road, with the truck. `from`: who
  * holds them, the bill's sender.
  */
-export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, by?: string): { bills: boolean; certs: DocType[]; how: "courier" | "bank" | "truck" | "train"; to: string; from: string } | undefined {
+type Owed = { bills: boolean; certs: DocType[]; how: "courier" | "bank" | "truck" | "train"; to: string; from: string };
+export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, by?: string): Owed | undefined {
   // another supplier on the file sends the original certificates it sent itself, to the importer, once the goods are
   // shipped (its deal is outside the file's terms: never through the banks)
   if (by && s.suppliers?.includes(by)) {
@@ -34,6 +35,28 @@ export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "ban
     if (!own.length || !s.checklist.some((i) => CARRIAGE_TYPES.includes(i.type) && !!i.doc)) return undefined;
     return { bills: false, certs: own, how: withGoods(s) ?? "courier", to: s.importer, from: by };
   }
+  const all = fileOriginals(st, s);
+  // each holder sends what it holds: where the bills' sender is another company than the certificates' (the line issuing
+  // the paper set after an eBL switched to paper), the supplier sends its original certificates itself, by the same way,
+  // recorded apart (audit R2-69: the line was shown sending the supplier's phytosanitary original, and the supplier was
+  // never asked to send it)
+  const apart = all && certsApartFrom(s, all);
+  if (!all || !apart) return all;
+  return by === apart ? { bills: false, certs: all.certs, how: all.how === "bank" ? "bank" : withGoods(s) ?? "courier", to: all.to, from: apart } : { ...all, certs: [] };
+}
+/** The company that sends the file's original certificates apart from the bills: their owner, where the bills go from
+ * another company that doesn't hold them (originalsOwed). */
+function certsApartFrom(s: Shipment, all: Owed): string | undefined {
+  if (!all.bills || !all.certs.length) return undefined;
+  const owner = s.checklist.find((i) => all.certs.includes(i.type) && !!i.doc && !s.suppliers?.includes(i.owner))?.owner ?? s.exporter;
+  return owner !== all.from && !s.handedTo?.some((h) => h.from === owner && h.to === all.from) ? owner : undefined;
+}
+/** Whether `org` sends its originals apart from the file's main sending (recorded under its own name). */
+const sendsApart = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, org: string) => {
+  const all = fileOriginals(st, s);
+  return !!all && certsApartFrom(s, all) === org;
+};
+function fileOriginals(st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment): Owed | undefined {
   // (a bill of lading, or by road the multimodal bill from origin)
   const bl = s.checklist.find((i) => ORIGINALS_BILLS.includes(i.type) && !!i.doc);
   const bill = bl?.doc ? st.docs[bl.doc] : undefined;
@@ -84,9 +107,11 @@ export const originalsExpected = (st: Pick<State, "docs"> & Partial<Pick<State, 
 /** Whether `org` still sends originals it holds: owed by it and not yet recorded sent (its link stays open for it, view.ts
  *  linkLive). */
 export const owesOriginals = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, org: string) =>
-  originalsFor(st, s, org)?.from === org && !originalsSentBy(s, org);
-/** Whether `org` recorded sending its originals. */
-export const originalsSentBy = (s: Shipment, org: string) => (s.suppliers?.includes(org) ? s.originalsSentBy?.[org] : s.originalsSent);
+  originalsFor(st, s, org)?.from === org && !originalsSentBy(st, s, org);
+/** Whether `org` recorded sending its originals: another supplier, or the supplier sending its certificates apart from
+ * the bills, under its own name; anyone else, the file's sending. */
+export const originalsSentBy = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, org: string) =>
+  (s.suppliers?.includes(org) || sendsApart(st, s, org) ? s.originalsSentBy?.[org] : s.originalsSent);
 /** What a recorded sending carried, as it was then: never a certificate signed since (a sending recorded before the
  * set was kept, what is owed now). */
 export const sentSet = (sent: { what?: OriginalsSet } | undefined, owed: OriginalsSet): OriginalsSet => sent?.what ?? { bills: owed.bills, certs: owed.certs };

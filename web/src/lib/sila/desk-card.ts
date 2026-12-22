@@ -1,3 +1,4 @@
+import { modeTerms } from "./mode-words";
 import { msg, renderBi } from "./msg";
 import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf } from "../i18n";
 import { homeDay, relDays } from "../format";
@@ -29,7 +30,7 @@ export function whereNow(s: Shipment, now: number): Bi {
   const shipped = shippedBy(s, now);
   if (hasArrived(s, now)) return b("Arrived", "Прибыло");
   if (shipped) return s.mode === "sea" ? b("At sea", "В море") : s.mode === "air" ? b("In the air", "В воздухе") : s.mode === "rail" ? b("On the train", "В пути") : b("On the road", "В пути");
-  if (!s.etd) return bookedOn(s) ?? b("Not booked yet", "Еще не забронировано");
+  if (!s.etd) return bookedOn(s) ?? modeTerms(s.mode).notArranged;
   return departurePassed(s.etd, now) ? b("Due to have shipped", "Должно было быть отгружено") : renderBi(msg("deskCard.whereNow.1", { etd: { date: s.etd } }));
 }
 

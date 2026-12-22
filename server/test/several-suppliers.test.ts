@@ -168,10 +168,10 @@ describe("several suppliers in one shipment", () => {
     expect(originalsFor(st, file(id), b)?.certs).toEqual(["VET"]);
     // the file's own sender keeps the bills, without the other supplier's certificate
     expect(originalsOwed(st, file(id))?.certs ?? []).not.toContain("VET");
-    expect(originalsSentBy(file(id), b)).toBeUndefined();
+    expect(originalsSentBy(st, file(id), b)).toBeUndefined();
     COMMANDS.sendOriginals(st, as(b), id, "DHL", "DHL-1");
-    expect(originalsSentBy(file(id), b)?.courier).toBe("DHL");
-    expect(originalsSentBy(file(id), "ningbo")).toBeUndefined();
+    expect(originalsSentBy(st, file(id), b)?.courier).toBe("DHL");
+    expect(originalsSentBy(st, file(id), "ningbo")).toBeUndefined();
     // by road its certificates travel with the truck
     expect(originalsOwed(st, { ...file(id), mode: "land" }, b)?.how).toBe("truck");
   });
@@ -324,5 +324,22 @@ describe("suppliers on one file are strangers in the messages too", () => {
     expect(names(b2)).not.toContain("ningbo");
     expect(messageable(st, "ningbo", b2)).toBe(false);
     expect(names("gorizont")).toEqual(expect.arrayContaining(["ningbo", b2]));
+  });
+});
+
+describe("each holder sends the originals it holds", () => {
+  // after an eBL switched to paper, the line issues the paper set to the importer's side and sends it; the supplier's
+  // original phytosanitary certificate is the supplier's to send (audit R2-69)
+  it("the line the paper bills, the supplier its certificate", () => {
+    const s = {
+      id: "F", importer: "imp", exporter: "sup", mode: "sea", billKind: "ebl", payment: "open", originals: { how: "courier" },
+      checklist: [{ type: "BL", doc: "D1", owner: "line" }, { type: "PHYTO", doc: "D2", owner: "sup" }],
+    } as never;
+    const st = { docs: { D1: { ebl: { state: "paper", holder: "imp", carrier: "line" } }, D2: {} } } as never;
+    expect(originalsOwed(st, s)).toMatchObject({ bills: true, certs: [], from: "line", to: "imp" });
+    expect(originalsOwed(st, s, "sup")).toMatchObject({ bills: false, certs: ["PHYTO"], from: "sup", to: "imp" });
+    // (a supplier that holds the bills sends them all at once, as before)
+    const own = { docs: { D1: { ebl: { state: "paper", holder: "sup", carrier: "line" } }, D2: {} } } as never;
+    expect(originalsOwed(own, s)).toMatchObject({ bills: true, certs: ["PHYTO"], from: "sup" });
   });
 });

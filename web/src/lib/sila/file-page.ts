@@ -250,7 +250,7 @@ export function originalsCard(st: State, s: Shipment, org: string, a: Actor) {
   const owed = originalsFor(st, s, org), w = originalsCardWords(st, s, org);
   if (w?.telex) return { owed, w, line: w.sent as Bi | undefined, sent: true };
   if (!owed || !canSendOriginals(st, s, a) || owed.how === "bank" || !w) return undefined;
-  const sent = !!originalsSentBy(s, org);
+  const sent = !!originalsSentBy(st, s, org);
   // (unsent, what goes and how: said once under the step leading the page, page.ts onePage; "The original health
   // certificate travels with the truck" over "The original health certificate, with the truck", D486)
   return { owed, w, line: sent ? w.sent : w.how, sent };

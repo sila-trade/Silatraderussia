@@ -28,23 +28,31 @@ export type ModeTerms = {
   agentField: Bi;
   /** what the seller needs of the booking to hand the goods over, in a sentence: "the vessel" (Incoterms 2020 B4, B10) */
   booked: Bi;
+  /** where the dates stand before the carriage is arranged: booked by sea, air and road; by rail, arranged on a carriage
+   *  request (Устав ж.д. транспорта ст. 11; audit Obs-7c) */
+  notArranged: Bi;
+  /** where the dates come from, before they are in */
+  datesOnceArranged: Bi;
+  /** the arrival date's place, before it is in */
+  dateOnceArranged: Bi;
 };
+const BOOKED = { notArranged: b("Not booked yet", "Еще не забронировано"), datesOnceArranged: b("With the booking", "Даты появятся после бронирования"), dateOnceArranged: b("Date once booked", "Дата — после бронирования") };
 
 const TERMS: Record<Mode, ModeTerms> = {
-  sea: { booked: b("the vessel", "судно"), journey: b("The sailing", "Рейс судна"), departureDate: b("the sailing date", "дата отхода"), loadedAt: b("the port of loading", "порт погрузки"), arrivalAt: b("the arrival port", "порт прибытия"),
+  sea: { ...BOOKED, booked: b("the vessel", "судно"), journey: b("The sailing", "Рейс судна"), departureDate: b("the sailing date", "дата отхода"), loadedAt: b("the port of loading", "порт погрузки"), arrivalAt: b("the arrival port", "порт прибытия"),
     agent: b("Shipping agent", "Морской агент"), theAgent: b("the shipping agent", "морской агент"), agentField: b("The shipping agent at the arrival port (issues the delivery order)", "Морской агент в порту прибытия (выдает деливери-ордер)") },
-  air: { booked: b("the flight", "рейс"), journey: b("The flight", "Рейс"), departureDate: b("the flight date", "дата рейса"), loadedAt: b("the airport of departure", "аэропорт отправления"), arrivalAt: b("the arrival airport", "аэропорт прибытия"),
+  air: { ...BOOKED, booked: b("the flight", "рейс"), journey: b("The flight", "Рейс"), departureDate: b("the flight date", "дата рейса"), loadedAt: b("the airport of departure", "аэропорт отправления"), arrivalAt: b("the arrival airport", "аэропорт прибытия"),
     agent: b("Airline's cargo agent", "Грузовой агент авиакомпании"), theAgent: b("the airline's cargo agent", "грузовой агент авиакомпании"), agentField: b("The airline's cargo agent at the arrival airport (issues the delivery order)", "Грузовой агент авиакомпании в аэропорту прибытия (выдает деливери-ордер)") },
-  land: { booked: b("the truck and pick-up date", "транспортное средство и дата погрузки"), journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
+  land: { ...BOOKED, booked: b("the truck and pick-up date", "транспортное средство и дата погрузки"), journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
     agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The carrier's agent at the border post (issues the delivery order)", "Агент перевозчика в пункте пропуска (выдает деливери-ордер)") },
   // (by rail the station of destination hands the goods out on the waybill, СМГС ст. 26: no delivery order)
-  rail: { booked: b("the train and dispatch date", "поезд и дата отправления"), journey: b("The train", "Поезд"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the station of departure", "станция отправления"), arrivalAt: b("the station of destination", "станция назначения"),
+  rail: { notArranged: b("Carriage not arranged yet", "Перевозка еще не согласована"), datesOnceArranged: b("Once the carriage is arranged", "Даты появятся после согласования перевозки"), dateOnceArranged: b("Date once the carriage is arranged", "Дата — после согласования перевозки"), booked: b("the train and dispatch date", "поезд и дата отправления"), journey: b("The train", "Поезд"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the station of departure", "станция отправления"), arrivalAt: b("the station of destination", "станция назначения"),
     agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The railway carrier's agent at the station of destination", "Агент железнодорожного перевозчика на станции назначения") },
 };
 
 /** A mode's words; before the mode is chosen, words that hold for any ("where the goods leave from"). */
 export const modeTerms = (m?: Mode): ModeTerms => (m ? TERMS[m] : {
-  booked: b("the booking", "данные бронирования"),
+  ...BOOKED, booked: b("the booking", "данные бронирования"),
   journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("where the goods leave from", "откуда отправляются товары"), arrivalAt: b("where the goods arrive", "куда прибывают товары"),
   agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The carrier's agent where the goods arrive (issues the delivery order)", "Агент перевозчика в месте прибытия товаров (выдает деливери-ордер)"),
 });

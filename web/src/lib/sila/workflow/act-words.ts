@@ -444,6 +444,9 @@ const forClient = (st: Partial<Pick<State, "orgs" | "mandates">> | undefined, s:
   importerSide({ orgs: st?.orgs ?? {}, mandates: st?.mandates ?? [] }, s) !== s.importer ? "yes" : "no";
 
 export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | "bankSets"> & Partial<Pick<State, "orgs">>) => Record<string, Ref>> = {
+  // (by rail the carriage is arranged on a carriage request to the railway or its operator, not booked: Устав ж.д.
+  // транспорта ст. 11; СМГС ст. 14; audit Obs-7c)
+  "carriage.book": (s) => ({ rail: { key: s.mode === "rail" ? "yes" : "no" } }),
   "guarantee.handIn": (s) => ({ original: { msg: anOriginal() }, agent: { org: s.agent ?? s.line ?? s.importer } }),
   "guarantee.toBank": (s) => ({ ref: { code: guaranteeOf(s)?.ref ?? "" }, bank: { org: guaranteeBank(s) ?? s.bank ?? s.importer } }),
   "guarantee.cancel": (s) => ({ ref: { code: guaranteeOf(s)?.ref ?? "" } }),
