@@ -147,8 +147,8 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
 
   // ---------------------------------------------------------------- 1. every company registers in the same moment
   await phase("register", companies, async (c) => {
-    const r = await c.b.call("POST", "/api/auth/register", {
-      kind: c.kind, company: { name: c.name, cr: c.cr, city: "Moscow", email: c.email, licence: c.kind === "broker" ? `CB-${RUN}-${c.i}` : `IL-${RUN}-${c.i}`, ...(c.kind === "trading" ? { customsCode: `${RUN}${c.i}`.slice(0, 20) } : {}) },
+    const r = await c.b.call("POST", "/api/auth/register", { consent: true,
+      kind: c.kind, company: { name: c.name, cr: c.cr, city: "Moscow", email: c.email, licence: c.kind === "broker" ? `CB-${RUN}-${c.i}` : `IL-${RUN}-${c.i}`, customsCode: `${RUN}${c.i}`.slice(0, 20) },
       person: { name: c.person, role: "Owner", email: c.personEmail }, password: PW, lang: c.i % 3 ? "en" : "ar",
     });
     if (r.statusCode !== 201) fail(`${c.name} registers → ${r.statusCode} ${r.body.slice(0, 200)}`);
@@ -158,7 +158,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
   const dbl = `owner@dbl${RUN}.example`;
   const twice = await Promise.all([dbl, dbl.toUpperCase()].map((email, n) => {
     const b = new Browser(); b.ip = `10.250.0.${n + 1}`;
-    return b.call("POST", "/api/auth/register", { kind: "trading", company: { name: `Stress Double ${RUN}`, cr: `CR-${RUN}-D`, city: "Moscow", email: `info@dbl${RUN}.example`, licence: `IL-${RUN}-D`, customsCode: `${RUN}D` },
+    return b.call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: `Stress Double ${RUN}`, cr: `CR-${RUN}-D`, city: "Moscow", email: `info@dbl${RUN}.example`, licence: `IL-${RUN}-D`, customsCode: `${RUN}D` },
       person: { name: "Owner Double", role: "Owner", email }, password: PW, lang: "en" });
   }));
   if (!twice.some((r) => r.statusCode === 201) || twice.some((r) => r.statusCode >= 500)) fail(`a registration sent twice at once → ${twice.map((r) => `${r.statusCode} ${r.body.slice(0, 120)}`).join(" | ")}`);

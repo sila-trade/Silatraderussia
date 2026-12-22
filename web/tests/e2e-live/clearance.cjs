@@ -38,7 +38,7 @@ let t;
   const fileId = new URL(col.url()).searchParams.get("id");
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId && x.clearance));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const fwd = Object.values(opened.orgs).find((o) => o.name.en === "ООО «Невский Клиринг»");
+  const fwd = Object.values(opened.orgs).find((o) => [o.name.en, o.name.ru].includes("ООО «Невский Клиринг»"));
   ok(s0?.clearance?.by === fwd?.id && s0.clearance.as === "forwarder" && !s0.broker && !s0.awaitingBroker, `the file is opened with the clearance left to the forwarder (${JSON.stringify(s0?.clearance ?? null)})`);
 
   // ---- the forwarder names the brokerage from its link

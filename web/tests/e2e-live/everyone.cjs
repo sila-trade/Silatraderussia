@@ -48,7 +48,7 @@ let t;
   // under a credit the supplier is asked for its proforma first; the forwarder, once the credit is in (it sets what it issues)
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.some((r) => r.shipment === fileId));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const orgNamed = (n) => Object.values(opened.orgs).find((o) => o.name.en.startsWith(n));
+  const orgNamed = (n) => Object.values(opened.orgs).find((o) => (o.name.en.startsWith(n) || (o.name.ru ?? "").startsWith(n)));
   const sup = orgNamed("Ningbo Brightway"), fwd = orgNamed("Ningbo Ocean Link");
   let asked = opened;
   const tok = (org) => asked.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;

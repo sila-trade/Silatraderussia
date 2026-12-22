@@ -110,15 +110,15 @@ stage("platforms", async (k) => {
 
     // the line is a company in Sila's directory first, then its system is connected to it
     let st = await k.state(adm);
-    if (!Object.values(st.orgs).some((o) => o.name.en === L.name)) {
+    if (!Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes(L.name))) {
       await go(adm, "/admin/organisations/", 1200);
       const tab = adm.getByRole("tab", { name: T(/Shipping agents|Agents|Carriers/) }); if (await tab.count()) { await tab.first().click(); await adm.waitForTimeout(400); }
       await adm.getByRole("button", { name: T("Add a carrier or agent") }).click(); await adm.waitForTimeout(300); await adm.getByLabel(T("Sea", { exact: true }), { exact: true }).check();
       await adm.fill("#n-en", L.name); await adm.fill("#n-ru", L.ru); await adm.fill("#n-email", L.email); await adm.fill("#n-city", "Moscow");
       await adm.getByRole("button", { name: T(/^Add$/) }).click(); await adm.waitForTimeout(1200);
-      st = await until(adm, (s) => Object.values(s.orgs).some((o) => o.name.en === L.name));
+      st = await until(adm, (s) => Object.values(s.orgs).some((o) => [o.name.en, o.name.ru].includes(L.name)));
     }
-    const lineOrg = Object.values(st.orgs).find((o) => o.name.en === L.name);
+    const lineOrg = Object.values(st.orgs).find((o) => [o.name.en, o.name.ru].includes(L.name));
     ok(lineOrg?.kind === "carrier", `Sila adds ${L.name} to its directory as a shipping line`);
     const lKey = secretFile("line.jwk.json", JSON.stringify({ kty: "RSA", n: lineKeys.jwk.n, e: lineKeys.jwk.e }));
     const lIn = path.join(OUT, "line-in.txt");

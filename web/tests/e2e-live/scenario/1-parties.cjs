@@ -64,8 +64,8 @@ stage("parties", async (k) => {
       const confirm = sh.getByRole("dialog").getByRole("button", { name: T(/Remove/) });
       if (await confirm.count()) await confirm.first().click();
       await sh.waitForTimeout(1200);
-      const gone = await until(sh, (st) => Object.values(st.people).some((p) => p.name.en === C.CUSTOMS.spbLeaver.name && p.left));
-      ok(Object.values(gone.people).some((p) => p.name.en === C.CUSTOMS.spbLeaver.name && p.left), "the head removes an officer who moved to another post; their seat is gone");
+      const gone = await until(sh, (st) => Object.values(st.people).some((p) => [p.name.en, p.name.ru].includes(C.CUSTOMS.spbLeaver.name) && p.left));
+      ok(Object.values(gone.people).some((p) => [p.name.en, p.name.ru].includes(C.CUSTOMS.spbLeaver.name) && p.left), "the head removes an officer who moved to another post; their seat is gone");
       await go(leaver, "/customs/", 1500);
       ok(!/\/customs\/$/.test(leaver.url()) || T(/seat|signed out|sign in/i).test(await main(leaver).catch(() => "")), `the removed officer can't work at the post any more (${leaver.url()})`);
     } else ok(false, `no way to remove an officer: ${await seen(sh)}`);
@@ -81,8 +81,8 @@ stage("parties", async (k) => {
   await adm.getByRole("button", { name: T("Add a carrier or agent") }).click(); await adm.waitForTimeout(300); await adm.getByLabel(T("Sea", { exact: true }), { exact: true }).check();
   await adm.fill("#n-en", C.DESKS.agent.name); await adm.fill("#n-ru", C.DESKS.agent.name); await adm.fill("#n-email", C.DESKS.agent.email); await adm.fill("#n-city", "Moscow");
   await adm.getByRole("button", { name: T(/^Add$/) }).click(); await adm.waitForTimeout(1200);
-  const dir = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.DESKS.agent.name));
-  ok(Object.values(dir.orgs).some((o) => o.name.en === C.DESKS.agent.name && o.kind === "carrier"), "Sila adds a shipping agent to the directory");
+  const dir = await until(adm, (st) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes(C.DESKS.agent.name)));
+  ok(Object.values(dir.orgs).some((o) => [o.name.en, o.name.ru].includes(C.DESKS.agent.name) && o.kind === "carrier"), "Sila adds a shipping agent to the directory");
 
   // ---------------------------------------------------------------- companies register themselves
 
@@ -100,9 +100,9 @@ stage("parties", async (k) => {
   await go(adm, "/admin/verifications/", 1500);
   await shot(adm, "sila-verifications-queue");
   for (const co of [C.BROKER, C.KOLOS, C.PROSTOR]) await verify(co.name);
-  const v = await until(adm, (st) => [C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(st.orgs).some((o) => o.name.en === co.name && o.verified === "verified")));
-  ok([C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(v.orgs).some((o) => o.name.en === co.name && o.verified === "verified")), "Sila verifies the brokerage and both importers against their papers, signed");
-  const orgId = (name) => Object.values(v.orgs).find((o) => o.name.en === name)?.id;
+  const v = await until(adm, (st) => [C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes(co.name) && o.verified === "verified")));
+  ok([C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(v.orgs).some((o) => [o.name.en, o.name.ru].includes(co.name) && o.verified === "verified")), "Sila verifies the brokerage and both importers against their papers, signed");
+  const orgId = (name) => Object.values(v.orgs).find((o) => [o.name.en, o.name.ru].includes(name))?.id;
   ctx.orgs = { broker: orgId(C.BROKER.name), kolos: orgId(C.KOLOS.name), prostor: orgId(C.PROSTOR.name), kronshtadt: orgId(C.DESKS.agent.name) };
   // the broker's licence: Sila checks the authorised signatory's own licence
   const lic = v.verifications.find((x) => x.state === "pending_review");
@@ -158,8 +158,8 @@ stage("parties", async (k) => {
       await fan.waitForURL(/\/trade\//, { timeout: 20000 }).catch(() => {}); await fan.waitForTimeout(1500);
       ok(/\/trade\//.test(fan.url()), `${C.MAYAK.name} registers from the broker's invitation and signs in (${fan.url()})`);
       if (/\/trade\//.test(fan.url())) { await papers(fan, C.MAYAK, "/trade"); await verify(C.MAYAK.name); }
-      const fv = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.MAYAK.name && o.verified === "verified"));
-      ctx.orgs.yugbroker = Object.values(fv.orgs).find((o) => o.name.en === C.MAYAK.name)?.id;
+      const fv = await until(adm, (st) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes(C.MAYAK.name) && o.verified === "verified"));
+      ctx.orgs.yugbroker = Object.values(fv.orgs).find((o) => [o.name.en, o.name.ru].includes(C.MAYAK.name))?.id;
       const mandate = await until(brk, (st) => st.mandates.some((x) => x.importer === ctx.orgs.yugbroker));
       const mm = mandate.mandates.find((x) => x.importer === ctx.orgs.yugbroker);
       ok(!!mm, `the invitation made a pending appointment the client confirms (${mm?.state})`);

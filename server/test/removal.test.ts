@@ -124,7 +124,7 @@ describe("removing a company, on the server", () => {
     expect((admins.verifications as { org: string }[]).some((v) => v.org === "gorizont")).toBe(false);
 
     // the same address registers a new company
-    const again = await new Browser().call("POST", "/api/auth/register", {
+    const again = await new Browser().call("POST", "/api/auth/register", { consent: true,
       kind: "trading", company: { name: "Gorizont Trade", cr: "1127746100130", city: "Block 3, Street 12, Kotlyakovo", email: YOUSEF, customsCode: "7710000142" },
       person: { name: "Dmitry Volkov", role: "", email: YOUSEF }, password: "a-long-new-password-1" });
     expect(again.statusCode, again.body).toBe(201);

@@ -42,7 +42,7 @@ let t;
   const s0 = opened.shipments.find((x) => x.id === fileId);
   ok(s0?.mode === "rail" && s0?.payment === "advance", `the colleague opens the file (${fileId}): by rail from China, paid in advance (${s0?.mode}, ${s0?.post})`);
   ok(s0.post === "zabaikalsk" && s0.checklist.some((i) => i.type === "CIM") && !s0.checklist.some((i) => i.type === "PRE"), "by rail: the Zabaikalsk crossing and a railway consignment note");
-  const orgNamed = (n) => Object.values(opened.orgs).find((o) => o.name.en.startsWith(n));
+  const orgNamed = (n) => Object.values(opened.orgs).find((o) => (o.name.en.startsWith(n) || (o.name.ru ?? "").startsWith(n)));
   const sup = orgNamed("Suifenhe Steel"), fwd = orgNamed("Manzhouli Rail");
   const tok = (org) => opened.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
 

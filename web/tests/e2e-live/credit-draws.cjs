@@ -58,7 +58,7 @@ let t;
   if (bk.link) await t.creditOnLink(bk, bk.link, "Григорий Громов", { number: "BB-ILC-26-007731", date: day(-2), bank: "ПАО «Банк «Санкт-Петербург»»", currency: "RUB", amount: 2400000, latest: day(40), expiry: day(60),
     calls: ["Commercial invoice", "Packing list", "Sea waybill"] });
   let st = await until(col, (x) => !!x.shipments.find((s) => s.id === a)?.checklist.find((i) => i.type === "LC")?.doc);
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Ningbo Brightway") || (o.name.ru ?? "").startsWith("Ningbo Brightway")));
   const tokOf = (x, id) => x.requests.find((r) => r.shipment === id && r.to === sup?.id)?.token;
   st = await until(col, (x) => !!tokOf(x, a));
   const sp = await page("supplier"); sp.link = tokOf(st, a);

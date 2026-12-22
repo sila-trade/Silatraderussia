@@ -40,7 +40,7 @@ let t;
   // ---- LED panels on open account: the supplier hands its documents to its forwarder at origin
   const leds = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CIF/, pay: /^Open account/ });
   let st = await until(col, (x) => !!fileOf(x, leds));
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Ningbo Brightway") || (o.name.ru ?? "").startsWith("Ningbo Brightway")));
   const sp = await page("supplier"); const link = st.requests.find((r) => r.shipment === leds && r.to === sup?.id)?.token;
   await t.proformaOnLink(sp, link, "Chen Hao", { number: "BW-PI-26-1028", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1028" });
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);

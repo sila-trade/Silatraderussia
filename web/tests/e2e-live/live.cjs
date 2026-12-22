@@ -153,7 +153,7 @@ const photo = (shade) => {
   const reg = await page();
   await reg.goto(`${B}/register/`); await reg.waitForTimeout(800);
   await reg.getByRole("button", { name: T(/Trading company/) }).click();
-  await reg.fill("#r-name", "ООО «Балтика Фудс Трейдинг»"); await reg.fill("#r-cr", "1027800123450"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@baltikafoods.example"); await reg.fill("#r-customsCode", "7812012348");
+  await reg.fill("#r-name", "ООО «Балтика Фудс Трейдинг»"); await reg.fill("#r-cr", "1027800123450"); await reg.fill("#r-city", "Saint Petersburg"); await reg.fill("#r-email", "info@baltikafoods.example"); await reg.fill("#r-customsCode", "7812012348"); await reg.check("#r-consent");
   await reg.fill("#r-person", "Раиса Кондратьева"); await reg.fill("#r-role", "Генеральный директор"); await reg.fill("#r-personEmail", "r.kondratieva@baltikafoods.example");
   // (both e-mail boxes are e-mail boxes: a phone shows the @ keyboard)
   ok(await reg.getAttribute("#r-email", "type") === "email" && await reg.getAttribute("#r-personEmail", "type") === "email", "the registration's e-mail boxes are e-mail boxes");
@@ -226,8 +226,8 @@ const photo = (shade) => {
   await adm.getByRole("button", { name: T("Add a carrier or agent") }).click(); await adm.waitForTimeout(300); await adm.getByLabel(T("Sea", { exact: true }), { exact: true }).check();
   await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ru", "Весы Шиппинг Эйдженси"); await adm.fill("#n-email", "do@vesyagency.example");
   await adm.getByRole("button", { name: T(/^Add$/) }).click();
-  const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => o.name.en === "Vesy Shipping Agency"));
-  ok(Object.values(st5.orgs).some((o) => o.name.en === "Vesy Shipping Agency" && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");
+  const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes("Vesy Shipping Agency")));
+  ok(Object.values(st5.orgs).some((o) => [o.name.en, o.name.ru].includes("Vesy Shipping Agency") && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");
 
   // ---- Sila adds the head of a customs post, who accepts the invitation and works in customs
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);

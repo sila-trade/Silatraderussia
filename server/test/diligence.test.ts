@@ -195,7 +195,7 @@ describe("every party that comes into play", () => {
   beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); await imp.login("e.sokolova@gorizont-trade.ru"); });
 
   it("is checked automatically: people, registry, ownership and domain, each with where the check was made", async () => {
-    const reg = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "1027700289253", city: "Moscow", email: "trade@severnysklad-new.ru", customsCode: "7702892530" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
+    const reg = await new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: "Severny Sklad Warehousing Company", cr: "1027700289253", city: "Moscow", email: "trade@severnysklad-new.ru", customsCode: "7702892530" }, person: { name: "Kirill Rodionov", role: "Director", email: "orlov@severnysklad-new.ru" }, password: "a-long-new-password-1" });
     expect(reg.statusCode).toBe(201);
     const run = await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state();
@@ -311,7 +311,7 @@ describe("a company that can't be what it says", () => {
     return base + String(w.reduce((a, k, i) => a + k * Number(base[i]), 0) % 11 % 10);
   };
   const register = async (name: string, domain: string, cr: string) => {
-    const r = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr, city: "Saint Petersburg", email: `info@${domain}`, licence: `IL-${cr}`, customsCode: innOf(cr) }, person: { name: "Nazar Subbotin", role: "Manager", email: `nawaf@${domain}` }, password: "a-long-new-password-1" });
+    const r = await new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name, cr, city: "Saint Petersburg", email: `info@${domain}`, licence: `IL-${cr}`, customsCode: innOf(cr) }, person: { name: "Nazar Subbotin", role: "Manager", email: `nawaf@${domain}` }, password: "a-long-new-password-1" });
     expect(r.statusCode).toBe(201);
     return Object.values((await admin.state()).orgs).find((x) => x.name.en === name)!.id;
   };

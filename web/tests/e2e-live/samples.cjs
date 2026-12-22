@@ -36,7 +36,7 @@ let t;
   let st = await until(col, (x) => x.shipments.some((s) => s.id === fileId && s.payment === "ncv" && !!s.eta));
   const s0 = st.shipments.find((x) => x.id === fileId);
   ok(s0?.payment === "ncv" && !s0.checklist.some((i) => ["PROFORMA", "SETTLE", "LC"].includes(i.type)), `the file (${fileId}) asks no deal and no payment: ${s0?.checklist.map((i) => i.type).join(", ")}`);
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Zhongshan Brightway"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Zhongshan Brightway") || (o.name.ru ?? "").startsWith("Zhongshan Brightway")));
   const tok = st.requests.find((r) => r.shipment === fileId && r.to === sup?.id)?.token;
   const sp = await page("supplier"); sp.link = tok;
   await sp.goto(`${B}/request/?t=${tok}`); await sp.waitForTimeout(1800); await acceptOrder(sp);

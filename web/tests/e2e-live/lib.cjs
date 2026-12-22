@@ -298,6 +298,7 @@ async function start() {
     if (f.licence) await p.fill("#r-licence", f.licence);
     // a trading company's code in Russian customs' system
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? innFor(f.cr));
+    if (await p.locator("#r-consent").count()) await p.check("#r-consent");
     await p.fill("#r-person", f.person); await p.fill("#r-role", f.role); await p.fill("#r-personEmail", f.personEmail);
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
     await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);

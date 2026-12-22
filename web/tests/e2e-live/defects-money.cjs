@@ -29,7 +29,7 @@ let t;
     if (ar) { await ar.goto("about:blank"); await ar.goto(url); await ar.waitForTimeout(1800); await ar.screenshot({ path: `${t.OUT}/money-${tag}-ar.png`, fullPage: true }); }
   };
   const fileOf = (st, id) => st.shipments.find((s) => s.id === id);
-  const orgNamed = (st, name) => Object.values(st.orgs).find((o) => o.name.en.startsWith(name));
+  const orgNamed = (st, name) => Object.values(st.orgs).find((o) => (o.name.en.startsWith(name) || (o.name.ru ?? "").startsWith(name)));
   const tok = (st, id, org) => st.requests.find((r) => r.shipment === id && r.to === org?.id)?.token;
   const opened = async () => {
     await col.getByRole("button", { name: T(/^Open the file/) }).click();

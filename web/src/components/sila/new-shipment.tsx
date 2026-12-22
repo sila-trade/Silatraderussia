@@ -11,7 +11,7 @@ import { autoSendWords, dealMeansWords, openingWords, wizardWords, orderGoesWord
 import { GoodsPicker, useTariff } from "./tariff-codes";
 import { btn, Card, CardHeader, cx, field, label, PageHeader, Select } from "../ui";
 import { type Bi, lowerFirst, listBi } from "@/lib/i18n";
-import { billChoices, billHint, countriesBy, COUNTRY, DOC, docOn, dueWords, MODE, MODE_WAY, originGroup, PAYMENTS, postChoiceName, RULES } from "@/lib/sila/catalog";
+import { billChoices, billHint, countriesBy, COUNTRY, DOC, docOn, dueWords, MODE, MODE_WAY, openingPlace, originGroup, PAYMENTS, postChoiceName, RULES } from "@/lib/sila/catalog";
 import { customsSide, packingKept, ruleOptional } from "@/lib/sila/engine";
 import { citeText } from "@/lib/sila/law";
 import { buyerCarries } from "@/lib/sila/incoterms";
@@ -161,7 +161,7 @@ function Wizard({ client }: { client: string }) {
     const id = await createShipment(me.actor, {
       ...(byBroker ? { importer } : {}), mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
-      currency: f.currency, incoterm, codes: f.codes, ...(f.products?.length ? { products: f.products } : {}), value: amount || undefined, ...(due ? { fee: due.rub } : {}),
+      currency: f.currency, incoterm: f.namedPlace?.trim() && !buyerCarries(incoterm) ? `${incoterm} ${f.namedPlace.trim()}` : incoterm, codes: f.codes, ...(f.products?.length ? { products: f.products } : {}), value: amount || undefined, ...(due ? { fee: due.rub } : {}),
       // with a broker still to accept, the file is shared once they do
       // (a broker invited now: its appointment, signed once it registers, carries the consent)
       // (the clearance left to another party: the importer's own answer, for the broker it names)
@@ -391,6 +391,14 @@ function Wizard({ client }: { client: string }) {
                   <h3 className="mt-4 text-[13px] font-semibold text-muted">{say(WIZARD_UI.theSupplierBooksTheTransport)}</h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">{terms.filter((t) => !buyerCarries(t.k)).map(termButton)}</div>
                 </div>
+                {/* (the place the rule names, as the contract names it: Incoterms 2020 CPT/CIP A4, the D rules A2; Sila's own
+                    fill otherwise, which the invoice's place replaces; audit Obs-8b) */}
+                {incoterm && !buyerCarries(incoterm) && <div className="max-w-sm">
+                  <label className={label} htmlFor="named-place">{say(WIZARD_UI.namedPlace)}</label>
+                  <input id="named-place" value={f.namedPlace ?? ""} onChange={(e) => set({ namedPlace: e.target.value })} className={field}
+                    placeholder={mode ? L(openingPlace(incoterm, mode, post, st.orgs[importer])?.place ?? { en: "" }) : ""} />
+                  <p className="mt-1 text-[12px] text-faint">{say(WIZARD_UI.namedPlaceHint)}</p>
+                </div>}
                 {incoterm && <div>
                   <h2 className="text-[17px] font-semibold">{say(wizardWords.howPay(supplierBi, byBroker))}</h2>
                   <p className="mt-1 text-[13px] text-muted">{say(byBroker ? WIZARD_UI.itDecidesForTheClient : WIZARD_UI.itDecidesWhenTheSupplier)}</p>

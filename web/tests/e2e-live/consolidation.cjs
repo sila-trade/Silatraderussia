@@ -52,7 +52,7 @@ let t;
     others: [{ name: "Hai Phong Office Seating Co., Ltd.", email: "sales@haiphongseating.example", country: "VN", origin: "VN", codes: ["9401390000"] }] });
   let st = await until(col, (x) => (fileOf(x, two)?.suppliers?.length ?? 0) > 0);
   const s = fileOf(st, two);
-  const first = Object.values(st.orgs).find((o) => o.name.en.startsWith("Foshan Desk")), second = Object.values(st.orgs).find((o) => o.name.en.startsWith("Hai Phong Office"));
+  const first = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Foshan Desk") || (o.name.ru ?? "").startsWith("Foshan Desk"))), second = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Hai Phong Office") || (o.name.ru ?? "").startsWith("Hai Phong Office")));
   ok(!!second && s?.suppliers?.includes(second.id), `the file opens with the second supplier on it (${JSON.stringify(s?.suppliers)})`);
   ok(s?.lines?.some((l) => l.hs === "9401390000" && l.part === 2 && l.origin === "VN") && s?.lines?.some((l) => l.hs === "9403301100" && !l.part),
     `each supplier's goods stand in for its invoice, the second's made where the importer said (${JSON.stringify(s?.lines?.map((l) => [l.hs, l.part, l.origin]))})`);

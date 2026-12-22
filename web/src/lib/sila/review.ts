@@ -228,7 +228,12 @@ function supplierLines(st: State, o: Org, now: number, v?: Verification): Review
     // given, and not made by the rules (yet): the reviewer's to check with its issuer before verifying, as any other
     // application's papers; done, it says who and when
     const done = v?.handChecked?.[key], by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "Проверяющий Sila") : undefined;
+    // (a paper given is the reviewer's to check with its issuer whatever the rules found on it, as a Russian company's
+    // papers are (registrationLines papered): one standard per paper, audit R2-63; what the rules found is its note)
+    const paper = !!doc[key] && !!k.given;
     if (wrong) out.push(issue(key, label, "high", wrong, doc[key]));
+    else if (c.state === "ok" && paper && done && by) out.push({ ...pass(key, label, fragment(msg("review.supplierLines.1", { t: { text: kybByHand(o, key, by) }, at: { date: done.at } })), doc[key]), byHand: done });
+    else if (c.state === "ok" && paper) out.push({ ...manual(key, label, c.source, doc[key]), byHand: {} });
     else if (c.state === "ok") out.push(pass(key, label, c.source, doc[key]));
     else if (c.state === "suspended") out.push(issue(key, label, "high", c.source, doc[key]));
     else if (c.severity) out.push(issue(key, label, c.severity, c.source, doc[key]));

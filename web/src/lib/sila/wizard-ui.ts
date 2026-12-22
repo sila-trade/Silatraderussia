@@ -6,6 +6,8 @@ import type { Bi } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export const WIZARD_UI = {
+  namedPlace: b("Named place (Incoterms)", "Названный пункт (Инкотермс)"),
+  namedPlaceHint: b("As the contract names it. Left empty, Sila puts the one shown, and the invoice's own place replaces it.", "Как в контракте. Если не указать, Sila подставит показанный пункт, а пункт из инвойса его заменит."),
   aLicensedCustomsBrokerPrepares: b("A customs representative prepares the declaration from the file and files it in the customs system. You appoint yours once, and the appointment covers every shipment you give it; or leave it to the company that arranges the clearance for you: it names the broker, and one you haven't appointed yet you appoint first.", "Таможенный представитель готовит декларацию по досье и подает ее в таможенную систему. Вы назначаете его один раз, и назначение распространяется на все поставки, которые вы ему поручаете; либо поручите это компании, которая организует оформление: она укажет таможенного представителя, а нового для вас представителя вы сначала назначите."),
   aNewForwarder: b("A new forwarder", "Новый экспедитор"),
   aNewLetterOfCredit: b("A new letter of credit", "Новый аккредитив"),

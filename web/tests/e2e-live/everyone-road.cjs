@@ -41,7 +41,7 @@ let t;
   const s0 = opened.shipments.find((x) => x.id === fileId);
   ok(s0?.mode === "land" && s0?.payment === "advance", `the colleague opens the file (${fileId}): by road from China, paid in advance (${s0?.mode}, ${s0?.post})`);
   ok(s0.post === "pogranichny" && s0.checklist.some((i) => i.type === "CMR") && !s0.checklist.some((i) => i.type === "PRE"), "by road: the Pogranichny border post and a CMR consignment note (the broker's pre-clearance is made in the customs system)");
-  const orgNamed = (n) => Object.values(opened.orgs).find((o) => o.name.en.startsWith(n));
+  const orgNamed = (n) => Object.values(opened.orgs).find((o) => (o.name.en.startsWith(n) || (o.name.ru ?? "").startsWith(n)));
   const sup = orgNamed("Suifenhe Steel"), fwd = orgNamed("Suifenhe Overland");
   const tok = (org) => opened.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
 

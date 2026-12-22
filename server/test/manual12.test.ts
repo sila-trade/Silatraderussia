@@ -40,6 +40,7 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
+import { handChecks } from "@core/review";
 
 // Fixes from the by-hand runs of 12 and 13 November on Test (M1 to M12: every configuration, banks, lines,
 // forwarders and the customs posts acting), each held here (docs/build/RUN-PLAN.md, D506 on).
@@ -780,6 +781,7 @@ describe("the issuer is told the eBL is ready to issue only once both companies 
     COMMANDS.diligenced(st, null, "ningbo", { checks: [{ key: "papers", state: "clear", at: AT, source: { en: "" }, note: { en: "" }, read: [] }], extract: { read: true, number: true, name: true, signatory: true } } as never);
     const before = toLine().length;
     const app = st.verifications.find((v) => v.org === "ningbo" && !v.person && v.state === "pending_review")!;
+    for (const c of handChecks(st, app)) COMMANDS.checkByHand(st, { org: "sila", person: "p-grigorieva" }, app.id, c.key);
     COMMANDS.decideVerification(st, { org: "sila", person: "p-grigorieva" }, app.id, true, "", "maker");
     expect(toLine().length).toBe(before + 1);
     expect(toLine()[0].title.en).toMatch(/Ready to issue the eBL/);

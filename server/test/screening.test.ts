@@ -169,7 +169,7 @@ describe("screening on Sila", () => {
   });
 
   it("a company registering is screened onto the evidence Sila's reviewer decides on", async () => {
-    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name, cr: ogrnOf(email.length * 100 + 77), city: "Moscow", email: `info@${email}`, customsCode: innOf(100001) }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
+    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name, cr: ogrnOf(email.length * 100 + 77), city: "Moscow", email: `info@${email}`, customsCode: innOf(100001) }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
     expect((await reg("Al Rasheed Trust Co.", "rasheed.example")).statusCode).toBe(201);
     expect((await reg("Blue Pearl Foodstuff", "bluepearl.example")).statusCode).toBe(201);
     // until the screening has run, the reviewer sees that it hasn't
@@ -294,7 +294,7 @@ describe("screening on Sila", () => {
   it("the reviewer is behind only on complete applications: one a company is still completing waits on the company", async () => {
     const check = async () => ((await admin.call("GET", "/api/ops")).json().checks as { name: string; ok: boolean; detail: string }[]).find((c) => c.name === "verification")!;
     // a company that registered three days ago and hasn't given its papers
-    const r = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "Unfinished Trading Co.", cr: "1127746100162", city: "Moscow", email: "info@unfinished.example", licence: "IL-UNF-1", customsCode: "7710000174" },
+    const r = await new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: "Unfinished Trading Co.", cr: "1127746100162", city: "Moscow", email: "info@unfinished.example", licence: "IL-UNF-1", customsCode: "7710000174" },
       person: { name: "Ksenia Badaeva", role: "Owner", email: "hessa@unfinished.example" }, password: "unfinished-pass-2026-x" });
     expect(r.statusCode).toBe(201);
     const id = (await pool.query<{ id: string }>("select v.id from verifications v join orgs o on o.id = v.org where o.data->'name'->>'en' = 'Unfinished Trading Co.'")).rows[0].id;

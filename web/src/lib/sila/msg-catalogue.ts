@@ -2727,6 +2727,7 @@ export const MESSAGES = {
   "act.checkLicence.3": { en: "{trim}: to be checked in the register of machine-readable powers of attorney", ru: "{trim}: будет проверено в реестре машиночитаемых доверенностей", p: { trim: "code" }, note: "A customs representative's employee's power of attorney to sign declarations, as Sila checks it (ГК РФ ст. 185.1; the FTS's register of machine-readable powers of attorney)." },
   "act.registerCompany.2": { en: "{trim}: to be checked with customs", ru: "{trim}: будет проверено в таможенном органе", p: { trim: "code" }, moved: true },
   "act.registerCompany.5": { en: "{trim}, {trim2}", ru: "{trim}, {trim2}", p: { trim: "code", trim2: "code" }, moved: true },
+  "act.registerCompany.consent": { en: "Given on the registration form on {day}", ru: "Дано в форме регистрации {day}", p: { day: "date" } },
   "act.registerCompany.6": { en: "{trim} ({trim2})", ru: "{trim} ({trim2})", p: { trim: "code", trim2: "code" }, moved: true },
   "act.checkLicence.2": { en: "An admin of {o}", ru: "Администратор компании {o}", p: { o: "text" }, moved: true },
   "act.recordRelease.1": { en: "Released by customs, reference {ref}", ru: "Выпуск товаров произведен, номер {ref}", p: { ref: "code" } },

@@ -43,7 +43,7 @@ let t;
   await t.setDates(col, day(0), day(2));
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.some((r) => r.shipment === fileId));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const sup = Object.values(opened.orgs).find((o) => o.name.en.startsWith("Dalian Haiyang"));
+  const sup = Object.values(opened.orgs).find((o) => (o.name.en.startsWith("Dalian Haiyang") || (o.name.ru ?? "").startsWith("Dalian Haiyang")));
   const tok = (st) => st.requests.find((r) => r.shipment === fileId && r.to === sup?.id && r.state === "open")?.token ?? st.requests.find((r) => r.shipment === fileId && r.to === sup?.id)?.token;
   ok(s0?.mode === "land" && s0?.payment === "advance" && !!tok(opened), `the colleague opens the file (${fileId}): frozen fish fillets by road from China, paid in advance, the supplier on a link`);
   // Rospotrebnadzor's release comes in the customs system after the declaration, so it is not a document Sila asks for

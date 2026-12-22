@@ -56,7 +56,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await adm.screenshot({ path: `${OUT}/screening-1-lists.png`, fullPage: true });
 
   // ---- a company registers; an importer adds a supplier
-  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "1027700901172", city: "Москва", email: "info@rasheed.example", customsCode: "7709011774" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
+  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ consent: true, kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "1027700901172", city: "Москва", email: "info@rasheed.example", customsCode: "7709011774" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
   ok(reg.status === 201, "a company registers");
   // it confirms its address and finishes registering with its papers: then its application, checked, is the reviewer's
   const RPW = "a-long-new-password-1";

@@ -70,12 +70,12 @@ describe("changing the sign-in address", () => {
 
 describe("an account nobody confirmed", () => {
   it("is taken over by a registration with the same address: the squatter's password and seats go", async () => {
-    const reg = (password: string, company: string) => new Browser().call("POST", "/api/auth/register", {
+    const reg = (password: string, company: string) => new Browser().call("POST", "/api/auth/register", { consent: true,
       kind: "trading", company: { name: company, cr: ogrnOf(company.length), city: "Russia", email: `info@${company.split(" ")[0].toLowerCase()}.example`, customsCode: innOf(100077) },
       person: { name: "Tatiana Sokolova", role: "Owner", email: "thuraya@thuraya.example" }, password,
     });
     // a trading company registers with its code in Russian customs' system: the one its declarations are filed under
-    const noCode = await new Browser().call("POST", "/api/auth/register", { kind: "trading", company: { name: "No Code Co", cr: "1127746100019", city: "Russia", email: "info@nocode.example", licence: "IL-1" },
+    const noCode = await new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: "No Code Co", cr: "1127746100019", city: "Russia", email: "info@nocode.example", licence: "IL-1" },
       person: { name: "Oleg", role: "", email: "oleg@nocode.example" }, password: "a-long-enough-password-1" });
     expect([noCode.statusCode, noCode.json().error]).toEqual([422, "customs_code_needed"]);
     expect((await reg("squatter-pass-2026-xx", "Squatter Co")).statusCode).toBe(201);
@@ -96,7 +96,7 @@ describe("registering from one address", () => {
     const codes: number[] = [];
     for (let i = 0; i < 12; i++) {
       const b = new Browser(); b.ip = room;
-      codes.push((await b.call("POST", "/api/auth/register", { kind: "broker", company: { name: `Launch Day Brokerage ${i}`, cr: ogrnOf(7700 + i), city: "Russia", email: `info@launch${i}.example`, licence: `CB-LD-${i}` },
+      codes.push((await b.call("POST", "/api/auth/register", { consent: true, kind: "broker", company: { name: `Launch Day Brokerage ${i}`, cr: ogrnOf(7700 + i), city: "Russia", email: `info@launch${i}.example`, licence: `CB-LD-${i}`, customsCode: innOf(100200 + i) },
         person: { name: `Owner ${i}`, role: "Owner", email: `owner@launch${i}.example` }, password: `launch-day-pass-2026-${i}` })).statusCode);
     }
     expect(codes).toEqual(Array(12).fill(201));

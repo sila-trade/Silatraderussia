@@ -38,7 +38,7 @@ let t;
   const s0 = opened.shipments.find((x) => x.id === fileId);
   ok(s0?.mode === "air" && s0?.payment === "cad" && s0?.post === "airport", `the colleague opens the file (${fileId}): by air to the airport, paid cash against documents (${s0?.mode}, ${s0?.payment}, ${s0?.post})`);
   await col.screenshot({ path: `${t.OUT}/air-1-file.png`, fullPage: true });
-  const orgNamed = (n) => Object.values(opened.orgs).find((o) => o.name.en.startsWith(n));
+  const orgNamed = (n) => Object.values(opened.orgs).find((o) => (o.name.en.startsWith(n) || (o.name.ru ?? "").startsWith(n)));
   const sup = orgNamed("Shenzhen Linkwave"), fwd = orgNamed("Pearl River Air");
   const tok = (org) => opened.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
   // the deal first: the supplier is asked for its proforma invoice alone, the forwarder once it is in

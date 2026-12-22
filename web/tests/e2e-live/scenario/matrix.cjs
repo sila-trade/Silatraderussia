@@ -1066,8 +1066,8 @@ function matrix(k) {
     await p.fill("#rec-no", imp.contract); await p.fill("#rec-on", day(-60));
     await shot(p, `${R.f.key}-broker-records-client`);
     await dlg.getByRole("button", { name: T(/^Record$/) }).click(); await p.waitForTimeout(1500);
-    const st = await until(p, (s) => Object.values(s.orgs).some((o) => o.name.en === imp.name || o.name.ru === imp.name));
-    const id = Object.values(st?.orgs ?? {}).find((o) => o.name.en === imp.name || o.name.ru === imp.name)?.id;
+    const st = await until(p, (s) => Object.values(s.orgs).some((o) => [o.name.en, o.name.ru].includes(imp.name) || o.name.ru === imp.name));
+    const id = Object.values(st?.orgs ?? {}).find((o) => [o.name.en, o.name.ru].includes(imp.name) || o.name.ru === imp.name)?.id;
     if (id) R.log(R.parties.broker, `records its client ${imp.name} off Sila, from their contract ${imp.contract}`);
     else R.gap(`the broker records ${imp.name}, but it isn't among its clients: ${(await main(p)).split("\n").slice(0, 12).join(" / ")}`);
     return id;
@@ -1135,7 +1135,7 @@ function matrix(k) {
 
     // the file, opened by the importer, or by its broker for it (BY)
     const opener = BY === "importer" ? R.parties.importer.page : R.parties.broker.page;
-    const client = BY === "alone" ? await recordClient(R, imp) : BY === "broker" ? Object.values((await k.state(opener)).orgs).find((o) => o.name.en === imp.name || o.name.ru === imp.name)?.id : undefined;
+    const client = BY === "alone" ? await recordClient(R, imp) : BY === "broker" ? Object.values((await k.state(opener)).orgs).find((o) => [o.name.en, o.name.ru].includes(imp.name) || o.name.ru === imp.name)?.id : undefined;
     if (BY !== "importer" && !client) throw new Error(`the broker has no client ${imp.name} to open a file for`);
     const o = await F.openFile(opener, f, { ...(client ? { url: `/broker/new/?client=${client}` } : {}), payment: f.payment, collect: f.collection?.da ? "da" : undefined, bill: f.bill, telex: f.originals === "telex", mode: f.mode, etd: day(f.etdDays ?? 0), eta: day((f.etdDays ?? 0) + (f.mode.test("Air") ? 3 : f.mode.test("Sea") ? 18 : 4)), incoterm: f.incoterm.split(" ")[0], tag: f.key, post: f.post, multimodal: f.multimodal });
     R.id = o.id; ctx.matrix = { ...(ctx.matrix ?? {}), [f.key]: o.id }; k.save();

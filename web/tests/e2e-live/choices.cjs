@@ -61,7 +61,7 @@ let t;
   // ---- rice from India, CFR: the supplier charters the vessel, and says so from its link
   const rice = await opening({ name: "Kohinoor Agro Exports Pvt. Ltd.", email: "exports@kohinoor-agro.example", country: "IN", codes: ["1006309809"], terms: /^CFR/, pay: /^Open account/ });
   let st = await until(col, (x) => !!fileOf(x, rice));
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Kohinoor"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Kohinoor") || (o.name.ru ?? "").startsWith("Kohinoor")));
   const sp = await page("supplier"); sp.link = st.requests.find((r) => r.shipment === rice && r.to === sup?.id)?.token;
   await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   { const card = await sp.locator("#carriage").innerText().catch(() => "");
@@ -98,7 +98,7 @@ let t;
   // ---- LED panels on open account: the supplier holds the original bills, and has the bill released by telex at release
   const leds = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CIF/, pay: /^Open account/ });
   st = await until(col, (x) => !!fileOf(x, leds));
-  const sup2 = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));
+  const sup2 = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Ningbo Brightway") || (o.name.ru ?? "").startsWith("Ningbo Brightway")));
   const sp2 = await page("supplier2"); sp2.link = st.requests.find((r) => r.shipment === leds && r.to === sup2?.id)?.token;
   await t.proformaOnLink(sp2, sp2.link, "Chen Hao", { number: "BW-PI-26-1027", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1027" });
   if (await openOnLink(sp2, sp2.link, "Bill of lading")) {

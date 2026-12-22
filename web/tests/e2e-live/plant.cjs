@@ -44,7 +44,7 @@ let t;
   let st = await until(col, (x) => x.shipments.some((s) => s.id === fileId && s.payment === "cad" && !!s.eta));
   const s0 = st.shipments.find((x) => x.id === fileId);
   ok(s0?.payment === "cad" && s0?.mode === "sea" && s0?.billKind === "paper", `the colleague opens the file (${fileId}): by sea on a paper bill, against a documentary collection`);
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Guangzhou Hengtai"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Guangzhou Hengtai") || (o.name.ru ?? "").startsWith("Guangzhou Hengtai")));
   const tok = (x, org) => x.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
 
   // ---- the supplier's proforma, the bank taking the collection on, the supplier's instruction

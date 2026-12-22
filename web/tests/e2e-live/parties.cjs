@@ -76,9 +76,9 @@ async function parties(t) {
     { const card = adm.locator("div").filter({ has: adm.getByText(T(name), { exact: true }) }).filter({ has: adm.getByRole("button", { name: T("Verify") }) }).last(); for (let i = 0; i < 12 && await card.getByRole("button", { name: T("Checked with the issuer") }).count(); i++) { await card.getByRole("button", { name: T("Checked with the issuer") }).first().click(); await adm.waitForTimeout(1200); } await card.getByRole("button", { name: T("Verify") }).click(); } await adm.waitForTimeout(300);
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   }
-  const v = await until(imp, (st) => ["ООО «Балтика Фудс Трейдинг»", "ООО «Оазис Таможенный Брокер»"].every((n) => Object.values(st.orgs).some((o) => o.name.en === n && o.verified === "verified")));
-  const brokerOrg = Object.values(v.orgs).find((o) => o.name.en === "ООО «Оазис Таможенный Брокер»");
-  ok(!!brokerOrg && Object.values(v.orgs).some((o) => o.name.en === "ООО «Балтика Фудс Трейдинг»" && o.verified === "verified"), "Sila verifies the importer and the brokerage");
+  const v = await until(imp, (st) => ["ООО «Балтика Фудс Трейдинг»", "ООО «Оазис Таможенный Брокер»"].every((n) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes(n) && o.verified === "verified")));
+  const brokerOrg = Object.values(v.orgs).find((o) => [o.name.en, o.name.ru].includes("ООО «Оазис Таможенный Брокер»"));
+  ok(!!brokerOrg && Object.values(v.orgs).some((o) => [o.name.en, o.name.ru].includes("ООО «Балтика Фудс Трейдинг»") && o.verified === "verified"), "Sila verifies the importer and the brokerage");
   await require("./lib.cjs").addBroker(imp, B, brokerOrg);
   await signHere(imp, PW.imp);
   const asked = await until(imp, (st) => st.mandates.some((m) => m.broker === brokerOrg.id && m.state === "requested"));

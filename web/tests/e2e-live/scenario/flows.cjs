@@ -92,7 +92,7 @@ function flows(k) {
     // once the proforma is in (TRADE-FLOWS S3–S4); paid in advance, the stage sends it itself, with its bank's details
     let theirs;
     // (a request another company sent shows its link blanked: the broker's view of its client's request to the supplier)
-    const proTok = st.requests.find((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.supplier?.name)?.token
+    const proTok = st.requests.find((r) => r.shipment === id && [st.orgs[r.to]?.name.en, st.orgs[r.to]?.name.ru].includes(f.supplier?.name))?.token
       || (f.supplier && opts.url?.includes("client=") ? await mailedToken(f.supplier.email, id) : undefined);
     if (proTok && opts.proforma !== false && !/advance/i.test(String(opts.payment))) {
       // (a cast that gives the goods in one line, and no buyer, is printed with the file's own)
@@ -104,15 +104,15 @@ function flows(k) {
     // the importer's own forwarder (F terms) is asked for its transport document once the proforma is in: its link is
     // read after it, from the importer's state
     if (f.forwarder && ownFwd && !underCredit && !/advance/i.test(String(opts.payment))) {
-      const x = await until(p, (s) => s.requests.some((r) => r.shipment === id && r.token && s.orgs[r.to]?.name.en === f.forwarder.name), 20000);
+      const x = await until(p, (s) => s.requests.some((r) => r.shipment === id && r.token && [s.orgs[r.to]?.name.en, s.orgs[r.to]?.name.ru].includes(f.forwarder.name)), 20000);
       if (x) st = x;
     }
     // a link is its holder's and its sender's: the forwarder the supplier names has its link from the supplier, not the importer
     // (under C and D terms the supplier books the transport; under a credit, once the credit is in, and paid in advance,
     // once the money reached it: then its transport document is asked, and the stage names the forwarder itself)
     const later = underCredit || /advance/i.test(String(opts.payment));
-    if (f.forwarder && !ownFwd && !later) ({ st, theirs } = await supplierForwarder(p, id, f, st.requests.find((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.supplier.name)?.token));
-    const named = (n) => Object.values(st.orgs).find((o) => o.name.en === n);
+    if (f.forwarder && !ownFwd && !later) ({ st, theirs } = await supplierForwarder(p, id, f, st.requests.find((r) => r.shipment === id && [st.orgs[r.to]?.name.en, st.orgs[r.to]?.name.ru].includes(f.supplier.name))?.token));
+    const named = (n) => Object.values(st.orgs).find((o) => [o.name.en, o.name.ru].includes(n));
     const tok = (org) => st.requests.find((r) => r.shipment === id && r.to === org?.id)?.token || theirs?.requests.find((r) => r.shipment === id && r.to === org?.id)?.token;
     const sup = named(f.supplier.name), fwd = f.forwarder ? named(f.forwarder.name) : undefined;
     // the broker the importer asked to clear it answers next: accepted, the file is the broker's too, and goes on to
@@ -133,10 +133,10 @@ function flows(k) {
     await sp.getByLabel(T("Forwarder's company name")).fill(f.forwarder.name); await sp.getByLabel(T("Its e-mail")).fill(f.forwarder.email);
     await sp.selectOption("#who-forwarder-country", f.forwarder.country ?? f.supplier.country);
     await sp.getByRole("button", { name: T(/^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/) }).click(); await sp.waitForTimeout(1500);
-    const st = await until(p, (s) => s.requests.some((r) => r.shipment === id && s.orgs[r.to]?.name.en === f.forwarder.name));
+    const st = await until(p, (s) => s.requests.some((r) => r.shipment === id && [s.orgs[r.to]?.name.en, s.orgs[r.to]?.name.ru].includes(f.forwarder.name)));
     const theirs = await until(sp, (s) => s.requests.filter((r) => r.shipment === id && r.token).length >= 2, 30000);
-    ok(st.requests.some((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.forwarder.name), `${f.supplier.name} books the transport: it names its forwarder, ${f.forwarder.name}, from its link`);
-    const fwd = Object.values(st.orgs).find((o) => o.name.en === f.forwarder.name);
+    ok(st.requests.some((r) => r.shipment === id && [st.orgs[r.to]?.name.en, st.orgs[r.to]?.name.ru].includes(f.forwarder.name)), `${f.supplier.name} books the transport: it names its forwarder, ${f.forwarder.name}, from its link`);
+    const fwd = Object.values(st.orgs).find((o) => [o.name.en, o.name.ru].includes(f.forwarder.name));
     return { st, theirs, fwdTok: theirs?.requests.find((r) => r.shipment === id && r.to === fwd?.id)?.token ?? st.requests.find((r) => r.shipment === id && r.to === fwd?.id)?.token };
   }
 

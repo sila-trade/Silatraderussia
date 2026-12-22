@@ -38,7 +38,7 @@ let t;
   let st = await until(col, (x) => x.shipments.some((s) => s.id === fileId && s.payment === "advance" && !!s.eta));
   const s0 = st.shipments.find((x) => x.id === fileId);
   ok(s0?.payment === "advance" && s0?.billKind === "paper", `the colleague opens the file (${fileId}): by sea on a paper bill, paid in advance`);
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Zhongshan Brightway"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Zhongshan Brightway") || (o.name.ru ?? "").startsWith("Zhongshan Brightway")));
   const tok = (x, org) => x.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
   const sp = await page("supplier"); sp.link = tok(st, sup);
 

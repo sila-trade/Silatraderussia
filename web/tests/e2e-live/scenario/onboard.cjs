@@ -36,6 +36,7 @@ function onboard(k) {
     await p.fill("#r-name", co.name); await p.fill("#r-cr", co.cr); await p.fill("#r-city", co.city); await p.fill("#r-email", co.email);
     if (co.licence && (await p.locator("#r-licence").count())) await p.fill("#r-licence", co.licence);
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", co.customsCode ?? require("../lib.cjs").innFor(co.cr));
+    if (await p.locator("#r-consent").count()) await p.check("#r-consent");
     await p.fill("#r-person", co.person); await p.fill("#r-role", co.role); await p.fill("#r-personEmail", co.personEmail);
     await p.fill("#r-pw", PW); await p.fill("#r-pw2", PW);
     await shot(p, `register-${co.mark ?? co.name.split(" ")[0]}`);
@@ -96,7 +97,7 @@ function onboard(k) {
   const verify = async (name) => {
     // the reviewer decides once the sanctions screening (every two minutes) has put its result on the evidence: Russia's
     // lists (RC-10), ПП № 851's kept in the code, so there is always one to screen on
-    const line = (st) => { const o = Object.values(st.orgs).find((x) => x.name.en === name); const v = o && st.verifications.find((x) => x.org === o.id && !x.person && x.state === "pending_review"); return v?.evidence.find((e) => e.label.en === "Sanctions lists"); };
+    const line = (st) => { const o = Object.values(st.orgs).find((x) => [x.name.en, x.name.ru].includes(name)); const v = o && st.verifications.find((x) => x.org === o.id && !x.person && x.state === "pending_review"); return v?.evidence.find((e) => e.label.en === "Sanctions lists"); };
     const sc = line(await until(k.admin, (st) => line(st)?.ok === true || line(st)?.ok === false, 240000));
     ok(sc?.ok === true && sc.note.en === "No match on the lists", `${name}: Sila's reviewer sees its sanctions screening before deciding (${sc ? sc.note.en : "no screening line"})`);
     await go(k.admin, "/admin/verifications/", 1500);

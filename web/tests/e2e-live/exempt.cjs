@@ -32,7 +32,7 @@ let t;
   await t.takeShipment(brk, fileId);
   await t.setDates(col, day(-1), day(0));
   let st = await until(col, (x) => x.shipments.some((s) => s.id === fileId && !!s.eta));
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Zhongshan Brightway"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Zhongshan Brightway") || (o.name.ru ?? "").startsWith("Zhongshan Brightway")));
   const tok = st.requests.find((r) => r.shipment === fileId && r.to === sup?.id)?.token;
   const sp = await page("supplier"); sp.link = tok;
 

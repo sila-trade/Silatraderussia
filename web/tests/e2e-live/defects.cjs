@@ -57,7 +57,7 @@ let t;
   // ================================================================ a file on open account: LED panels, CIF
   const leds = await opening({ name: "Xiamen Lumen Optoelectronics Co., Ltd.", email: "export@lumen-opto.example", codes: ["9405420039"], terms: /^CIF/, pay: /^Open account/ });
   let st = await until(col, (x) => !!fileOf(x, leds));
-  const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Xiamen Lumen"));
+  const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Xiamen Lumen") || (o.name.ru ?? "").startsWith("Xiamen Lumen")));
   const sp = await page("supplier"); const link = st.requests.find((r) => r.shipment === leds && r.to === sup?.id)?.token;
   const linkUrl = `${B}/request/?t=${link}`;
   await t.proformaOnLink(sp, link, "Lin Wei", { number: "XL-PI-26-0918", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 1800, unitPrice: 2240, origin: "CN", bank: "Bank of China, Xiamen Branch", bic: "BKCHCNBJ73A", account: "6217 0030 0000 4411 0918" });
@@ -170,7 +170,7 @@ let t;
   // ================================================================ a second file: the supplier declines the order
   const desks = await opening({ name: "Hangzhou Grand Office Furniture Co., Ltd.", email: "export@grand-office.example", codes: ["9403301100"], terms: /^CIF/, pay: /^Open account/ });
   st = await until(col, (x) => !!fileOf(x, desks));
-  const sup2 = Object.values(st.orgs).find((o) => o.name.en.startsWith("Hangzhou Grand"));
+  const sup2 = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Hangzhou Grand") || (o.name.ru ?? "").startsWith("Hangzhou Grand")));
   const sp2 = await page("second supplier"); const link2 = st.requests.find((r) => r.shipment === desks && r.to === sup2?.id)?.token;
   // (it declines before it sends anything: its first document takes the order on)
   await sp2.goto("about:blank"); await sp2.goto(`${B}/request/?t=${link2}`); await sp2.waitForTimeout(1800);

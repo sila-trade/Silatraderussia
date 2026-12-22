@@ -59,6 +59,9 @@ export type WizardForm = {
   /** paid through a credit or a collection against payment: financed by the importer's bank, or not ("") */
   financing?: Financing | "";
   codes: string[]; value: string; currency: string; mode: Mode | ""; post: string; incoterm: string;
+  /** the place the rule names, where the seller carries the goods to it (CPT, CIP, CFR, CIF, the D rules): as the
+   * contract names it; left empty, Sila fills it by the rule and the invoice's own place replaces it (openingPlace) */
+  namedPlace?: string;
   /** what the goods are under each code whose documents the code alone doesn't settle (engine.ts codeChoices): asked with
    * the code on the goods step */
   products?: { hs: string; picks: string[] }[];

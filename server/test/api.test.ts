@@ -57,7 +57,7 @@ describe("registration", () => {
   const email = "owner@newco.example";
   it("registers a company, confirms the e-mail and signs in at Keycloak", async () => {
     const b = new Browser();
-    const r = await b.call("POST", "/api/auth/register", { kind: "trading", company: { name: "New Co Trading", cr: "1127746100020", city: "Moscow", email: "info@newco.example", customsCode: "7710000030" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
+    const r = await b.call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: "New Co Trading", cr: "1127746100020", city: "Moscow", email: "info@newco.example", customsCode: "7710000030" }, person: { name: "Galina Sokolova", role: "Managing partner", email }, password: "a-long-new-password-1" });
     expect(r.statusCode, r.body).toBe(201);
     // Keycloak knows the password, but Sila hasn't seen the address confirmed
     expect((await b.login(email, "a-long-new-password-1")).error).toBe("email_not_verified");
@@ -79,10 +79,10 @@ describe("registration", () => {
   it("refuses a weak password, and says nothing about whether an address has an account", async () => {
     const b = new Browser();
     const base = { kind: "trading", company: { name: "X Co", cr: ogrnOf(1), city: "Block 1, Street 1, Saint Petersburg", email: "x@x.example", customsCode: innOf(100001) }, person: { name: "Xavier", role: "", email: "xavier@x.example" } };
-    expect((await b.call("POST", "/api/auth/register", { ...base, password: "short" })).json().error).toBe("weak_password");
+    expect((await b.call("POST", "/api/auth/register", { consent: true, ...base, password: "short" })).json().error).toBe("weak_password");
     // an address with a confirmed account gets the same answer as a new one; its owner is told, nothing is made
     const users = (await pool.query("select count(*)::int as n from users")).rows[0].n;
-    const taken = await b.call("POST", "/api/auth/register", { ...base, person: { ...base.person, email }, password: "another-long-password" });
+    const taken = await b.call("POST", "/api/auth/register", { consent: true, ...base, person: { ...base.person, email }, password: "another-long-password" });
     expect([taken.statusCode, taken.json()]).toEqual([201, { verify: true }]);
     expect((await pool.query("select count(*)::int as n from users")).rows[0].n).toBe(users);
     expect((await pool.query("select payload->>'template' as t from outbox where kind = 'account' and ref = $1 order by id desc limit 1", [email])).rows[0].t).toBe("registerExisting");
@@ -290,8 +290,8 @@ describe("invitations", () => {
     expect(inv.kind).toBe("broker");
     expect(inv.by.en).toMatch(/Gorizont/);
     const reg = { company: { name: "Kolpino Clearing", cr: ogrnOf(881201), city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: innOf(100118) }, person: { name: "Yuri Alekseev", role: "Authorised signatory", email: "volkov@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
-    expect((await b.call("POST", "/api/auth/register", { ...reg, kind: "trading" })).json().error).toBe("invitation_kind");
-    const ok = await b.call("POST", "/api/auth/register", { ...reg, kind: "broker" });
+    expect((await b.call("POST", "/api/auth/register", { consent: true, ...reg, kind: "trading" })).json().error).toBe("invitation_kind");
+    const ok = await b.call("POST", "/api/auth/register", { consent: true, ...reg, kind: "broker" });
     expect(ok.statusCode, ok.body).toBe(201);
     const o = (await pool.query<{ data: { member: boolean; kind: string } }>("select data from orgs where id = $1", [broker])).rows[0].data;
     expect(o).toMatchObject({ member: true, kind: "broker" });
@@ -317,7 +317,7 @@ describe("invitations", () => {
     expect(inv.by.en).toMatch(/Gorizont/);
     // (the file's other sign-ups come from the same test address: this one isn't counted against their hour)
     onTestFinished(() => pool.query("delete from rate_limits where key like 'register:%'").then(() => undefined));
-    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: ogrnOf(881277), city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Authorised signatory", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
+    const reg = { consent: true, kind: "broker", company: { name: "Mytishchi Clearing", cr: ogrnOf(881277), city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177", customsCode: innOf(100177) }, person: { name: "Boris Solovyov", role: "Authorised signatory", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
     const ok = await b.call("POST", "/api/auth/register", reg);
     expect(ok.statusCode, ok.body).toBe(201);
     expect((await pool.query<{ data: { name: { en: string } } }>("select data from orgs where id = $1", [broker])).rows[0].data.name.en).toBe("Mytishchi Clearing");
@@ -349,7 +349,7 @@ describe("invitations", () => {
   it("an account someone made with an address but never confirmed doesn't catch that address's invitation", async () => {
     // someone registers with an address Sila will later invite, and never confirms it
     const squat = new Browser();
-    const reg = await squat.call("POST", "/api/auth/register", { kind: "trading", company: { name: "Squat Trading", cr: "1127746100041", city: "Moscow", email: "info@squat.example", customsCode: "7710000054" }, person: { name: "Not Hessa", role: "Owner", email: "hessa@gorizont-trade.ru" }, password: "squatters-password-2026" });
+    const reg = await squat.call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: "Squat Trading", cr: "1127746100041", city: "Moscow", email: "info@squat.example", customsCode: "7710000054" }, person: { name: "Not Hessa", role: "Owner", email: "hessa@gorizont-trade.ru" }, password: "squatters-password-2026" });
     expect(reg.statusCode, reg.body).toBe(201);
     // the company then invites its real colleague at that address
     const admin = new Browser();

@@ -40,7 +40,7 @@ let t;
   await t.setDates(col, day(0), day(5));
   let opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.some((r) => r.shipment === fileId));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const orgNamed = (n) => Object.values(opened.orgs).find((o) => o.name.en.startsWith(n));
+  const orgNamed = (n) => Object.values(opened.orgs).find((o) => (o.name.en.startsWith(n) || (o.name.ru ?? "").startsWith(n)));
   const sup = orgNamed("Deccan Grain"), fwd = orgNamed("Nhava Sheva Cargo");
   const tok = (org) => opened.requests.find((r) => r.shipment === fileId && r.to === org?.id)?.token;
   ok(s0?.payment === "open" && s0?.billKind === "ebl" && s0?.forwarder === fwd?.id && !!tok(sup) && !tok(fwd), `the colleague opens the file (${fileId}): rice from India on open account, an eBL agreed, the forwarder named; the supplier asked for its proforma first, the forwarder once it is in`);

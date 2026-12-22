@@ -69,6 +69,9 @@ export const A_REGISTER_UI = {
   theCompanySLegalName: b("the company's legal name", "полное наименование компании"),
   theCustomsBrokerLicenceNumber: b("the number in the register of customs representatives", "номер в реестре таможенных представителей"),
   theCustomsCode: b("the INN", "ИНН"),
+  theConsent: b("your consent to the processing of personal data", "согласие на обработку персональных данных"),
+  iConsent: b("I consent to Sila processing my personal data given here, for registering the company and working in Sila (Federal Law No. 152-FZ), as the", "Даю согласие на обработку моих персональных данных, указанных в форме, для регистрации компании и работы в Sila (Федеральный закон № 152-ФЗ) в соответствии с"),
+  privacyPolicy: b("privacy policy sets out", "политикой конфиденциальности"),
   /** a number given with its check digit wrong (parties.ts validOgrn, validInn) */
   aValidOgrn: b("an OGRN with its check digit right (13 digits; an individual entrepreneur's OGRNIP, 15)", "ОГРН с верной контрольной цифрой (13 цифр; ОГРНИП — 15)"),
   aValidInn: b("an INN with its check digits right (10 digits for a company, 12 for an individual entrepreneur)", "ИНН с верными контрольными цифрами (10 цифр у организации, 12 у индивидуального предпринимателя)"),

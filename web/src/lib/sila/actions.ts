@@ -6718,9 +6718,12 @@ export type Registration = {
   kind: "trading" | "broker"; name: string; cr: string; city: string; email: string;
   /** a brokerage's entry in the register of customs representatives: Russia licenses no importer as such */
   licence?: string;
-  /** a trading company's taxpayer number (ИНН) */
+  /** the company's taxpayer number (ИНН): an importer's declarations name it by it, a customs representative's
+   * entry in the register is kept under it (audit R2-06) */
   customsCode?: string;
   person: { name: string; role: string; email: string };
+  /** the signatory's consent to Sila processing their personal data (152-ФЗ ст. 9), given on the form */
+  consent?: boolean;
 };
 
 /**
@@ -6736,7 +6739,7 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
   need(r.kind !== "broker" || !!r.licence?.trim(), "licence_needed", "Give the number of the entry in the register of customs representatives", "Укажите номер в реестре таможенных представителей");
   // its state registration number and an importer's taxpayer number, their check digits right (RA-07)
   need(validOgrn(r.cr), "bad_ogrn", "The OGRN's check digit is wrong: give it as the state register has it", "Неверная контрольная цифра ОГРН: укажите его, как в ЕГРЮЛ");
-  need(r.kind !== "trading" || !r.customsCode?.trim() || innGiven(r.customsCode), "bad_inn", "The INN's check digits are wrong: give it as the tax certificate has it", "Неверные контрольные цифры ИНН: укажите его, как в свидетельстве о постановке на учет");
+  need(!r.customsCode?.trim() || innGiven(r.customsCode), "bad_inn", "The INN's check digits are wrong: give it as the tax certificate has it", "Неверные контрольные цифры ИНН: укажите его, как в свидетельстве о постановке на учет");
   // invited: a broker's client company, or an importer's broker, waiting to be completed
   const invited = invite && st.orgs[invite] && !st.orgs[invite].member && !st.orgs[invite].removed && st.orgs[invite].kind === r.kind && (r.kind === "broker" || st.orgs[invite].profile === "importer") ? invite : undefined;
   const org = invited ?? newOrgId(8), person = `p-${org.slice(4)}`;
@@ -6746,7 +6749,7 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
     st.orgs[org] = {
       id: org, kind: r.kind, profile: r.kind === "trading" ? "importer" : undefined, ...partyNames(name), country: HOME.country, city: { en: r.city.trim() || HOME.city.en, ru: r.city.trim() || ruOf(HOME.city) },
       verified: "pending", member: true, email: r.email.trim(),
-      ids: r.kind === "trading" ? { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined } : { cr: r.cr.trim(), brokerLicence: r.licence?.trim() } };
+      ids: { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined, ...(r.kind === "broker" ? { brokerLicence: r.licence?.trim() } : {}) } };
     st.people[person] = { id: person, org, name: { en: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ru: r.person.role.trim() || "Подписант" }, admin: true, licence: r.kind === "broker" ? r.licence?.trim() : undefined, email: r.person.email.trim() };
     // the numbers it registers with; the papers themselves are the registration's next step (addPaper), before it
     // opens a file or takes an appointment (papersMissing)
@@ -6754,8 +6757,10 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
       { label: b("State registration (OGRN)", "ОГРН (ЕГРЮЛ)"), ok: null, note: fragment(msg("act.registerCompany.1", { trim: { code: `${r.cr.trim()}` } })) },
       // (a customs representative's entry in the register; an importer needs no licence to import, ТК ЕАЭС ст. 402)
       ...(r.kind === "broker" ? [{ label: b("Register of customs representatives", "Реестр таможенных представителей"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: `${r.licence?.trim() ?? ""}` } })) }] : []),
-      ...(r.kind === "trading" ? [{ label: b("Taxpayer number (INN)", "ИНН"), ok: r.customsCode?.trim() ? null : false, note: r.customsCode?.trim() ? fragment(msg("act.registerCompany.2", { trim: { code: `${r.customsCode.trim()}` } })) : b("Not given yet", "Еще не указан") }] : []),
+      ...(r.kind === "trading" || r.customsCode?.trim() ? [{ label: b("Taxpayer number (INN)", "ИНН"), ok: r.customsCode?.trim() ? null : false, note: r.customsCode?.trim() ? fragment(msg("act.registerCompany.2", { trim: { code: `${r.customsCode.trim()}` } })) : b("Not given yet", "Еще не указан") }] : []),
       { label: b("Authorised signatory", "Уполномоченный подписант"), ok: null, note: fragment(msg("act.registerCompany.5", { trim: { code: `${r.person.name.trim()}` }, trim2: { code: `${r.person.email.trim()}` } })) },
+      // (and their consent to the processing of their personal data, with the day it was given: 152-ФЗ ст. 9)
+      ...(r.consent ? [{ label: b("Consent to personal data processing", "Согласие на обработку персональных данных"), ok: true, note: fragment(msg("act.registerCompany.consent", { day: { date: new Date(t).toISOString() } })) }] : []),
       NOT_SCREENED(),
     ] });
     // Sila's reviewers hear of it once its papers are all given and Sila's checks are in (applicationReady, checksIn)

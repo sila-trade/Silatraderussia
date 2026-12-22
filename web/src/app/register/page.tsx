@@ -68,6 +68,7 @@ function Inner() {
   const [kind, setKind] = useState<Kind | "">(fixed);
   // (a brokerage invited by its e-mail alone goes by it until it names itself here: no name filled in for it)
   const [f, setF] = useState({ name: inv && inv.name.en !== inv.email ? inv.name.en : "", cr: "", city: "", email: inv?.email ?? "", licence: "", customsCode: "", person: "", role: "", personEmail: "" });
+  const [consent, setConsent] = useState(false);
   const [pw, setPw] = useState({ a: "", b: "" });
   const [sent, setSent] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -88,11 +89,13 @@ function Inner() {
     !f.cr.trim() ? say(A_REGISTER_UI.theCommercialRegistrationNumber) : !validOgrn(f.cr) && say(A_REGISTER_UI.aValidOgrn),
     f.city.trim().length < 2 && say(A_REGISTER_UI.theRegisteredAddress),
     kind === "broker" && !f.licence.trim() && say(A_REGISTER_UI.theCustomsBrokerLicenceNumber),
-    kind === "trading" && (!f.customsCode.trim() ? say(A_REGISTER_UI.theCustomsCode) : !innGiven(f.customsCode) && say(A_REGISTER_UI.aValidInn)),
+    !!kind && (!f.customsCode.trim() ? say(A_REGISTER_UI.theCustomsCode) : !innGiven(f.customsCode) && say(A_REGISTER_UI.aValidInn)),
     !f.email.includes("@") && say(A_REGISTER_UI.theCompanyEMail),
     // (the section names the authorised signatory for either kind of company: never "the head", by-hand review 29 Nov)
     !f.person.trim() && say(A_REGISTER_UI.theSignatorySName),
     !f.personEmail.includes("@") && say(A_REGISTER_UI.theirEMail),
+    // (their consent to the processing of their personal data, 152-ФЗ ст. 9; audit R2-06)
+    !consent && say(A_REGISTER_UI.theConsent),
     LIVE && pw.a.length < 12 && say(passwordShortWords(pw.a.length)),
     LIVE && pw.a.length >= 12 && pw.a !== pw.b && say(A_REGISTER_UI.theSamePasswordAgain),
   ].filter((x): x is string => !!x);
@@ -100,13 +103,13 @@ function Inner() {
   const submitLive = async () => {
     setPending(true); setProblem(null);
     try {
-      await api("POST", "/api/auth/register", { kind, company: { name: f.name, cr: f.cr, city: f.city, email: f.email, licence: f.licence, ...(kind === "trading" ? { customsCode: f.customsCode } : {}) }, person: { name: f.person, role: f.role, email: f.personEmail }, password: pw.a, invite: invite || undefined, lang });
+      await api("POST", "/api/auth/register", { kind, company: { name: f.name, cr: f.cr, city: f.city, email: f.email, licence: f.licence, customsCode: f.customsCode }, person: { name: f.person, role: f.role, email: f.personEmail }, consent, password: pw.a, invite: invite || undefined, lang });
       setSent(true);
     } catch (e) { setProblem(problemText(e, tx)); }
     setPending(false);
   };
   const submit = async () => {
-    const r = await registerCompany({ kind: kind as Kind, name: f.name, cr: f.cr, city: f.city, email: f.email, licence: f.licence, ...(kind === "trading" ? { customsCode: f.customsCode } : {}), person: { name: f.person, role: f.role, email: f.personEmail } }, inv?.id);
+    const r = await registerCompany({ kind: kind as Kind, name: f.name, cr: f.cr, city: f.city, email: f.email, licence: f.licence, customsCode: f.customsCode, person: { name: f.person, role: f.role, email: f.personEmail }, consent }, inv?.id);
     const ws = deskOfKind(kind as Kind);
     if (!r) return;
     enterAs(ws, r.org, r.person);
@@ -174,7 +177,7 @@ function Inner() {
                 {input("cr", say(A_REGISTER_UI.commercialRegistrationNumber), { ltr: true, placeholder: "1027700000000" })}
                 {/* (a customs representative's number in the register; an importer needs no licence to import) */}
                 {kind === "broker" && input("licence", say(A_REGISTER_UI.customsBrokerLicenceNumber), { ltr: true })}
-                {kind === "trading" && input("customsCode", say(A_REGISTER_UI.customsCodeFromRegisteringWith), { ltr: true })}
+                {input("customsCode", say(A_REGISTER_UI.customsCodeFromRegisteringWith), { ltr: true })}
                 {input("email", say(A_REGISTER_UI.companyEMail), { ltr: true })}
                 <div className="sm:col-span-2">{input("city", say(A_REGISTER_UI.registeredAddressAsOnThe), { placeholder: say(A_REGISTER_UI.block2Street21Building) })}</div>
               </div>
@@ -201,6 +204,11 @@ function Inner() {
               <p className="mt-1 text-[13px] text-muted">{LIVE ? say(A_REGISTER_UI.onceYouVeConfirmedYour) : say(A_REGISTER_UI.straightAfterThisBeforeAnything)}</p>
               <ul className="mt-3 list-disc space-y-1 ps-5 text-[13px] text-fg">{needs.map((n) => <li key={n}>{n}</li>)}</ul>
             </section>
+            {/* (the signatory's consent to the processing of their personal data, 152-ФЗ ст. 9; audit R2-06) */}
+            <label className="flex items-start gap-2.5 text-[13px] text-fg">
+              <input id="r-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-sea-600" />
+              <span>{say(A_REGISTER_UI.iConsent)} <a href="/privacy/" target="_blank" className="text-sea-700 underline underline-offset-2">{say(A_REGISTER_UI.privacyPolicy)}</a></span>
+            </label>
             {LIVE && <Problem text={problem} />}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
               <button disabled={!ok || pending} onClick={LIVE ? submitLive : submit} className={btn.primary}>{say(A_REGISTER_UI.registerAndStart)}</button>

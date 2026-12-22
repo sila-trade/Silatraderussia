@@ -59,6 +59,7 @@ const out = [];
     await p.fill("#r-name", f.name); await p.fill("#r-cr", f.cr); await p.fill("#r-city", f.city); await p.fill("#r-email", f.email);
     if (f.licence) await p.fill("#r-licence", f.licence);
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? innFor(f.cr));
+    if (await p.locator("#r-consent").count()) await p.check("#r-consent");
     await p.fill("#r-person", f.person); await p.fill("#r-role", f.role); await p.fill("#r-personEmail", f.personEmail);
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
     await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);
@@ -106,9 +107,9 @@ const out = [];
     { const card = adm.locator("div").filter({ has: adm.getByText(T(name), { exact: true }) }).filter({ has: adm.getByRole("button", { name: T("Verify") }) }).last(); for (let i = 0; i < 12 && await card.getByRole("button", { name: T("Checked with the issuer") }).count(); i++) { await card.getByRole("button", { name: T("Checked with the issuer") }).first().click(); await adm.waitForTimeout(1200); } await card.getByRole("button", { name: T("Verify") }).click(); } await adm.waitForTimeout(300);
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   }
-  const verified = await until(imp, (st) => Object.values(st.orgs).some((o) => o.name.en === "ООО «Балтика Фудс Трейдинг»" && o.verified === "verified"));
-  ok(Object.values(verified.orgs).some((o) => o.name.en === "ООО «Балтика Фудс Трейдинг»" && o.verified === "verified"), "Sila verifies the importer, signed");
-  const brkOrg = Object.values(verified.orgs).find((o) => o.name.en === "ООО «Оазис Таможенный Брокер»");
+  const verified = await until(imp, (st) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes("ООО «Балтика Фудс Трейдинг»") && o.verified === "verified"));
+  ok(Object.values(verified.orgs).some((o) => [o.name.en, o.name.ru].includes("ООО «Балтика Фудс Трейдинг»") && o.verified === "verified"), "Sila verifies the importer, signed");
+  const brkOrg = Object.values(verified.orgs).find((o) => [o.name.en, o.name.ru].includes("ООО «Оазис Таможенный Брокер»"));
   ok(brkOrg?.verified === "verified", "and the brokerage");
 
   // ---- the importer appoints the brokerage, signed
@@ -155,7 +156,7 @@ const out = [];
   await setDates(imp, day(0), day(0));
   ok(/^SF-\d{2}-\d{5}$/.test(fileId ?? ""), `the file is opened under the server's number (${fileId})`);
   const opened = await until(imp, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.some((r) => r.shipment === fileId));
-  const sup = Object.values(opened.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));
+  const sup = Object.values(opened.orgs).find((o) => (o.name.en.startsWith("Ningbo Brightway") || (o.name.ru ?? "").startsWith("Ningbo Brightway")));
   const req = opened.requests.find((r) => r.shipment === fileId && r.to === sup?.id);
   ok(!!sup?.kyb && Object.values(sup.kyb.checks).every((c) => c.state === "missing"), "the supplier is in Sila, its verification still to make");
   ok(!!req?.token, "the supplier gets its request link");
@@ -276,8 +277,8 @@ const out = [];
   ok(!!(await until(imp, (x) => !!x.shipments.find((s) => s.id === fileId)?.originals?.receivedAt)), "the original bills of lading are in the importer's hands");
 
   // ---- the agent at the arrival port, from its link: the delivery order
-  const withAgent = await until(imp, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.name.en === "Saint Petersburg Maritime Agency"));
-  const agentReq = withAgent.requests.find((r) => r.shipment === fileId && withAgent.orgs[r.to]?.name.en === "Saint Petersburg Maritime Agency");
+  const withAgent = await until(imp, (st) => st.requests.some((r) => r.shipment === fileId && [st.orgs[r.to]?.name.en, st.orgs[r.to]?.name.ru].includes("Saint Petersburg Maritime Agency")));
+  const agentReq = withAgent.requests.find((r) => r.shipment === fileId && [withAgent.orgs[r.to]?.name.en, withAgent.orgs[r.to]?.name.ru].includes("Saint Petersburg Maritime Agency"));
   ok(!!agentReq?.token, "the agent the bill of lading named gets its own request link");
   const ag = await page(); ag.link = agentReq?.token;
   for (const [name, number] of [["Delivery order", "SMA-DO-26-3391"]]) {

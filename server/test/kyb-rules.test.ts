@@ -99,6 +99,8 @@ describe("the bank account is optional (the owner, 10 November)", () => {
     expect(lines.some((c) => c.key === "bank")).toBe(false);
     expect(reviewSummary(lines)).toMatchObject({ high: 0, medium: 0 });
     expect(asked()).toHaveLength(0);
+    // (each paper checked with its issuer first, as every application's are: one standard per paper, audit R2-63)
+    for (const c of handChecks(st, application()!)) COMMANDS.checkByHand(st, grigorieva, application()!.id, c.key);
     COMMANDS.decideVerification(st, grigorieva, application()!.id, true, "", "maker");
     expect(kybStatus(nb())).toBe("verified");
     expect(eblReady(st, "ningbo")).toBe(true);
@@ -153,6 +155,8 @@ describe("a supplier's three checks, made by the rules", () => {
     expect(application()!.checked).toBeTruthy();
     expect(st.notices.some((n) => n.ws === "admin" && /^Ready to review: Ningbo Everbright/.test(n.title.en) && /^Sila's checks are in: /.test(n.body.en))).toBe(true);
     expect(reviewSummary(reviewOf(st, application()!))).toMatchObject({ high: 0, medium: 0 });
+    // (each paper checked with its issuer first, as every application's are: one standard per paper, audit R2-63)
+    for (const c of handChecks(st, application()!)) COMMANDS.checkByHand(st, grigorieva, application()!.id, c.key);
     COMMANDS.decideVerification(st, grigorieva, application()!.id, true, "", "maker");
     expect(kybStatus(nb())).toBe("verified");
     // what its extract shows it does, as the reviewer read it
@@ -239,13 +243,14 @@ describe("a supplier's three checks, made by the rules", () => {
     // the letter read, the extract not (yet): the registry and the signatory are the reviewer's to check by hand
     ran({ letter: { read: true, account: true, name: true } });
     const v = application()!;
-    expect(handChecks(st, v).map((c) => c.key)).toEqual(["registry", "signatory"]);
+    expect(handChecks(st, v).map((c) => c.key)).toEqual(["registry", "signatory", "bank"]);
     expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "manual", byHand: {} });
     expect(() => COMMANDS.decideVerification(st, grigorieva, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
     COMMANDS.checkByHand(st, grigorieva, v.id, "registry");
     expect(reviewOf(st, v).find((c) => c.key === "registry")).toMatchObject({ state: "pass", note: { en: expect.stringMatching(/^Ningbo Administration for Market Regulation, no\. 91330212MA2H000006: checked with the registry by Anna .+, \d{1,2} \w{3} 2026$/) } });
     expect(() => COMMANDS.decideVerification(st, grigorieva, v.id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
     COMMANDS.checkByHand(st, grigorieva, v.id, "signatory");
+    COMMANDS.checkByHand(st, grigorieva, v.id, "bank");
     COMMANDS.decideVerification(st, grigorieva, v.id, true, "");
     const k = nb().kyb!;
     expect(kybStatus(nb())).toBe("verified");
@@ -266,7 +271,7 @@ describe("a supplier's three checks, made by the rules", () => {
     expect(nb().verified).toBe("pending");
     const v = application()!;
     expect(v).toMatchObject({ ready: expect.any(String), checked: expect.any(String) });
-    expect(handChecks(st, v).map((c) => c.key)).toEqual(["registry", "signatory"]);
+    expect(handChecks(st, v).map((c) => c.key)).toEqual(["registry", "signatory", "bank"]);
     expect(st.notices.some((n) => n.org === "sila" && n.title.en === "Ready to review: " + nb().short.en)).toBe(true);
     COMMANDS.remindDue(st, system);
     expect(st.verifications.filter((x) => x.org === "ningbo" && !x.person && x.state === "pending_review")).toHaveLength(1);

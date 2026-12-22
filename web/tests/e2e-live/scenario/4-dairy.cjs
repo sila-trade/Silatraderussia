@@ -144,8 +144,8 @@ stage("dairy", async (k) => {
   const digest = border.getByRole("checkbox").first();
   if (await digest.count()) {
     if (!(await digest.isChecked())) await digest.check();
-    const dg = await until(border, (st) => Object.values(st.people).some((p) => p.name.en === C.CUSTOMS.borderHead.name && p.digest));
-    ok(Object.values(dg.people).some((p) => p.name.en === C.CUSTOMS.borderHead.name && p.digest), "the head turns on the shift-start e-mail of the post's arrivals");
+    const dg = await until(border, (st) => Object.values(st.people).some((p) => [p.name.en, p.name.ru].includes(C.CUSTOMS.borderHead.name) && p.digest));
+    ok(Object.values(dg.people).some((p) => [p.name.en, p.name.ru].includes(C.CUSTOMS.borderHead.name) && p.digest), "the head turns on the shift-start e-mail of the post's arrivals");
   } else ok(false, `no shift-start e-mail switch on the arrivals: ${await seen(border, 20)}`);
   await shot(border, "dairy-border-arrivals");
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);

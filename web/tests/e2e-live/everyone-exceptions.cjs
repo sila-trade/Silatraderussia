@@ -42,7 +42,7 @@ let t;
   await t.setDates(col, day(0), day(16));
   // under a credit the supplier is asked for its proforma first; the rest, and the forwarder, once the credit is in
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId) && st.requests.some((r) => r.shipment === fileId));
-  const orgNamed = (st, n) => Object.values(st.orgs).find((o) => o.name.en.startsWith(n));
+  const orgNamed = (st, n) => Object.values(st.orgs).find((o) => (o.name.en.startsWith(n) || (o.name.ru ?? "").startsWith(n)));
   const sup = orgNamed(opened, "Foshan Hongda"), fwd = orgNamed(opened, "Shunde Pearl River");
   const tok = (st, org, file = fileId) => st.requests.find((r) => r.shipment === file && r.to === org?.id)?.token;
   ok(!!fileId && opened.shipments.find((x) => x.id === fileId)?.payment === "lc" && !!tok(opened, sup) && !tok(opened, fwd), `the colleague opens ${fileId}, paid by letter of credit: the supplier on a link for its proforma, the forwarder once the credit is in`);

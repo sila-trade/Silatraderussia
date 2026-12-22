@@ -56,8 +56,8 @@ stage("exceptions", async (k) => {
     await sp.getByLabel(T("Its e-mail")).fill("docs@aegeanfeeder.example");
     await sp.selectOption("#who-line-country", "GR");
     await sp.getByRole("button", { name: T(/^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/) }).click(); await sp.waitForTimeout(1500);
-    const withLine = await until(col, (st) => st.requests.some((r) => r.shipment === id && st.orgs[r.to]?.name.en === "Aegean Feeder Lines"));
-    ok(withLine.requests.some((r) => r.shipment === id && withLine.orgs[r.to]?.name.en === "Aegean Feeder Lines"), "the supplier names the shipping line that will issue the bill of lading; the line gets its own link");
+    const withLine = await until(col, (st) => st.requests.some((r) => r.shipment === id && [st.orgs[r.to]?.name.en, st.orgs[r.to]?.name.ru].includes("Aegean Feeder Lines")));
+    ok(withLine.requests.some((r) => r.shipment === id && [withLine.orgs[r.to]?.name.en, withLine.orgs[r.to]?.name.ru].includes("Aegean Feeder Lines")), "the supplier names the shipping line that will issue the bill of lading; the line gets its own link");
     const lm = await mail("docs@aegeanfeeder.example");
     ok(!!lm?.link, `the line is e-mailed its link (${lm?.subject ?? "none"})`);
     ctx.fabric.lineTok = lm?.link ? new URL(lm.link).searchParams.get("t") : undefined;
@@ -105,8 +105,8 @@ stage("exceptions", async (k) => {
     if (await row.count()) {
       await row.getByRole("button", { name: T(/Confirm|Verify/) }).first().click(); await adm.waitForTimeout(300);
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
-      const lst = await until(brk, (st) => Object.values(st.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking));
-      ok(Object.values(lst.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking), "Sila confirms the power of attorney, signed: the clerk can now approve declarations");
+      const lst = await until(brk, (st) => Object.values(st.people).some((p) => [p.name.en, p.name.ru].includes(C.BROKER.clerk.name) && p.licence && !p.checking));
+      ok(Object.values(lst.people).some((p) => [p.name.en, p.name.ru].includes(C.BROKER.clerk.name) && p.licence && !p.checking), "Sila confirms the power of attorney, signed: the clerk can now approve declarations");
     } else ok(false, `Sila has no licence to check: ${await seen(adm, 30)}`);
   } else ok(false, `no licensed switch for the clerk: ${await seen(brk, 30)}`);
   await shot(brk, "broker-team");
@@ -146,6 +146,7 @@ stage("exceptions", async (k) => {
   await go(bad, "/register/", 800);
   await bad.getByRole("button", { name: T(/Trading company/) }).click();
   for (const [sel, v] of [["#r-name", "Volga Star General Trading"], ["#r-cr", "1127847600110"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", require("../lib.cjs").innFor("1127847600110")], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
+  await bad.check("#r-consent");
   await bad.getByRole("button", { name: T(/Register and start/) }).click(); await bad.waitForTimeout(1500);
   const conf = await mail("mubarak@volgastartrading.example", /confirm/i);
   if (conf?.link) {
@@ -183,8 +184,8 @@ stage("exceptions", async (k) => {
     const why = adm.getByRole("dialog").locator("textarea, input[type=text]").first();
     if (await why.count()) await why.fill("The USRLE extract uploaded is OGRN 1127847600121 for Volga Star Contracting LLC, another company: it doesn't match OGRN 1127847600110.");
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
-    const rej = await until(adm, (st) => Object.values(st.orgs).some((o2) => o2.name.en === "Volga Star General Trading" && o2.verified !== "pending"));
-    ok(Object.values(rej.orgs).some((o2) => o2.name.en === "Volga Star General Trading" && o2.verified === "unverified"), "Sila's reviewer rejects a registration whose papers name another company, signed, with the reason");
+    const rej = await until(adm, (st) => Object.values(st.orgs).some((o2) => [o2.name.en, o2.name.ru].includes("Volga Star General Trading") && o2.verified !== "pending"));
+    ok(Object.values(rej.orgs).some((o2) => [o2.name.en, o2.name.ru].includes("Volga Star General Trading") && o2.verified === "unverified"), "Sila's reviewer rejects a registration whose papers name another company, signed, with the reason");
   } else ok(false, `Sila has no way to reject the registration: ${await seen(adm, 40)}`);
 
   // ---------------------------------------------------------------- Sila suspends the Turkish supplier on a registry notice, then reinstates it
@@ -196,15 +197,15 @@ stage("exceptions", async (k) => {
     await egeRow.getByRole("button", { name: T("Suspend") }).click(); await adm.waitForTimeout(300);
     await adm.fill("#o-why", "Уведомление Измирской торговой палаты: регистрация компании пересматривается из-за неуплаченных взносов");
     await adm.getByRole("dialog").getByRole("button", { name: T("Suspend") }).click(); await adm.waitForTimeout(1200);
-    const sus = await until(adm, (st) => !!Object.values(st.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended);
-    ok(!!Object.values(sus.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended, "Sila suspends the Turkish supplier on its chamber's notice, with the reason");
+    const sus = await until(adm, (st) => !!Object.values(st.orgs).find((o2) => [o2.name.en, o2.name.ru].includes(C.CANCELLED.supplier.name))?.suspended);
+    ok(!!Object.values(sus.orgs).find((o2) => [o2.name.en, o2.name.ru].includes(C.CANCELLED.supplier.name))?.suspended, "Sila suspends the Turkish supplier on its chamber's notice, with the reason");
     await go(sp, `/request/?t=${o.supTok}`);
     // (its only file was cancelled: its link says that first, and offers nothing to act on either way)
     ok(T(/account is suspended|cancelled this shipment|This shipment was cancelled/).test(await main(sp)) && !(await sp.getByRole("button", { name: T(/^(Upload|Send a correction)$/) }).count()), `its people can't act while it is suspended: its link offers nothing to do (${(await main(sp)).split("\n").filter(Boolean).slice(3, 5).join(" / ")})`);
     await go(adm, "/admin/organisations/", 1800); await findOrg(adm, C.CANCELLED.supplier.name);
     await adm.locator("tr, li, div").filter({ hasText: T(C.CANCELLED.supplier.name)}).getByRole("button", { name: T("Reinstate") }).last().click(); await adm.waitForTimeout(1200);
-    const back = await until(adm, (st) => !Object.values(st.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended);
-    ok(!Object.values(back.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended, "and reinstates it once the chamber confirms the dues are paid");
+    const back = await until(adm, (st) => !Object.values(st.orgs).find((o2) => [o2.name.en, o2.name.ru].includes(C.CANCELLED.supplier.name))?.suspended);
+    ok(!Object.values(back.orgs).find((o2) => [o2.name.en, o2.name.ru].includes(C.CANCELLED.supplier.name))?.suspended, "and reinstates it once the chamber confirms the dues are paid");
   } else ok(false, `no way to suspend the supplier: ${await seen(adm, 30)}`);
   // Sila fixes Prostor's address
   await findOrg(adm, C.PROSTOR.name);
@@ -214,8 +215,8 @@ stage("exceptions", async (k) => {
     if (await adm.locator("#o-street").count()) await adm.fill("#o-street", "Kotlyakovo, Block 2, Street 21, Building 9");
     if (await adm.locator("#o-post").count()) await adm.fill("#o-post", "13001");
     await adm.getByRole("dialog").getByRole("button", { name: T("Save") }).click(); await adm.waitForTimeout(1200);
-    const ed = await until(adm, (st) => Object.values(st.orgs).find((o2) => o2.name.en === C.PROSTOR.name)?.address?.postCode === "13001");
-    ok(Object.values(ed.orgs).find((o2) => o2.name.en === C.PROSTOR.name)?.address?.postCode === "13001", "Sila corrects Prostor's address from its registration");
+    const ed = await until(adm, (st) => Object.values(st.orgs).find((o2) => [o2.name.en, o2.name.ru].includes(C.PROSTOR.name))?.address?.postCode === "13001");
+    ok(Object.values(ed.orgs).find((o2) => [o2.name.en, o2.name.ru].includes(C.PROSTOR.name))?.address?.postCode === "13001", "Sila corrects Prostor's address from its registration");
   } else ok(false, `no way to edit Prostor: ${await seen(adm, 30)}`);
 
   // ---------------------------------------------------------------- the document rules: a rule added, then turned off; the sources read
