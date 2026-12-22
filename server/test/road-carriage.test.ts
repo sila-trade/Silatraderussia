@@ -3,7 +3,7 @@ import { COMMANDS, type Entered, type NewShipment } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { docsOf, ownerOf } from "@core/engine";
 import { INCOTERM_RULES } from "@core/incoterms";
-import { carrierChain, chainCheck, partyKey, vehicleCheck, componentFeature, componentFiles, decisionGiven, earlierComponentDecls, partsAsked, partsCheck, partsSeveral } from "@core/road";
+import { carrierChain, chainCheck, partyKey, trucksOf, vehicleCheck, componentFeature, componentFiles, decisionGiven, earlierComponentDecls, partsAsked, partsCheck, partsSeveral } from "@core/road";
 import { box44, componentTotals } from "@core/filing";
 import { seed } from "@core/seed";
 import { SPEC_WIDTHS, summarySpec, summarySpecTable } from "@core/summary-spec";
@@ -57,6 +57,24 @@ describe("the road carriage's documents (TR-01, TR-02)", () => {
     expect(rules(border)).not.toContain("M-VEHDOC-TRANSIT");
     const sea = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["8414510000"], share: true, payment: "open", billKind: "paper" }) as NewShipment) as string;
     expect(() => COMMANDS.setCarriage(st, imp, sea, { handover: true })).toThrow(/change of truck/);
+  });
+
+  it("the importer and its broker mark a change of truck, before or after the Union's border; the declaration names the truck at the border and the one on arrival (box 21, box 18)", () => {
+    const id = road();
+    expect(() => COMMANDS.setCarriage(st, sup, id, { handover: true })).toThrow(/importer or its customs broker/);
+    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
+    COMMANDS.setCarriage(st, broker, id, { handover: true, inUnion: true });
+    expect(file(id)).toMatchObject({ handover: true, handoverInUnion: true });
+    const cmr = { plate: "34 ABC 123", trailer: "34 TR 456" };
+    expect(trucksOf(st, file(id), cmr)).toMatchObject({ atBorder: "34 ABC 123 / 34 TR 456", onArrival: "34 ABC 123 / 34 TR 456" });
+    const row = file(id).checklist.find((i) => i.rule === "M-HANDOVER-VEHDOC")!.key;
+    COMMANDS.submitDocument(st, imp, id, row, pdf(), "member", undefined, { number: "STS-1", plate: "А123ВС77", trailer: "34 TR 456" } as Entered);
+    expect(trucksOf(st, file(id), cmr)).toMatchObject({ atBorder: "34 ABC 123 / 34 TR 456", onArrival: "А123ВС77 / 34 TR 456" });
+    // (changed before the border: the onward truck crossed it)
+    COMMANDS.setCarriage(st, imp, id, { handover: true, inUnion: false });
+    expect(trucksOf(st, file(id), cmr)).toMatchObject({ atBorder: "А123ВС77 / 34 TR 456", onArrival: "А123ВС77 / 34 TR 456" });
+    COMMANDS.setCarriage(st, imp, id, { handover: false });
+    expect(file(id).handoverInUnion).toBeUndefined();
   });
 
   it("the chain of carriers runs from whoever ordered the carriage to the carrier that delivers, each carrier the next contract's customer; a gap fails it", () => {

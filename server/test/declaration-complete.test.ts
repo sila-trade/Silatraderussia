@@ -416,7 +416,7 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     delete st.docs[item(id, "BL").doc!].container;
     expect(rows()["Контейнер (гр. 19)"]).toBe("0 · не в контейнере (в том числе если неизвестно)");
     // box 54: the broker's own contract once it records it, never Sila's appointment id
-    expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("Номер и дата договора не внесены: приложено лишь назначение в Sila, внесите номер и дату договора в назначение на странице клиента");
+    expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("Не внесены: номер и дату договора может указать брокер, готовящий декларацию, на этом листе");
     const m = st.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner" && x.state === "active")!;
     expect(() => COMMANDS.recordBrokerContract(st, actor("gorizont"), m.id, "ТП-118/26", "2026-03-02")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     expect(() => COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2 марта")).toThrow(expect.objectContaining({ code: "bad_contract" }));

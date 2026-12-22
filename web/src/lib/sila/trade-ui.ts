@@ -48,6 +48,7 @@ export const T_DOCUMENTS_UI = {
 } as const;
 
 export const T_PAPERS_UI = {
+  verifyCompany: b("Get your company verified", "Пройти проверку компании"),
   add: b("Add", "Добавить"),
   askedUnder: b("Asked under", "Требуется согласно"),
   onYourAccount: b("On your account", "В вашей учетной записи"),

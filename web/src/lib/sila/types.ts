@@ -1120,6 +1120,9 @@ export type Shipment = {
    * подп. 3). The importer, its broker or its forwarder says it.
    */
   handover?: true;
+  /** the change of truck happened after the goods entered the Union: the truck at the border (the declaration's box 21) is
+   * the first one, the truck they arrive on (box 18) the onward one; unset, the change came before the border (road.ts trucksOf) */
+  handoverInUnion?: true;
   /**
    * The goods are one item (a machine, a line, a vehicle) shipped in parts, declared under the complete item's code: in one
    * consignment (ОПИ 2а), or in several under customs' classification decision for goods in disassembled form (ТК ЕАЭС

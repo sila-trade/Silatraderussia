@@ -56,7 +56,9 @@ export function papersPage(st: State, o: Org, ws: string | undefined, now: numbe
     }),
     // (a bank Sila's team opened, verified, is asked for none of them: they are kept here, never «Требуется согласно …»
     // beside «Проверено Sila»; audit R2-64)
-    missing: missing.map((t: DocType) => ({ data: { type: t, basis: o.kind === "bank" && verified ? undefined : PAPER_BASIS[t] }, name: DOC[t].name })),
+    // (a company verified from its link gives its registry extract there, once: the extract is that step, «Пройти проверку
+    // компании», never a second upload here; R2-62, the owner, 22 December)
+    missing: missing.map((t: DocType) => ({ data: { type: t, basis: o.kind === "bank" && verified ? undefined : PAPER_BASIS[t], verify: !!o.kyb && t === "EXTRACT" }, name: DOC[t].name })),
     empty: b("No company papers", "Нет документов компании"),
     verified: verified || registersPapers(o) || !!why ? { ok: verified, title: verified ? b("Verified by Sila", "Проверено Sila") : verifyingWords(st, o).title, line: how } : undefined,
     brokers: st.mandates.filter((m) => m.importer === o.id && m.state === "active").map((m) => ({ data: { org: m.broker }, since: sinceWords(m.from) })),

@@ -23,7 +23,7 @@ import { statedNetKg } from "./valuation";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { powerOfAttorney } from "./roles";
-import { componentFeature, componentFiles, earlierComponentDecls, partsDecision } from "./road";
+import { componentFeature, componentFiles, earlierComponentDecls, partsDecision, trucksOf } from "./road";
 import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId, versionsOf } from "./rows";
 
 /** One value of the declaration, with the checked document it comes from. `id` marks real identifiers (set in mono). */
@@ -564,7 +564,13 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // and the box is the broker's: Решение КТС № 257, графа 26; DT-06; under a TIR carnet, the truck's, by road: audit R2-86)
       ...(td && td.type !== "ENTRYDECL" ? [((m: Mode) => ({ k: tx("Mode of transport inland", "Вид транспорта внутри страны (гр. 26)"), v: `${L(MODE_CLASS[m].name)} · ${MODE_CLASS[m].code}`, from: td }))(td.type === "TIR" ? "land" : "rail")] : []),
       ...(s.mode !== "sea" && vessel ? [{ k: L(VESSEL_VOYAGE), v: [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ") || "—", from: vessel.doc }] : []),
-      { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: vessel?.doc ?? tr, id: !!means },
+      // (by road after a change of truck: the truck at the border and the one the goods arrive on, each in its box)
+      ...(s.mode === "land" && s.handover ? ((tk) => [
+        { k: tx("Truck at the border (box 21)", "Транспорт на границе (гр. 21)"), v: tk.atBorder ?? "—", from: tr, id: !!tk.atBorder },
+        { k: tx("Truck on arrival (box 18)", "Транспорт при прибытии (гр. 18)"), v: tk.onArrival ?? "—", from: tr, id: !!tk.onArrival },
+      ])(trucksOf(st, s, tr)) : [
+        { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: vessel?.doc ?? tr, id: !!means },
+      ]),
       { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number?.trim() || "—", from: tr, id: true },
       { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : s.mode === "rail" ? tx("Station of departure", "Станция отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
       // (where the transport document says the goods were loaded; where the file gives another, it says so beside it)

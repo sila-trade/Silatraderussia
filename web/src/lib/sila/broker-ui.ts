@@ -24,6 +24,8 @@ export const DECLARATION_UI = {
   boxesYouFillSub: b("You fill these in as the one preparing the declaration; it is signed once they are in.", "Их вносит тот, кто готовит декларацию; подписать ее можно, когда они указаны."),
   entryPost: b("Customs office of entry (box 29), its 8-digit code", "Таможенный орган въезда (гр. 29), 8-значный код"),
   preNo: b("Preliminary information number (box 44)", "Номер предварительной информации (гр. 44)"),
+  contractNo: b("Contract with the declarant (box 54): number, if you want it on the sheet", "Договор с декларантом (гр. 54): номер, если нужен на листе"),
+  contractOn: b("Contract date", "Дата договора"),
   saveBoxes: b("Save", "Сохранить"),
   dts1: b("Declaration of customs value (DVD-1)", "Декларация таможенной стоимости (ДТС-1)"),
   dts1Columns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Price (box 11a)", "Цена (гр. 11а)"), b("Price, RUB (box 12)", "Цена, руб. (гр. 12)"), b("Carriage (box 17)", "Перевозка (гр. 17)"),

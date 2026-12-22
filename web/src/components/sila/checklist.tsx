@@ -16,8 +16,9 @@ import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
-import { askedOnly, earlierContract, isDeclared, suppliersOf, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
-import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canClaimPreference, canForgoPreference, canAnswerListed, canChooseProducts, canSetPurpose, canSetCarriage, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { trucksOf } from "@/lib/sila/road";
+import { askedOnly, earlierContract, suppliersOf, transportDoc, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
+import { canMarkHandover, askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canClaimPreference, canForgoPreference, canAnswerListed, canChooseProducts, canSetPurpose, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -621,15 +622,22 @@ function ProductsSaid({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boo
  */
 function CarriageQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
   const say = useSay();
-  if (readOnly || isDeclared(s)) return null;
-  const truck = s.mode === "land" && !s.multimodal && canSetCarriage(me.st, s, me.actor);
-  if (!truck) return null;
+  if (readOnly || !canMarkHandover(me.st, s, me.actor)) return null;
+  // (nothing asked at setup: marked when it happens, before or after the Union's border, and the trucks shown once their
+  // papers name them, the first and the onward; road.ts trucksOf)
+  const tk = s.handover ? trucksOf(me.st, s, transportDoc(me.st, s)) : undefined;
+  const mark = (inUnion: boolean) => setCarriage(me.actor, s.id, { handover: true, inUnion });
+  const btn = "rounded-md border border-line px-2.5 py-1 text-[12px] text-muted hover:border-line-strong hover:text-fg";
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-5 py-2.5 text-[12.5px]">
-      {truck && <label className="inline-flex items-center gap-2">
-        <input type="checkbox" checked={!!s.handover} onChange={(e) => setCarriage(me.actor, s.id, { handover: e.target.checked })} />
-        {say(CHECKLIST_UI.handover)}
-      </label>}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-5 py-2.5 text-[12.5px]">
+      <span className="text-fg">{say(CHECKLIST_UI.handover)}</span>
+      {!s.handover ? <>
+        <button type="button" className={btn} onClick={() => mark(false)}>{say(CHECKLIST_UI.handoverBefore)}</button>
+        <button type="button" className={btn} onClick={() => mark(true)}>{say(CHECKLIST_UI.handoverAfter)}</button>
+      </> : <>
+        <span className="text-muted">{say(s.handoverInUnion ? CHECKLIST_UI.handoverAfter : CHECKLIST_UI.handoverBefore)}{tk?.first && tk.onward ? ` · ${tk.first} → ${tk.onward}` : ""}</span>
+        <button type="button" className={btn} onClick={() => setCarriage(me.actor, s.id, { handover: false })}>{say(CHECKLIST_UI.handoverUndo)}</button>
+      </>}
     </div>
   );
 }

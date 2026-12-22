@@ -76,6 +76,7 @@
         "bulk": "recorded",
         "multimodal": "recorded",
         "handover": "recorded",
+        "handoverInUnion": "recorded",
         "parts": "recorded",
         "partsLast": "recorded",
         "transit": "recorded",

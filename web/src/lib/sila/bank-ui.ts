@@ -188,6 +188,8 @@ export const ADVANCE_UI = {
 } as const;
 
 export const BANK_SET_UI = {
+  // (an insurance document is the insurer's, never the seller's that sent it: UCP 600 Art. 28(a); R2-65)
+  insurerNotStated: b("Insurer not stated", "Страховщик не указан"),
   agrees: b("Agrees", "Совпадает"),
   amount: b("Amount", "Сумма"),
   applicant: b("Applicant", "Приказодатель"),

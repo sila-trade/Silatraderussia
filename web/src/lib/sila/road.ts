@@ -57,6 +57,20 @@ export function carrierChain(st: St, s: Shipment): { links: ChainLink[]; loose: 
   return { links, loose, whole: links.length > 0 && !loose.length };
 }
 
+/**
+ * By road, the trucks the declaration names: the one at the Union's border (box 21) and the one the goods arrive on (box
+ * 18). The first is the consignment note's; after a change of truck the onward one is the onward vehicle's papers' (the
+ * last vehicle document naming another tractor). A change before the border puts the onward truck in both boxes; one
+ * after it, the first truck at the border (Решение КТС № 257, графы 18, 21; КДПГ ст. 34).
+ */
+export function trucksOf(st: St, s: Shipment, cmr?: Pick<Doc, "plate" | "trailer">): { atBorder?: string; onArrival?: string; first?: string; onward?: string } {
+  const say = (d?: Pick<Doc, "plate" | "trailer">) => [d?.plate?.trim(), d?.trailer?.trim()].filter(Boolean).join(" / ") || undefined;
+  const first = say(cmr);
+  if (s.mode !== "land" || !s.handover) return { atBorder: first, onArrival: first, first };
+  const onward = say([...docsOf(st, s, "VEHDOC")].reverse().find((d) => !!d.plate?.trim() && d.plate.trim() !== cmr?.plate?.trim()));
+  return { atBorder: s.handoverInUnion ? first : onward ?? first, onArrival: onward ?? first, first, onward };
+}
+
 /** By road with a change of truck: whether the contracts on the file make one chain of carriers (КДПГ ст. 34). */
 export function chainCheck(st: St, s: Shipment): Check | undefined {
   if (s.mode !== "land" || !s.handover) return undefined;

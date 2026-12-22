@@ -38,7 +38,7 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
+import { canMarkHandover, payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei, validOgrn, shortFromName } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, clientOffSila, commercialSet, CUSTOMS, docsOn, importerSide, inForce, othersSent, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
@@ -4092,7 +4092,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
 }
 
 /** How the goods travel, as changed after opening. */
-export type Carriage = { mode?: Mode; post?: string; bulk?: boolean; multimodal?: boolean; handover?: boolean };
+export type Carriage = { mode?: Mode; post?: string; bulk?: boolean; multimodal?: boolean; handover?: boolean; inUnion?: boolean };
 
 /**
  * How the goods travel, stated after opening by the party that knows it, while the transport document is still to come.
@@ -4107,13 +4107,15 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   stillOpen(s);
   need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
   const moving = (c.mode !== undefined && c.mode !== s.mode) || (c.post !== undefined && c.post !== s.post);
-  need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выдающий транспортный документ");
+  // (a change of truck is the importer's and its broker's to mark, policy.ts canMarkHandover)
+  const onlyHandover = c.handover !== undefined && [c.mode, c.post, c.bulk, c.multimodal].every((x) => x === undefined);
+  if (onlyHandover) need(canMarkHandover(st, s, a), "not_yours", "The importer or its customs broker marks a change of truck on the way", "Перецепку в пути отмечает импортер или его таможенный представитель");
+  else need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выдающий транспортный документ");
   // (the transport document in, the goods travel as it says: only the post changes, by the importer, until they arrive, where the
   // consignee re-forwards them within the country, SMGS Art. 25, or a carrier diverts a sea consignment to another port)
   const inDoc = shipped(s) || s.bl?.state === "issued";
   // (a change of truck on the way is known as the truck travels: said any time before the declaration, the transport
   // document and the credit's terms unchanged by it; КДПГ ст. 34)
-  const onlyHandover = c.handover !== undefined && [c.mode, c.post, c.bulk, c.multimodal].every((x) => x === undefined);
   need(onlyHandover || s.payment !== "lc" || !creditOf(st, s), "credit_in", "The letter of credit states the transport document: it changes by an amendment to the credit", "Транспортный документ указан в аккредитиве: он меняется изменением аккредитива");
   const mode = c.mode ?? s.mode, noPost = withinUnion(s) && !viaThird({ mode, origin: s.origin }), post = noPost ? "" : c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
   need(noPost || postBy(post, mode), "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
@@ -4127,8 +4129,9 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(!bulk || (mode === "sea" && (s.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   const handover = (c.handover ?? !!s.handover) && mode === "land" && !multimodal;
   need(!c.handover || handover, "handover_road", "A change of truck on the way is said of goods by road under the consignment note", "Перецепка указывается для автоперевозки по CMR-накладной");
-  const was = { mode: s.mode, post: s.post, bulk: !!s.bulk, multimodal: !!s.multimodal, handover: !!s.handover, way: carriageName(s) };
-  if (mode === was.mode && post === was.post && bulk === was.bulk && multimodal === was.multimodal && handover === was.handover) return;
+  const inUnion = handover && (c.inUnion ?? !!s.handoverInUnion);
+  const was = { mode: s.mode, post: s.post, bulk: !!s.bulk, multimodal: !!s.multimodal, handover: !!s.handover, inUnion: !!s.handoverInUnion, way: carriageName(s) };
+  if (mode === was.mode && post === was.post && bulk === was.bulk && multimodal === was.multimodal && handover === was.handover && inUnion === was.inUnion) return;
   if (mode !== s.mode) {
     s.mode = mode;
     // a bill of lading is the sea's: its kind, a draft eBL, the line asked to issue it and a telex release agreed go
@@ -4155,6 +4158,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   if (bulk) s.bulk = true; else delete s.bulk;
   if (multimodal) s.multimodal = true; else delete s.multimodal;
   if (handover) s.handover = true; else delete s.handover;
+  if (inUnion) s.handoverInUnion = true; else delete s.handoverInUnion;
   // (by rail to a station inland the goods come on in customs transit, as on opening)
   // (and no longer where the new post is not inland, unless a transit declaration came in)
   if (at?.inland) s.transit = true; else if (!s.checklist.some((i) => i.type === "ENTRYDECL" && !!i.doc)) delete s.transit;
@@ -4184,12 +4188,12 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
 }
 
 /** How the goods travel, in words: by sea in containers, in bulk on a chartered vessel, by air, by road under one multimodal bill. */
-function carriageName(s: Pick<Shipment, "mode" | "bulk" | "multimodal" | "handover">): Bi {
+function carriageName(s: Pick<Shipment, "mode" | "bulk" | "multimodal" | "handover" | "handoverInUnion">): Bi {
   if (s.mode === "sea") return s.bulk ? b("In bulk on a chartered vessel", "Навалом на зафрахтованном судне") : b("By sea in containers", "Морем в контейнерах");
   if (s.mode === "air") return b("By air", "Воздухом");
   if (s.mode === "rail" && !s.multimodal) return b("By rail, under the SMGS consignment note", "Железной дорогой по накладной СМГС");
   if (s.multimodal) return b("Under one multimodal bill of lading from origin", "По одному мультимодальному коносаменту от места отправления");
-  return s.handover ? b("By road, under the consignment note, with a change of truck on the way", "Автотранспортом по CMR-накладной, с перецепкой в пути") : b("By road, under the truck's consignment note", "Автотранспортом по CMR-накладной");
+  return s.handover ? (s.handoverInUnion ? b("By road, under the consignment note, with a change of truck after entering the Union", "Автотранспортом по CMR-накладной, с перецепкой после въезда в ЕАЭС") : b("By road, under the consignment note, with a change of truck before the Union's border", "Автотранспортом по CMR-накладной, с перецепкой до границы ЕАЭС")) : b("By road, under the truck's consignment note", "Автотранспортом по CMR-накладной");
 }
 
 /**
@@ -8866,6 +8870,11 @@ export function giveKyb(st: State, a: Actor, g: Omit<KybGiven, "at" | "extract" 
   if (file) {
     extract = uid("DOC");
     st.docs[extract] = { id: extract, type: "EXTRACT", number: g.registryNo!.trim(), issuer: o.id, submittedBy: o.id, person: a.person, at: now(), version: 1, fingerprint: file.sha256 ?? digest(extract), source: byLink(st, o.id) ? "link" : "member", date: g.issued || now(), issuingBody: { en: g.authority!.trim() }, holder: o.id, file };
+    // (the extract given to be verified is the company's paper: one entry, never asked again on «Документы компании»;
+    // R2-62, the owner, 22 December)
+    const paper: State["papers"][number] = { org: o.id, type: "EXTRACT", number: g.registryNo!.trim(), issuedBy: b(g.authority!.trim(), g.authority!.trim()), doc: extract };
+    const had = st.papers.findIndex((p) => p.org === o.id && p.type === "EXTRACT");
+    if (had >= 0) st.papers[had] = paper; else st.papers.push(paper);
   }
   const prev = o.kyb.given;
   // what changed from what the company gave before: a check made on the earlier value says nothing of the new one

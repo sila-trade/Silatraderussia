@@ -587,6 +587,10 @@ export const canNameForwarder = (s: Shipment, a: Actor) => isLive(s) && a.org ==
  */
 export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
   && (amends(st, s, a) || (a.org === s.exporter && sellerCarries(s.incoterm)) || (a.org !== s.exporter && (a.org === s.line || s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === a.org && !docIn(i)))));
+/** Marks a change of truck on the way (перецепка), or takes the mark back: the importer and its customs broker, by road
+ *  under one consignment note, until the declaration (the owner, 22 December: the client and the broker both). */
+export const canMarkHandover = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
+  && s.mode === "land" && !s.multimodal && (actsAsImporter(st, s, a) || (!!s.broker && a.org === s.broker));
 /** Re-forwards goods whose transport document is in to another post: the importer's side, until the goods arrive (СМГС ст. 25;
  * a sea consignment diverted to another port through the carrier). */
 export const canRedirect = (st: Pick<State, "mandates">, s: Shipment, a: Actor) => amends(st, s, a) && !hasArrived(s);

@@ -52,8 +52,9 @@ export function PaperUpload({ me, type, onClose }: { me: Me; type: DocType; onCl
   const auto = useAutofill();
   const [failed, setFailed] = useState("");
   const [sign, setSign] = useState(false);
-  // a commercial registration states the company's legal name and address: given with it, as it states them
-  const [det, setDet] = useState<PaperDetails>({ name: me.org.name.en, address: me.org.city.en });
+  // a commercial registration states the company's legal name and address: given with it, as the paper states them, never
+  // filled from what the company registered (compared with it afterwards: R2-10, the owner, 22 December)
+  const [det, setDet] = useState<PaperDetails>({ name: "", address: "" });
   // a bank's licence comes with its BIC and LEI, a carrier's terms with its carrier code
   const [ids, setIds] = useState({ bic: me.org.ids.bic ?? "", lei: me.org.ids.lei ?? "", code: me.org.carrier?.code ?? "", provider: me.org.carrier?.provider ?? "SMDG" as "SMDG" | "NMFTA" });
   // a company that works from request links names who signs for it: its signer on a link picks one of them

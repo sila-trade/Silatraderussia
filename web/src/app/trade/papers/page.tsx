@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { BadgeCheck, CircleAlert, Eye, FileUp, RefreshCcw } from "lucide-react";
+import Link from "next/link";
 import { useT } from "@/components/i18n-provider";
 import { OrgLine, rel, useNow, useSay } from "@/components/sila/bits";
 import { DocModal } from "@/components/sila/paper";
@@ -57,7 +58,9 @@ export default function Papers() {
               {page.missing.map((m) => (
                 <li key={m.data.type} className="flex flex-wrap items-center gap-4 px-5 py-4">
                   <div className="min-w-0 flex-1 basis-56"><div className="text-[14px] font-semibold">{L(m.name)}</div>{m.data.basis && <div className="mt-0.5 text-[12px] text-muted">{say(T_PAPERS_UI.askedUnder)} <Cites cs={m.data.basis} /></div>}</div>
-                  <button onClick={() => setAdding(m.data.type)} className={cx(btn.primary, "px-3 py-1.5")}><FileUp className="size-4" />{say(T_PAPERS_UI.add)}</button>
+                  {m.data.verify
+                    ? <Link href="/trade/settings" className={cx(btn.primary, "px-3 py-1.5")}><BadgeCheck className="size-4" />{say(T_PAPERS_UI.verifyCompany)}</Link>
+                    : <button onClick={() => setAdding(m.data.type)} className={cx(btn.primary, "px-3 py-1.5")}><FileUp className="size-4" />{say(T_PAPERS_UI.add)}</button>}
                 </li>
               ))}
             </ul>

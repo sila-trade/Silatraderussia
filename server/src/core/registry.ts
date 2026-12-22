@@ -342,7 +342,7 @@ export const TYPED = {
   shareAsk: spec(t(id, text(40), z.array(id).min(1).max(20)), (a) => ({ files: [a[0] as string], orgs: a[2] as unknown as string[] })),
   sendDoc: spec(t(id, id, z.array(id).min(1).max(20)), (a) => ({ files: [a[0] as string], orgs: a[2] as unknown as string[] })),
   // how the goods travel, after opening; the bill released by telex at release; the clearance left to another party
-  setCarriage: spec(t(id, z.object({ mode: z.enum(MODES).optional(), post: id.optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), handover: z.boolean().optional() }).strict()), onFile),
+  setCarriage: spec(t(id, z.object({ mode: z.enum(MODES).optional(), post: id.optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), handover: z.boolean().optional(), inUnion: z.boolean().optional() }).strict()), onFile),
   releaseByTelex: spec(t(id, text(80).optional()), onFile),
   arrangeClearance: spec(t(id, z.object({ as: z.enum(["forwarder", "line", "supplier"]), org: z.union([id, newParty]).optional() }).strict()), (a) => {
     const by = (a[1] as { as: string; org?: unknown }).org;
@@ -531,7 +531,7 @@ export const TYPED = {
   giveKyb: spec(t(z.object({ registryNo: text(80).optional(), authority: text(200).optional(), issued: iso.optional(), signatory: text(200).optional(), title: text(120).optional(),
     iban: text(60).optional(), bank: text(200).optional() }).strict(), file.optional(), file.optional()),
     // from a link it changes only the link's file; Sila carries the outcome to the company's other files (kybCarried)
-    (_a, actor, link) => (link ? { orgs: [actor.org], files: [link] } : { orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] })),
+    (_a, actor, link) => (link ? { orgs: [actor.org], papersOf: [actor.org], files: [link] } : { orgs: [actor.org], papersOf: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] })),
   kybCarried: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { system: true }),
   // what Sila's reader read sure off a stated document's file (reader/reader.ts measure), on the document's own file
   fileRead: spec(t(id, z.object({ ...FILE_READ, lines: z.array(z.object(FILE_READ_LINE).strict()).max(500).optional() }).strict()), (a) => ({ filesWhere: [{ where: "id = (select shipment from docs where id = $1)", params: [a[0]] }] }), { system: true }),
