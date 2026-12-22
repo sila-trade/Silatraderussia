@@ -91,9 +91,9 @@ describe("a file by rail", () => {
     expect([withGoods({ mode: "rail" }), withGoods({ mode: "land" }), withGoods({ mode: "sea" }), withGoods({ mode: "air" })]).toEqual(["train", "truck", undefined, undefined]);
   });
 
-  it("takes the Incoterms rules for any mode: a sea rule on a rail file says so", () => {
+  it("offers no sea rule on a rail file, and words the others for the railway", () => {
     const hint = (k: string) => incotermChoices("rail").find((x) => x.k === k)!.hint.en;
-    expect(hint("CIF")).toMatch(/A sea rule: CIP fits rail transport/);
+    expect(incotermChoices("rail").some((x) => x.k === "CIF")).toBe(false);
     expect(hint("FCA")).toMatch(/railway at the station of departure/);
   });
 

@@ -233,7 +233,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("The payer's notice to the payee of a payment it made: which invoices, how much, and when.", "Извещение плательщика получателю о произведенном платеже: по каким инвойсам, сколько и когда.")),
   E("SETTLE", "finance", "signed", b("Bank transfer confirmation (MT103)", "Подтверждение банковского перевода (MT103)"), b("Transfer confirmation", "Подтверждение перевода"),
     b("The bank's confirmation of a transfer it sent: its copy of the SWIFT MT103 payment message, with the reference the payee's bank receives it under.", "Подтверждение банком отправленного перевода: его копия платежного сообщения SWIFT MT103 с номером, под которым его получает банк получателя.")),
-  E("BANKADV", "finance", "signed", b("Bank's request for payment", "Запрос банка на оплату"), b("Request for payment", "Запрос на оплату"),
+  E("BANKADV", "finance", "signed", b("Bank's request for payment", "Требование банка об оплате"), b("Request for payment", "Требование об оплате"),
     b("The importer's bank's request, with the documents it holds for it: the amount to pay, or the draft to accept, and by when.", "Запрос банка импортера в отношении документов, которые он держит для него: сумма к оплате или тратта к акцепту и срок."),
     b("Issued by the bank from its own system and uploaded as it is.", "Выдается банком из своей системы и загружается как есть.")),
   E("FINLETTER", "finance", "signed", b("Bank's financing approval", "Решение банка о финансировании"), b("Financing approval", "Решение о финансировании"),

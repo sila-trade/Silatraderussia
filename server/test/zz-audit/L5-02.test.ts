@@ -39,7 +39,7 @@ const invoice = (id: string, incoterm: string, extra: Record<string, unknown> = 
   return FORM.submitDocument(st, supplier, id, it.key, { name: `inv${n}.pdf`, size: 1000, sha256: `${n}`.padStart(64, "b") }, "link", undefined,
     { number: `INV-${n}`, currency: "USD", total: 10000, incoterm, marks: "M", grossKg: 1000, packages: 10, lines, ...extra });
 };
-const filed = (id: string, filedAt: string, tempNo = "10702070/071226/5012345") => { const s = file(id); s.declaration = { ...s.declaration, state: "filed", tempNo, filedAt }; };
+const filed = (id: string, filedAt: string, tempNo = "10720020/071226/5012345") => { const s = file(id); s.declaration = { ...s.declaration, state: "filed", tempNo, filedAt }; };
 const CBR = { "2025-12-31": { USD: 78.2267 }, "2026-01-13": { USD: 78.7913 }, "2026-12-04": { USD: 82.838 }, "2026-12-05": { USD: 83.3782 }, "2026-12-08": { USD: 83.2502 } };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -59,16 +59,16 @@ describe("L5: the rate of the day the declaration is registered (ТК ЕАЭС �
   });
   it("registered on 12 January 2026, after the New Year holidays: the 31 December 2025 table (USD 78.2267) is in force", () => {
     const id = open(); invoice(id, "CIF Saint Petersburg");
-    filed(id, "2026-01-12T07:00:00.000Z", "10702070/120126/5012345");
+    filed(id, "2026-01-12T07:00:00.000Z", "10720020/120126/5012345");
     const v = customsValue(st, file(id));
     console.log("12 January:", JSON.stringify({ day: registeredDay(file(id)), rub: v.rub }));
     expect(v.rub).toBe(782267);
   });
   it("registered on Friday 4 December (its number says 041226), recorded in Sila on Monday 7 December", () => {
     const id = open(); invoice(id, "CIF Saint Petersburg");
-    filed(id, "2026-12-07T07:00:00.000Z", "10702070/041226/5012345");
+    filed(id, "2026-12-07T07:00:00.000Z", "10720020/041226/5012345");
     const v = customsValue(st, file(id));
-    console.log("recorded late:", JSON.stringify({ day: registeredDay(file(id)), numberSays: registeredOn("10702070/041226/5012345"), rub: v.rub }));
+    console.log("recorded late:", JSON.stringify({ day: registeredDay(file(id)), numberSays: registeredOn("10720020/041226/5012345"), rub: v.rub }));
     expect(registeredDay(file(id))).toBe("2026-12-04");
     expect(v.rub).toBe(828380);
   });

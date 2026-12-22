@@ -1645,7 +1645,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // the bill of lading names the carrier's agent at the arrival port, who sends the arrival notice and the delivery order
   // (it replaces the line, asked for the delivery order until its agent was known)
   // (by sea only: by air the terminal hands the goods out on customs' notice of their release, and names no agent)
-  if (confirmed?.agent && agentToName(s)) { const ag = partyFor(st, confirmed.agent, "carrier", s.mode); if (ag && ag !== s.agent) moveAgent(st, s, ag, s.importer, a.org); }
+  if (confirmed?.agent && agentToName(s)) { const ag = partyFor(st, confirmed.agent, "carrier", s.mode); if (ag && ag !== s.agent) moveAgent(st, s, ag, s.importer, a.org); else if (ag && ag === s.line) s.agentOnBill = true; }
   // a sea waybill sent for the bill of lading is one, named as one wherever the document shows
   const type: DocType = it.type === "BL" ? transportDocType(s) : it.type;
   // an invoice from a supplier Sila made up the number for reads as the supplier's own: its initials, the year, the file

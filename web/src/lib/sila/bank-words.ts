@@ -421,8 +421,11 @@ export function presentationAnswerWords(st: Pick<State, "orgs"> & Partial<Pick<S
   if (!ask) return undefined;
   const w = answerWords(st, s, set, ask);
   // the broker answering for its client off Sila: the client pays or accepts at the bank, the broker records it (audit R2-92)
-  if (!runsForClient({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) || ask === "maturity" || financedBy(s) === "trust_receipt") return w;
+  if (!runsForClient({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) || financedBy(s) === "trust_receipt") return w;
   const adv = adviceOf(set), p = { ask: { key: ask }, total: { money: adv?.amount, currency: adv?.currency }, bank: { text: short(st, set.to) } };
+  // (the accepted draft at maturity: the client, the drawee, pays it; audit Obs-10l)
+  if (ask === "maturity") return { ...w, confirm: renderBi(msg("bank.presentationAnswerWords.client.maturity.confirm", { ...p, adv: { key: adv ? "yes" : "no" } })),
+    what: w.what && renderBi(msg("bank.presentationAnswerWords.client.maturity.what", { ...p, adv: { key: adv ? "yes" : "no" }, matures: { date: maturityOf(set) } })) };
   return { ...w, refuse: renderBi(msg("bank.presentationAnswerWords.client.refuse", { ask: { key: ask } })),
     confirm: renderBi(msg("bank.presentationAnswerWords.client.confirm", p)), what: w.what && renderBi(msg("bank.presentationAnswerWords.client.what", p)) };
 }

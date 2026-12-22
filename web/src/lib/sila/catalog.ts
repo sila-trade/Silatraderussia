@@ -115,6 +115,9 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // an electronic bill by its own name, as the parties agreed it, wherever the file names its bill (manual run 11: the
   // row, the opening form's list and the documents for the bank read «Коносамент» on an eBL file)
   if (s?.mode === "sea" && s.billKind === "ebl" && t === "BL") return DOC.EBL[form];
+  // an eBL the line replaced with paper originals: the file runs on the paper bill, and the sheet, box 44 and the lists
+  // name the bill of lading (its code, 02011, is the same; audit R2-76: «eBL» on the sheet after the switch to paper)
+  if (s?.mode === "sea" && s.billKind === "paper" && t === "EBL") return DOC.BL[form];
   // bulk on a chartered vessel: the bill of lading is subject to the charter party (UCP 600 Art. 22)
   // by road or rail under one bill from origin: whatever form the forwarder issues it on (FIATA's FBL, usually)
   if (s?.multimodal && t === "FBL") return form === "short" ? { en: "Multimodal B/L", ru: "Мультимодальный коносамент" } : { en: "Multimodal bill of lading", ru: "Мультимодальный коносамент" };
@@ -285,7 +288,7 @@ export const hasAgent = (m: Mode): m is "sea" => m === "sea";
  * order on the request for its bill until the bill names its agent at the port (actions.ts askLine). The bill's form
  * offers the agent while it is (demo-3 run, 1 December: a line's bill named no agent, so the line had to issue the
  * delivery order its agent at the port issues). */
-export const agentToName = (s: Pick<Shipment, "mode" | "agent" | "line">): boolean => hasAgent(s.mode) && (!s.agent || s.agent === s.line);
+export const agentToName = (s: Pick<Shipment, "mode" | "agent" | "line"> & Partial<Pick<Shipment, "agentOnBill">>): boolean => hasAgent(s.mode) && (!s.agent || (s.agent === s.line && !s.agentOnBill));
 /** Goods carried overland, by road or rail: the carrier hands them to the consignee its consignment note names, the
  * truck at the border or the station of destination (CMR art. 13; СМГС ст. 26), on the bank's release where a bank is
  * the consignee. No delivery order, no agent at arrival. */

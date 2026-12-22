@@ -12,12 +12,12 @@ describe("the day a declaration was registered", () => {
   afterEach(() => resetEnv());
   it("is the day its number states, else the day the broker recorded the filing; none before; an application's number for goods released before it", () => {
     at("2026-12-07T09:00:00.000Z");
-    expect(registeredOn("10702070/041226/5012345")).toBe("2026-12-04");
-    expect(registeredOn("10702070/311326/5012345")).toBeUndefined();
+    expect(registeredOn("10720020/041226/5012345")).toBe("2026-12-04");
+    expect(registeredOn("10720020/311326/5012345")).toBeUndefined();
     expect(registeredDay(file(undefined))).toBeUndefined();
-    expect(registeredDay(file(undefined, { filedAt: "2026-12-07T07:00:00.000Z", tempNo: "10702070/041226/5012345" }))).toBe("2026-12-04");
+    expect(registeredDay(file(undefined, { filedAt: "2026-12-07T07:00:00.000Z", tempNo: "10720020/041226/5012345" }))).toBe("2026-12-04");
     expect(registeredDay(file(undefined, { filedAt: "2026-12-07T07:00:00.000Z", tempNo: "no number" }))).toBe("2026-12-07");
-    expect(registeredDay(file(undefined, { release: { ref: "10702070/050127/0000001", on: "2027-01-05T09:00:00.000Z", early: { basis: "aeo" } } }))).toBe("2027-01-05");
+    expect(registeredDay(file(undefined, { release: { ref: "10720020/050127/0000001", on: "2027-01-05T09:00:00.000Z", early: { basis: "aeo" } } }))).toBe("2027-01-05");
   });
 });
 
@@ -50,7 +50,7 @@ describe("the day whose rates and certificates count", () => {
     expect(ratesDay(file("2026-12-26T03:00:00.000Z", { state: "filed", filedAt: "2027-01-12T09:00:00.000Z" }))).toBe("2027-01-12");
     expect(ratesDay(file("2027-02-01T03:00:00.000Z", { state: "filed", filedAt: "2026-12-15T09:00:00.000Z" }))).toBe("2026-12-15");
     // released before its declaration, on an application
-    expect(ratesDay(file("2026-12-26T03:00:00.000Z", { release: { ref: "10702070/050127/0000001", on: "2027-01-05T12:00:00.000Z", early: { basis: "aeo" } } }))).toBe("2027-01-05");
+    expect(ratesDay(file("2026-12-26T03:00:00.000Z", { release: { ref: "10720020/050127/0000001", on: "2027-01-05T12:00:00.000Z", early: { basis: "aeo" } } }))).toBe("2027-01-05");
   });
   it("is for a conformity document the rates' day; for any other certificate the arrival's", () => {
     at("2027-01-10T09:00:00.000Z");

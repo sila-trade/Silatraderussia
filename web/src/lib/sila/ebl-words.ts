@@ -100,7 +100,8 @@ export function eblHolderWords(st: Pick<State, "orgs">, doc: Doc, ship: Shipment
     through: renderBi(msg("ebl.eblHolderWords.3", { platform: { text: e.platform } })),
     surrender: e.dcsa?.api ? fragment(msg("ebl.eblHolderWords.4", { carrier: { text: name(e.carrier) } }))
       : agent && unregistered ? fragment(msg("ebl.eblHolderWords.5", { agent: { text: name(ship.agent!) }, agent2: { text: name(agent) } }))
-      : agent && agent === e.carrier ? renderBi(msg("ebl.eblHolderWords.6", { doc: { docType: "DO" }, agent: { text: name(agent) } }))
+      // (the line its own agent at the port, named on the file: it is named, not missing; audit R2-68)
+      : agent && agent === e.carrier && ship.agent !== e.carrier ? renderBi(msg("ebl.eblHolderWords.6", { doc: { docType: "DO" }, agent: { text: name(agent) } }))
       : agent ? fragment(msg("ebl.eblHolderWords.7", { doc: { docType: "DO" }, agent: { text: name(agent) } }))
       : b("Name the carrier's agent in Russia on this file first.", "Сначала укажите в этом досье агента перевозчика в России."),
     paper: fragment(msg("ebl.eblHolderWords.8", { carrier: { text: name(e.carrier) } })),

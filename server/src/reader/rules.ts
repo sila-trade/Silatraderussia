@@ -2923,7 +2923,7 @@ const FIELDS = SCALARS, LINE = LINE_FIELDS;
 /** The labels a declaration's registration number is printed under (the customs system's printout, the release decision). */
 const DECL_NO = /^((регистрационный )?(номер|№) (дт|декларации( на товары)?|таможенной декларации)|дт( №| no)?|декларация на товары( №| no)?|(customs |goods )?declaration (no|nr|number|#)\.?|(dt |declaration )?registration (no|number)\.?|dec\.? ?no\.?)$/u;
 /** A goods declaration's registration number as customs gives it (box A): the customs office's code, the day of
- * registration (DDMMYY) and its number that day, "10216170/231126/3012345" (Решение Комиссии ТС № 257, графа А). */
+ * registration (DDMMYY) and its number that day, "10228020/231126/3012345" (Решение Комиссии ТС № 257, графа А). */
 const DT_NO = /(?<![\d/])\d{8}\/\d{6}\/\d{7}(?![\d/])/;
 
 /**

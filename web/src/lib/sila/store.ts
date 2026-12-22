@@ -2,7 +2,7 @@
 import { emptyWorld, OWN_WORLD, withAccounts } from "./demo-accounts";
 import { useSyncExternalStore } from "react";
 import { applyTariff, COMMANDS, type CommandName, Missing, type NewShipment, Refused, type Registration } from "./actions";
-import { reportProblem } from "../problems";
+import { clearProblem, reportProblem } from "../problems";
 import { openedSinceAsked, recheck } from "./engine";
 import { seed, VERSION } from "./seed";
 import { loadTariff, setRates, setRatesByDay } from "./tariff";
@@ -171,11 +171,14 @@ function command<N extends CommandName>(name: N, a: Actor | null, ...args: Args<
   const run = (st: State) => (COMMANDS[name] as (st: State, a: Actor | null, ...args: unknown[]) => Out<N>)(st, a, ...args);
   if (LIVE && transport && CREATES.has(name)) {
     if (probe(run).refused) return Promise.resolve(undefined);
+    if (!QUIET.has(name)) clearProblem();
     return transport.send(name, args as unknown[]) as Promise<Out<N> | undefined>;
   }
   const local = update(run);
   // refused here: the server would refuse it too, so it isn't sent
   if (local.refused) return Promise.resolve(undefined);
+  // (let through: an earlier refusal no longer stands; the server's own refusal, if any, says itself again)
+  if (!QUIET.has(name)) clearProblem();
   if (transport) return transport.send(name, args as unknown[]) as Promise<Out<N> | undefined>;
   return Promise.resolve(local.out);
 }

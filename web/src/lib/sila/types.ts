@@ -1032,6 +1032,9 @@ export type Shipment = {
   exporter: string;
   forwarder?: string;
   agent?: string; // the carrier's agent at the arrival port: issues the delivery order (known once the goods are booked)
+  /** the transport document named the line its own agent at the arrival port: `agent` is the line by the bill's word, not
+   *  standing in until the bill names one (catalog.ts agentToName; audit R2-68) */
+  agentOnBill?: true;
   broker?: string;
   /**
    * a brokerage the file waits for: one the importer invited goes on to sign its appointment; a broker of its own has

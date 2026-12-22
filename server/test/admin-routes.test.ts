@@ -186,7 +186,7 @@ describe("Keycloak ending a session", () => {
 describe("the broker's printout of a filed declaration", () => {
   it("is read for its number by the broker alone, from a file the broker uploaded", async () => {
     const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), p = d.addPage([595, 842]);
-    ["Declaration for goods", "Registration number: 10216170/111026/3118204", "Date: 11.10.2026"].forEach((l, i) => p.drawText(l, { x: 50, y: 780 - i * 22, size: 11, font: f }));
+    ["Declaration for goods", "Registration number: 10228020/111026/3118204", "Date: 11.10.2026"].forEach((l, i) => p.drawText(l, { x: 50, y: 780 - i * 22, size: 11, font: f }));
     const bytes = Buffer.from(await d.save()), sha = createHash("sha256").update(bytes).digest("hex");
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('orlov@routes.example', 'Alexey Orlov', now()) returning id")).rows[0].id;
     await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
@@ -199,7 +199,7 @@ describe("the broker's printout of a filed declaration", () => {
     await storeBlob(pool, sha, bytes, "application/pdf", `user:${user}`);
     const r = await read(sha);
     expect(r.statusCode).toBe(200);
-    expect(r.json()).toMatchObject({ number: "10216170/111026/3118204" });
+    expect(r.json()).toMatchObject({ number: "10228020/111026/3118204" });
     expect((await app.inject({ method: "POST", url: "/api/reader/declaration", headers: { cookie, "x-sila-csrf": csrf }, payload: { sha256: "nope" } })).statusCode).toBe(422);
     // an importer isn't offered it
     const importer = await seat("hamad2@routes.example", "p-akuznetsov");

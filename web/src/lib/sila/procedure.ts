@@ -16,7 +16,7 @@ import { billOn, docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from
 import { postToday } from "./arrival";
 import { homeDay, homeDays } from "../format";
 import { PERIODS } from "./periods";
-import { registeredOn, tempNoOf } from "./declared";
+import { officeName, registeredOn, tempNoOf } from "./declared";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { customsValue, valuationMethod } from "./value";
@@ -544,6 +544,10 @@ export function numberBlockers(s: Shipment, number: string): Blocker[] {
   // a number registered more than 30 days before the goods arrive: customs refuses their release where they aren't
   // placed in its zone by then, said as the number is recorded, from the number's own day (ТК ЕАЭС ст. 114 п. 6; the
   // owner, 21 December, Obs-10j)
+  // (the office the number begins with is one the classifier of customs bodies holds, as a post named anywhere else is:
+  // audit R2-71, 10317120 taken and the sheet then naming it «Таможенный орган регистрации»)
+  const office = number.trim().slice(0, 8);
+  if (registeredOn(number) && !officeName(office)) return [blocker("unknown_office", `${office} isn't a customs office in the classifier of customs bodies: give the number as the customs system shows it`, `${office} нет в классификаторе таможенных органов: укажите номер, как его показывает таможенная система`)];
   if (registeredOn(number)) { const said = lapseWords(s, number.trim().toUpperCase());
     return said ? [flag("arrives_late", said.en, ruOf(said))] : []; }
   return [blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417")];

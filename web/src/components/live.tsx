@@ -6,7 +6,7 @@ import { LIVE } from "@/lib/mode";
 import { ensureState, stateReady, subscribeReady } from "@/lib/live/state";
 import { ApiError, setLink } from "@/lib/live/api";
 import { reloadOnNewBuild } from "@/lib/live/fresh";
-import { PROBLEM } from "@/lib/problems";
+import { PROBLEM, PROBLEM_CLEARED } from "@/lib/problems";
 import type { Bi } from "@/lib/i18n";
 import { useT } from "./i18n-provider";
 
@@ -33,8 +33,10 @@ export function LiveErrors() {
   useEffect(() => {
     if (LIVE) reloadOnNewBuild();
     const on = (e: Event) => setProblem((e as CustomEvent<string | Bi>).detail);
+    const off = () => setProblem(null);
     window.addEventListener(PROBLEM, on);
-    return () => window.removeEventListener(PROBLEM, on);
+    window.addEventListener(PROBLEM_CLEARED, off);
+    return () => { window.removeEventListener(PROBLEM, on); window.removeEventListener(PROBLEM_CLEARED, off); };
   }, []);
   if (!problem) return null;
   const msg = typeof problem === "string" ? problem : problem[lang];

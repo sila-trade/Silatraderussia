@@ -187,7 +187,7 @@ const collectAgreeWait = (tx: Words["tx"], bank: string) => inLang(tx, msg("lead
 /** The brokerage the importer named, waited on: to register on Sila first, then to accept; the step and the file's lead
  * alike (manual run 3, 15 November: the lead said the appointment was "in its requests" of a brokerage not on Sila yet). */
 const brokerWait = (tx: Words["tx"], broker: string, joined: boolean) => joined
-  ? inLang(tx, msg("lead.brokerWait.1", { broker: { code: `${broker}` } })) : inLang(tx, msg("lead.brokerWait.2", { broker: { code: `${broker}` } }));
+  ? inLang(tx, msg("lead.brokerWait.1", { broker: { text: { en: broker } } })) : inLang(tx, msg("lead.brokerWait.2", { broker: { code: `${broker}` } }));
 const brokerInvited = (tx: Words["tx"]) => inLang(tx, msg("lead.brokerInvited.1"));
 
 /** The accepted draft as the importer reads it, wherever it does (its lead, the line under another): its amount and the

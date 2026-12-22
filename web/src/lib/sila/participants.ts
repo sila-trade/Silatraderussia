@@ -6,7 +6,7 @@ import { actsNow, orgIn, type Role } from "./workflow/acts";
 import type { Bi } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { clock } from "./env";
-import { isReleased } from "./engine";
+import { isReleased, transportDoc } from "./engine";
 import { banking } from "./view";
 import { lineNamer } from "./policy";
 
@@ -70,6 +70,10 @@ export function toNameWords(st: Pick<State, "orgs" | "docs">, s: Shipment, p: Pa
   const lc = { lc: { key: s.payment === "lc" ? "yes" : "no" } };
   const label = renderBi(p.part === "bank" ? msg("part.bank", lc) : p.part === "sellerBank" ? msg("part.sellerBank", lc)
     : p.part === "line" ? msg("part.line") : p.part === "agent" ? msg("part.agent") : p.part === "broker" ? msg("part.broker") : msg("part.forwarder"));
+  // (the line that issued the transport document in, by the name it prints: read, the company not on the file; audit
+  // Obs-17h, «Судоходная линия — Пока нет» on a file whose B/L COSCO SHIPPING Lines issued)
+  const issued = p.part === "line" ? transportDoc(st, s)?.issuingBody : undefined;
+  if (issued?.en) return { label, line: renderBi(msg("part.namedOnBill", { name: { text: issued }, bill: { text: billOn(s), noun: true } })) };
   // (the agent at the port: the bill of lading names it, catalog.ts agentToName)
   const line = p.part === "agent" || !p.namedBy ? renderBi(msg("part.toName.onBill", { bill: { text: billOn(s), noun: true } }))
     : renderBi(msg("part.toName", { self: { key: p.namedBy === viewer ? "yes" : "no" }, who: { org: p.namedBy } }), { st, s });

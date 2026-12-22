@@ -4,7 +4,7 @@ import { agencyDecides } from "../agency";
 import { byHand, surrenderee } from "../parties";
 import { throughBanks, type BankAct, type BankActKind, type BankSet, type ChecklistItem, type Doc, type DocType, type Shipment, type State, type Ebl } from "../types";
 import { billForm, billOn, customsAt, DOC, docOn, docsNamed, dueWords, incotermOf, papersFor, sellerCarries, TRANSPORT_ITEMS } from "../catalog";
-import { advancePending, creditPending, lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk, docsWithBank, awaitingOriginals } from "../bank";
+import { answersCall, bankCalls, advancePending, creditPending, lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk, docsWithBank, awaitingOriginals } from "../bank";
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
@@ -822,7 +822,11 @@ function awaitedBy(s: Shipment, acts: ActNow[], org: string): Set<string> {
  */
 function owed(st: St, s: Shipment, org: string, owner: string, now: number): { lines: Msg[]; last: Msg } | undefined {
   const acts = actsNow(st, s, now), rowOf = (a: ActNow) => (a.row ? s.checklist.find((i) => i.key === a.row) : undefined);
-  const theirs = acts.filter((a) => a.org === owner && a.state === "open" && !a.offline).map(rowOf).filter((i): i is ChecklistItem => !!i).sort(byDue);
+  // (a bank waits only on the documents the collection or the credit sends it, never the carriage papers that stay with
+  // the parties; audit R2-81: the TIR carnet and the vehicle's papers in the collecting bank's list)
+  const calls = st.orgs[org]?.kind === "bank" ? bankCalls(st, s) : undefined;
+  const theirs = acts.filter((a) => a.org === owner && a.state === "open" && !a.offline).map(rowOf).filter((i): i is ChecklistItem => !!i)
+    .filter((i) => !calls || calls.some((t) => answersCall(t, i.type))).sort(byDue);
   if (!theirs.length) return undefined;
   // (a document with no day of its own: due before the goods ship or arrive, within the free time, or needed now)
   const when = (m: ChecklistItem["due"]) => momentPassed(s, m, now) ? msg("lead.planOf.892", { start: { key: "no" }, m: { key: m === "before_shipping" ? "ship" : m === "before_arrival" ? "arrive" : "other" } })

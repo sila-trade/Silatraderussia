@@ -36,7 +36,7 @@ describe("recording the filing in the customs system", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     expect(() => COMMANDS.recordFiled(st, imp, OPEN, no())).toThrow(/can't take this step/);
     // (customs' form: the office's 8-digit code, a real day as DDMMYY, the 7-digit number)
-    for (const n of ["  ", "DT-2026-417", "1021617/111026/3118204", "10216170/311126/3118204", "10216170/111026/311820"])
+    for (const n of ["  ", "DT-2026-417", "1021617/111026/3118204", "10228020/311126/3118204", "10228020/111026/311820"])
       expect(() => COMMANDS.recordFiled(st, broker, OPEN, n), n).toThrow(/registration number/);
     // which office registered it and when is customs' record, not Sila's to second-guess (the owner, WL-02): an electronic
     // declaration centre's code is taken as given

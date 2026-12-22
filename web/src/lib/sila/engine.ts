@@ -3225,10 +3225,12 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
         : outside(loaded) ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(loaded) } })) }
         : crossing ? { state: "open" as const, detail: renderBi(msg("origin.crossedThrough", { at: { text: landIn(crossing) } })) }
         : transport?.transshipAt?.trim() ? { state: "open" as const, detail: renderBi(msg("origin.transshippedAt", { at: { text: b(transport.transshipAt.trim(), transport.transshipAt.trim()) } })) }
-        : !transport ? { state: "open" as const, detail: renderBi(msg("origin.noTransportYet")) }
+        // (judged once the transport document is in: before it nothing is wrong, and the sender of the certificate isn't
+        // asked to correct it; audit R2-99)
+        : !transport ? { state: "missing" as const, detail: renderBi(msg("origin.noTransportYet")) }
         : { state: "ok" as const }) });
   }
-  const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form"));
+  const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form" && p.key !== "direct"));
   const said = (p: OriginProof): Bi => (p.detail ? fragment(msg("check.place.same", { doc: { text: p.need, noun: true }, here: { text: p.detail } })) : p.need);
   // what the preference gives: the agreement's rates, or the system of preferences' share of the ЕТТ's
   const agreement = deal ? INSTRUMENT[deal.agreement]?.short ?? b(deal.agreement) : undefined;

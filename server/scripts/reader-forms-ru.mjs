@@ -422,7 +422,7 @@ for (let i = 0; i < 2; i++) {
 
 // ---------------------------------------------------------------- a transit declaration (Решение № 257, its boxes)
 for (let i = 0; i < 2; i++) {
-  const date = day(int(0, 40)), post = pick([["10216100", "Балтийская таможня"], ["10702070", "Владивостокская таможня"], ["10605020", "Забайкальский таможенный пост"]]);
+  const date = day(int(0, 40)), post = pick([["10216100", "Балтийская таможня"], ["10720020", "Владивостокская таможня"], ["10605020", "Забайкальский таможенный пост"]]);
   const number = `${post[0]}/${dot(date).replace(/\./g, "").replace(/^(\d{4})\d\d(\d\d)$/, "$1$2")}/${String(int(1, 99999)).padStart(7, "0")}`;
   const b = (no, label, val, style = "") => `<td style="${style}"><div class="box"><b>${no}</b> ${label}</div><div class="v">${val}</div></td>`;
   const html = page(`<table>

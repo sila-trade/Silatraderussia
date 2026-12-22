@@ -55,7 +55,7 @@ describe("L3-02: direct consignment is proved by the transport document, not by 
     const id = open("VN", "0207141001");
     invoice(id, "0207141001", "VN");
     certificate(id, "agreement", "VN", "2026-10-25");
-    expect(direct(id), "nothing shows how the goods travelled").toBe("open");
+    expect(direct(id), "nothing shows how the goods travelled: judged once the transport document is in (R2-99)").toBe("missing");
   });
 
   it("VN under the agreement, the bill shows transshipment at Rotterdam: direct is open, not ok", () => {

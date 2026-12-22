@@ -2,7 +2,7 @@ import { msg, renderBi, fragment } from "./msg";
 import type { Bi } from "../i18n";
 import { landIn } from "./engine";
 import { HOME } from "./home";
-import { INCOTERMS } from "./incoterms";
+import { INCOTERMS, INCOTERM_RULES } from "./incoterms";
 import type { Mode } from "./types";
 
 import { ruOf } from "../i18n";
@@ -54,7 +54,9 @@ const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode, c: boolean) => Bi> = {
   DDP: () => renderBi(msg("incoterm.HINTS.5", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } })),
 };
 /** The rules a file may be opened on, in the table's order: all of them, by any transport. */
-export const incotermChoices = (m: Mode, client = false) => INCOTERMS.map((k) => ({ k: k as string, hint: HINTS[k](m, client) }));
+// (the rules for sea and inland waterway only, never offered by air, road or rail: Incoterms 2020, as actions.ts termsByMode
+// refuses them; audit Obs-8a, CIF picked on a road file was refused only once the appointment was signed)
+export const incotermChoices = (m: Mode, client = false) => INCOTERMS.filter((k) => m === "sea" || !INCOTERM_RULES[k as keyof typeof INCOTERM_RULES]?.seaOnly).map((k) => ({ k: k as string, hint: HINTS[k](m, client) }));
 
 /** A rule as its help names it: "FOB (Incoterms 2020)". */
 export const incotermTitle = (rule: string): Bi => fragment(msg("credit.creditDetails.2", { term: { text: { en: rule } } }));

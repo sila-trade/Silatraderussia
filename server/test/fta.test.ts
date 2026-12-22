@@ -326,11 +326,11 @@ describe("the trigger and the checklist", () => {
   });
 
   it("proves direct delivery by the transport document: loaded in the partner's country, not transshipped, the way the post shows (L3-02, A8-08)", () => {
-    // (the transport document is not in: open)
+    // (the transport document is not in: judged once it is, R2-99)
     const vn = open("VN", "0207141001");
     invoice(vn, "0207141001", "VN");
     certificate(vn, "agreement", "VN");
-    expect(direct(vn)?.state).toBe("open");
+    expect(direct(vn)?.state).toBe("missing");
     // (loaded at Ho Chi Minh City, no transshipment: shown)
     bill(vn, loaded("VNSGN", "Ho Chi Minh City"));
     expect(direct(vn)?.state).toBe("ok");
@@ -425,9 +425,9 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
     certificate(id, "agreement", "VN");
     const c = originClaim(st, file(id))!;
     expect(c.deal).toMatchObject({ agreement: "eaeu-vn-fta-2015", certificate: "EAV" });
-    expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "open"]]);
-    // (the transport document not in: how the goods travelled isn't shown yet)
-    expect(c.state).toBe("warn");
+    expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "missing"]]);
+    // (the transport document not in: how the goods travelled is judged once it is, nothing to correct before; R2-99)
+    expect(c.state).toBe("pass");
     expect(c.stake).toBeGreaterThan(0);
   });
 

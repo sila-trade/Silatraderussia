@@ -285,8 +285,8 @@ export const T_AUTOFILL_UI = {
 } as const;
 
 export const T_PAPER_UPLOAD_UI = {
-  aCarrierWithoutItsOwn: b("A carrier without its own ships (SCAC)", "Перевозчик без собственных судов (SCAC)"),
-  aShippingLineSmdgCode: b("A shipping line (SMDG code)", "Судоходная линия (код SMDG)"),
+  aCarrierWithoutItsOwn: b("SCAC (the NMFTA's register, lines and NVOCCs alike)", "SCAC (реестр NMFTA; и линии, и NVOCC)"),
+  aShippingLineSmdgCode: b("SMDG liner code", "Код линии SMDG"),
   asOnTheLicence4: b("As in the bank's details: 4 letters for the bank, RU, 2 for its city, and 3 more for a branch (SABRRUMM)", "Как в реквизитах банка: 4 буквы банка, RU, 2 — город и еще 3 — филиал (SABRRUMM)"),
   askedUnder: b("Asked under", "Требуется согласно"),
   authorisedToSign: b("Authorised to sign", "Лица с правом подписи"),
@@ -315,7 +315,7 @@ export const T_PAPER_UPLOAD_UI = {
   silaSReviewerChecksIt: b("Sila's reviewer checks it. It stays on your company's account, and every shipment uses it from there.", "Документ проверит сотрудник Sila. Он хранится в учетной записи вашей компании и используется для каждой поставки."),
   useAnExampleDocument: b("Use an example document", "Использовать пример документа"),
   whoItAuthorisesToSign: b("Who it authorises to sign, one name per line", "Кого он уполномочивает подписывать, по одному имени в строке"),
-  youCarryAs: b("You carry as", "Вы выступаете как"),
+  youCarryAs: b("Your carrier code, by its register", "Ваш код перевозчика по реестру"),
 } as const;
 
 export const T_BL_SCREEN_UI = {

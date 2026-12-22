@@ -18,7 +18,7 @@ describe("L1 checks: the day a certificate must be in force", () => {
       submittedBy: s.importer, at: "2026-12-01T00:00:00Z", file: { name: "c.pdf", size: 1, sha256: "0".repeat(64) } } as unknown as Doc;
     s.checklist.push({ type: "COC", doc: "D-AUD-COC", owner: s.importer } as never);
     s.eta = "2026-12-26T03:00:00.000Z";
-    s.declaration = { ...s.declaration, state: "filed", filedAt: "2027-01-12T09:00:00.000Z", finalNo: "10702070/120127/3001234" };
+    s.declaration = { ...s.declaration, state: "filed", filedAt: "2027-01-12T09:00:00.000Z", finalNo: "10720020/120127/3001234" };
     const v = runChecks(st, s).find((c) => c.key === "validity")!;
     console.log("day read:", declaredOn(s), "| state:", v.state, "|", v.label.ru, "|", v.detail.ru);
     console.log("rule shown:", CHECK_LAW.validity.rule.ru, citeText(CHECK_LAW.validity.cite).ru);

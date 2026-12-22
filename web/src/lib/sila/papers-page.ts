@@ -54,7 +54,9 @@ export function papersPage(st: State, o: Org, ws: string | undefined, now: numbe
         status: fileless ? undefined : !p.validUntil ? b("No expiry", "Бессрочно") : left < 0 ? b("Expired", "Истек") : renderBi(msg("papersPage.papersPage.1", { validUntil: { date: p.validUntil } })),
       };
     }),
-    missing: missing.map((t: DocType) => ({ data: { type: t, basis: PAPER_BASIS[t] }, name: DOC[t].name })),
+    // (a bank Sila's team opened, verified, is asked for none of them: they are kept here, never «Требуется согласно …»
+    // beside «Проверено Sila»; audit R2-64)
+    missing: missing.map((t: DocType) => ({ data: { type: t, basis: o.kind === "bank" && verified ? undefined : PAPER_BASIS[t] }, name: DOC[t].name })),
     empty: b("No company papers", "Нет документов компании"),
     verified: verified || registersPapers(o) || !!why ? { ok: verified, title: verified ? b("Verified by Sila", "Проверено Sila") : verifyingWords(st, o).title, line: how } : undefined,
     brokers: st.mandates.filter((m) => m.importer === o.id && m.state === "active").map((m) => ({ data: { org: m.broker }, since: sinceWords(m.from) })),

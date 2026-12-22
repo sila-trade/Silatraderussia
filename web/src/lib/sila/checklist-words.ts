@@ -63,6 +63,8 @@ export function checklistRowWords(st: State, s: Shipment, it: ChecklistItem, a: 
     : stage === "choose" ? (isImporter ? b("Your appointment of the broker you choose covers it", "На нее распространится ваше назначение таможенного представителя, которого вы выберете") : renderBi(msg("checklist.checklistRowWords.3", { importer: { text: importer } })))
     : stage === "invited" ? renderBi(msg("checklist.checklistRowWords.4", { awaited: { text: awaited } }))
     : stage === "sign" ? (isImporter ? fragment(msg("checklist.checklistRowWords.5", { awaited: { text: awaited } })) : renderBi(msg("checklist.checklistRowWords.6", { importer: { text: importer } })))
+    // (a brokerage already appointed is sent the file: what is awaited is it taking the file, not the appointment; audit Obs-17a)
+    : stage === "asked" && !signedOn && brokerAskedOn(s) ? renderBi(msg("lead.brokerWait.1", { broker: { text: awaited } }))
     : stage === "asked" ? fragment(msg("checklist.checklistRowWords.7", { signedOn: { date: signedOn }, awaited: { text: awaited } }))
     : later ? laterWords(it, s, st) : undefined;
   const e = eblOf(doc), eStage = eblStage(doc), held = eblHolderOf(doc), holder = e ? (held === org ? undefined : short(st, held)) : undefined, platform = e?.dcsa?.to?.platform;

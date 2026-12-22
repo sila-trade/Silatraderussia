@@ -59,6 +59,7 @@
         "exporter": "recorded",
         "forwarder": "recorded",
         "agent": "recorded",
+        "agentOnBill": "recorded",
         "broker": "recorded",
         "currency": "recorded",
         "incoterm": "recorded",

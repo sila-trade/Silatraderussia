@@ -89,18 +89,15 @@ describe("the broker's desk", () => {
 });
 
 describe("the Incoterms 2020 rules on the new-shipment form", () => {
-  it("offers every rule for every transport, a sea rule by air or road saying which rule fits instead", () => {
-    for (const m of ["sea", "air", "land"] as const) expect(incotermChoices(m).map((x) => x.k)).toEqual([...INCOTERMS]);
-    const air = Object.fromEntries(incotermChoices("air").map((x) => [x.k, x.hint]));
-    expect(air.FOB.en).toBe("The supplier loads the goods on the transport you book. A sea rule: FCA fits air transport");
-    expect(air.CIF.en).toBe("The supplier pays the sea freight and the insurance to Russia. A sea rule: CIP fits air transport");
+  it("offers the sea rules by sea only, every other rule by any transport (Incoterms 2020; audit Obs-8a)", () => {
+    expect(incotermChoices("sea").map((x) => x.k)).toEqual([...INCOTERMS]);
+    for (const m of ["air", "land", "rail"] as const) expect(incotermChoices(m).map((x) => x.k)).toEqual(["EXW", "FCA", "CPT", "CIP", "DAP", "DPU", "DDP"]);
     const sea = Object.fromEntries(incotermChoices("sea").map((x) => [x.k, x.hint]));
     expect(sea.CFR).toEqual({ en: "The supplier pays the sea freight to Russia, and you insure the goods", ru: "Поставщик оплачивает морскую перевозку до России, а вы страхуете товары" });
     expect(sea.DDP.en).toBe("The supplier delivers to Russia, cleared and with the duty paid");
     // (said to the broker opening the file for its client: the client books and insures, the broker clears)
     const client = Object.fromEntries(incotermChoices("air", true).map((x) => [x.k, x.hint.en]));
     expect(client.EXW).toBe("The client collects the goods at the supplier's premises");
-    expect(client.FOB).toBe("The supplier loads the goods on the transport the client books. A sea rule: FCA fits air transport");
     expect(client.CPT).toBe("The supplier pays the air freight to Russia, and the client insures the goods");
     expect(client.DAP).toBe("The supplier delivers to Russia, and you clear customs");
     expect(Object.fromEntries(incotermChoices("sea", true).map((x) => [x.k, x.hint.en])).FAS).toBe("The supplier places the goods alongside the ship the client books");

@@ -156,7 +156,7 @@ stage("dairy", async (k) => {
   ok(rub > 0, `Sila's duty estimate: the tariff's duty on goods of Turkish origin (${est})`);
   // filed in the customs system with its number before the truck reaches the post: Sila's part of the file ends there
   // (docs/build/MVP-PLAN.md §1), but for the release, which customs gives once the goods have arrived (the owner, 6 November)
-  await k.filed(brk, id, "10216170/DDMMYY/0001188");
+  await k.filed(brk, id, "10228020/DDMMYY/0001188");
   await go(col, `/trade/shipment/?id=${id}`, 1800);
   ok(T(/Once they have and customs releases them, mark it/).test(await main(col)) && !(await col.getByRole("button", { name: T(/^Mark as released$/) }).count()),
     `${id} is declared before the truck arrives: the importer is told it marks the release once the goods are in and customs releases them, and isn't offered it yet`);
@@ -173,7 +173,7 @@ stage("dairy", async (k) => {
     await rel.first().click(); await col.waitForTimeout(600);
     const dlg = col.getByRole("dialog");
     ok(T(/Only once customs has released the goods/).test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
-    await dlg.locator("#rel-ref").fill("REL-10216170-0001188");
+    await dlg.locator("#rel-ref").fill("REL-10228020-0001188");
     await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await col.waitForTimeout(1200);
   }
   const done = await until(col, (st) => !!F.fileOf(st, id)?.declaration.release);
