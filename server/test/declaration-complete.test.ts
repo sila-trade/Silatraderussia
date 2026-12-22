@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { setRates, setRatesByDay } from "@core/tariff";
-import { box31, box44, box44Code, boxesToFill, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { box31, box44, box44Code, boxesToFill, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, litresToState, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
 import { approveBlockers, signingAheadBlockers } from "@core/procedure";
@@ -106,6 +106,23 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(file(id).declaration.preNo).toBeUndefined();
     // by sea there is no such box on the sheet
     expect(() => COMMANDS.stateDeclarationBoxes(st, actor(file(ID).broker!), ID, { preNo: "RU/280926/000000123" })).toThrow(/carried by road/);
+  });
+
+  it("the litres of a line excise charges by the litre, which no confirmed line gives, are the broker's to state (Obs-18j)", () => {
+    // (wine in bottles: the invoice counts bottles; excise is due a litre, box 41's additional unit)
+    const wine = (l: object) => ({ ...l, hs: "2204210600", qty: 8000, unit: "PCE", excise: "wine", desc: { en: "Red wine in bottles" } });
+    file(ID).lines = [wine(file(ID).lines[0]) as never, ...file(ID).lines.slice(1)];
+    const inv = doc(ID, "INV");
+    if (inv?.lines?.length) inv.lines = [wine(inv.lines[0]) as never, ...inv.lines.slice(1)];
+    expect(litresToState(st, file(ID)).map((x) => x.line)).toEqual([1]);
+    const broker = actor(file(ID).broker!);
+    expect(() => COMMANDS.stateDeclarationBoxes(st, broker, ID, { litres: { "2": 10 } })).toThrow(/litres/);
+    COMMANDS.stateDeclarationBoxes(st, broker, ID, { litres: { "1": 6000 } });
+    expect(file(ID).declaration.litres).toEqual({ "1": 6000 });
+    // (stated, the line stays on the form to change, and an empty value takes it back off)
+    expect(litresToState(st, file(ID)).map((x) => x.line)).toEqual([1]);
+    COMMANDS.stateDeclarationBoxes(st, broker, ID, { litres: { "1": null } });
+    expect(file(ID).declaration.litres).toBeUndefined();
   });
 
   it("the invoice's number is required as the file's own", () => {

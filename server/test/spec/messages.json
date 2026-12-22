@@ -2582,6 +2582,7 @@
     "importer"
    ],
    "mail": [
+    "bank_decision",
     "update"
    ],
    "ru": "{name}: тратта опротестована, документы возвращены продавцу · {file}"
@@ -3233,6 +3234,14 @@
    "ru": "Забронируйте перевозку"
   },
   {
+   "en": "Request the carriage from the railway",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "Подайте заявку на перевозку"
+  },
+  {
    "en": "Book the carriage · {file}",
    "to": [
     "forwarder"
@@ -3241,6 +3250,16 @@
     "update"
    ],
    "ru": "Забронируйте перевозку · {file}"
+  },
+  {
+   "en": "Request the carriage from the railway · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Подайте заявку на перевозку · {file}"
   },
   {
    "en": "Cancelled · {file}",

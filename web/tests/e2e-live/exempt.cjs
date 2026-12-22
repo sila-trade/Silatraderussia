@@ -57,7 +57,7 @@ let t;
 
   // ---- the importer records the goods returned after repair abroad
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  const link = col.getByRole("button", { name: T(/^Exempt from duty\? Record the exemption$/) });
+  const link = col.getByRole("button", { name: T(/^Exempt from duty or VAT\? Record the exemption$/) });
   ok(await link.count() > 0, `the file's declaration step offers to record a duty exemption (${(await main(col)).split("\n").filter((l) => /exempt|Declar/i.test(l)).slice(0, 4).join(" / ")})`);
   await link.first().click(); await col.waitForTimeout(400);
   const opts = await col.locator("#de-basis option").allInnerTexts();

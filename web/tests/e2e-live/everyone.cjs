@@ -115,10 +115,10 @@ let t;
   const sent = await until(col, (st) => ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
   const s1 = sent.shipments.find((x) => x.id === fileId);
   ok(["INV", "PL", "COO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's three documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "COO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
-  // they reach the importer first (docs/adr/0014): the broker and customs see them once the importer releases them
-  const supplierDocs = ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310"];
-  const brk0 = await state(brk);
-  ok(!supplierDocs.some((n) => Object.values(brk0?.docs ?? {}).some((d) => d.number === n)) && brk0?.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "INV")?.held, "the broker doesn't see them yet: they are with the importer");
+  // the broker appointed on the file has what it declares from as it comes in (the owner, 21 December 2026; audit
+  // R2-43); customs sees them once the importer releases them
+  const brk0 = await until(brk, (st) => ["BW-INV-26-0117", "BW-PL-26-0117"].every((n) => Object.values(st.docs ?? {}).some((d) => d.number === n)));
+  ok(["BW-INV-26-0117", "BW-PL-26-0117"].every((n) => Object.values(brk0?.docs ?? {}).some((d) => d.number === n)), "the broker has the invoice and packing list as they come in");
   await release(col, PW.colleague, fileId, [/^Customs/]);
   // (the certificate of origin only the credit calls for goes to the bank alone: the invoice certifies the origin,
   // ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23; manual run M1, D504)

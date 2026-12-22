@@ -136,9 +136,9 @@ describe("signing in", () => {
     const sees = async (b: InstanceType<typeof Browser>) => ((await b.call("GET", "/api/state")).json().state.messages as { text: { en: string }; toPerson?: string }[])
       .some((m) => m.text.en === say.en);
     expect([await sees(sokolova), await sees(orlov), await sees(kozlova), await sees(volkov)]).toEqual([true, true, false, false]);
-    // e-mailed to him alone
+    // told in Sila, not by e-mail: a message is not one of the key events mailed (the owner, 21 December 2026)
     const mailed = (await pool.query<{ email: string }>("select data->>'email' as email from mails where data->>'kind' = 'message' and data->'body'->>'en' = $1", [say.en])).rows.map((r) => r.email);
-    expect(mailed).toEqual(["a.orlov@tampartner.ru"]);
+    expect(mailed).toEqual([]);
   });
   it("a session signed out at Keycloak ends at Sila at its next check", async () => {
     const b = new Browser();
@@ -724,15 +724,10 @@ describe("uploads", () => {
     const stranger = new Browser();
     await stranger.login("p.morozov@avtodetal-import.ru");
     expect((await stranger.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(404);
-    // it reaches the importer first (docs/adr/0014): the broker gets it once the importer releases it
+    // the broker appointed on the file has it as it comes in: it runs the file for its client (the owner, 21 December
+    // 2026; audit R2-43)
     const broker = new Browser();
     await broker.login("a.orlov@tampartner.ru");
-    expect((await broker.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(404);
-    const before = (await broker.call("GET", "/api/state")).json().state;
-    expect(before.docs[doc.id]).toBeUndefined();
-    expect(before.shipments.find((x: { id: string }) => x.id === "SF-26-0412").checklist.find((i: { type: string }) => i.type === "BL")).toMatchObject({ held: true });
-    const r = await importer.cmd("releaseDocuments", ["SF-26-0412", ["tpartner"], [doc.id]]);
-    expect(r.json().changed, r.body).toBe(true);
     expect((await broker.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(200);
     expect((await broker.call("GET", "/api/state")).json().state.docs[doc.id]?.number).toBe("COSU6123456780");
     // the broker may not release on to the supplier: only to customs and the agencies, with the appointment's consent,

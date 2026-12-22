@@ -82,11 +82,9 @@ let t;
   // origin, ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
   const supplied = await until(col, (st) => ["INV", "PL"].every((ty) => fileOf(st)?.checklist.find((i) => i.type === ty)?.state === "checked"));
   ok(!fileOf(supplied)?.checklist.some((i) => i.type === "COO"), "the supplier isn't asked for a certificate of origin");
-  // they reach the importer first; the broker can't send back what it hasn't been given
-  const before = fileOf(await state(brk))?.checklist.find((i) => i.type === "INV");
-  ok(!!before?.held && !before.doc, "the invoice is with the importer: the broker doesn't see it yet");
-  await release(col, PW.colleague, fileId);
-  await until(brk, (st) => !fileOf(st)?.checklist.find((i) => i.type === "INV")?.held);
+  // the broker appointed on the file has the invoice as it comes in (the owner, 21 December 2026; audit R2-43)
+  const before = fileOf(await until(brk, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "INV")?.doc))?.checklist.find((i) => i.type === "INV");
+  ok(!before?.held && !!before?.doc, "the broker has the invoice as it comes in");
   // the authorised signatory reads the invoice against the credit and sends it back
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/file/?id=${fileId}#documents`); await brk.waitForTimeout(2000);
   // documents already checked are under "Done", folded away while others are still open
@@ -112,12 +110,8 @@ let t;
   const inv2 = fileOf(fixed)?.checklist.find((i) => i.type === "INV");
   ok(inv2?.state === "checked" && fixed.docs[inv2.doc]?.total === 1440000, `the corrected invoice replaces it and is checked (${fixed.docs[inv2?.doc]?.number}, ${fixed.docs[inv2?.doc]?.total})`);
   ok(fileOf(fixed).events.some((e) => /returned for correction/.test(e.action.en)), "the file's history keeps the return");
-  // the correction goes to the importer first too; it releases it to the broker, who had the first one
-  ok(!!fileOf(await state(brk))?.checklist.find((i) => i.type === "INV")?.held, "the corrected invoice is with the importer, not yet the broker's");
-  await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  { const m = await main(col); const step = await col.getByLabel(T("Next step")).innerText().catch(() => m);
-    ok(T(/^Send the \{what\} to \{to\}/).test(step) && /коммерческ/i.test(step), `the importer's next step: send the corrected invoice on (${step.split("\n").slice(0, 6).join(" / ")})`); }
-  await release(col, PW.colleague, fileId);
+  // the broker, who had the first one, has the correction as it comes in too
+  ok(!!(await until(brk, (st) => { const it = fileOf(st)?.checklist.find((i) => i.type === "INV"); return !it?.held && st.docs[it?.doc]?.number === "HD-INV-26-0311-A"; })), "the broker has the corrected invoice as it comes in");
   const seen2 = await until(brk, (st) => { const it = fileOf(st)?.checklist.find((i) => i.type === "INV"); return !it?.held && st.docs[it?.doc]?.number === "HD-INV-26-0311-A"; });
   ok(seen2.docs[fileOf(seen2)?.checklist.find((i) => i.type === "INV")?.doc]?.number === "HD-INV-26-0311-A", "released, the broker has the corrected invoice");
 

@@ -11,7 +11,7 @@ import { goodsWaitingWords } from "@core/goods-words";
 import { resetEnv, setEnv } from "@core/env";
 import { askedItemLine, declineAskedWords, declinedWords, emailCorrectedWords, handOverAskWords, leftWords } from "@core/link-words";
 import { asksCorrected, byArrival, dueOf, fileCodeAt, handOf, isDueSoon, isOverdue, proformaCheck, reasonNow, weightMismatch } from "@core/engine";
-import { askedBriefWords, askedDeskLine, askedLine, brokerDeclineLine, brokerDeclineTitle } from "@core/requests-words";
+import { askedBriefWords, askedDeskLine, askedLine, brokerDeclineLine, brokerDeclineTitle, countLabel, oweLabel, unreadLabel } from "@core/requests-words";
 import { shipmentsAskedOf } from "@core/requests-card";
 import { dueAcross } from "@core/desk-card";
 import { stepsOf } from "@core/process";
@@ -1043,5 +1043,13 @@ describe("a forwarder the supplier handed its documents to, while they wait for 
     // (the supplier works in Sila: told on its desk)
     expect(st.notices.filter((n) => n.org === "ningbo" && n.shipment === id && n.title.en.startsWith("Gorizont Trade has your proforma")).map((n) => n.body.en))
       .toEqual([expect.stringMatching(/^Ningbo Harbour Forwarding sends 4 documents for you, as you give them to it\. Commercial invoice/)]);
+  });
+});
+
+describe("a count on the broker's desk agrees with its label (audit R2-102)", () => {
+  it("in Russian the label takes the count's case and number, in lower case after it", () => {
+    expect([1, 3, 5].map((n) => countLabel("label.declarationsSigned", n).ru)).toEqual(["декларация подписана", "декларации подписаны", "деклараций подписано"]);
+    expect([1, 2].map((n) => countLabel("label.filesToFix", n).en)).toEqual(["file to fix", "files to fix"]);
+    expect([oweLabel(3).ru, unreadLabel(5).ru].map((x) => x?.[0])).toEqual(["д", "н"]);
   });
 });

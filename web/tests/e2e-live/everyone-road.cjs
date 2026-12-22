@@ -9,7 +9,7 @@ const { parties, PW } = require("./parties.cjs");
 let t;
 (async () => {
   t = await start();
-  const { B, ok, page, main, signHere, until, day, openOnLink, send, release } = t;
+  const { B, ok, page, main, signHere, until, day, openOnLink, send, release, fillDeclarationBoxes } = t;
   const { adm, brk, clerk, imp, col, desk, brokerOrg } = await parties(t);
 
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
@@ -141,6 +141,9 @@ let t;
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
   { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
+  await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
+  // by road the broker states the preliminary information's number, which no document gives; signing waits for it
+  ok(await fillDeclarationBoxes(brk), "the broker states what the documents don't give: the preliminary information's number");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
   await brk.getByRole("button", { name: T(/Approve and sign/) }).click();
   await signHere(brk, PW.broker, /Approve declaration/);

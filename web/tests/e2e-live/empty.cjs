@@ -261,6 +261,20 @@ const out = [];
     ok(!!conf && conf.owner === s.importer && conf.due === "before_declaration", `the file lists the EAEU conformity document, the importer's, before the declaration (${conf ? `${conf.type} ${conf.owner} ${conf.due}` : s?.checklist.map((i) => i.type).join(", ")})`);
   }
 
+  // ---- the original bills of lading: the supplier sends them by courier and the importer records them received; a paper
+  // bill's delivery order is issued against one handed in (КТМ РФ ст. 148, 158; the owner, 21 December 2026, audit R2-70)
+  await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${req.token}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
+  if (await sp.locator("#orig-courier").count()) {
+    await sp.fill("#orig-courier", "DHL Express"); await sp.fill("#orig-ref", "DHL-1726052611");
+    await sp.locator("#originals").getByRole("button", { name: T(/^Record sending them$/) }).click(); await sp.waitForTimeout(1200);
+  } else ok(false, `the supplier has no originals to send: ${(await sp.locator("#originals").innerText().catch(() => "no card"))}`);
+  await until(imp, (x) => !!x.shipments.find((s) => s.id === fileId)?.originalsSent);
+  await imp.goto("about:blank"); await imp.goto(`${B}/trade/shipment/?id=${fileId}`); await imp.waitForTimeout(1800);
+  { const b = imp.getByRole("button", { name: T(/^Record them received$/) });
+    ok(await b.count() > 0, "the importer records the original bills received");
+    if (await b.count()) { await b.first().click(); await imp.waitForTimeout(400); await imp.getByRole("dialog").getByRole("button", { name: T(/^Record them received$/) }).click(); await imp.waitForTimeout(1200); } }
+  ok(!!(await until(imp, (x) => !!x.shipments.find((s) => s.id === fileId)?.originals?.receivedAt)), "the original bills of lading are in the importer's hands");
+
   // ---- the agent at the arrival port, from its link: the delivery order
   const withAgent = await until(imp, (st) => st.requests.some((r) => r.shipment === fileId && st.orgs[r.to]?.name.en === "Saint Petersburg Maritime Agency"));
   const agentReq = withAgent.requests.find((r) => r.shipment === fileId && withAgent.orgs[r.to]?.name.en === "Saint Petersburg Maritime Agency");
@@ -292,9 +306,9 @@ const out = [];
     await next.click(); await imp.waitForTimeout(1500);
   };
   const held = (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter((i) => i.held).length ?? 0;
-  ok(held(await until(brk, (st) => held(st) > 0)) > 0, "the supplier's documents are with the importer: the broker doesn't see them yet");
+  // (the broker appointed on the file has them as they come in: the owner, 21 December 2026; audit R2-43)
   await release();
-  ok(held(await until(brk, (st) => held(st) === 0)) === 0, "the importer releases them to the broker, signed");
+  ok(held(await until(brk, (st) => held(st) === 0)) === 0, "the broker has the supplier's documents as they come in");
 
   // ---- the importer uploads the foreign trade contract the declaration is made from (ТК ЕАЭС ст. 108 п. 1 пп. 1), and the
   // EAEU conformity document it holds as the applicant

@@ -13,6 +13,9 @@ const server = (e: Partial<Entered>) => REGISTRY.submitDocument!.args.safeParse(
 const cases: [string, Partial<Entered>, Partial<Entered>, RegExp][] = [
   ["an invoice's lines", { lines: Array(501).fill(fans) }, { lines: Array(500).fill(fans) }, /up to 500 lines/],
   ["a line's packages, a whole number", { lines: [{ ...fans, packages: 2.5 }] }, { lines: [{ ...fans, packages: 2 }] }, /^Line 1: packages are a whole number/],
+  ["the pallets, a whole number", { pallets: 2.5 }, { pallets: 2 }, /^The pallets are a whole number/],
+  ["the packages, a whole number", { packages: 2.5 }, { packages: 2 }, /^The packages are a whole number/],
+  ["the packages a certificate covers, a whole number", { covers: { packages: 2.5 } }, { covers: { packages: 2 } }, /^The packages it covers are a whole number/],
   ["a certificate's batch numbers", { covers: { batches: Array(501).fill("B1") } }, { covers: { batches: Array(500).fill("B1") } }, /up to 500 batch numbers/],
   ["a batch number's length", { covers: { batches: ["X".repeat(61)] } }, { covers: { batches: ["X".repeat(60)] } }, /A batch number is up to 60 characters/],
   ["the models", { covers: { models: Array(501).fill("M1") } }, { covers: { models: Array(500).fill("M1") } }, /up to 500 models/],

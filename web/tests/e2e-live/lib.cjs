@@ -240,6 +240,20 @@ async function start() {
   const state = async (p) => (await (await p.request.get(`${B}/api/state`, { headers: p.link ? { "x-sila-link": p.link } : {} })).json()).state;
   const until = async (p, f, ms = 15000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = await state(p); if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };
   /** the broker takes on a shipment its client asked it to clear, from its requests (nothing when it isn't asked) */
+  /**
+   * What the declaration states that no document gives, on the broker's sheet (the owner, 21 December 2026; filing.ts
+   * declarationGaps): the customs office of entry (box 29) at a post inland, and by road the preliminary information's
+   * number (box 44). Signing waits for them; a sheet that asks neither is left as it is.
+   */
+  const fillDeclarationBoxes = async (p, { entryPost = "10716060", preNo = "RU/221226/000000123" } = {}) => {
+    const post = p.locator("#decl-entry-post"), pre = p.locator("#decl-pre-no");
+    if (!(await post.count()) && !(await pre.count())) return false;
+    if (await post.count() && !(await post.inputValue())) await post.fill(entryPost);
+    if (await pre.count() && !(await pre.inputValue())) await pre.fill(preNo);
+    const save = p.locator("form").filter({ has: p.locator("#decl-entry-post, #decl-pre-no") }).getByRole("button");
+    if (await save.count() && await save.first().isEnabled()) { await save.first().click(); await p.waitForTimeout(1500); }
+    return true;
+  };
   const takeShipment = async (brk, fileId) => {
     const s = await until(brk, (st) => (st.asked ?? []).some((x) => x.id === fileId) || st.shipments.some((x) => x.id === fileId && x.broker), 20000);
     if (!(s?.asked ?? []).some((x) => x.id === fileId && x.askedAt)) return false;
@@ -607,7 +621,9 @@ async function start() {
     // release closes the file (the owner, В-22, 8 December)
     const sheet = await main(brk);
     ok(T(/Record what the customs system shows/).test(sheet), "after the filing the broker may record what the customs system shows, by choice");
-    ok(!(await brk.getByRole("button", { name: T(/^Mark as released$/) }).count()) && T(/the importer marks it/i).test(sheet), "the broker's sheet leaves the release to the importer");
+    // (the broker may mark the release too: it sees it in its declarant software first; the owner, 21 December 2026,
+    // audit Obs-17j. Here the importer marks it, below)
+    ok(await brk.getByRole("button", { name: T(/^Mark as released$/) }).count() > 0, "the broker's sheet offers to mark the release");
     if (!imp) return;
     await imp.goto(`${B}/trade/shipment/?id=${fileId}`); await imp.waitForTimeout(1800);
     const rel = imp.getByRole("button", { name: T(/^Mark as released$/) });
@@ -623,7 +639,7 @@ async function start() {
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);
     ok(!!done?.shipments.find((x) => x.id === fileId)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
   };
-  return { bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
+  return { fillDeclarationBoxes, bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
 }
 
 /**

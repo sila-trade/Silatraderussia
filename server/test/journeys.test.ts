@@ -610,6 +610,8 @@ const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: st
 /** the same, as the Russian screens read it (the text audit's Russian: server/scripts/text-audit.mjs) */
 const russian = { L: (b: { en: string; ru?: string }) => b.ru ?? b.en, lang: "ru" as const, tx: (en: string, ru?: string) => ru ?? en };
 const TRANSPORT = ["BL", "SWB", "EBL", "AWB", "CMR", "HAWB", "HBL", "FBL", "CIM"];
+// (the step that books the carriage: by rail the carriage is requested of the railway, not booked; audit Obs-7c)
+const BOOK = /^(Book the carriage|Request the carriage from the railway)$/;
 /** an order the file records someone went past on purpose, Sila's flag on it (the step of the file's `wentAhead`) */
 const WENT: Record<string, string[]> = { "set:sent": ["bank:present"] };
 const OUT = process.env.JOURNEY_OUT;
@@ -2724,13 +2726,13 @@ function moveOnce(): boolean {
   // the importer books the carriage under E and F terms, and names the forwarder it booked with on the file: as its step
   // offers, or of its own accord where it gave the dates at opening (its booking made)
   if (how.books === "later" && !sellerCarries(s.incoterm) && !s.forwarder && proformaIn && s.checklist.some((i) => TRANSPORT.includes(i.type) && isOpen(i) && !i.doc)) {
-    const p = planOf(imp), offered = p?.title === "Book the carriage" && p.secondary?.kind === "details";
+    const p = planOf(imp), offered = BOOK.test(p?.title ?? "") && p?.secondary?.kind === "details";
     if (offered || s.etd) { (offered ? doing : ofItsOwn)(imp, "names the forwarder it booked with", () => COMMANDS.correctDetails(st, actor(imp), id, { forwarder: "severput" })); return true; }
   }
   // whoever is told to book the carriage under E and F terms (the importer, or its forwarder) books it, and gives the
   // file the dates its booking has
   for (const org of [s.forwarder, imp]) {
-    if (!org || s.etd || (org === imp && how.books === "later" && !s.forwarder) || planOf(org)?.title !== "Book the carriage") continue;
+    if (!org || s.etd || (org === imp && how.books === "later" && !s.forwarder) || !BOOK.test(planOf(org)?.title ?? "")) continue;
     const etd = Math.max(ETD, now + 5 * DAY);
     // (its step offers the booking's dates, the act it is told to take: manual run 11, M143)
     if (org === imp && planOf(imp)?.primary?.kind !== "dates") problems.push(`step ${step}: ${nm(imp)} books the carriage itself, but its step offers no dates: "${toldLine(imp)}"`);

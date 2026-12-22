@@ -341,5 +341,8 @@ describe("each holder sends the originals it holds", () => {
     // (a supplier that holds the bills sends them all at once, as before)
     const own = { docs: { D1: { ebl: { state: "paper", holder: "sup", carrier: "line" } }, D2: {} } } as never;
     expect(originalsOwed(own, s)).toMatchObject({ bills: true, certs: ["PHYTO"], from: "sup" });
+    // (a supplier that handed its sending to the line has the line send its certificate with the bills)
+    const handed = { ...(s as object), handedTo: [{ from: "sup", to: "line" }] } as never;
+    expect(originalsOwed(st, handed)).toMatchObject({ bills: true, certs: ["PHYTO"], from: "line" });
   });
 });

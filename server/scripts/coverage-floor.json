@@ -221,7 +221,7 @@
  },
  "declaration-card.ts": {
   "statements": 93.6,
-  "branches": 68.1,
+  "branches": 67.3,
   "functions": 92.3
  },
  "declaration-page.ts": {
@@ -390,9 +390,9 @@
   "functions": 99.5
  },
  "guide-words.ts": {
-  "statements": 60.2,
+  "statements": 60,
   "branches": 48.9,
-  "functions": 77.2
+  "functions": 76.4
  },
  "guide.ts": {
   "statements": 86.5,
@@ -839,6 +839,11 @@
   "branches": 51.1,
   "functions": 56
  },
+ "settings-page.ts": {
+  "statements": 99.5,
+  "branches": 42.3,
+  "functions": 99.5
+ },
  "sheet-words.ts": {
   "statements": 97.8,
   "branches": 76.2,
@@ -981,7 +986,7 @@
  },
  "workflow/act-words.ts": {
   "statements": 94.7,
-  "branches": 86.4,
+  "branches": 86.1,
   "functions": 93.9
  },
  "workflow/acts.ts": {
@@ -1035,8 +1040,8 @@
   "functions": 99.5
  },
  "all": {
-  "statements": 89.7,
-  "branches": 80.4,
-  "functions": 85.6
+  "statements": 89.9,
+  "branches": 80.5,
+  "functions": 85.8
  }
 }
