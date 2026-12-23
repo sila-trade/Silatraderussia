@@ -23,7 +23,7 @@ export default function Contact() {
     ["exporter", tx("Exporter or supplier", "Экспортер или поставщик")],
     ["forwarder", tx("Forwarder or shipping agent", "Экспедитор или морской агент")],
     ["bank", tx("Bank", "Банк")],
-    ["customs", tx("Customs", "Таможня")],
+    ["customs", tx("Customs or government", "Таможня или государственный орган")],
     ["other", tx("Other", "Другое")],
   ];
   const [f, setF] = useState({ name: "", company: "", email: "", role: "" as Role | "", message: "" });

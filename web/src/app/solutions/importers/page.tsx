@@ -1,55 +1,49 @@
 "use client";
-import { Coins, Factory, TrainFront } from "lucide-react";
+import { FileCheck2, KeyRound, Repeat } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
 /**
- * Importers: the documents and permits the import will need, known before the purchase, the duty worked out from the
- * invoice by the commodity code, and the documents collected and checked while the goods are on the way, on the importer's own screens
- * (the owner, 17 December: "show the tariff and the rest; think each page through").
+ * Importers: the page answers the importer's pain first (the owner, 21 December: "late clearance, overdue fees for goods
+ * staying too long"): goods held in temporary storage, demurrage, storage charges and penalties from documents that are
+ * late or wrong. The value is said as outcomes, the means after; every visual is a computer screen of the importer's
+ * own. Customs decides on release; Sila has the file ready for it.
  */
 export default function Importers() {
   const tx = useTx();
   return (
-    <SolutionPage scene="open"
-      title={tx("Requirements known before you buy, errors fixed before arrival", "Требования известны до покупки, ошибки исправлены до прибытия")}
-      sub={tx("Sila collects the shipment's documents from the supplier and the carrier and checks each one while the goods are on the way.",
-        "Sila собирает документы поставки у поставщика и перевозчика и проверяет каждый, пока товар в пути.")}
-      points={[
-        tx("The documents and permits your goods need, by the commodity code", "Нужные документы и разрешения по коду ТН ВЭД"),
-        tx("The duty worked out before the goods arrive", "Пошлина рассчитана до прибытия товара"),
-        tx("The declaration ready on arrival, no idle days at the warehouse", "Декларация готова к прибытию, товар не простаивает на складе"),
-      ]}
-      action={{ href: "/contact/#importers", label: tx("Talk to us", "Связаться с нами") }}
+    <SolutionPage scene="documents"
+      title={tx("Ready for clearance the day your goods arrive", "Готово к оформлению в день прибытия")}
+      sub={tx("Documents checked and the declaration ready before arrival, so nothing waits in temporary storage.", "Документы проверены, а декларация готова до прибытия, и товар не простаивает на СВХ.")}
+      action={{ href: "/contact/", label: tx("Talk to us", "Связаться с нами") }}
       compare={[
-        [tx("Requirements for the goods come to light after the purchase.", "Требования к товару выясняются после покупки."),
-          tx("The documents and permits are known before the order.", "Документы и разрешения известны до заказа.")],
-        [tx("Documents arrive by email and messenger.", "Документы приходят по почте и в мессенджерах."),
-          tx("Each document is uploaded by whoever issued it.", "Каждый документ загружает тот, кто его выдал.")],
-        [tx("Errors come to light at customs, and the goods sit in temporary storage.", "Ошибки выявляются на таможне, и товар простаивает на складе временного хранения."),
-          tx("Discrepancies are fixed while the goods are on the way.", "Расхождения исправляются, пока товар в пути.")],
-        [tx("The bank, the broker and customs each ask for the documents.", "Банк, представитель и таможня запрашивают документы по отдельности."),
-          tx("Everyone works from one verified set.", "Все работают с одним проверенным комплектом.")],
+        [tx("Customs queries come as a surprise at clearance.", "Запросы таможни при оформлении становятся неожиданностью."),
+          tx("No surprises at clearance", "Никаких сюрпризов при оформлении"),
+          tx("The documents, permits and duty for each line are known from the commodity code before you order, and every document is checked before arrival.", "Документы, разрешения и пошлина по каждой позиции известны по коду ТН ВЭД до заказа, и каждый документ проверяется до прибытия.")],
+        [tx("Documents travel by email and messenger, and errors surface when the goods are declared.", "Документы ходят по почте и в мессенджерах, а ошибки всплывают при декларировании."),
+          tx("Errors fixed while the goods are on the way", "Ошибки исправлены, пока товар в пути"),
+          tx("Each document is checked as it arrives, and the sender corrects any discrepancy before arrival.", "Каждый документ проверяется при поступлении, и отправитель исправляет расхождения до прибытия.")],
+        [tx("Release is unpredictable, and demurrage and storage charges build up while the goods wait.", "Срок выпуска непредсказуем, а демередж и плата за хранение на СВХ растут, пока товар ждёт."),
+          tx("Goods released sooner", "Товар выпускается быстрее"),
+          tx("The declaration is prepared before arrival, so your customs broker files it as soon as the goods arrive.", "Декларация готова до прибытия, и таможенный представитель подаёт её сразу, как товар прибыл.")],
       ]}
       values={[
-        { scene: "duty", title: tx("Duty by the commodity code, in advance", "Пошлины по коду ТН ВЭД заранее"),
-          line: tx("Sila checks the invoice's codes against the EAEU commodity nomenclature and works out the customs value and the duty before the goods arrive, so you know the payments in advance.",
-            "Sila сверяет коды из инвойса с ТН ВЭД ЕАЭС и рассчитывает таможенную стоимость и пошлину до прибытия товаров, поэтому сумма платежей известна заранее.") },
-        { scene: "file", title: tx("Every step of the import in order", "Каждый шаг ввоза по порядку"),
-          line: tx("The file shows what needs doing now and who does it, from the order to release. Finished steps fold into one line.",
-            "Досье показывает, что нужно сделать сейчас и кто это делает, от заказа до выпуска. Завершенные шаги сворачиваются в одну строку.") },
-        { scene: "checks", title: tx("Documents from each party, checked on arrival", "Документы от каждого участника, проверенные при поступлении"),
-          line: tx("Sila asks the supplier, the carrier and the agent for their documents, reminds them of deadlines and checks each document as it arrives.",
-            "Sila запрашивает документы у поставщика, перевозчика и агента, напоминает о сроках и проверяет каждый документ при поступлении.") },
+        { scene: "docs-due", title: tx("Nothing missing when the goods land", "К прибытию ничего не упущено"),
+          line: tx("Every document and approval the shipment needs, with who owes it and by when; Sila reminds whoever is late.", "Все документы и разрешения, нужные поставке, с тем, кто и к какому сроку их представляет; Sila напоминает опаздывающим.") },
+        { scene: "dates-fix", title: tx("Errors fixed before they cost you", "Ошибки исправлены до того, как обойдутся вам"),
+          line: tx("A discrepancy shows the moment a document comes in, and its sender corrects it while the goods are on the way, not at customs.", "Расхождение видно в момент поступления документа, и отправитель исправляет его, пока товар в пути, а не на таможне.") },
+        { scene: "home-importer", title: tx("Every shipment's status, without a phone call", "Статус каждой поставки без звонков"),
+          line: tx("What needs you, what is arriving and when, across every supplier and route.", "Что требует вашего участия, что и когда прибывает, по всем поставщикам и маршрутам.") },
       ]}
       items={[
-        { icon: Coins, title: tx("Import prices before you buy", "Цены импорта до покупки"),
-          line: tx("What the same goods cost from each country.", "Сколько стоят такие же товары из разных стран.") },
-        { icon: Factory, title: tx("The supplier's record", "Надежность поставщика"),
-          line: tx("Refused consignments, discrepancies and sanctions lists.", "Отказы во ввозе, расхождения в документах и санкционные списки.") },
-        { icon: TrainFront, title: tx("Any route", "Любой маршрут"),
-          line: tx("Sea, rail, road and air, including transit.", "Море, железная дорога, автомобиль и авиа, в том числе транзит.") },
+        { icon: Repeat, title: tx("No more relaying documents", "Больше никаких пересылок"),
+          line: tx("Every party to the deal works in the same file, so you stop passing documents between them.", "Все участники сделки работают в одном досье, и вам не нужно пересылать документы между ними.") },
+        { icon: FileCheck2, title: tx("Your customs broker ready on arrival", "Представитель готов к прибытию"),
+          line: tx("Your customs broker gets the declaration's data from checked documents before the goods arrive.", "Ваш таможенный представитель получает данные декларации из проверенных документов до прибытия товара.") },
+        { icon: KeyRound, title: tx("Your documents stay yours", "Ваши документы остаются вашими"),
+          line: tx("You decide which party gets each document, and every view is logged.", "Вы решаете, кто получает каждый документ, и каждый просмотр фиксируется.") },
       ]}
-      end={{ title: tx("Start with your next shipment", "Начните со следующей поставки"), sub: tx("We open your first file with you.", "Откроем первое досье вместе с вами.") }} />
+      end={{ title: tx("Start with your next shipment", "Начните со следующей поставки"),
+        sub: tx("We set up your first file with you.", "Мы вместе настроим ваше первое досье.") }} />
   );
 }

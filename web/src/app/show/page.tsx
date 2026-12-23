@@ -45,6 +45,12 @@ function Inner() {
     void showScene(scene.prep && PREP[scene.prep]).then(() => setReady(true));
   }, [scene]);
   useEffect(() => {
+    if (!ready || !scene?.open) return;
+    // a part shown opened (lib/scenes.ts open): its control pressed once the page has drawn
+    const opener = document.querySelector<HTMLElement>(`[data-show-open="${scene.open}"][aria-expanded="false"]`);
+    opener?.click();
+  }, [ready, scene]);
+  useEffect(() => {
     if (!ready || !scene?.focus) return;
     // the part may come a moment after the page (a result being worked out): looked for until it is there
     let n = 0;

@@ -1,5 +1,5 @@
 import {
-  Banknote, BarChart3, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, Info, Landmark, type LucideIcon, Mail, Route, ShieldCheck, Truck,
+  Anchor, Banknote, BarChart3, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, Info, Landmark, type LucideIcon, Mail, Route, ShieldCheck, Ship, Truck,
 } from "lucide-react";
 import type { Tri } from "./i18n";
 import { CONTACT } from "./sila/home";
@@ -10,45 +10,44 @@ const b = (en: string, ru?: string): Tri => ({ en, ...(ru ? { ru } : {}) });
 export type NavItem = { href: string; icon: LucideIcon; title: Tri; desc: Tri };
 export type NavMenu = { key: string; title: Tri; items: NavItem[] };
 
-/**
- * The public site's menus: the platform (how the ecosystem works, its analytics, its records), who it is for (one page per
- * kind of user), and the company.
- */
+/** The public site's menus: what the platform does, who it is for (one page per kind of user), and the company. */
 export const SITE_NAV: NavMenu[] = [
   {
     key: "platform", title: b("Platform", "Платформа"), items: [
       { href: "/platform/how-it-works/", icon: Route, title: b("How Sila works", "Как работает Sila"), desc: b("From the order to release", "От заказа до выпуска товаров") },
-      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Foreign trade for the state and business", "Внешняя торговля для государства и бизнеса") },
-      { href: "/platform/security/", icon: ShieldCheck, title: b("Records you can rely on", "Записи, которым можно доверять"), desc: b("Signature, log and blockchain", "Подпись, журнал и блокчейн") },
+      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Foreign trade policy on evidence", "Внешнеторговая политика на основе данных") },
+      { href: "/platform/ebl/", icon: Anchor, title: b("Electronic bills of lading", "Электронные коносаменты"), desc: b("Title that moves in the shipment file", "Право на груз переходит в досье поставки") },
+      { href: "/platform/security/", icon: ShieldCheck, title: b("Records you can rely on", "Записи, которым можно доверять"), desc: b("Evidence no one can rewrite", "Записи, которые никто не может переписать") },
     ],
   },
   {
-    key: "solutions", title: b("Applications", "Применения"), items: [
-      { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Files and risks before arrival", "Досье и риски до прибытия") },
-      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("The law's requirements before arrival", "Требования закона до прибытия") },
-      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Requirements before buying, checks before arrival", "Требования до покупки, проверка до прибытия") },
-      { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from verified data", "Декларация по проверенным данным") },
-      { href: "/solutions/suppliers/", icon: Truck, title: b("Suppliers and carriers", "Поставщики и перевозчики"), desc: b("Documents straight into the buyer's file", "Документы прямо в досье покупателя") },
-      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Credits and collections on verified documents", "Аккредитивы и инкассо по проверенным документам") },
+    key: "solutions", title: b("Who it's for", "Для кого"), items: [
+      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортёры"), desc: b("Release without delays or storage charges", "Выпуск без простоев и платы за хранение") },
+      { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Documents checked, declarations prepared", "Документы проверены, декларации подготовлены") },
+      { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Risk and duty before arrival", "Риски и пошлины до прибытия") },
+      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Inspections planned before arrival", "Досмотр спланирован до прибытия") },
+      { href: "/solutions/exporters/", icon: Ship, title: b("Exporters and suppliers", "Экспортёры и поставщики"), desc: b("Paid on time, no rejected documents", "Оплата вовремя, без отклонённых документов") },
+      { href: "/solutions/logistics/", icon: Truck, title: b("Forwarders and shipping agents", "Экспедиторы и морские агенты"), desc: b("Clients' shipments on one screen", "Поставки клиентов на одном экране") },
+      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("More trade financed, with less risk", "Больше финансирования при меньшем риске") },
     ],
   },
   {
     key: "company", title: b("Company", "Компания"), items: [
-      { href: "/about/", icon: Info, title: b("About Sila", "О Sila"), desc: b("Who we are and how we work", "Кто мы и как работаем") },
-      { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Short answers for every party", "Короткие ответы для всех участников") },
+      { href: "/about/", icon: Info, title: b("About Sila", "О Sila"), desc: b("What we build, and the principles behind it", "Что мы создаём и на каких принципах") },
+      { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Answers for every party on a shipment", "Ответы для каждого участника поставки") },
       { href: "/contact/", icon: Mail, title: b("Contact", "Контакты"), desc: b("Talk to the Sila team", "Свяжитесь с командой Sila") },
     ],
   },
 ];
 
 /**
- * Where Sila keeps data, one text for the FAQ, the security page and the privacy policy (audit 14.12, PS-06): the personal
- * data of participants in Russia on servers in Russia (152-ФЗ, ст. 18 ч. 5). The public site names no test sandbox, no
- * provider and no certificate Sila doesn't hold (the owner, 15 and 17 December).
+ * What the site says about where Sila runs: only what holds today, the hosting's independent audits (the site's text
+ * audit of 21 December: no data residency claimed while the platform runs abroad); no provider named and no certificate
+ * Sila doesn't hold (the owner, 15 and 17 December).
  */
 export const HOSTING = b(
-  "The personal data of participants in Russia is stored on servers in Russia, as Federal Law No. 152-FZ requires, and is not passed to services abroad.",
-  "Персональные данные участников из России хранятся на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передаются сервисам за рубежом.",
+  "Sila runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001.",
+  "Sila работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001.",
 );
 
 /** What the site says about price: nothing is promised; terms are agreed with each business. */

@@ -8,7 +8,7 @@ import { useT } from "@/components/i18n-provider";
 import { homeFor, useSession } from "@/lib/auth";
 import { Logo } from "@/components/logo";
 import { LangToggle } from "@/components/lang-toggle";
-import { HeroVideo } from "@/components/hero-video";
+import { HeroVideo, SEA_PLAIN_REEL } from "@/components/hero-video";
 import { LoginForm } from "./login-form";
 import { LIVE } from "@/lib/mode";
 import { LiveLoginForm } from "@/components/live/auth";
@@ -27,7 +27,7 @@ export default function LoginPage() {
   return (
     <main className="relative min-h-[100svh] overflow-x-hidden bg-ice text-fg">
       {/* moving sea: fills the screen in both orientations and stays put while the card scrolls */}
-      <HeroVideo className="fixed inset-0" />
+      <HeroVideo reel={SEA_PLAIN_REEL} className="fixed inset-0" />
       <div className="pointer-events-none fixed inset-x-0 top-0 h-40 bg-gradient-to-b from-white/45 to-transparent" />
       <div className="pointer-events-none fixed inset-0 hidden bg-[linear-gradient(90deg,rgb(245_248_252/0.55)_0%,transparent_45%)] landscape:lg:block" />
 

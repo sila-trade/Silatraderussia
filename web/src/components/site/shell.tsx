@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, ChevronRight, CircleCheck, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { homeFor, useSession } from "@/lib/auth";
 import { CONTACT_EMAIL, SITE_NAV, type NavMenu } from "@/lib/site";
 import type { Tri } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import { LangToggle } from "../lang-toggle";
 import { Logo } from "../logo";
 import { btn, btnLg, cx } from "../ui";
 import { SHOWING } from "@/lib/mode";
+import { SeaBand } from "./sea";
 
 /** The public site's inline copy in its language: Russian where the line gives it, else English. */
 export function useTx() {
@@ -84,10 +85,12 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const solid = !overlay || scrolled || open || mobile;
   const cta = s
     ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "Войти")}</span><span className="max-sm:hidden">{tx("Open your workspace", "Рабочее пространство")}</span><ArrowRight className="size-4" /></Link>
-    : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}>{tx("Talk to us", "Связаться с нами")}</Link>;
+    // (on a phone a small pill, as the sites it was measured against have it, its target still 44 px; its Russian a word
+    // shorter, so the menu keeps its place)
+    : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:h-9 max-sm:min-h-0! max-sm:rounded-full max-sm:px-3.5 max-sm:text-[13.5px] max-sm:shadow-none max-sm:after:absolute max-sm:after:-inset-y-1 max-sm:after:inset-x-0 max-sm:relative")}><span className="sm:hidden">{tx("Talk to us", "Связаться")}</span><span className="max-sm:hidden">{tx("Talk to us", "Связаться с нами")}</span></Link>;
   return (
-    <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white" : "bg-transparent")}>
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:px-8">
+    <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white/95" : "bg-transparent")}>
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:h-[72px] sm:px-8">
         <Link href="/" aria-label={tx("Sila home", "Главная страница Sila")} className="shrink-0"><Logo lang={lang} size="sm" /></Link>
         <nav aria-label={tx("Main", "Основное меню")} className="hidden items-center gap-0.5 lg:flex">
           {SITE_NAV.map((m) => (
@@ -197,13 +200,14 @@ export function SiteFooter() {
 }
 
 /** A public page: header, content, footer. `overlay` lets the first section sit under a transparent header. */
-export function SitePage({ children, overlay = false }: { children: React.ReactNode; overlay?: boolean }) {
+/** A page of the public site. Every page opens on a sea band, so the header lies over it, clear until the page scrolls. */
+export function SitePage({ children, overlay = true }: { children: React.ReactNode; overlay?: boolean }) {
   const { site } = useT();
   // a product view framed on another page of the site (app/show): the page without the site's menus around it
   if (SHOWING) return <div className="min-h-screen bg-ice text-fg"><main>{children}</main></div>;
   return (
     // (in Russian the page says so itself: the document stays the platform's English)
-    <div lang={site === "ru" ? "ru" : undefined} className="min-h-screen bg-ice text-fg">
+    <div lang={site === "ru" ? "ru" : undefined} className="site-page min-h-screen text-fg">
       <SiteHeader overlay={overlay} />
       <main className={overlay ? "" : "pt-16"}>{children}</main>
       <SiteFooter />
@@ -227,46 +231,40 @@ export function Crumb({ here }: { here?: React.ReactNode }) {
   );
 }
 
-/** Page hero for inner pages: breadcrumb, title, description, actions, and a visual beside them (or a text-only layout). */
-export function PageHero({ title, sub, points, actions, visual, crumb, children }: { title: React.ReactNode; sub: React.ReactNode; points?: React.ReactNode[]; actions?: React.ReactNode; visual?: React.ReactNode; crumb?: React.ReactNode; children?: React.ReactNode }) {
+/** Page hero for inner pages (the owner, 22 December: "a short banger", the rest said on the page): the title, one short
+ * line, the page's button, and a visual beside them (or a text-only layout). No breadcrumb and no list of points over it:
+ * the header carries the way around. On a phone the sea fades into the page below it. */
+export function PageHero({ title, sub, actions, visual, children }: { title: React.ReactNode; sub: React.ReactNode; actions?: React.ReactNode; visual?: React.ReactNode; crumb?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(900px_420px_at_85%_-10%,rgb(157_189_230/0.45),transparent_65%)]" />
-      <div className={cx("relative mx-auto max-w-[1240px] px-5 pt-10 sm:px-8 lg:pt-14", visual ? "pb-14 lg:pb-20" : "pb-12 lg:pb-16")}>
-        <Crumb here={crumb} />
-        <div className={cx(!!visual && "grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16")}>
-          <div className={cx("rise", visual ? "max-w-2xl" : "max-w-3xl")}>
+    <SeaBand className="sea-head">
+      {/* with no visual, on a phone the words keep to the band's light upper part and the open sea lies below them (the
+          owner, 22 December: over the dark water "you can't read" them) */}
+      <div className={cx("relative mx-auto max-w-[1240px] px-5 pt-[104px] sm:px-8 sm:pt-32 lg:pt-36", visual ? "pb-12 sm:pb-16 lg:pb-20" : "pb-[34svh] sm:pb-20 lg:pb-24")}>
+        <div className={cx(!!visual && "grid gap-9 sm:gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14")}>
+          <div className={cx("rise", visual ? "max-w-xl" : "max-w-2xl")}>
             <h1 className="hx-1 text-fg">{title}</h1>
-            <p className={cx("mt-5 text-lead text-muted sm:text-[16px]", !visual && "max-w-2xl")}>{sub}</p>
-            {/* the page's value in a few lines, to be remembered (the owner, 18 December) */}
-            {points && points.length > 0 && (
-              <ul className="mt-6 space-y-3">
-                {points.map((x, i) => (
-                  <li key={i} className="flex items-start gap-3 text-[15px] font-medium leading-snug text-fg sm:text-[16px]">
-                    <CircleCheck className="mt-0.5 size-5 shrink-0 text-sea-600" strokeWidth={1.9} />{x}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {actions && <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">{actions}</div>}
+            <p className="mt-4 max-w-[34rem] text-lead text-[#33476a] sm:mt-5 lg:mt-6">{sub}</p>
+            {actions && <div className="mt-7 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">{actions}</div>}
             {children}
           </div>
           {visual && <div className="rise min-w-0 [animation-delay:120ms]">{visual}</div>}
         </div>
       </div>
-    </section>
+    </SeaBand>
   );
 }
 
 export function Section({ title, sub, children, tone = "plain", className, id, action, flush = false }: { title?: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode; tone?: "plain" | "white" | "deep"; className?: string; id?: string; action?: React.ReactNode; flush?: boolean }) {
   return (
-    <section id={id} className={cx("scroll-mt-16", tone === "white" && "border-y border-line bg-white", tone === "deep" && "border-y border-line bg-[linear-gradient(180deg,#e4edf8,#f2f6fb)]", className)}>
-      <div className={cx("mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-16 lg:py-20", flush && "pb-0 sm:pb-0 lg:pb-0")}>
+    // (one page colour throughout, the Sea horizon way: sections part by space, not by bands of colour; `tone` is kept for
+    // the pages that name one)
+    <section id={id} data-tone={tone} className={cx("scroll-mt-20", className)}>
+      <div className={cx("mx-auto max-w-[1240px] px-5 py-14 sm:px-8 sm:py-20 lg:py-24", flush && "pb-0 sm:pb-0 lg:pb-0")}>
         {(title || sub) && (
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 lg:mb-12">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 sm:mb-8 lg:mb-12">
             <div className="max-w-3xl">
               {title && <h2 className="hx-2 text-fg">{title}</h2>}
-              {sub && <p className="mt-4 text-body text-muted">{sub}</p>}
+              {sub && <p className="mt-3 text-body text-muted sm:mt-4">{sub}</p>}
             </div>
             {action}
           </div>
@@ -386,8 +384,9 @@ export type TabItem = { id: string; label: React.ReactNode; hint?: React.ReactNo
  * Arrow keys follow the reading direction; on phones the tab list becomes a scrolling row.
  */
 export function SiteTabs({ items, orientation = "horizontal", label, className }: { items: TabItem[]; orientation?: "horizontal" | "vertical"; label: string; className?: string }) {
-  const { lang } = useT();
-  const [active, setActive] = useState(items[0]?.id);
+  // (the first tab shows until the reader picks another: a tab is a view, not a choice made for anyone)
+  const [picked, setActive] = useState<string>();
+  const active = picked ?? items[0]?.id;
   const base = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const idx = Math.max(0, items.findIndex((it) => it.id === active));
@@ -486,13 +485,13 @@ export function CtaBand({ title, sub, primary, secondary, links }: { title: Reac
   const tx = useTx();
   const p = primary ?? { href: "/contact/", label: tx("Talk to us", "Связаться с нами") };
   return (
-    <section className="mx-auto max-w-[1240px] px-5 py-12 sm:px-8 sm:py-16 lg:py-20">
-      <div className="overflow-hidden rounded-3xl border border-line bg-[linear-gradient(135deg,#dfe9f7_0%,#eef4fb_55%,#ffffff_100%)] px-6 py-10 sm:px-14 sm:py-14">
+    <SeaBand className="sea-end mb-3 max-sm:mb-0">
+      <div className="relative mx-auto max-w-[1240px] px-5 pb-[24svh] pt-16 sm:px-8 sm:py-20 lg:py-24">
         <div className={cx(links && "grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:items-center")}>
           <div className="max-w-2xl">
             <h2 className="hx-2 text-fg">{title}</h2>
-            <p className="mt-4 text-body text-muted">{sub}</p>
-            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+            <p className="mt-3 text-body text-muted sm:mt-4">{sub}</p>
+            <div className="mt-7 flex flex-wrap gap-2.5 sm:mt-8 sm:gap-3">
               <Link href={p.href} className={btnLg.primary}>{p.label}<ArrowRight className="size-4" /></Link>
               {secondary && <Link href={secondary.href} className={btnLg.secondary}>{secondary.label}</Link>}
             </div>
@@ -510,7 +509,7 @@ export function CtaBand({ title, sub, primary, secondary, links }: { title: Reac
           )}
         </div>
       </div>
-    </section>
+    </SeaBand>
   );
 }
 

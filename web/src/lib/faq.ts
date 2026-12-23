@@ -63,7 +63,7 @@ export const FAQ: FaqItem[] = [
     a: b("No. The importer sends the bank a secure link to one shipment file.",
       "Нет. Импортер направляет банку защищенную ссылку на одно досье поставки.") },
   { id: "certified", for: ["general", "customs", "banks"],
-    q: b("Where is the data kept?", "Где хранятся данные?"),
+    q: b("Is Sila's hosting certified?", "Сертифицирован ли хостинг Sila?"),
     a: HOSTING,
     link: { href: "/platform/security/", label: b("Records you can rely on", "Записи, которым можно доверять") } },
 ];
