@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Экраны Sila: сводка по видео</title>
+<meta name="claude:search" content="Сводка всех экранов продукта, собранная из видеозаписей: для каждого экрана кадр, участник, где он встречается, комментарии и предложенное решение. Владелец отвечает «да», «нет» или «иначе» и пишет комментарий. Похоже на доску ревью макетов.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14171c;--mute:#5d6673;--line:#e3e7ec;--soft:#f4f6f9;--acc:#1f5fd6;--yes:#0d7a4f;--no:#b3261e;--oth:#a05a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:14px 0 10px}
+h1{font-size:22px;line-height:1.2;font-weight:600;margin:0;flex:1 1 320px}
+.prog{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.bar{width:180px;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yes);width:0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
+.filters button,.filters select{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:7px 12px;min-height:38px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.intro{padding:20px 0 6px;color:var(--mute);max-width:820px}
+.intro b{color:var(--ink);font-weight:600}
+section.grp h2{font-size:18px;font-weight:600;margin:28px 0 10px}
+.card{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:18px;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 14px;background:#fff}
+.card.done{border-color:#cfe3d8}
+@media(max-width:820px){.card{grid-template-columns:minmax(0,1fr)}}
+.shot{display:flex;flex-direction:column;gap:6px}
+.shot img{width:100%;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;background:var(--soft);aspect-ratio:1000/665;object-fit:cover}
+.thumbs{display:flex;gap:6px;overflow-x:auto}
+.thumbs img{width:84px;flex:none;aspect-ratio:1000/665;object-fit:cover;border:1px solid var(--line);border-radius:5px;cursor:pointer;opacity:.75}
+.thumbs img.on{opacity:1;outline:2px solid var(--acc)}
+.cap{font-size:12.5px;color:var(--mute)}
+.body h3{font-size:16px;font-weight:600;margin:0 0 2px}
+.who{font-size:13px;color:var(--mute);margin:0 0 8px}
+.occ{font-size:13px;color:var(--mute);margin:0 0 10px}
+.occ span{display:inline-block;background:var(--soft);border-radius:5px;padding:1px 6px;margin:0 4px 4px 0;color:var(--ink);cursor:pointer}
+.say{border-left:3px solid var(--acc);padding:4px 0 4px 10px;margin:0 0 8px}
+.say .t{font-size:12.5px;color:var(--mute)}
+.lbl{font-size:12.5px;color:var(--mute);margin:10px 0 2px}
+.plan{margin:0}
+
+.dec .q{font-weight:500;margin:0 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{font:inherit;font-size:14px;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btns button.yes[aria-pressed=true]{background:var(--yes);border-color:var(--yes);color:#fff}
+.btns button.no[aria-pressed=true]{background:var(--no);border-color:var(--no);color:#fff}
+.btns button.oth[aria-pressed=true]{background:var(--oth);border-color:var(--oth);color:#fff}
+.opts{display:flex;flex-direction:column;gap:6px;margin:0 0 8px}
+.opts label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.opts input{margin-top:4px}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;margin-top:8px;resize:vertical}
+.saved{font-size:12.5px;color:var(--mute);margin-top:4px;min-height:18px}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.note{background:#fff7e6;border:1px solid #f1d9a6;border-radius:8px;padding:8px 12px;margin:12px 0;font-size:14px}
+#zoom{position:fixed;inset:0;background:rgba(15,18,24,.85);display:none;align-items:center;justify-content:center;z-index:20;padding:16px;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:100%;border-radius:6px}
+.empty{color:var(--mute);padding:30px 0}
+@media(max-width:700px){header{position:static}.filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}.filters button{flex:none}.filters span{display:none}h1{font-size:19px}}
+.shot{position:sticky;top:120px;align-self:start}
+@media(max-width:820px){.shot{position:static}}
+.vars{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.vars li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;font-size:13.5px;align-items:start}
+.vimg{padding:0;border:1px solid var(--line);border-radius:5px;background:var(--soft);cursor:pointer;width:96px;aspect-ratio:1000/665;overflow:hidden;display:block}
+.vimg img{width:100%;height:100%;object-fit:cover;display:block}
+.where{color:var(--mute);font-size:12.5px}
+.dec.ok{background:#f3faf6}
+.dec{border-radius:8px;padding:10px 10px 8px;margin:10px -10px 0}
+.pic{font:inherit;font-size:13px;border:0;background:none;color:var(--acc);cursor:pointer;padding:0 0 0 6px;text-decoration:underline}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><h1>Экраны Sila: каждый экран из всех видео один раз</h1>
+<div class="prog"><span id="cnt">0 из 0 решено</span><div class="bar"><i id="pbar"></i></div></div></div>
+<div class="filters" id="filters"></div>
+</div></header>
+<main class="wrap">
+<p class="intro" id="intro">Загрузка экранов и кадров (около 12 МБ)…</p>
+<div id="dbnote"></div>
+<div id="list"></div>
+</main>
+<div id="zoom" role="dialog" aria-label="Кадр крупно"><img alt=""></div>
+<script>
+{
+const S={items:[],ans:{},party:'all',only:'all',db:null,cur:{}};let IMG={};const src=f=>IMG[f]||'';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VERD={yes:'Да',no:'Нет',other:'Иначе'};
+const decs=it=>[...(it.merge?[it.merge]:[]),...it.decisions];
+const all=()=>S.items.flatMap(decs);
+const answered=d=>!!(S.ans[d.id]&&S.ans[d.id].v);
+const asks=d=>d.ask||(d.q&&d.q!=='Согласны с решением?'&&d.q!=='Согласны?');
+function progress(){const ds=all(),n=ds.length,k=ds.filter(answered).length;$('cnt').textContent=k+' из '+n+' отвечено';$('pbar').style.width=(n?100*k/n:0)+'%'}
+
+function filters(){
+  const ps=[...new Set(S.items.flatMap(i=>i.variants.map(v=>v.who)))].filter(p=>p&&p!=='—');
+  const b=(k,v,l)=>`<button data-k="${k}" data-v="${esc(v)}" aria-pressed="${S[k]===v}">${esc(l)}</button>`;
+  $('filters').innerHTML=b('party','all','Все участники')+ps.map(p=>b('party',p,p)).join('')+'<span style="flex:1"></span>'+
+   b('only','all','Все экраны')+b('only','ask','Вопросы ко мне')+b('only','said','С вашими комментариями')+b('only','open','Без ответа');
+}
+$('filters').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S[t.dataset.k]=t.dataset.v;filters();render()});
+
+function decBlock(d,kind){
+  const a=S.ans[d.id]||{};
+  const said=d.said?`<div class="say"><div class="t">Вы, ${esc(d.at)}${d.screen?' · '+esc(d.screen):''}</div>${esc(d.said)}</div>`:'';
+  const read=d.read?`<div class="lbl">Мой ответ</div><p class="plan">${esc(d.read)}</p>`:'';
+  const plan=d.plan?`<div class="lbl">${kind==='merge'?'Сведение экранов':'Предлагаю'}</div><p class="plan">${esc(d.plan)}</p>`:'';
+  const pic=d.img?`<button class="pic" data-img="${esc(d.img)}" data-cap="Кадр к вашему комментарию, ${esc(d.at)}">Показать кадр</button>`:'';
+  return `<div class="dec${answered(d)?' ok':''}" data-d="${esc(d.id)}">${said}${read}${plan}
+    <p class="q">${esc(d.q)} ${pic}</p>
+    <div class="btns">${['yes','no','other'].map(k=>`<button class="${k==='other'?'oth':k}" data-v="${k}" aria-pressed="${a.v===k}">${VERD[k]}</button>`).join('')}</div>
+    <textarea id="n-${esc(d.id)}" placeholder="Комментарий (если нужно)">${esc(a.note||'')}</textarea><div class="saved" data-saved>${a.at?'Сохранено':''}</div></div>`;
+}
+
+function card(it){
+  const first=it.variants.find(v=>v.img)||{};
+  const mainImg=S.cur[it.id]||(first.img?{f:first.img,c:first.who+' · '+first.page}:(it.decisions.find(d=>d.img)?{f:it.decisions.find(d=>d.img).img,c:'Кадр к вашему комментарию'}:null));
+  const shot=mainImg?`<img src="${src(mainImg.f)}" alt="${esc(it.name)}" data-zoom loading="lazy"><div class="cap" data-capt>${esc(mainImg.c)}</div>`:'<div class="cap">Кадра нет</div>';
+  const vars=it.variants.length?`<div class="lbl">${it.kind==='window'?'Где открывается':'Сейчас в продукте'} (${it.variants.length})</div><ul class="vars">${it.variants.map(v=>`<li>${v.img?`<button class="vimg" data-img="${esc(v.img)}" data-cap="${esc(v.who+' · '+v.page)}"><img src="${src(v.img)}" alt="" loading="lazy"></button>`:'<span class="vimg"></span>'}<div><b>${esc(v.who)}</b> · ${esc(v.page)}<div class="where">${esc(v.where.join(' · '))}</div></div></li>`).join('')}</ul>`:'';
+  const ds=[...(it.merge?[decBlock(it.merge,'merge')]:[]),...it.decisions.map(d=>decBlock(d))].join('');
+  return `<article class="card" id="${esc(it.id)}" data-id="${esc(it.id)}"><div class="shot">${shot}${vars}</div><div class="body">
+    <h3>${esc(it.name)}</h3><p class="who">${it.kind==='window'?'Окно · ':''}${esc(it.purpose)}</p>${ds}</div></article>`;
+}
+
+function visible(){
+  return S.items.filter(it=>{
+    if(S.party!=='all'&&!it.variants.some(v=>v.who===S.party))return false;
+    const ds=decs(it);
+    if(S.only==='said')return it.decisions.length>0;
+    if(S.only==='open')return ds.some(d=>!answered(d));
+    if(S.only==='ask')return ds.some(asks);
+    return true});
+}
+function render(){
+  const v=visible();
+  if(!v.length){$('list').innerHTML='<p class="empty">Здесь ничего нет.</p>';return}
+  const groups=[...new Set(v.map(i=>i.section))];
+  $('list').innerHTML=groups.map(g=>`<section class="grp"><h2>${esc(g)}</h2>${v.filter(i=>i.section===g).map(card).join('')}</section>`).join('');
+}
+
+const timers={};
+async function save(id,patch){
+  S.ans[id]={...(S.ans[id]||{}),...patch,at:Date.now()};
+  progress();
+  const el=document.querySelector(`.dec[data-d="${CSS.escape(id)}"]`);
+  if(el)el.classList.toggle('ok',answered({id}));
+  const say=t=>{if(el)el.querySelector('[data-saved]').textContent=t};
+  if(!S.db){say('Не сохранено: нет связи с хранилищем');return}
+  try{await S.db.doc('answers/'+id).set(S.ans[id]);say('Сохранено')}catch(e){say('Не сохранилось: '+(e&&e.code||'ошибка'))}
+}
+$('list').addEventListener('click',e=>{
+  const z=e.target.closest('[data-zoom]');if(z){$('zoom').querySelector('img').src=z.src;$('zoom').style.display='flex';return}
+  const pi=e.target.closest('[data-img]');if(pi){const c=pi.closest('.card');S.cur[c.dataset.id]={f:pi.dataset.img,c:pi.dataset.cap};const im=c.querySelector('[data-zoom]');if(im){im.src=src(pi.dataset.img);c.querySelector('[data-capt]').textContent=pi.dataset.cap}else render();c.querySelector('.shot').scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  const b=e.target.closest('.btns button');if(b){const d=b.closest('.dec');const id=d.dataset.d;const v=S.ans[id]?.v===b.dataset.v?'':b.dataset.v;d.querySelectorAll('.btns button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));save(id,{v});if(v==='other'||v==='no')d.querySelector('textarea').focus()}
+});
+$('list').addEventListener('input',e=>{const t=e.target.closest('textarea');if(!t)return;const d=t.closest('.dec'),id=d.dataset.d;clearTimeout(timers[id]);d.querySelector('[data-saved]').textContent='…';timers[id]=setTimeout(()=>save(id,{note:t.value}),900)});
+$('zoom').addEventListener('click',()=>{$('zoom').style.display='none'});
+addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').style.display='none'});
+
+Promise.all([fetch('screens.json').then(r=>r.json()),fetch('imgs.json').then(r=>r.json()).catch(()=>({}))]).then(([d,im])=>{IMG=im;
+  S.items=d.items;
+  const nI=d.items.length,nV=d.items.reduce((n,i)=>n+i.variants.length,0),nC=d.items.reduce((n,i)=>n+i.decisions.length,0),nM=d.items.filter(i=>i.merge&&i.merge.ask).length,nA=all().filter(asks).length;
+  $('intro').innerHTML=`Из ${d.videos} видео собрано <b>${nV} страниц и окон</b>, как они есть сейчас, по участникам. Они сведены в <b>${nI} экранов</b>: один экран на одно назначение. В каждой карточке: где этот экран сейчас встречается (видео и минута), как его свести, ваши <b>${nC} комментариев</b> к нему и что я предлагаю. Отвечайте «Да», «Нет» или «Иначе» и пишите комментарий: всё сохраняется сразу, я читаю ответы отсюда. Начать лучше с фильтра «Вопросы ко мне»: там ${nA} мест, где решение за вами, из них ${nM} — сведение экранов.`;
+  filters();render();progress();
+}).catch(()=>{$('intro').textContent='Не удалось загрузить список экранов.'});
+
+(async()=>{
+  const t=setTimeout(()=>{if(!S.db)$('dbnote').innerHTML='<p class="note">Хранилище ответов пока не подключилось. Ответы не сохранятся, пока оно не ответит.</p>'},10000);
+  const db=await window.claude?.use?.('db');
+  clearTimeout(t);
+  if(!db){$('dbnote').innerHTML='<p class="note">В этом окне ответы не сохраняются. Откройте страницу в Claude, войдя в свою учётную запись.</p>';return}
+  S.db=db;$('dbnote').innerHTML='';
+  db.collection('answers').onSnapshot(snap=>{
+    for(const d of snap.docs){const cur=S.ans[d.id];const x=d.data();if(!cur||(x.at||0)>=(cur.at||0))S.ans[d.id]={...x}}
+    progress();
+    const f=document.activeElement;if(!f||f.tagName!=='TEXTAREA')render();
+  },()=>{$('dbnote').innerHTML='<p class="note">Не удалось прочитать сохранённые ответы.</p>'});
+})();
+}
+</script>
+</body>
+</html>
