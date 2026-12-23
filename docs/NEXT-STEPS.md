@@ -7,11 +7,12 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### What runs where
 
-Brought up to date with every deploy (CLAUDE.md, Working rules). As of 15 December 2026:
+Brought up to date with every deploy (CLAUDE.md, Working rules). As of 23 December 2026:
 
 | What | Where | State |
 |---|---|---|
 | The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `7b759c04`, deployed 14 December on the owner's word. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs (from the next deploy) |
+| The public site's preview | Render, static site `sila-ru-site` (https://sila-ru-site.onrender.com), from branch `claude/chat-session-s8rpc7`, deployed by hand through Render's API | Commit `61c26572`, deployed 23 December: the site rebuilt on the Sea horizon design and structure (the sea film with the glass SILA, every page on the sea band, the product's windows cropped to their point, the pages for exporters and suppliers, forwarders and shipping agents and the electronic bill of lading), its content in Russia's terms; the old suppliers address redirects to exporters and suppliers |
 | The database | Neon, its own database for the sandbox | Migrations run on the app's start |
 | Sign-in | The platform's own accounts by password (`PASSWORD_SIGNIN=on`) | Keycloak (`infra/keycloak`) is built and tested in CI, not deployed for the sandbox |
 | The deploy branch | `sila-ru` on GitHub: the checked head the sandbox should run, moved only by fast-forward once `scripts/check.sh` passed on it (`docs/build/CONSOLIDATION.md`) | The Render service still builds from `claude/happy-euler-oet404` until the owner says to repoint it |
