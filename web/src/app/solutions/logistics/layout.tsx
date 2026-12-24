@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Экспедиторам и морским агентам", description: "Коносаменты, авиагрузовые накладные и накладные CMR в досье поставки — при морских, воздушных, автомобильных и железнодорожных перевозках." };
+export const metadata: Metadata = { title: "Экспедиторам и морским агентам", description: "Транспортные документы в досье каждого клиента, коносаменты на бумаге или электронные и деливери-ордер в том же досье." };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

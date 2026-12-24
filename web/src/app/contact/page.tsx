@@ -23,7 +23,7 @@ export default function Contact() {
     ["exporter", tx("Exporter or supplier", "Экспортер или поставщик")],
     ["forwarder", tx("Forwarder or shipping agent", "Экспедитор или морской агент")],
     ["bank", tx("Bank", "Банк")],
-    ["customs", tx("Customs", "Таможня")],
+    ["customs", tx("Customs or government", "Таможня или государственный орган")],
     ["other", tx("Other", "Другое")],
   ];
   const [f, setF] = useState({ name: "", company: "", email: "", role: "" as Role | "", message: "" });
@@ -70,7 +70,7 @@ export default function Contact() {
                 <input id="c-email" type="email" required autoComplete="email" value={f.email} onChange={set("email")} className={cx(input, "ltr")} />
               </div>
               <div>
-                <label htmlFor="c-role" className={label}>{tx("You are", "Вы")}</label>
+                <label htmlFor="c-role" className={label}>{tx("You are", "Кто вы")}</label>
                 <Select id="c-role" required value={f.role} onChange={set("role")} className={input}>
                   <option value="" disabled>{tx("Choose one", "Выберите вариант")}</option>
                   {roles.map(([r, t]) => <option key={r} value={r}>{t}</option>)}

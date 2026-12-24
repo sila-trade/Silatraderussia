@@ -47,13 +47,13 @@
   --color-mark-soft: rgb(91 75 181 / 0.1);
 
   /* public-site text scale (headings use .hx-display/.hx-1/.hx-2/.hx-3 below; "h-*" would clash with Tailwind heights) */
-  --text-title: 17px;
+  --text-title: 16px;
   --text-title--line-height: 1.4;
-  --text-lead: 18px;
+  --text-lead: 15px;
   --text-lead--line-height: 1.6;
-  --text-body: 16px;
+  --text-body: 15px;
   --text-body--line-height: 1.65;
-  --text-small: 14px;
+  --text-small: 13.5px;
   --text-small--line-height: 1.6;
   --text-caption: 13px;
   --text-caption--line-height: 1.5;
@@ -97,7 +97,9 @@ html[lang="ar"] .title {
   letter-spacing: 0;
   line-height: 1.4;
 }
-/* Public-site headings: one scale, phone sizes first. */
+/* Public-site headings: one scale, phone sizes first, as the Sea horizon direction has it (the owner, 21 December):
+   the home headline 32 to 60, a page title 29 to 48, a section 24 to 40, a card 17 to 20, in Inter's display cut (a
+   phone's sizes measured on Linear, Stripe, Apple and Notion at 390 px, 21 December). */
 .hx-display,
 .hx-1,
 .hx-2,
@@ -106,36 +108,36 @@ html[lang="ar"] .title {
   text-wrap: balance;
 }
 .hx-display {
-  font-size: 40px;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.026em;
 }
 .hx-1 {
-  font-size: 34px;
-  line-height: 1.14;
-  letter-spacing: -0.025em;
+  font-size: 29px;
+  line-height: 1.13;
+  letter-spacing: -0.024em;
 }
 .hx-2 {
-  font-size: 28px;
+  font-size: 24px;
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
 .hx-3 {
-  font-size: 21px;
+  font-size: 17px;
   line-height: 1.3;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
 }
 @media (min-width: 640px) {
-  .hx-display { font-size: 54px; }
-  .hx-1 { font-size: 42px; }
-  .hx-2 { font-size: 32px; }
-  .hx-3 { font-size: 23px; }
+  .hx-display { font-size: 52px; line-height: 1.08; letter-spacing: -0.022em; }
+  .hx-1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.022em; }
+  .hx-2 { font-size: 34px; line-height: 1.15; letter-spacing: -0.021em; }
+  .hx-3 { font-size: 19px; letter-spacing: -0.014em; }
 }
 @media (min-width: 1024px) {
-  .hx-display { font-size: 64px; line-height: 1.05; }
-  .hx-1 { font-size: 46px; line-height: 1.12; }
-  .hx-2 { font-size: 34px; line-height: 1.18; }
-  .hx-3 { font-size: 24px; line-height: 1.25; }
+  .hx-display { font-size: 60px; line-height: 1.05; }
+  .hx-1 { font-size: 48px; line-height: 1.08; }
+  .hx-2 { font-size: 40px; line-height: 1.12; }
+  .hx-3 { font-size: 20px; line-height: 1.3; }
 }
 html[lang="ar"] .hx-display,
 html[lang="ar"] .hx-1,
@@ -147,21 +149,21 @@ html[lang="ar"] .hx-3 {
 /* The landing page's reading column: one statement and one paragraph per block. */
 .story-h {
   font-weight: 600;
-  font-size: 30px;
-  line-height: 1.15;
+  font-size: 24px;
+  line-height: 1.2;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }
 .story-p {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.75;
 }
 @media (min-width: 640px) {
-  .story-h { font-size: 38px; }
-  .story-p { font-size: 19.5px; }
+  .story-h { font-size: 26px; }
+  .story-p { font-size: 17px; }
 }
 @media (min-width: 1024px) {
-  .story-h { font-size: 44px; line-height: 1.12; }
+  .story-h { font-size: 30px; line-height: 1.2; }
 }
 html[lang="ar"] .story-h {
   letter-spacing: 0;
@@ -319,22 +321,13 @@ html[lang="ar"] main p {
 }
 
 /* Background films never show the browser's own controls: no play button when autoplay is refused (iOS Low Power Mode,
-   data saver), only the still until the film plays. The video stays transparent, with no poster of its own, until its first
-   frame plays: the still beneath shows meanwhile, and no browser can flash its play button over it (the owner, 1 December) */
-.film-video {
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.film-video[data-playing] {
-  opacity: 1;
-}
-.film-video::-webkit-media-controls,
-.film-video::-webkit-media-controls-start-playback-button,
-.film-video::-webkit-media-controls-overlay-play-button,
-.film-video::-webkit-media-controls-panel {
-  display: none !important;
-  -webkit-appearance: none;
-}
+   data saver). Until the film moves, its still lies over the video (hero-video.tsx), so no browser can flash its play
+   button; the video itself is never hidden, because Safari will not autoplay a video it takes for hidden. One rule
+   each, so a browser that doesn't know one name still applies the others */
+.film-video::-webkit-media-controls { display: none !important; -webkit-appearance: none; }
+.film-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
+.film-video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
+.film-video::-webkit-media-controls-panel { display: none !important; -webkit-appearance: none; }
 
 /* Documents saved as a PDF from a page (one, or all with a cover): only they print */
 @media screen {
@@ -371,4 +364,268 @@ html[lang="ar"] main p {
   .pkg-page * {
     box-shadow: none !important;
   }
+}
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   Sea horizon (the owner, 21 December: the redesign chosen from five): the sea film as one light framed band that the
+   content overlaps, frosted cards over its edge, and the product's screens as white windows sitting on the sea.
+   --------------------------------------------------------------------------------------------------------------------- */
+/* Inter's display cut for the public site (weight and optical size), so a large heading is drawn as a heading */
+@font-face {
+  font-family: "Inter Site";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/inter-latin-opsz.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Site";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/inter-latin-ext-opsz.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Site";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/inter-cyrillic-opsz.woff2) format("woff2-variations");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter Site";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/inter-cyrillic-ext-opsz.woff2) format("woff2-variations");
+  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+/* the public site's type, a step over the platform's (the Sea horizon scale; the platform keeps its own) */
+.site-page {
+  --text-title: 17px;
+  --text-lead: 17px;
+  --text-body: 16px;
+  --text-small: 14px;
+  overflow-x: clip;
+  background: #f5f8fc;
+  font-family: "Inter Site", var(--font-sans);
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* the band: the sea, a light veil over its text side, a hairline edge */
+.sea-band {
+  position: relative;
+  margin: 12px 12px 0;
+  border-radius: 28px;
+  overflow: hidden;
+  isolation: isolate;
+  /* a playing video can paint past a rounded corner's overflow clip (Safari, and Chrome on a phone): an opaque mask makes
+     the corners hold */
+  -webkit-mask-image: linear-gradient(#000, #000);
+  mask-image: linear-gradient(#000, #000);
+}
+.sea-band::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(11 29 59 / 0.05);
+}
+/* the sky, the horizon and the open water: the film's top half, above its lettering */
+/* the band's own film (brand/blender/sila_assets.py band-anim): framed for the band at 2560 x 1152, already graded */
+.sea-film {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+}
+.sea-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(245 248 252 / 0.3) 0, rgb(245 248 252 / 0) 140px),
+    linear-gradient(90deg, rgb(245 248 252 / 0.72) 0%, rgb(245 248 252 / 0.32) 40%, rgb(245 248 252 / 0) 62%);
+}
+@media (max-width: 767px) {
+  .sea-band { border-radius: 24px; }
+  .sea-veil {
+    background: linear-gradient(180deg, rgb(245 248 252 / 0.66) 0%, rgb(245 248 252 / 0.5) 38%, rgb(245 248 252 / 0.12) 58%, rgb(245 248 252 / 0) 72%);
+  }
+}
+
+/* frosted surfaces over the sea; on a phone a plain white one, so nothing is blurred again under a playing film */
+.frost {
+  background: rgb(255 255 255 / 0.92);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 16px 40px -24px rgb(8 28 56 / 0.3);
+}
+@media (min-width: 768px) {
+  .frost {
+    background: rgb(255 255 255 / 0.78);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+/* a white surface on the page: a card, a table */
+.sheet {
+  background: #fff;
+  border: 1px solid rgb(11 29 59 / 0.08);
+  box-shadow: 0 18px 40px -32px rgb(8 28 56 / 0.28);
+}
+
+/* a product screen: a white window, no bezel */
+.window {
+  background: #fff;
+  border: 1px solid rgb(11 29 59 / 0.08);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 40px 80px -40px rgb(8 28 56 / 0.35), 0 2px 6px -2px rgb(8 28 56 / 0.08);
+}
+
+/* a screen that runs on past its window fades out at its foot rather than cut through a row */
+.shot-fade img {
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, rgb(0 0 0 / 0) 100%);
+  mask-image: linear-gradient(180deg, #000 70%, rgb(0 0 0 / 0) 100%);
+}
+
+/* the sea under a window: a panel of the still, reaching the page's edge on its far side */
+.sea-panel {
+  position: absolute;
+  border-radius: 28px;
+  overflow: hidden;
+  background: url(/media/reel/sea-plain.jpg) no-repeat;
+  background-size: 2560px 1152px;
+  background-position: -1180px -520px;
+}
+.sea-stage {
+  /* from the content's edge to the page's, less the band's 12px margin */
+  --bleed: max(8px, calc((100vw - 1240px) / 2 + 20px));
+}
+@media (max-width: 767px) {
+  .sea-panel { border-radius: 24px; }
+}
+
+/* the site's cards and lists: white sheets with a soft, low shadow */
+.site-page .shadow-card {
+  box-shadow: 0 18px 40px -32px rgb(8 28 56 / 0.28);
+}
+
+/* ── The site on a phone (the owner, 21 December: on a phone "clanky, oversized, in your face"). Measured at 390 px on
+   Linear, Stripe, Apple and Notion: headings 24 to 34 px, body 15 to 16, buttons 36 to 44 px tall, a header button a
+   small pill, product screens small and quiet. The laptop's design is kept as it is. ── */
+
+/* the home page's four steps: four frosted cards on a wide screen; on a phone four cards one under another, all within
+   the screen's width (the owner, 22 December: not one sheet of four rows, "2000s", and not cards running off the side) */
+@media (min-width: 640px) {
+  .sea-step {
+    background: rgb(255 255 255 / 0.92);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 16px 40px -24px rgb(8 28 56 / 0.3);
+  }
+}
+@media (min-width: 768px) {
+  .sea-step {
+    background: rgb(255 255 255 / 0.78);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+}
+@media (max-width: 639px) {
+  /* the full width of the screen: no strip of page beside it (the owner, 21 December: "cutting ugly on the sides") */
+  .sea-band { margin: 0; border-radius: 0; }
+  .sea-band::after { box-shadow: none; }
+  .site-page {
+    --text-lead: 16px;
+    --text-lead--line-height: 1.55;
+    --text-body: 15px;
+    --text-body--line-height: 1.6;
+    --text-title: 16px;
+    --text-title--line-height: 1.35;
+  }
+  .sea-steps {
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 20px 12px;
+  }
+  .sea-step {
+    background: rgb(255 255 255 / 0.97);
+    border: 1px solid rgb(11 29 59 / 0.06);
+    box-shadow: 0 22px 44px -28px rgb(8 28 56 / 0.42);
+  }
+
+  /* the home page's first screen: the film whole, light over the header and dark under the words that stand low on its
+     water; it stays where it is while the rest of the page rises over it as one sheet */
+  .sea-home { position: sticky; top: 0; z-index: 0; background: #04396f; }
+  /* the glass SILA whole across a phone's width: the film no taller than 182vw (the sign then fills about 83% of the
+     width), held at the top and fading at its foot into the water's own blue, under the dark of the veil */
+  .sea-home .sea-film {
+    inset: 0 0 auto;
+    height: min(100%, 182vw);
+    -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent);
+    mask-image: linear-gradient(180deg, #000 84%, transparent);
+  }
+  .sea-home .sea-veil {
+    background: linear-gradient(180deg, rgb(245 248 252 / 0.6) 0%, rgb(245 248 252 / 0) 22%, rgb(5 20 44 / 0) 40%, rgb(5 20 44 / 0.38) 62%, rgb(5 20 44 / 0.74) 100%);
+  }
+  .home-sheet {
+    position: relative;
+    z-index: 1;
+    background: #f5f8fc;
+    box-shadow: 0 -24px 48px -28px rgb(5 20 44 / 0.45);
+  }
+  /* the closing band: out of the page above and into the footer below, no hard edge (the owner, 22 December) */
+  .sea-end::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, #f5f8fc 0%, rgb(245 248 252 / 0) 30%),
+      linear-gradient(0deg, #fff 0%, rgb(255 255 255 / 0) 22%);
+  }
+}
+
+/* as the page rises over the first screen, its words lift and fade and the sea draws closer (scroll-driven, where the
+   browser has it; still where motion is reduced) */
+@keyframes sea-lift { to { opacity: 0; translate: 0 -56px; } }
+@keyframes sea-near { to { scale: 1.12; } }
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 639px) and (prefers-reduced-motion: no-preference) {
+    .sea-home .sea-home-in { animation: sea-lift linear both; animation-timeline: scroll(root); animation-range: 0 45svh; }
+    .sea-home .sea-film { animation: sea-near linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+  }
+}
+
+/* a product screen on a phone: the computer's screen, smaller, on a panel of sea set back from it (the laptop's design,
+   made compact); in the sea band of a page's head the band is its sea, and the screen rises from the band's own edge */
+@media (max-width: 767px) {
+  .shot-stage {
+    position: relative;
+    padding-block-start: 26px;
+    padding-inline-end: 18px;
+  }
+  .shot-stage::before {
+    content: "";
+    position: absolute;
+    inset-block: 0 40px;
+    inset-inline: 40px 0;
+    border-radius: 20px;
+    background: url(/media/reel/sea-plain.jpg) no-repeat;
+    background-size: 2560px 1152px;
+    /* the open water and its grid of lights */
+    background-position: -1260px -600px;
+    box-shadow: inset 0 0 0 1px rgb(11 29 59 / 0.05);
+  }
+  .shot.window { border-radius: 12px; }
+  .sea-band .shot-stage { padding: 0; margin-bottom: -48px; }
+  .sea-band .shot-stage::before { content: none; }
+  .sea-band .shot.window { border-end-start-radius: 0; border-end-end-radius: 0; }
 }

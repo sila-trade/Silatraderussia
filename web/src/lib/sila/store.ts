@@ -188,6 +188,8 @@ function applyTariffEverywhere() {
 /** A product view on the site: the example scenario as the view needs it (docs/build/FILMS_AND_SITE.md). */
 export async function showScene(prep?: (st: State) => void) {
   if (!SHOWING) return;
+  // the whole product, as the scenario was made: the agencies on Sila, their desks receiving their files
+  setEnv({ agencies: true });
   await loadTariff();
   const st = seed();
   for (const s of st.shipments) { applyTariff(st, s); recheck(st, s); }

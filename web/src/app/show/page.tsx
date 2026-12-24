@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { Suspense, useEffect, useState, type ComponentType } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { WorkspaceGuard } from "@/components/guard";
 import { showAs } from "@/lib/auth";
 import { SHOWING } from "@/lib/mode";
@@ -15,6 +15,7 @@ const PAGES: Record<ShowPage, ComponentType> = {
   "trade/shipment": dynamic(() => import("../trade/shipment/page"), { ssr: false }),
   "trade/shipments": dynamic(() => import("../trade/shipments/page"), { ssr: false }),
   "trade/home": dynamic(() => import("../trade/page"), { ssr: false }),
+  "trade/new": dynamic(() => import("../trade/new/page"), { ssr: false }),
   "trade/bank-set": dynamic(() => import("../trade/bank-set/page"), { ssr: false }),
   "broker/home": dynamic(() => import("../broker/page"), { ssr: false }),
   "broker/declaration": dynamic(() => import("../broker/declaration/page"), { ssr: false }),
@@ -32,6 +33,9 @@ const PAGES: Record<ShowPage, ComponentType> = {
 function Inner() {
   const scene = sceneOf(useSearchParams().get("scene") ?? "");
   const [ready, setReady] = useState(false);
+  const router = useRouter();
+  // only the site's own screen stills open this page: a visitor without a scene goes to the home page
+  useEffect(() => { if (!scene) router.replace("/"); }, [scene, router]);
   useEffect(() => {
     if (!scene || !SHOWING) return;
     // a picture of the screen: no scrolling inside the frame, nothing to tab into
@@ -40,11 +44,18 @@ function Inner() {
     void showScene(scene.prep && PREP[scene.prep]).then(() => setReady(true));
   }, [scene]);
   useEffect(() => {
+    if (!ready || !scene?.open) return;
+    // a part shown opened (lib/scenes.ts open): its control pressed once the page has drawn
+    const opener = document.querySelector<HTMLElement>(`[data-show-open="${scene.open}"][aria-expanded="false"]`);
+    opener?.click();
+  }, [ready, scene]);
+  useEffect(() => {
     if (!ready || !scene?.focus) return;
     // the part may come a moment after the page (a result being worked out): looked for until it is there
     let n = 0;
     const t = setInterval(() => {
       const el = document.querySelector(`[data-show="${scene.focus}"]`);
+      if (el && scene.expand) el.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click();
       el?.scrollIntoView({ block: "start" });
       if (el || ++n > 20) clearInterval(t);
     }, 150);

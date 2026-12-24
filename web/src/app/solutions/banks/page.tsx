@@ -1,36 +1,45 @@
 "use client";
-import { Anchor, FileStack, Landmark, Link2, MessageSquareText, Upload } from "lucide-react";
+import { BadgeCheck, Link2, Timer } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
-/** Solutions: banks. A bank has no workspace: the importer shares the file with it through a link. */
+/**
+ * Banks: trade finance on documents the bank can rely on, said as the bank's gain: the full set on the day it is issued,
+ * fewer discrepancies at examination, duplicate financing caught, title it can see. Sila's comparison with a credit's
+ * terms is for reference: the bank examines a credit's documents, and under a collection they are only presented
+ * (UCP 600, URC 522). Every visual is a computer screen of the bank's own link.
+ */
 export default function Banks() {
   const tx = useTx();
   return (
     <SolutionPage scene="credit"
-      title={tx("Trade documents you can trust before you pay", "Торговые документы, которым можно доверять до оплаты")}
-      sub={tx("The importer sends you a credit's or a collection's documents as soon as they are signed: each from a verified sender, checked against the credit's terms, and impossible to alter unseen. Examination and payment stay with you.", "Импортер направляет вам документы по аккредитиву или инкассо сразу после их подписания: каждый — от верифицированного отправителя, сверенный с условиями аккредитива и защищенный от незаметных изменений. Проверка документов и платеж остаются за вами.")}
+      title={tx("Finance more trade, with less risk", "Финансируйте больше торговли с меньшим риском")}
+      sub={tx("The full document set the day it is issued, compared with the credit's terms and checked for double financing.", "Полный комплект документов в день выпуска, сверенный с условиями аккредитива и проверенный на двойное финансирование.")}
       action={{ href: "/contact/#banks", label: tx("Talk to us", "Связаться с нами") }}
       compare={[
-        [tx("Documents arrive by courier or as scans, days after shipment.", "Документы приходят курьером или в виде сканов через несколько дней после отгрузки."),
-          tx("The importer sends them through a secure link as soon as they are signed.", "Импортер направляет их по защищенной ссылке сразу после подписания.")],
-        [tx("A forged or altered document can look like any other.", "Поддельный или измененный документ может выглядеть как любой другой."),
-          tx("Each document is signed by its sender and fingerprinted; a changed copy no longer matches.", "Каждый документ подписан отправителем и имеет цифровой отпечаток; измененная копия с ним уже не совпадает.")],
-        [tx("The same invoice can be presented more than once.", "Один и тот же инвойс может быть представлен несколько раз."),
-          tx("Sila flags an invoice number already used on another shipment file.", "Sila отмечает номер инвойса, уже использованный в другом досье поставки.")],
-        [tx("Checks on the beneficiary rest on what the applicant provides.", "Проверка бенефициара опирается на то, что предоставляет приказодатель."),
-          tx("Each supplier is verified at its registry, signatory and bank account, and screened against sanctions lists every day.", "Каждый поставщик верифицируется по государственному реестру, подписанту и банковскому счету и ежедневно проверяется по санкционным спискам.")],
-        [tx("Discrepancies are found at examination.", "Расхождения обнаруживаются при проверке документов."),
-          tx("Each document is checked against the credit's terms as it arrives, before presentation.", "Каждый документ при поступлении сверяется с условиями аккредитива, еще до представления.")],
+        [tx("Original documents travel by courier, days after shipment.", "Оригиналы документов едут курьером через несколько дней после отгрузки."),
+          tx("The set on the day it is issued", "Комплект в день выпуска"),
+          tx("It arrives through a secure link as each document is issued.", "Он поступает по защищённой ссылке по мере выпуска документов.")],
+        [tx("Most presentations under a credit are refused the first time, 60 to 70% by the ICC's estimate, mostly for inconsistencies between documents.", "Большинство комплектов по аккредитиву отклоняют при первом представлении, 60–70% по оценке МТП, в основном из-за несоответствий между документами."),
+          tx("Fewer discrepancies at examination", "Меньше расхождений при проверке"),
+          tx("Each document is compared with the others and the credit's terms as it arrives, for reference, before it is presented.", "Каждый документ при поступлении сверяется с остальными и с условиями аккредитива для справки, до представления.")],
+        [tx("The same goods can be financed twice.", "Один и тот же товар можно профинансировать дважды."),
+          tx("Double financing caught", "Двойное финансирование выявлено"),
+          tx("An invoice number already used on another shipment file shows at once.", "Номер инвойса, уже использованный в другом досье, виден сразу.")],
+      ]}
+      values={[
+        { scene: "bankset", title: tx("Examination from day one", "Проверка с первого дня"),
+          line: tx("The complete set the credit calls for, in one PDF with a schedule and a reference you can verify, the day it is issued.", "Полный комплект по аккредитиву одним PDF с описью и реквизитом для проверки, в день выпуска.") },
       ]}
       items={[
-        { icon: Link2, title: tx("Nothing to install", "Ничего не нужно устанавливать"), line: tx("A secure link to one shipment, open while the credit or collection runs.", "Защищенная ссылка на одну поставку, действующая, пока длится аккредитив или инкассо.") },
-        { icon: Upload, title: tx("Upload what you issue", "Загрузка аккредитива"), line: tx("The importer can ask you to upload the letter of credit through the same link.", "Импортер может попросить вас загрузить аккредитив по той же ссылке.") },
-        { icon: FileStack, title: tx("One PDF to verify", "Один PDF для проверки"), line: tx("A document set with each document's fingerprint, verifiable by its reference.", "Комплект документов с цифровым отпечатком каждого, который можно проверить по его номеру.") },
-        { icon: MessageSquareText, title: tx("Questions to the importer", "Вопросы импортеру"), line: tx("Through the same link, kept with the file.", "По той же ссылке, с сохранением в файле.") },
-        { icon: Anchor, title: tx("Title in step with payment", "Права на груз — в обмен на оплату"), line: tx("The file shows who holds the eBL, or where the paper originals are.", "Досье показывает, кто держатель электронного коносамента или где находятся бумажные оригиналы.") },
-        { icon: Landmark, title: tx("The examination stays yours", "Проверка документов остается за вами"), line: tx("Sila's check is for reference; you examine and pay in your own systems.", "Сверка Sila носит справочный характер; проверку и платеж вы проводите в своих системах.") },
+        { icon: BadgeCheck, title: tx("Less fraud risk", "Меньше риска мошенничества"),
+          line: tx("Each supplier is verified at its registry, signatory and bank account, and screened against sanctions lists every day.", "Каждый поставщик проверяется по реестру, подписанту и банковскому счёту и ежедневно сверяется с санкционными списками.") },
+        { icon: Timer, title: tx("Your customers' goods released sooner", "Товар ваших клиентов выпускается быстрее"),
+          line: tx("Documents in hours rather than days by courier, so the importers you finance clear their goods on arrival.", "Документы за часы, а не дни курьером, и импортёры, которых вы финансируете, оформляют товар по прибытии.") },
+        { icon: Link2, title: tx("No new system to install", "Без новой системы"),
+          line: tx("Your team opens each set through a secure link; there is nothing to integrate.", "Ваша команда открывает каждый комплект по защищённой ссылке, без интеграции.") },
       ]}
-      end={{ title: tx("Receive your next shipment's documents through Sila", "Получайте документы по следующей поставке через Sila"), sub: tx("We show your trade finance team a shipment file.", "Мы покажем досье поставки вашему подразделению торгового финансирования.") }} />
+      end={{ title: tx("Receive your next shipment's documents through Sila", "Получите документы следующей поставки через Sila"),
+        sub: tx("We show your trade finance team a shipment file.", "Покажем вашей команде торгового финансирования досье поставки.") }} />
   );
 }

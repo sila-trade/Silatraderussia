@@ -23,7 +23,7 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../.
 const BASELINE = path.join(root, "docs/build/wording-baseline.json");
 const SCREENS = ["web/src/components", "web/src/app"];
 /** the public website: its copy, not a file's state */
-const SITE = /^web\/src\/(components\/site\/|app\/(page\.tsx|not-found\.tsx|about\/|contact\/|faq\/|platform\/|solutions\/|verify\/))/;
+const SITE = /^web\/src\/(components\/site\/|app\/(page\.tsx|not-found\.tsx|about\/|analytics\/|contact\/|faq\/|platform\/|solutions\/|verify\/))/;
 const CORE = "web/src/lib/sila";
 
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []);

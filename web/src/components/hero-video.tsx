@@ -12,8 +12,14 @@ export type Reel = { desk: Cut; phone: Cut };
 export type Shape = keyof Reel;
 
 const cut = (name: string, w: number, h: number): Cut => ({ h264: `/media/reel/${name}.mp4`, av1: `/media/reel/${name}.av1.mp4`, poster: `/media/reel/${name}.jpg`, frames: `/media/reel/${name}.frames`, w, h });
-/** The sea film behind the home page and sign-in. */
-export const SEA_REEL: Reel = { desk: cut("sea-desk", 1920, 1080), phone: cut("sea-phone", 1080, 1920) };
+/** The sea film behind the home page: the wide cut for the sea band, and for a portrait screen the frame's middle
+ * around the glass SILA at 1.5 times, so a phone shows the sign at its own pixels (brand/blender/sila_assets.py band-anim
+ * and sign-anim, brand/film/sign_comp.py; the owner, 21 and 22 December: "stunning quality", "make the sign itself
+ * crystal clear"). */
+export const SEA_REEL: Reel = { desk: cut("sea-band", 2560, 1152), phone: cut("sea-band-phone", 1536, 1728) };
+/** the same sea with no letters, for a screen whose own content stands where the sign would (the sign-in page) */
+const SEA_PLAIN = cut("sea-plain", 2560, 1152);
+export const SEA_PLAIN_REEL: Reel = { desk: SEA_PLAIN, phone: SEA_PLAIN };
 
 export const PORTRAIT = "(max-aspect-ratio: 1/1)";
 const AV1 = 'video/mp4; codecs="av01.0.08M.08"';
@@ -177,8 +183,9 @@ export function watchStart(v: HTMLVideoElement, refuse: () => void): () => void 
 }
 
 /**
- * The film as a full-bleed background. The still paints first and the video starts over it with the same still as its
- * poster, so nothing flashes; the video is never hidden while it starts, because Safari will not autoplay hidden video. It pauses when scrolled out of view, and stays a still for
+ * The film as a full-bleed background. The still paints first and the video starts under it, the still fading once the
+ * film moves, so nothing flashes and no play button shows; the video itself is never hidden while it starts, because
+ * Safari will not autoplay hidden video. It pauses when scrolled out of view, and stays a still for
  * reduced motion or data saver.
  */
 export function HeroVideo({ reel = SEA_REEL, className, focus = { desk: "30% 55%", phone: "50% 50%" } }: {
@@ -214,6 +221,9 @@ export function HeroVideo({ reel = SEA_REEL, className, focus = { desk: "30% 55%
 
   /** refused <video> (iOS in Low Power Mode): the film's own frames on a canvas */
   const [refused, setRefused] = useState(false);
+  /** the file whose video has shown its first moving frame: the still over it fades */
+  const [playingSrc, setPlayingSrc] = useState<string | null>(null);
+  const playing = src !== null && playingSrc === src;
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<FramePlayer | null>(null);
 
@@ -256,17 +266,21 @@ export function HeroVideo({ reel = SEA_REEL, className, focus = { desk: "30% 55%
   const c = shape ? reel[shape] : reel.desk;
   return (
     <div ref={box} className={cx("overflow-hidden", className)} aria-hidden>
-      <picture>
-        <source media={PORTRAIT} srcSet={reel.phone.poster} />
-        <img src={reel.desk.poster} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: shape ? focus[shape] : undefined }} />
-      </picture>
       {shape && !still && src && !refused && (
         <video ref={vid} key={src} src={src} muted loop playsInline autoPlay preload="auto" disablePictureInPicture
           onError={() => { if (!tried.current.has(src === c.h264 ? c.av1 : c.h264)) { tried.current.add(src); setSrc(src === c.h264 ? c.av1 : c.h264); } }}
-          onPlaying={(e) => { e.currentTarget.dataset.playing = "1"; }}
-              className="film-video absolute inset-0 h-full w-full object-cover"
+          onPlaying={() => setPlayingSrc(src)}
+          onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setPlayingSrc(src); }}
+          className="film-video absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: focus[shape] }} />
       )}
+      {/* the still: painted with the page and lying over the video, so nothing the browser draws on a video that hasn't
+          started (a phone's play button) is ever seen; it fades once the film moves (the owner, 22 December: "for a
+          brief frame you can see a play button") */}
+      <picture>
+        <source media={PORTRAIT} srcSet={reel.phone.poster} />
+        <img src={reel.desk.poster} alt="" fetchPriority="high" className={cx("pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500", playing ? "opacity-0" : "opacity-100")} style={{ objectPosition: shape ? focus[shape] : undefined }} />
+      </picture>
       {shape && refused && <canvas ref={canvas} className="film-frames absolute inset-0 h-full w-full object-cover" style={{ objectPosition: focus[shape] }} />}
     </div>
   );

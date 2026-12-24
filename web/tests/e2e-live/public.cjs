@@ -7,8 +7,8 @@ const { T, K } = require("./ru.cjs");
 const { chromium } = require("playwright");
 const { keycloak, layoutProblems } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026";
-const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/platform/ebl/", "/platform/security/", "/platform/shipment-files/",
-  "/solutions/banks/", "/solutions/brokers/", "/solutions/exporters/", "/solutions/government/", "/solutions/importers/", "/solutions/logistics/",
+const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/analytics/", "/platform/how-it-works/", "/platform/security/",
+  "/solutions/agencies/", "/solutions/banks/", "/solutions/brokers/", "/solutions/government/", "/solutions/importers/", "/solutions/suppliers/",
   "/privacy/", "/terms/", "/ebl-rulebook/", "/verify/", "/login/", "/register/", "/forgot-password/"];
 
 (async () => {

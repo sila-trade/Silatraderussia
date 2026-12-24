@@ -224,7 +224,7 @@ function SignalsCard({ s, me, onGo, block }: { s: Shipment; me: Me; onGo: (t: Ta
   // each signal with where its evidence is, as customs reads it (customs-card.ts)
   const c = (block?.card as ReturnType<typeof signalsCard> | undefined) ?? signalsCard(me.st, s);
   return (
-    <Card>
+    <div data-show="pack-signals" className="scroll-mt-28"><Card>
       <CardHeader title={<span className="inline-flex items-center gap-1">{say(PACK_UI.signals)}<TermHelp term="signals" /></span>} count={c.count}
         action={c.stake ? <span className="text-[12.5px] font-medium text-warn">{say(c.stake)}</span> : undefined} />
       {c.rows.length ? (
@@ -241,7 +241,7 @@ function SignalsCard({ s, me, onGo, block }: { s: Shipment; me: Me; onGo: (t: Ta
         <p>{say((block ? block.text?.[0] : c.none)!)}</p>
         {c.notes.length > 0 && <ul className="mt-1 list-disc space-y-0.5 ps-5">{c.notes.map((x) => <li key={x.en}>{say(x)}</li>)}</ul>}
       </div> : null}
-    </Card>
+    </Card></div>
   );
 }
 
