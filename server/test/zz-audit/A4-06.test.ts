@@ -1,6 +1,6 @@
-// A4-06 (audit, 7 Dec 2026): on a 390px phone the customs desk and the look-up scroll sideways: the finished review's
+// A4-06 (audit, 7 Dec 2026): on a 390px phone the customs desk scrolled sideways: the finished review's
 // one line on a file card («REV-26-01015-8D2136 · Андрей Васильев · сегодня») is a `shrink-0` span, so it never wraps
-// (measured on a copy of Stack A: /customs/ 462px wide, /customs/lookup/?q=BLS26QDS0418 604px, at 390px). This checks the
+// (measured on a copy of Stack A: /customs/ 462px wide at 390px). This checks the
 // markup's rule; the measurement is audit/shots/A4/A4-06-*.png (a live-suite width check belongs with it).
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

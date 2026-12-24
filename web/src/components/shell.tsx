@@ -101,7 +101,6 @@ const NAV: Record<Ws, Group[]> = {
       // the files still to review before they arrive at the officer's own post (every post for the pre-arrival desk)
       { href: "/customs", label: SHELL_NAV_UI.preArrival, icon: LayoutDashboard, exact: true, also: ["/customs/arrivals", "/customs/pack"],
         count: (me) => me.st.shipments.filter((s) => atCustoms(s) && ownPosts(me).includes(s.post) && !reviewStands(s) && isOpenForCustoms(s)).length },
-      { href: "/customs/lookup", label: SHELL_NAV_UI.lookUpAndVerify, icon: ScanSearch },
       { href: "/customs/questions", label: SHELL_NAV_UI.questions, icon: MessageSquareText },
       { href: "/customs/library", label: SHELL_NAV_UI.library, icon: BookOpen },
     ] },

@@ -1,7 +1,5 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { useState } from "react";
 import { useT } from "@/components/i18n-provider";
 import { useNow, useSay } from "@/components/sila/bits";
 import { ALL_POSTS, isOpenForCustoms, LocationPicker, PackRow, sharedAt, useLocation } from "@/components/sila/customs";
@@ -9,33 +7,12 @@ import { isArrivedForCustoms } from "@/lib/sila/brief";
 import { useGroupPages } from "@/components/sila/pages";
 import { OlderFiles } from "@/components/sila/table";
 import { customsDesk } from "@/lib/sila/desk-groups";
-import { btn, Card, cx, Empty, field, PageHeader, Select, TabBar, useHashTab } from "@/components/ui";
+import { Card, cx, Empty, field, PageHeader, Select, TabBar, useHashTab } from "@/components/ui";
 import { POSTS } from "@/lib/sila/catalog";
 import { useMe } from "@/lib/sila/me";
-import { setDigest } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
 import { CUSTOMS_DESK_UI } from "@/lib/sila/customs-ui";
 import { arrivalAhead, arrivesWithin } from "@/lib/sila/arrival";
-
-/** Look up any number. */
-function QuickLookup() {
-  const router = useRouter();
-  const say = useSay();
-  const [q, setQ] = useState("");
-  // a phone's box takes a shorter hint, one that isn't cut (the button beside it says what it does)
-  const [wide, setWide] = useState(true);
-  useEffect(() => { const m = window.matchMedia("(min-width: 640px)"); const on = () => setWide(m.matches); on(); m.addEventListener("change", on); return () => m.removeEventListener("change", on); }, []);
-  return (
-    <form role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.push(`/customs/lookup/?q=${encodeURIComponent(q.trim())}`); }} className="flex gap-2">
-      <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-faint" />
-        <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={say(CUSTOMS_DESK_UI.lookUpANumber)} className={cx(field, "ps-9")}
-          placeholder={wide ? say(CUSTOMS_DESK_UI.lookUpAFileContainer) : say(CUSTOMS_DESK_UI.fileContainerOrBillNumber)} />
-      </div>
-      <button disabled={!q.trim()} className={cx(btn.secondary, "shrink-0")}>{say(CUSTOMS_DESK_UI.lookUp)}</button>
-    </form>
-  );
-}
 
 /** The day in Russia, as a number of days from today: 0 today, 1 tomorrow. */
 
@@ -96,7 +73,6 @@ export default function CustomsDesk() {
             </Select>
           </label>
         </div>} />
-      <div className="mb-5"><QuickLookup /></div>
 
       <TabBar barRef={bar} label={say(CUSTOMS_DESK_UI.files)} value={tab} onChange={go} items={[
         { value: "all", label: say(CUSTOMS_DESK_UI.all), count: open.length },

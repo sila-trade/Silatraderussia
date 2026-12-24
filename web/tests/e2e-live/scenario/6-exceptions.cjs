@@ -299,11 +299,6 @@ stage("exceptions", async (k) => {
     const left = (await p.getByRole("button", { name: T("Notifications") }).first().innerText()).trim();
     ok(!left, `${who} opens the notifications (${had || 0} unread) and they are marked read`);
   }
-  const rice = ctx.rice?.id;
-  await go(officer, "/customs/lookup/", 1800);
-  const look = officer.locator("main input").first();
-  if (await look.count()) { await look.fill("WCFF2609881"); await officer.keyboard.press("Enter"); await officer.waitForTimeout(2000); await shot(officer, "customs-look-up"); ok(T(/WCFF2609881|Basmati|SF-/).test(await main(officer)), `customs looks up the rice file's bill of lading by its number (${rice})`); }
-  else ok(false, `no look-up at customs: ${await seen(officer)}`);
   const pub = await k.page("public");
   await go(pub, "/verify/", 1500);
   const pv = pub.locator("main input").first();
