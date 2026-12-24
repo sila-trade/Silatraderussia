@@ -111,6 +111,9 @@ export const BANK_ACTS_UI = {
 export const bankEmailHint = (domain: string): Bi => ({ en: `An address at ${domain}: the bank's link goes there.`, ru: `Адрес на домене ${domain}: на него будет направлена ссылка для банка.` });
 
 export const BANK_SPACE_UI = {
+  // (a bank not on Sila took the collection on in its own system: the importer records it, owner c77)
+  theBankTookTheCollection: b("The bank took the collection on", "Банк принял инкассо"),
+  recordItAsTheBankAnswered: b("Record it as the bank answered you, with its reference for the collection: the seller's documents then go to it.", "Отметьте, как ответил банк, с его номером инкассо: после этого документы продавца будут направлены в банк."),
   anotherBank: b("Another bank", "Другой банк"),
   askTheBankToUpload: b("Ask the bank to upload", "Запросить загрузку у банка"),
   bank: b("Bank", "Банк"),

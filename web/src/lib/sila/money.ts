@@ -51,6 +51,8 @@ export const creditDeclinedOf = (s: Pick<Shipment, "creditDeclined"> | undefined
 export const collectingOf = (s: Pick<Shipment, "collecting" | "bank">) => (s.collecting && s.collecting.org === s.bank ? s.collecting : undefined);
 /** Accepted, declined, or not answered yet (undefined), by the file's collecting bank. */
 export const collectingAnswer = (s: Pick<Shipment, "collecting" | "bank">) => collectingOf(s)?.answer;
+/** The bank's answer to the collection, recorded by the importer's side for a bank not working on Sila (owner c77). */
+export const collectionRecordedForBank = (s: Pick<Shipment, "collecting" | "bank">) => !!collectingOf(s)?.recordedBy;
 /** Whether this bank answered the collection it was named for, either way. */
 export const collectionAnsweredBy = (s: Pick<Shipment, "collecting">, bank: string | undefined) => !!bank && s.collecting?.org === bank && !!s.collecting.answer;
 /** Whether this bank declined the collection. */

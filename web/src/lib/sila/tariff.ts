@@ -1,5 +1,5 @@
 import { type Bi, type Lang, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
-import { HOME } from "./home";
+import { closedOn, HOME } from "./home";
 import { originGroup } from "./catalog";
 import { CORE } from "./tariff-core";
 import { clock, fabricating } from "./env";
@@ -1265,6 +1265,18 @@ export function atRatesOf<T>(day: string | undefined, fn: () => T): T {
 const table = () => (fxAsOf || !fabricating() ? RATES : { ...DEMO_RATES, ...RATES });
 /** The day and source of the rates in use; none while there is no table (the demo's round figures aside). */
 export const ratesAsOf = () => fxAsOf;
+/**
+ * The day of the rates in use when it is older than the table in force on `day`: the Bank of Russia sets its rates on
+ * each working day for the next calendar day, so the table in force is the one dated the day after the last working day
+ * before it. The file says it in one line (owner c35); none when the table in force is held, or there is no table.
+ */
+export function ratesBehind(day = homeDay(new Date(clock()).toISOString())): string | undefined {
+  if (!fxAsOf) return undefined;
+  let d = day;
+  do d = new Date(Date.parse(`${d}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10); while (closedOn(d));
+  const due = new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  return fxAsOf.date.slice(0, 10) < due ? fxAsOf.date.slice(0, 10) : undefined;
+}
 /** Whether there is a rate for a currency: nothing is estimated or compared at a guessed one. */
 export const hasRate = (currency?: string) => !!currency && table()[currency.trim().toUpperCase()] !== undefined;
 /** An amount in roubles; NaN in a currency without a rate. */

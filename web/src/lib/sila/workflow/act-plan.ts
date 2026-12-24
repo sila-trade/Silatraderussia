@@ -10,7 +10,7 @@ import { bankSetHref, correctable, partyLabel, reachable } from "../plan";
 import { bankSpace, importerSide } from "../view";
 import { docIn, requestOpen, sentBack, toAskOf } from "../rows";
 import { DOC, TRANSPORT_ITEMS } from "../catalog";
-import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee, instructsBankOnGoods } from "../policy";
+import { bankJoined, canRecordCollectionAnswer, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee, instructsBankOnGoods } from "../policy";
 import { eblHeldDoc, eblOf, guaranteeBank, handOverBy, lastEblStep } from "../bills";
 import { UNNAMED_BROKER } from "../engine";
 import { brokerAwaited } from "../stage";
@@ -115,7 +115,9 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // (waiting on its bank, a bank on Sila holding the documents: the importer may record their release from the bank's
   // notice all the same, so the file never waits on a bank acting here; the goods in and the original bills still at the
   // bank: the bank's shipping guarantee recorded in their place)
-  const aside: Action | undefined = regoods ?? (canRecordBankReleaseFromNotice(st, s, me.actor) ? { kind: "bankRelease", label: label(msg("lead.planOf.115")) }
+  // (a bank not on Sila that took the collection on in its own system: the importer records it, owner c77)
+  const aside: Action | undefined = regoods ?? (canRecordCollectionAnswer(st, s, me.actor) ? { kind: "collectionTaken", label: label(msg("lead.collectionTaken")) }
+    : canRecordBankReleaseFromNotice(st, s, me.actor) ? { kind: "bankRelease", label: label(msg("lead.planOf.115")) }
     : canRecordGuarantee(st, s, me.actor) ? { kind: "guarantee", label: label(msg("lead.planOf.90")) } : undefined);
   // (the carrier's agent holding the bank's guarantee, the originals free: it may record the original it took; the
   // bank, its guarantee handed back: it may record it cancelled)
@@ -173,7 +175,9 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "order.accept": return { primary: { kind: "link", href: "#order", label: label(msg("lead.planOf.653")) } };
     // (the link to a bank not on Sila: the importer sends it as it reaches that bank)
     case "bank.link": { const bank = bankToLink(st, s), r = bank ? st.requests.filter((x) => x.shipment === s.id && x.to === bank && requestOpen(x) && !!x.token).pop() : undefined;
-      return r ? { primary: { kind: "share", request: r.id, label: label(msg("lead.planOf.114")) } } : {}; }
+      // (or the bank answered it in its own system: the importer records it, owner c77)
+      const taken: Action | undefined = canRecordCollectionAnswer(st, s, me.actor) ? { kind: "collectionTaken", label: label(msg("lead.collectionTaken")) } : undefined;
+      return r ? { primary: { kind: "share", request: r.id, label: label(msg("lead.planOf.114")) }, ...(taken ? { secondary: taken } : {}) } : taken ? { primary: taken } : {}; }
     case "broker.accept": return { primary: { kind: "link", href: "/broker/requests/", label: label(msg("lead.planOf.15")) } };
     // (the appointment is signed with the broker chosen: the one the file waits for, confirmed; else one chosen now)
     case "broker.appoint": return { primary: { kind: "broker", label: label(msg(brokerAwaited(s) ? "lead.planOf.589" : "lead.planOf.687")) } };

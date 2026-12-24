@@ -256,6 +256,7 @@ export function PartiesCard({ s, me, card: model, lead }: { s: Shipment; me: Me;
                 {row.status && <span className={cx("shrink-0", row.status.opened ? "text-ok" : "text-muted")}>{say(row.status.words)}</span>}
               </div>
               {row.email && <EmailLine org={org} me={me} s={s} />}
+              {row.unsent && <div role="alert" className="font-medium text-bad">{say(row.unsent)}</div>}
               {row.unanswered && <div className="text-mark">{say(row.unanswered)}</div>}
               {row.owes && <div className="text-muted">{say(row.owes)}</div>}
               {row.link && (

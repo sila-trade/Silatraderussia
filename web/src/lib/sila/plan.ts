@@ -111,6 +111,7 @@ export type Action =
   | { kind: "bank"; label: string }
   /** the importer records its bank's release of the documents, where the bank isn't on Sila */
   | { kind: "bankRelease"; label: string }
+  | { kind: "collectionTaken"; label: string }
   /** the importer records its bank's shipping guarantee, the goods in before the original bills */
   | { kind: "guarantee"; label: string }
   /** and an original bill handed to the shipping agent afterwards, which gives the guarantee back to the importer */

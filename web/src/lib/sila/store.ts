@@ -249,6 +249,7 @@ export const answerAmendment = (a: Actor, ...args: Args<"answerAmendment">) => {
 export const answerWaiver = (a: Actor, ...args: Args<"answerWaiver">) => { command("answerWaiver", a, ...args); };
 export const honourCollection = (a: Actor, ...args: Args<"honourCollection">) => { command("honourCollection", a, ...args); };
 export const recordBankRelease = (a: Actor, ...args: Args<"recordBankRelease">) => { command("recordBankRelease", a, ...args); };
+export const recordCollectionAnswer = (a: Actor, ...args: Args<"recordCollectionAnswer">) => command("recordCollectionAnswer", a, ...args);
 export const recordGuarantee = (a: Actor, ...args: Args<"recordGuarantee">) => { command("recordGuarantee", a, ...args); };
 export const returnGuarantee = (a: Actor, ...args: Args<"returnGuarantee">) => { command("returnGuarantee", a, ...args); };
 export const returnGuaranteeToBank = (a: Actor, ...args: Args<"returnGuaranteeToBank">) => { command("returnGuaranteeToBank", a, ...args); };

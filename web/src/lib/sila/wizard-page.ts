@@ -83,6 +83,8 @@ export const emptyForm = (): WizardForm => ({
   exporter: "", newName: "", newEmail: "", newCountry: "", origin: "", forwarder: "", fwdName: "", fwdEmail: "", fwdCountry: "", payment: "", bill: "",
   codes: [], value: "", currency: HOME.currency.code, mode: "", post: "", incoterm: "",
   broker: "", shareNew: true, ibEmail: "", share: true,
+  // what comes in goes on to the parties by itself unless the importer chooses to send it on (owner c54)
+  auto: true,
 });
 
 

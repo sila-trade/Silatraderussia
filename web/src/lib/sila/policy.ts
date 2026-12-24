@@ -22,7 +22,7 @@ import { listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
-import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, receivedOf, replacementOf, setOriginalsSent } from "./money";
+import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, collectionRecordedForBank, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
 /** A party in the trade chain outside the importer's side and the government: a supplier, forwarder, line, agent or bank. */
 export const inChain = (st: Pick<State, "orgs">, org: string) => {
@@ -99,7 +99,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     // (the importer's word to its bank and the bank's acts it records: on a client's file the broker runs, the broker's;
     // the owner, 18 December)
     "shareWithBank", "closeBankSpace", "nameBank", "askAnotherBank", "answerWaiver", "markPaid", "confirmPriceChange",
-    "honourCollection", "refuseCollection", "recordBankRelease", "askFinancing", "answerFinancing", "recordGuarantee",
+    "honourCollection", "refuseCollection", "recordBankRelease", "recordCollectionAnswer", "askFinancing", "answerFinancing", "recordGuarantee",
     "returnGuarantee", "returnGuaranteeToBank"),
   // The customs representative
   ...sentFrom(AT_BROKER,
@@ -986,6 +986,14 @@ export const canDeclineCredit = (st: St, s: Shipment, a: Actor) =>
 export const canAnswerCollection = (st: Pick<State, "orgs" | "people" | "mandates" | "docs" | "bankSets">, s: Shipment, a: Actor) =>
   bankingLive(s) && s.payment === "cad" && s.bank === a.org && kind(st, a) === "bank" && !!person(st, a) && !collectingOf(s)
   && !(st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === a.org && !!actsOf(x)?.length);
+/**
+ * A bank not working on Sila may never come to it: the importer (or its broker running the file) records the bank's
+ * taking the collection on, as the bank answered it in its own system, under the bank's reference, so nothing waits on
+ * the bank joining (owner c77). The decision stays the bank's; Sila keeps it as the importer states it.
+ */
+export const canRecordCollectionAnswer = (st: Pick<State, "orgs" | "people" | "mandates" | "docs" | "bankSets" | "requests">, s: Shipment, a: Actor) =>
+  bankingLive(s) && s.payment === "cad" && !!s.bank && !!st.orgs[s.bank] && !bankJoined(st, s, s.bank) && a.org === importerSide(st, s) && !!person(st, a)
+  && !collectingOf(s) && !(st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && !!actsOf(x)?.length);
 /** Releasing goods consigned to a bank: that bank, once, by its own people or its desk on the link. */
 /** The bank the goods are consigned to releases them apart only without an eBL: with one, endorsing it to the importer releases them. */
 /** The credit's bank declines an amendment the applicant asked of it (amending is its decision, UCP 600 Art. 10(a)). */
@@ -1027,7 +1035,7 @@ export const canInstructCollection = (st: St, s: Shipment, a: Actor, set: Pick<B
  */
 export const bankJoined = (st: Pick<State, "orgs" | "requests"> & Partial<Pick<State, "bankSets" | "docs">>, s: Pick<Shipment, "id" | "collecting" | "docs">, bank: string) =>
   !!st.orgs[bank]?.member || st.requests.some((r) => r.shipment === s.id && r.to === bank && !!requestOpened(r))
-  || collectionAnsweredBy(s, bank)
+  || (collectionAnsweredBy(s, bank) && !collectionRecordedForBank({ ...s, bank }))
   || (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === bank && (!!receivedOf(x) || !!actsOf(x)?.length || !!adviceOf(x)))
   // (a document it sent, the credit it issued; an eBL it took and passed on)
   || s.docs.some((id) => { const d = st.docs?.[id]; return d?.submittedBy === bank || eblActedBy(d, bank); });
@@ -1070,7 +1078,7 @@ const bankReleaseDue = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets"
   return !acted.length || acted.some((x) => nextActs(s, x, st.bankSets ?? []).some((k) => k === "released" || k === "accepted" || k === "delivered"));
 };
 /** The importer's bank works on the file in Sila: it has an account, took the collection on there, or acted on its link. */
-const bankWorksHere = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment) => !!st.orgs[s.bank ?? ""]?.member || collectingAnswer(s) === "accepted"
+const bankWorksHere = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment) => !!st.orgs[s.bank ?? ""]?.member || (collectingAnswer(s) === "accepted" && !collectionRecordedForBank(s))
   || (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && (!!receivedOf(x) || !!actsOf(x)?.length || !!adviceOf(x)));
 /** Releasing the goods consigned to it: the bank, once, while it holds them (after a collection ended unpaid too: they
  * stay at its disposal until it releases them). */

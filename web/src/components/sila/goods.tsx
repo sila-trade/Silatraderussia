@@ -9,7 +9,8 @@ import { ownDuty } from "@/lib/sila/filing";
 import { customsValue, type ValuePart } from "@/lib/sila/value";
 import type { Me } from "@/lib/sila/me";
 import { confirmCodes } from "@/lib/sila/store";
-import { atRatesOf, conformityOf, dutyEstimate, FX_CBR, lineName, ratesAsOf, isTariffCode } from "@/lib/sila/tariff";
+import { atRatesOf, conformityOf, dutyEstimate, FX_CBR, lineName, ratesAsOf, ratesBehind, isTariffCode } from "@/lib/sila/tariff";
+import { msg, renderBi } from "@/lib/sila/msg";
 import { registeredDay } from "@/lib/sila/declared";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
@@ -71,6 +72,8 @@ export function ValueAndDuty({ s, v, est, trader, said }: { s: Shipment; v: Retu
       </ul>
       <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated && v.invoice ? fmtHome(est.rub + est.adRub, lang) : "—"}</span></div>
       {said && <p className="mt-1 text-muted">{said}.</p>}
+      {/* (the rates in use older than today's table: said in one line, until the declaration's own day sets them; c35) */}
+      {(() => { const behind = !registeredDay(s) ? ratesBehind() : undefined; return behind && <p role="alert" className="mt-1 font-medium text-bad">{say(renderBi(msg("tariff.ratesBehind", { day: { date: behind } })))}</p>; })()}
       <p className="mt-1 leading-relaxed text-faint">{!v.rated || !est.rated ? say(GOODS_UI.noExchangeRateForOne)
         : <>{v.freight.state === "owed" ? say(GOODS_UI.withoutTheFreightStillTo) : v.insurance.state === "owed" && say(GOODS_UI.withoutThePremiumStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesRussian)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBR ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>
     </>

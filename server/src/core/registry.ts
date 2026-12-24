@@ -299,6 +299,7 @@ export const TYPED = {
   honourCollection: spec(t(id, id, iso.optional(), text(80).optional()), onFile),
   // and of its bank's release of the documents, where the bank isn't on Sila: the bank's reference and the day
   recordBankRelease: spec(t(id, text(80), iso.optional()), onFile),
+  recordCollectionAnswer: spec(t(id, text(80)), onFile),
   askFinancing: spec(t(id, z.enum(FINANCING).nullable()), onFile),
   answerFinancing: spec(t(id, z.boolean(), text(80), iso.optional(), text(300).optional()), onFile),
   // the goods in before the original bills: the importer's record of its bank's shipping guarantee to the carrier (the

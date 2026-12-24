@@ -10,7 +10,7 @@ import { COUNTRY, docOn } from "@/lib/sila/catalog";
 import { BANK_DOCS, creditNames, creditOf, notForBank } from "@/lib/sila/bank";
 import { banksToName, isOpen } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
-import { closeBankSpace, nameBank, nameSellerBank, askAnotherBank, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, shareWithBank, signedAct, runSigned } from "@/lib/sila/store";
+import { closeBankSpace, recordCollectionAnswer, nameBank, nameSellerBank, askAnotherBank, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, shareWithBank, signedAct, runSigned } from "@/lib/sila/store";
 import { bankEmailDomain, banksHere, homeBank, TEST_BANK } from "@/lib/sila/banks";
 import type { Shipment } from "@/lib/sila/types";
 import { currentDocs, released, runsForClient } from "@/lib/sila/view";
@@ -314,6 +314,27 @@ export function RecordBankRelease({ s, me, open, onClose }: { s: Shipment; me: M
       confirmLabel={say(BANK_SPACE_UI.signAndRecord)}
       onSigned={(a) => { runSigned(me.actor, a); setSigning(false); setRef(""); onClose(); }} />
   </>);
+}
+
+/**
+ * The importer's bank isn't on Sila and took the collection on in its own system: the importer records it here under the
+ * bank's reference (actions.ts recordCollectionAnswer; owner c77). The decision is the bank's.
+ */
+export function RecordCollectionTaken({ s, me, open, onClose }: { s: Shipment; me: Me; open: boolean; onClose: () => void }) {
+  const say = useSay();
+  const [ref, setRef] = useState("");
+  return (
+    <Modal open={open} onClose={onClose} title={say(BANK_SPACE_UI.theBankTookTheCollection)}
+      footer={<>
+        <button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button>
+        <button disabled={!ref.trim()} onClick={async () => { await recordCollectionAnswer(me.actor, s.id, ref.trim()); setRef(""); onClose(); }} className={btn.primary}>{say(BANK_SPACE_UI.recordIt)}</button>
+      </>}>
+      <div className="space-y-3">
+        <p className="text-[13px] text-muted">{say(BANK_SPACE_UI.recordItAsTheBankAnswered)}</p>
+        <div className="max-w-xs"><label className={label} htmlFor="ct-ref">{say(BANK_SPACE_UI.theBankSReference)}</label><input id="ct-ref" value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
+      </div>
+    </Modal>
+  );
 }
 
 /**

@@ -50,6 +50,8 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
   const targets = releaseTargets(st, a, s).filter((o) => o !== CUSTOMS || sharedWithCustoms(s));
   const docs = currentDocs(st, s);
   const waiting = targets.length ? (s.autoRelease ? (releasePlan(st, s)?.docs.length ?? 0) : toRelease(st, s).length) : 0;
+  // a party the file's documents wait to go to, or whose link Sila's e-mail didn't reach: not sent, in red (owner c54)
+  const held = targets.length && !s.autoRelease ? toRelease(st, s) : [];
   const uses = (o: string, d: string) => !!st.docs[d] && usersOf(st, s, st.docs[d].type, d).includes(o);
   const count = (o: string) => ({ n: docs.filter((d) => seesDoc(st, s, o, d)).length, of: docs.filter((d) => seesDoc(st, s, o, d) || uses(o, d)).length });
   // the requests for documents (a bank's are on its own exchange space): the importer's side sees them all
@@ -82,6 +84,7 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
         // the supplier's documents wait on its answer to the order until it gives it
         unanswered: !!r && o === s.exporter && !orderOf(s) ? b("Hasn't answered the order yet", "Еще не ответил на заказ") : undefined,
         owes: r ? partyOwesWords(st, s, o) : undefined,
+        unsent: held.some((x) => x.to.includes(o)) || !!r?.undelivered ? b("Not sent", "Не направлено") : undefined,
         // (in the demo, a party on Sila too: its page is the only way into its side of the file)
         link: (link || (!!r && fabricating())) && requestOpen(r!) ? { emailed: lw!.emailed, seesWhat: lw!.seesWhat } : undefined,
         // (as the documents' list: a party asked or reminded today isn't reminded again that day)

@@ -1244,7 +1244,9 @@ export type Shipment = {
    * its reference, or declines it with its reason (the importer then names another bank). Documents go to it once it
    * has taken the collection on.
    */
-  collecting?: { org: string; answer: "accepted" | "declined"; at: string; by: string; ref: string; reason?: string };
+  collecting?: { org: string; answer: "accepted" | "declined"; at: string; by: string; ref: string; reason?: string;
+    /** recorded by the importer's side for a bank not working on Sila, as the bank answered it in its own system (owner c77) */
+    recordedBy?: string };
   /** The bank last asked for the credit declined to issue it, with its reference and reason (the importer applies again). */
   creditDeclined?: { org: string; at: string; ref: string; reason: string };
   /**
