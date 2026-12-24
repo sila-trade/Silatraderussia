@@ -197,7 +197,7 @@ describe("e-mails carrying a party's link to its file", () => {
     await pool.query("update outbox set created_at = now() - interval '3 hours' where kind = 'mail' and ref = any($1)", [[link, news]]);
     await drainOutbox(pool, config(), quiet);
     expect([(await rows([link]))[0].status, (await rows([news]))[0].status]).toEqual(["sent", "expired"]);
-    const box = (await opsStatus(pool, config(), { anchoring: false, screening: false, benchmarks: false, fx: false, screeningHours: 24, regulationHours: 168, diligenceDays: 30 })).checks.find((c) => c.name === "outbox:mail");
+    const box = (await opsStatus(pool, config(), { anchoring: false, screening: false, fx: false, screeningHours: 24, regulationHours: 168, diligenceDays: 30 })).checks.find((c) => c.name === "outbox:mail");
     expect(box).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/1 not sent in the last day/) } });
   });
 });

@@ -69,10 +69,7 @@ services:
       # every 30 days
       - key: DILIGENCE
         value: "on"
-      # valuation benchmarks from UN Comtrade's public data, for the products and origins on files
-      - key: BENCHMARKS
-        value: "on"
-      # the Bank of Russia's official exchange rates, daily, for duty estimates and the valuation checks
+      # the Bank of Russia's official exchange rates, daily, for duty estimates
       - key: FX_RATES
         value: "on"
       # the regulation watcher: the government sources the document rules rest on, read weekly (REGULATION_WATCH_EVERY_HOURS

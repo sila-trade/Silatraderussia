@@ -5,7 +5,6 @@ import { SOURCES } from "../regulation/sources";
 import { waitingForRussia } from "../regulation/watch";
 import { DD_NAME as REGISTER, fatfLists } from "../../../web/src/lib/sila/diligence";
 import { latestCountryRisk } from "../reference/country-risk";
-import { benchmarksWaiting } from "../reference/comtrade";
 
 import type { Bi } from "../../../web/src/lib/i18n";
 import { isMessage, msg, renderBi, type Msg, type Ref, type RefOf } from "../../../web/src/lib/sila/msg";
@@ -16,13 +15,13 @@ import { STOP, WARN, storageUsed } from "./storage";
 import { retentionDue } from "../core/closed-files";
 
 // Whether the background work is keeping up: e-mail, eBL transfers and readings waiting in the outbox, the ledger's
-// batches and anchors, the sanctions lists, the valuation benchmarks and the government sources. For Sila's admin (`GET /api/ops`) and for an
+// batches and anchors, the sanctions lists, and the government sources. For Sila's admin (`GET /api/ops`) and for an
 // uptime monitor (`GET /api/health?deep=1` answers 503 when something is stuck).
 
 /** `detail` in every language the platform speaks, from the catalogue's `ops.*` */
 /** `waiting`: a source that answers only from Russia and is not read from here: not behind, but not read (L1-12) */
 export type Check = { name: string; ok: boolean; waiting?: true; detail: Bi };
-export type Jobs = { anchoring: boolean; screening: boolean; benchmarks: boolean; fx?: boolean; countryRisk?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number;
+export type Jobs = { anchoring: boolean; screening: boolean; fx?: boolean; countryRisk?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number;
   /** the Russian registries (QA RF-07), read this many days apart */ registriesDays?: number };
 
 const ago = (iso: string | null | undefined) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 60_000) : null);
@@ -50,22 +49,6 @@ export function countryRiskCheck(lists: { asOf: string; source: { en: string; ru
     detail: detail(join("semi", msg("ops.risk.age", { source: { text: lists.source }, days: n(age) }),
       since !== null ? msg("ops.read", { ago: mins(since) }) : reading ? msg("ops.risk.notYet") : msg("ops.risk.off")),
     behind && msg("ops.risk.behind"), stuck && since !== null && msg("ops.risk.stuck")) };
-}
-
-type BenchmarkCounts = { priced: number; none: number; failing: number; failing_since: string | null; oldest: string | null; tried: string | null };
-/**
- * UN Comtrade's import prices (server/src/reference/comtrade.ts): red when a try has failed for over a day (the price
- * kept is no longer being refreshed), a price was answered over 45 days ago (the monthly refresh missed), or products on
- * files wait for their first fetch while nothing has been tried for a day (the job isn't running).
- */
-export function benchmarksCheck(b: BenchmarkCounts & { waiting: number }, now = Date.now()): Check {
-  const days = (iso: string | null) => (iso ? (now - Date.parse(iso)) / 86_400_000 : null);
-  const failing = (days(b.failing_since) ?? 0) > 1, old = (days(b.oldest) ?? 0) > 45, stuck = b.waiting > 0 && (days(b.tried) ?? Infinity) > 1;
-  const m = (iso: string | null) => (iso ? Math.round((now - Date.parse(iso)) / 60_000) : null);
-  return { name: "benchmarks", ok: !failing && !old && !stuck,
-    detail: detail(join("semi", join("bare", msg("ops.bench.priced", { n: n(b.priced) }), msg("ops.bench.none", { n: n(b.none) }),
-      b.failing ? msg("ops.bench.failingSince", { n: n(b.failing), ago: mins(m(b.failing_since)) }) : msg("ops.bench.failing", { n: n(0) }), msg("ops.bench.waiting", { n: n(b.waiting) })),
-    msg("ops.bench.oldest", { ago: mins(m(b.oldest)) })), failing && msg("ops.bench.down"), old && msg("ops.bench.stale"), stuck && msg("ops.bench.stuck")) };
 }
 
 export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
@@ -115,11 +98,6 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
       const m = ago(l?.checked_at);
       checks.push({ name: `sanctions:${id}`, ok: m !== null && m < 2 * 60 * jobs.screeningHours && !l?.error, detail: detail(join("semi", msg("ops.checked", { ago: mins(m) }), !!l?.error && msg("ops.fetchFailed", { error: { code: l.error } }))) });
     }
-  }
-  if (jobs.benchmarks) {
-    const b = (await pool.query<BenchmarkCounts>(`select count(*) filter (where usd_kg is not null)::int as priced, count(*) filter (where usd_kg is null and error is null)::int as none,
-      count(*) filter (where error is not null)::int as failing, min(failed_since) as failing_since, min(fetched_at) filter (where error is null) as oldest, max(checked_at) as tried from ref_benchmarks`)).rows[0];
-    checks.push(benchmarksCheck({ ...b, waiting: (await benchmarksWaiting(pool)).length }));
   }
   // the exchange rates: the bank publishes on working days, so a table older than four days means the fetch is failing
   if (jobs.fx) {

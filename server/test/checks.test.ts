@@ -4,7 +4,7 @@ import { FORM } from "./form";
 import { exportGaps, recheck, runChecks, sealsAgree } from "@core/engine";
 import { docFields } from "@core/doc-fields";
 import { briefOf } from "@core/brief";
-import { signalsOf, weighedLines } from "@core/signals";
+import { signalsOf } from "@core/signals";
 import { packedLines } from "@core/filing";
 import { statedNetKg } from "@core/valuation";
 import { viewFor } from "@core/view";
@@ -324,11 +324,10 @@ describe("the checks on a file's documents", () => {
     send("INV", INV);
     expect(check("weights").state).toBe("fail");
     expect(check("weights").detail.en).toMatch(/10,300 kg net/);
-    // (the packing list's net, where it states one, is the line's for both the declaration and the value checks)
+    // (the packing list's net, where it states one, is the line's for the declaration)
     expect(statedNetKg({ netKg: 6240 }, { netKg: 6800 })).toBe(6800);
     expect(statedNetKg({ netKg: 6240 }, { netKg: 0 })).toBe(6240);
     expect(statedNetKg({ netKg: 6240 })).toBe(6240);
-    expect(weighedLines(st, file())[0].netKg).toBe(6800); // (the first line, 560 kg over)
     expect(packedLines(st, file(), file().lines).lines[0].netKg).toBe(6800);
   });
 

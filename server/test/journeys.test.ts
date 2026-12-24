@@ -1127,9 +1127,9 @@ function offered(where: string) {
 }
 /** What a step leaves, its history and the news of it aside: the whole state, but the file's events, the notices, the
  * e-mails and the audit trail (a message a party writes is a step: it is kept in the messages), and what no party on a
- * file changes (the rules, the tariff's figures and the benchmarks). */
+ * file changes (the rules and the tariff's figures). */
 function footprint(c: State): string {
-  const { notices: _n, mails: _m, audit: _a, rules: _r, benchmarks: _b, benchmarkStates: _bs, regulation: _g, fx: _f, countryRisk: _c, regChanges: _rc, ...rest } = c;
+  const { notices: _n, mails: _m, audit: _a, rules: _r, regulation: _g, fx: _f, countryRisk: _c, regChanges: _rc, ...rest } = c;
   return JSON.stringify({ ...rest, shipments: rest.shipments.map(({ events: _e, ...x }) => x) });
 }
 /**

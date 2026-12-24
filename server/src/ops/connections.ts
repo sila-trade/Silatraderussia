@@ -32,7 +32,6 @@ export function jobByDefault(config: Config, job: ConnectionJob): boolean {
     case "registries": return config.REGISTRIES ? config.REGISTRIES === "on" : readsRussia(config);
     case "fx": return config.FX_RATES === "on";
     case "country-risk": return config.COUNTRY_RISK === "on";
-    case "benchmarks": return config.BENCHMARKS === "on";
     case "anchoring": return !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY);
   }
 }
@@ -50,7 +49,6 @@ export async function jobsNow(q: Pool | Q, config: Config, built: Jobs): Promise
   return {
     ...built,
     screening: built.screening && on("screening", true),
-    benchmarks: on("benchmarks", built.benchmarks),
     fx: on("fx", !!built.fx),
     countryRisk: on("country-risk", built.countryRisk ?? config.COUNTRY_RISK === "on"),
     regulationHours: on("regulation", !!built.regulationHours) ? (built.regulationHours ?? config.REGULATION_WATCH_EVERY_HOURS) : undefined,
@@ -79,7 +77,6 @@ export async function connectionsView(q: Pool | Q, config: Config, checks: Check
       case "registries": return on(job);
       case "fx": return !!jobs.fx;
       case "country-risk": return !!jobs.countryRisk;
-      case "benchmarks": return jobs.benchmarks;
       case "anchoring": return jobs.anchoring;
     }
   };

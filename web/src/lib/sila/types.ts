@@ -1651,10 +1651,6 @@ export type State = {
   finance?: Record<string, Finance>;
   /** the agencies' precautionary measures on products, by country or company */
   measures?: Measure[];
-  /** UN Comtrade's benchmarks for the products and origins on the files in view, by `hs6-CC` (the real product) */
-  benchmarks?: Record<string, { usdKg: number; usdUnit?: number; unit?: "item" | "m2"; years: string }>;
-  /** why a key in view has no benchmark, where Comtrade was asked: none there, or the last try failed; absent, not fetched yet */
-  benchmarkStates?: Record<string, { state: "none" } | { state: "failed"; at: string }>;
   /** the sanctions lists as last checked, and when each company the viewer sees was last screened against them */
   screening?: { lists: { id: SanctionList; published: string; checked?: string }[]; orgs: Record<string, string> };
   /** document sets made for banks, on request from a file */

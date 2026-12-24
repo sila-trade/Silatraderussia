@@ -83,10 +83,8 @@
    "files": {}
   },
   "hand-money": {
-   "total": 2,
-   "files": {
-    "web/src/lib/sila/signals.ts": 2
-   }
+   "total": 0,
+   "files": {}
   },
   "file-titles": {
    "total": 0,

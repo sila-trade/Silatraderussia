@@ -11,10 +11,8 @@ import { sheetRows } from "@core/filing";
 import { arrivalVessel, blComplete, originClaim, recheck } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { currencies, dutyEstimate, hasRate, setRates, toRub } from "@core/tariff";
-import { valuationOf } from "@core/valuation";
-import { cifUplift, signalsOf, weighedLines } from "@core/signals";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
-import { scenarioState } from "../src/core/fixtures";
+import { signalsOf } from "@core/signals";
 import { withProducts } from "./products";
 
 // Fixed rules on what documents say, as the live runs found them wanting.
@@ -38,7 +36,7 @@ describe("a bill of lading ready to send or issue", () => {
 });
 
 describe("amounts in roubles", () => {
-  it("only at a rate there is: a currency without one gives no estimate and no comparison", () => {
+  it("only at a rate there is: a currency without one gives no estimate", () => {
     setRates({ USD: 0.3065, EUR: 0.335, JPY: 0.00205 }, { date: "2026-10-04", source: "Bank of Russia" });
     expect(hasRate("jpy")).toBe(true);
     expect(toRub(1000, "JPY")).toBeCloseTo(2.05, 5);
@@ -47,53 +45,9 @@ describe("amounts in roubles", () => {
     const line = { hs: "9405420039", desc: { en: "LED panels" }, qty: 100, unit: "pcs", value: 1000, netKg: 50, grossKg: 60, origin: "CN" } as never;
     expect(dutyEstimate([line], { currency: "JPY" })).toMatchObject({ rated: true, rub: 0.205 });
     expect(dutyEstimate([line], { currency: "XYZ" })).toMatchObject({ rated: false });
-    const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
-    expect(valuationOf(line, { currency: "USD" }, table)).toBeDefined();
-    expect(valuationOf(line, { currency: "XYZ" }, table)).toBeUndefined();
     // the pickers offer them, the usual ones first
     expect(currencies().slice(0, 3)).toEqual(["RUB", "CNY", "INR"]);
     expect(currencies()).toContain("JPY");
-  });
-});
-
-describe("a value against Russia's imports of the same product", () => {
-  it("leaves out a country's price far from the world's: a few shipments of another product under the code", () => {
-    setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
-    // feed pellets at USD 0.42 a kilo; Russia's imports of 2309.90 from Romania average USD 24.65 (a premix's few tonnes)
-    const feed = { hs: "2309909609", desc: { en: "Feed pellets" }, qty: 60000, unit: "kg", value: 25200, netKg: 60000, grossKg: 60600, origin: "RO" } as never;
-    const table = { "230990-RO": { usdKg: 24.65, years: "2023–2025" }, "230990-WLD": { usdKg: 0.96, years: "2023–2025" } };
-    const v = valuationOf(feed, { currency: "USD" }, table)!;
-    expect(v.world).toBe(true);
-    expect(v.ratio).toBeCloseTo(0.4375, 3);
-    // within three times the world's, the country's own price stands
-    expect(valuationOf(feed, { currency: "USD" }, { ...table, "230990-RO": { usdKg: 1.5, years: "2023–2025" } })!.world).toBe(false);
-  });
-
-  it("is compared like for like: at its share of the CIF value, once the freight an FOB price leaves out is in", () => {
-    setRates({ USD: 0.3065 }, { date: "2026-10-04", source: "Bank of Russia" });
-    const line = { hs: "9405420039", desc: { en: "LED panels" }, qty: 100, unit: "pcs", value: 800, netKg: 200, grossKg: 220, origin: "CN" } as never;
-    const table = { "940542-CN": { usdKg: 6.25, years: "2023–2025" } };
-    // USD 4 a kilo FOB is 64% of a CIF benchmark; with the freight a quarter on top, USD 5 is 80%
-    expect(valuationOf(line, { currency: "USD" }, table)!.ratio).toBeCloseTo(0.64, 2);
-    expect(valuationOf(line, { currency: "USD", uplift: 1.25 }, table)!.ratio).toBeCloseTo(0.8, 2);
-    // a file's invoice on FOB terms: nothing to compare until its freight invoice is in, then the freight counts
-    const st = scenarioState("demo");
-    const s = st.shipments.find((x) => x.id === "SF-26-0377")!;
-    const inv = st.docs[s.checklist.find((i) => i.type === "INV")!.doc!];
-    // on CFR terms the price carries the freight already
-    // (each line's own: the freight is shared by gross weight, so the file's is the lines' mean by value, DT-02)
-    const mean = () => { const up = cifUplift(st, s)!, ls = weighedLines(st, s); return up.reduce((a, u, i) => a + u * ls[i].value, 0) / ls.reduce((a, l) => a + l.value, 0); };
-    expect(mean()).toBeCloseTo(1, 2);
-    inv.incoterm = "FOB Ningbo";
-    for (const id of s.docs) if (st.docs[id]?.type === "FREIGHT") delete st.docs[id];
-    s.docs = s.docs.filter((id) => st.docs[id]);
-    for (const i of s.checklist) if (i.type === "FREIGHT") delete i.doc;
-    expect(cifUplift(st, s)).toBeUndefined();
-    expect(signalsOf(st, s).some((x) => x.key.startsWith("valuation-"))).toBe(false);
-    const amount = inv.total ?? (inv.lines ?? []).reduce((n, l) => n + l.value, 0);
-    st.docs["D-FREIGHT-T"] = { ...inv, id: "D-FREIGHT-T", type: "FREIGHT", total: amount / 4, lines: undefined, incoterm: undefined } as never;
-    s.docs.push("D-FREIGHT-T");
-    expect(mean()).toBeCloseTo(1.25, 2);
   });
 });
 

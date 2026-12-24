@@ -3,7 +3,7 @@ import https from "node:https";
 import tls from "node:tls";
 import { RUSSIAN_TRUSTED_CA } from "./russian-ca";
 
-// Fetching public reference data (sanctions lists, the GLEIF register, UN Comtrade, Russia's registers): a GET, or a
+// Fetching public reference data (sanctions lists, the GLEIF register, Russia's registers): a GET, or a
 // register's search posted, with a time limit and a size cap, following redirects, through the HTTPS proxy when the
 // environment sets one (CI and sandboxes; production reaches out directly).
 

@@ -713,27 +713,6 @@ export const sanctionHits = pgTable("sanction_hits", {
 }, (t) => [primaryKey({ columns: [t.subject, t.list, t.ref] }), index("sanction_hits_org").on(t.org)]);
 
 /**
- * Valuation benchmarks from UN Comtrade (Russia's imports, CIF), by product and origin (`hs6-CC`): per kilo, and per
- * item or square metre where Russia counts them, over the years they come from. `fetchedAt`: when Comtrade last
- * answered (none until it has); a row without values that it answered: Comtrade had nothing usable. `error`: the last
- * try failed, `failures` times running since `failedSince`; the last price stays and the key is tried again.
- */
-export const refBenchmarks = pgTable("ref_benchmarks", {
-  key: text("key").primaryKey(),
-  hs6: text("hs6").notNull(),
-  origin: text("origin").notNull(),
-  usdKg: doublePrecision("usd_kg"),
-  usdUnit: doublePrecision("usd_unit"),
-  unit: text("unit"),
-  years: text("years"),
-  fetchedAt: ts("fetched_at"),
-  checkedAt: ts("checked_at").notNull().defaultNow(),
-  error: text("error"),
-  failures: integer("failures").notNull().default(0),
-  failedSince: ts("failed_since"),
-});
-
-/**
  * The Bank of Russia's exchange rates, by day: roubles for one unit of each currency, as the bank
  * published them (its daily table, through Frankfurter). Duty estimates and the valuation checks convert with the
  * latest day's; the days before stay, for what a file was estimated at.

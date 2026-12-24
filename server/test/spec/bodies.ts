@@ -173,7 +173,7 @@ export const CUSTOMS = {
    * (графы 31, 35 и 38 ДТ, Решение КТС № 257) */
   reachesWith: ["INV", "PL"],
   /** before the goods ship, the pre-arrival desk ranks on risk alone */
-  beforeShipment: ["origin", "export declaration", "valuation", "supplier sanctions", "supplier registry", "measures", "duplicate"],
+  beforeShipment: ["origin", "export declaration", "supplier sanctions", "supplier registry", "measures", "duplicate"],
   /** a document's correctness is the trade's to put right before shipment; a signal only once shipped */
   correctnessAfterShipment: true,
   /** never customs' unless the importer gives them in answer to a valuation query */

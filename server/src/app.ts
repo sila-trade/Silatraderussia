@@ -151,7 +151,7 @@ export async function buildApp(config: Config, pool: Pool, bus = new Bus(), dcsa
   opsRoutes(app, pool, config, {
     anchoring: !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY),
     screening: screening === undefined ? config.SCREENING === "on" : !!screening,
-    benchmarks: config.BENCHMARKS === "on", fx: config.FX_RATES === "on", screeningHours: config.SCREENING_EVERY_HOURS,
+    fx: config.FX_RATES === "on", screeningHours: config.SCREENING_EVERY_HOURS,
     regulationHours: (regulation === undefined ? config.REGULATION_WATCH === "on" : !!regulation) ? config.REGULATION_WATCH_EVERY_HOURS : undefined,
     diligenceDays: (diligence === undefined ? config.DILIGENCE === "on" : !!diligence) ? config.DILIGENCE_EVERY_DAYS : undefined,
   });

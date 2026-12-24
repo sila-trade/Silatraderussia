@@ -50,8 +50,6 @@ services:
         value: "off"
       - key: DILIGENCE
         value: "off"
-      - key: BENCHMARKS
-        value: "off"
       - key: REGULATION_WATCH
         value: "off"
       # one proxy in front: Render's balancer

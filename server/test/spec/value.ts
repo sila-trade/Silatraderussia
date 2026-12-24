@@ -50,13 +50,10 @@ export const VALUE_CASES: { given: string; then: string; cite: Ref[] }[] = [
 export const SIGNALS: { key: string; level: "high" | "medium" | "low"; when: string; cite: Ref[] }[] = [
   { key: "measure", level: "high", when: "a body's suspension or ban covers the goods from their origin", cite: [r("eaeu-customs-code", "7")] },
   { key: "supplier", level: "high", when: "a screening or due-diligence alert on the supplier stands", cite: [] },
-  { key: "valuation", level: "high", when: "a line's value, at its share of the file's CIF value, is under half of Russia's import price for the same goods from the same country, the same level at every post (ADR 0029, 23 October: targeting is set centrally, the risk management system of ТК ЕАЭС Art. 378)", cite: [r("eaeu-customs-code", "378")] },
   { key: "approval", level: "medium", when: "a body's approval is still missing within 7 days of arrival (decision B5: 7 days, for now)", cite: [] },
   { key: "notice", level: "low", when: "the file reached customs with less notice than the post's head asked (no notice until a head sets one: decision A8)", cite: [] },
   // (its level is a rule of Sila's own, not a decision: high where duty is at stake or the document can't stand as it
   // is, medium otherwise; to confirm)
-  // (the owner, 30 October: over-invoicing, whatever the duty; its level, three times, is the owner's, from no published rule)
-  { key: "overvalue", level: "medium", when: "a line's price is more than three times Russia's import price of the same goods (UN Comtrade, by six-digit code, per kilo), whatever the duty", cite: [] },
   { key: "antidumping", level: "medium", when: "an EAEU anti-dumping duty in force covers the goods from their origin, from the file's codes and origin; a tariff preference doesn't lift it", cite: [r("eaeu-treaty", "48", "49"), r("eec-board-12-2021"), r("eec-board-115-2020"), r("eec-board-97-2025")] },
   { key: "check", level: "medium", when: "a risk check fails (the origin claim, the export declaration, a document used on another file) before the goods ship, any check once they have; high where duty is at stake on it, where the document is on another file, or where its own figures don't add up", cite: [] },
 ];

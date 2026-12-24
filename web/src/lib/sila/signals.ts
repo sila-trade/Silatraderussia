@@ -4,18 +4,16 @@ import { fmtDate, fmtMoney } from "../format";
 import { HOME } from "./home";
 import { atCustoms } from "./policy";
 import { clock } from "./env";
-import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, land, originClaim, postNotice, shipped, shippedInvoice, stakeRate, withOrigin, CHECK, meant } from "./engine";
+import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, originClaim, postNotice, shipped, CHECK, meant } from "./engine";
 import { isApproval } from "./process";
-import { dutyLine, hasRate, lineOf, toRub } from "./tariff";
-import type { Line, Shipment, State } from "./types";
+import { dutyLine, hasRate } from "./tariff";
+import type { Shipment, State } from "./types";
 import { readOtherwiseWords } from "./form-reading";
 import { rowDoc } from "./rows";
 import { openAlerts } from "./kyb";
 import { measuresFor, measureText, sidesFor } from "./agency";
-import { FAR_ABOVE, LOOK_CLOSELY, lineKg, priceStand, statedNetKg, valuationOf, valuationText, yearsSaid } from "./valuation";
-import { lineValues, makers, sheetDuty } from "./filing";
+import { makers, sheetDuty } from "./filing";
 import { antiDumpingSaid, measureSaid } from "./regulation/antidumping";
-import { customsValue, valueUplift } from "./value";
 import { daysToArrival } from "./arrival";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -30,7 +28,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  * file, only that a match exists.
  */
 export type Level = "high" | "medium" | "low";
-/** `stake`: the duty, in roubles, a value well under the exports of the same goods to Russia would carry */
+/** `stake`: the duty, in roubles, at stake on the signal (an invoice under the export declaration, a duty-free origin not backed) */
 /** `text`: one line, for a list; `more`: what is behind it, with its legal basis, for the file; `why`: the fixed rule
  * that gave it its level, so the officer reads why it is listed where it is. */
 export type Signal = { key: string; level: Level; text: Bi; why: Bi; more?: Bi; stake?: number };
@@ -41,115 +39,9 @@ const RANK: Record<Level, number> = { high: 0, medium: 1, low: 2 };
 const count = (n: number) => countOf("day", n, "of");
 
 /**
- * What a line's value is compared at: its share of the file's CIF value, as customs values it and as the benchmarks
- * are; none until that value is complete (an FOB or EXW price waits for its freight invoice).
- */
-export function cifUplift(st: State, s: Shipment): number[] | undefined {
-  const v = customsValue(st, s);
-  if (!v.complete || !v.rated) return undefined;
-  // (each line on its own customs value, as the declaration declares it: filing.ts lineValues)
-  // shortcut: while a line's gross weight is missing the carriage can't be shared by weight, and the line is compared at
-  // the file's whole uplift; a benchmark is a risk pointer, never the value
-  const values = lineValues(st, s), lines = weighedLines(st, s), cur = invoiceCurrency(st, s);
-  return lines.map((l, i) => { const rub = toRub(l.value, l.currency ?? cur); return values?.length === lines.length && rub > 0 ? values[i] / rub : valueUplift(v); });
-}
-
-/**
- * The invoice's lines as the value checks weigh them: a line that gives no net weight of its own takes it from the
- * packing list's line for the same goods (the same tariff line, else the same description), as the signed packing list
- * states it. A line the packing list can't place stays without one.
- */
-export function weighedLines(st: Pick<State, "docs">, s: Shipment): Line[] {
-  // (of an invoice shipped in parts, the part this file carries: none until its packing list says which)
-  // (each line with its origin: the certificate of origin's where the invoice gives none, engine.ts withOrigin)
-  const given = shippedInvoice(st, s)?.lines, inv = given ? withOrigin(st, s, given) : [], pl = docOf(st, s, "PL")?.lines ?? [];
-  const hs6 = (x: Line) => x.hs.replace(/\D/g, "").slice(0, 6);
-  const key = (x: Line) => x.desc.en.trim().toLowerCase();
-  return inv.map((l) => {
-    const same = pl.filter((p) => p.netKg && hs6(p) && hs6(p) === hs6(l));
-    const match = same.length === 1 ? same[0] : pl.find((p) => p.netKg && key(p) === key(l));
-    const kg = statedNetKg(l, match);
-    return match && kg !== l.netKg ? { ...l, netKg: kg } : l;
-  });
-}
-
-/**
- * Why a line has no reference price: Comtrade has none for the product from the line's country or from any (the only
- * answer that says so), the last try to fetch one failed, or it isn't fetched yet. Without the server's states (the
- * demo, its own table), a missing price is one Comtrade doesn't have.
- */
-function noBenchmark(st: Pick<State, "benchmarkStates">, hs6: string, origin: string, from: Bi): Bi {
-  const states = st.benchmarkStates;
-  const each = [`${hs6}-${origin}`, `${hs6}-WLD`].map((k) => states?.[k]);
-  if (!states || each.every((x) => x?.state === "none"))
-    return b(`No reference price: no country's export statistics (UN Comtrade) price exports of HS ${hs6} to Russia, from ${from.en} or from anywhere`, `Нет справочной цены: в статистике экспорта (UN Comtrade) нет поставок HS ${hs6} в Россию с ценой — ни из страны «${ruOf(from)}», ни из других стран`);
-  const failed = each.find((x): x is { state: "failed"; at: string } => x?.state === "failed");
-  if (failed) return b(`No reference price yet: UN Comtrade couldn't be reached for HS ${hs6} on ${fmtDate(failed.at, "en")}; Sila tries again`, `Справочной цены пока нет: UN Comtrade был недоступен для HS ${hs6} ${fmtDate(failed.at, "ru")}; Sila повторит запрос`);
-  return b(`No reference price yet: the prices of exports of HS ${hs6} to Russia are being fetched from UN Comtrade`, `Справочной цены пока нет: цены экспорта HS ${hs6} в Россию загружаются из UN Comtrade`);
-}
-
-/** One comparison of a declared value: what it found (in line, or under the level worth a close look), or why there was none. */
-export type ValueFinding = { state: "ok" | "warn" | "bad" | "none"; text: Bi; stake?: number };
-
-/**
- * What Sila compared the declared value with, line by line, as customs reads it on the file: the prices of exports to Russia
- * for the product from that country (UN Comtrade), and the export declaration. Each says what it found, or why there was
- * nothing to compare with, so the officer sees what was checked, not only what was flagged. Advisory: the customs value
- * is decided in the customs system (WTO Valuation Agreement).
- */
-export function valueReview(st: State, s: Shipment) {
-  const inv = docOf(st, s, "INV");
-  if (!inv?.lines?.length) return undefined;
-  const currency = invoiceCurrency(st, s), uplift = cifUplift(st, s), cv = customsValue(st, s);
-  const n = (x: number) => x.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (x: number) => b(`${HOME.currency.code} ${n(x)}`, fmtMoney(Math.round(x * 100) / 100, HOME.currency.code, "ru"));
-  // (duty at stake in whole roubles, as the card's heading says it: one figure on the screen)
-  const whole = (x: number) => { const v = Math.round(x).toLocaleString("en-GB"); return b(`${HOME.currency.code} ${v}`, fmtMoney(Math.round(x), HOME.currency.code, "ru")); };
-  const exported = exportGaps(st, s);
-  const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
-  const rateOf = stakeRate(st, s);
-  const lines = weighedLines(st, s).map((l: Line, i: number) => {
-    const hs6 = l.hs.replace(/\D/g, "").slice(0, 6);
-    const from = land(l.origin);
-    let bench: ValueFinding;
-    // (why there's no CIF price to compare, as the value itself says: its freight still owed, or a currency without an
-    // exchange rate; manual run 2, 15 November, read "once the freight invoice is in" with the freight invoice in)
-    if (uplift === undefined) bench = { state: "none", text: !cv.complete ? b("Compared once the freight invoice is in: the benchmark is a CIF price", "Сравнивается после поступления инвойса за фрахт: эталон — цена CIF")
-      : b("No exchange rate for one of the file's currencies, so no CIF price to compare", "Нет курса для одной из валют досье, поэтому нет цены CIF для сравнения") };
-    else if (!hasRate(l.currency ?? currency)) bench = { state: "none", text: b(`No exchange rate for ${l.currency ?? currency}`, `Нет курса для ${l.currency ?? currency}`) };
-    else if (!lineKg(l)) bench = { state: "none", text: b("No net weight on the invoice or packing list line to compare a price per kilo", "В строке инвойса или упаковочного листа нет веса нетто для сравнения цены за килограмм") };
-    else {
-      // (far above it is weighed on the measure kinder to the trader that way, as its signal is)
-      const terms = { currency: l.currency ?? currency, uplift: uplift[i], rate: rateOf(l) }, under = valuationOf(l, terms, st.benchmarks);
-      const v = under && under.ratio > FAR_ABOVE ? valuationOf(l, terms, st.benchmarks, "over") ?? under : under;
-      if (!v) bench = { state: "none", text: noBenchmark(st, hs6, l.origin, from) };
-      else {
-        const stand = priceStand(v.ratio), state = stand.state, pct = Math.round(v.ratio * 100);
-        // (from every country where the line's own has no price)
-        const src = v.world ? fragment(msg("signals.valueReview.1", { from: { text: from } })) : from;
-        // where it stands first, then the two prices it rests on; duty-free goods have no duty at stake however low
-        const free = lineOf(l.hs)?.rate === 0 && v.ratio < LOOK_CLOSELY ? b(". No duty at stake: the goods are duty-free", ". Недобора пошлины нет: товары беспошлинные") : b("");
-        const at = b(`${stand.word.en}: ${pct}% of it. Declared ${money(v.declared).en} ${v.per.en}; exports to Russia from ${src.en}: ${money(v.benchmark).en} ${v.per.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB)${free.en}`,
-          `${ruOf(stand.word)}: ${pct}% от нее. Заявлено ${ruOf(money(v.declared))} ${ruOf(v.per)}; экспорт в Россию из: ${ruOf(src)} — ${ruOf(money(v.benchmark))} ${ruOf(v.per)} (UN Comtrade, ${ruOf(yearsSaid(v.years))}, FOB)${ruOf(free)}`);
-        // the export declaration, when it prices the line, gives the duty at stake instead
-        const stake = state !== "ok" && !priced.has(hs6) && v.stake > 0 ? v.stake : undefined;
-        bench = { state, text: stake ? fragment(msg("signals.valueReview.3", { at: { text: at }, stake: { text: whole(stake) } })) : at, ...(stake ? { stake } : {}) };
-      }
-    }
-    return { line: l, bench };
-  });
-  const exportStake = Math.round((exported?.under.reduce((a, g) => a + g.stake, 0) ?? 0) * 1000) / 1000;
-  const exportFinding: ValueFinding = !exported ? { state: "none", text: b("Not on the file", "Нет в досье") }
-    : exported.under.length ? { state: "bad", text: b(`The invoice is lower than the export declaration ${exported.doc.number}${exportStake ? `: about ${whole(exportStake).en} of duty at stake` : ""}`, `Инвойс ниже экспортной декларации ${exported.doc.number}${exportStake ? `: возможный недобор пошлины — около ${ruOf(whole(exportStake))}` : ""}`), ...(exportStake ? { stake: exportStake } : {}) }
-      : { state: "ok", text: renderBi(msg("signals.valueReview.5", { number: { code: `${exported.doc.number}` } })) };
-  const stake = Math.round((lines.reduce((a, x) => a + (x.bench.stake ?? 0), 0) + exportStake) * 1000) / 1000;
-  return { lines, export: exportFinding, stake };
-}
-
-/**
  * Each signal's level comes from a fixed rule, given with it (`why`): high where duty is at stake or the goods or a party
  * can't pass as they are (a duty-free claim the certificate doesn't back, a document on another file, figures that don't
- * add up, an agency's suspension, a confirmed sanctions match, a value under the post's level); medium where a check
+ * add up, an agency's suspension, a confirmed sanctions match); medium where a check
  * failed with nothing at stake, a claim isn't shown yet, or an approval is still missing close to arrival; low for notice.
  */
 export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
@@ -244,24 +136,6 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because an EAEU anti-dumping duty in force covers these goods from this origin", "На эти товары из этой страны действует антидемпинговая пошлина ЕАЭС"),
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),
       more: measureSaid(g.ad.measure!, fmtDate) });
-  }
-  // the invoice's values against the exports of the same product to Russia from the same country, under the one level: the
-  // duty at stake (not for a product the export declaration already prices: that is the stronger evidence)
-  const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
-  const uplift = cifUplift(st, s), level = LOOK_CLOSELY, pct = Math.round(level * 100), rateOf = stakeRate(st, s);
-  for (const [i, l] of (uplift === undefined ? [] : weighedLines(st, s)).entries()) {
-    const at = { currency: l.currency ?? invoiceCurrency(st, s), uplift: uplift![i], rate: rateOf(l) };
-    // far above them, more than three times their price on the measure kinder to the trader, whatever the duty: medium,
-    // nothing being at stake; what it means is customs' to judge (the owner, 30 October)
-    const over = valuationOf(l, at, st.benchmarks, "over");
-    // (never on samples of no commercial value: nothing is paid that the value could move; manual run M7, F74)
-    if (over && over.ratio > FAR_ABOVE && s.payment !== "ncv") out.push({ key: `overvalue-${l.hs}`, level: "medium", why: renderBi(msg("signals.signalsOf.5", { fARABOVE: { code: `${FAR_ABOVE}` } })), text: valuationText(l, over) });
-    if (priced.has(l.hs.replace(/\D/g, "").slice(0, 6))) continue;
-    const v = valuationOf(l, at, st.benchmarks);
-    // (nothing at stake, duty-free goods included: no signal. Comtrade's prices, by six-digit code and per kilo, are too
-    // coarse to say goods are other than declared: the owner, 30 October)
-    if (!v || v.ratio >= level || v.stake <= 0) continue;
-    out.push({ key: `valuation-${l.hs}`, level: "high", why: renderBi(msg("signals.signalsOf.6", { pct: { code: `${pct}` } })), text: valuationText(l, v), stake: v.stake });
   }
   // an approval still missing close to arrival
   // (only once the arrival date is known)

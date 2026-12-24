@@ -10,7 +10,6 @@ import { dcsaFrom, EBL_INTEROP } from "./dcsa/pint";
 import { drainTransfers } from "./dcsa/worker";
 import { drainReads, readerFrom } from "./reader/reader";
 import { refreshLists, releaseIndex, screenDue, screeningFrom } from "./screening/screening";
-import { benchmarksFrom, refreshBenchmarks } from "./reference/comtrade";
 import { importTariff } from "./reference/tariff";
 import { fxFrom, installRates, refreshRates } from "./reference/fx";
 import { installCountryRisk, refreshCountryRisk, riskFrom } from "./reference/country-risk";
@@ -214,17 +213,6 @@ if (config.ROLE !== "web") {
     if (checksSoon) return;
     checksSoon = setTimeout(() => { checksSoon = null; void screen().then(() => diligenceRun()); }, 300);
   });
-  // valuation benchmarks for the products and origins on files, a few at a time (Comtrade's public rate limit)
-  const comtrade = benchmarksFrom(config.COMTRADE_BASE);
-  let valuing = false;
-  const value = async () => {
-    if (valuing || !(await jobOn(pool, "benchmarks", config.BENCHMARKS === "on"))) return;
-    valuing = true;
-    try { await refreshBenchmarks(pool, comtrade, log); }
-    catch (e) { log.error({ err: (e as Error).message }, "valuation benchmarks"); }
-    finally { valuing = false; }
-  };
-  const values = setInterval(() => { if (awake()) void value(); }, 600_000);
   // the Bank of Russia's exchange rates: its table once a day (checked hourly, so a missed day is soon made up)
   const fx = fxFrom(config.FX_BASE);
   let rating = false;
@@ -306,7 +294,7 @@ if (config.ROLE !== "web") {
   // a check on the monitoring page that goes red, or comes back, is told to Sila's admin (ops/alerts.ts): every ten
   // minutes while awake, and in each window
   const jobs: Jobs = {
-    anchoring: !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY), screening: !!screening, benchmarks: config.BENCHMARKS === "on", fx: config.FX_RATES === "on",
+    anchoring: !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY), screening: !!screening, fx: config.FX_RATES === "on",
     countryRisk: config.COUNTRY_RISK === "on", screeningHours: config.SCREENING_EVERY_HOURS, regulationHours: config.REGULATION_WATCH === "on" ? config.REGULATION_WATCH_EVERY_HOURS : undefined,
     diligenceDays: diligence ? config.DILIGENCE_EVERY_DAYS : undefined,
   };
@@ -332,7 +320,7 @@ if (config.ROLE !== "web") {
   const windows = config.IDLE_AFTER_MINUTES ? setInterval(() => {
     if (!windowOpens() || awake()) return;
     wakeFor(15 * 60_000);
-    void round(); void screen(); void diligenceRun(); void rate(); void weigh(); void value(); void watch(); void work(); void alert();
+    void round(); void screen(); void diligenceRun(); void rate(); void weigh(); void watch(); void work(); void alert();
   }, 60_000) : undefined;
   // the evidence ledger: waiting events into a Merkle batch every few minutes
   const batchNow = () => void buildBatch(pool).then((b) => b && log.info({ batch: b.n, size: b.size, root: b.root }, "ledger batch")).catch((e) => log.error({ err: (e as Error).message }, "ledger batch"));
@@ -364,16 +352,15 @@ if (config.ROLE !== "web") {
   else if (config.DCSA_PLATFORM && !EBL_INTEROP) log.info({}, "eBL interop set aside: DCSA_PLATFORM is not used");
   log.info({ reader: reader.id, ...(reader.cfg ? { endpoint: new URL(reader.cfg.baseUrl).host } : {}) }, "reader on");
   // (each job that reads an outside source as it starts: switched by Sila's admin from then on, ops/connections.ts)
-  void Promise.all((["benchmarks", "fx", "country-risk", "regulation", "diligence"] as const).map(async (j) => [j, await jobOn(pool, j, j === "benchmarks" ? config.BENCHMARKS === "on" : j === "fx" ? config.FX_RATES === "on" : j === "country-risk" ? config.COUNTRY_RISK === "on" : j === "regulation" ? config.REGULATION_WATCH === "on" : !!diligence)] as const))
+  void Promise.all((["fx", "country-risk", "regulation", "diligence"] as const).map(async (j) => [j, await jobOn(pool, j, j === "fx" ? config.FX_RATES === "on" : j === "country-risk" ? config.COUNTRY_RISK === "on" : j === "regulation" ? config.REGULATION_WATCH === "on" : !!diligence)] as const))
     .then((on) => log.info(Object.fromEntries(on), "outside sources"), () => {});
   if (screening) log.info({ every: `${screening.everyHours} h`, from: [...new Set(Object.values(screening.urls).map((u) => new URL(u).host))] }, "sanctions screening on");
   log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length, waiting: regulation.waiting?.size ?? 0, gateway: !!regulation.proxyFor }, "regulation watcher");
   if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].filter((u): u is string => !!u).map((u) => new URL(u).host) }, "due diligence on");
-  process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(values); clearInterval(rates); clearInterval(weighs); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
+  process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(rates); clearInterval(weighs); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
   void work();
   void transfers();
   void screen();
-  void value();
   void rate();
   void watch();
 }

@@ -807,8 +807,8 @@ function matrix(k) {
       const text = await main(p).catch(() => "");
       if (T(/Not sent to (you|customs)/).test(text)) continue;
       R.view(g, text.split("\n").filter(Boolean).slice(0, 30).join(" / "));
-      // a value well below what such goods import at: the officer asks, in words, before the goods arrive
-      if (!g.asked && T(/Look closely|Worth a check/).test(text) && T(/below|value|benchmark/i).test(text)) {
+      // a value under the export declaration: the officer asks, in words, before the goods arrive
+      if (!g.asked && T(/Look closely|Worth a check/).test(text) && T(/below|value/i).test(text)) {
         await go(p, `/customs/pack/?id=${R.id}#questions`, 2000);
         const q = p.locator("main textarea").first();
         if (await q.count()) {

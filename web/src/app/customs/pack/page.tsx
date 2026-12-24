@@ -17,7 +17,7 @@ import { packFactsCard, signalsCard, standsCard } from "@/lib/sila/customs-card"
 import { Checklist } from "@/components/sila/checklist";
 import { Checks } from "@/components/sila/checks";
 import { govChecks } from "@/lib/sila/filing";
-import { ExportCard, InvoiceCompare, OriginCard, ValueCard } from "@/components/sila/customs";
+import { InvoiceCompare, OriginCard, ValueCard } from "@/components/sila/customs";
 import { WcoDownload } from "@/components/sila/wco";
 import { DocumentsCard, FileHeader } from "@/components/sila/file-view";
 import { AfterFiling } from "@/components/sila/after-filing";
@@ -96,7 +96,6 @@ function Inner() {
       case "the value": return <ValueCard s={s} st={me.st} me={me} card={b.card} />;
       case "the invoice against the proforma": return <InvoiceCompare s={s} st={me.st} card={b.card as InvoicesCard} />;
       case "the origin": return <OriginCard s={s} st={me.st} card={b.card} />;
-      case "the export": return <ExportCard s={s} st={me.st} me={me} card={b.card} />;
       case "the checks": return <Checks s={s} st={me.st} me={me} onView={setView} card={b.card} />;
       case "the tests": return <TestsCard card={b.card as TestsList} />;
       case "the questions": return <Questions s={s} me={me} card={b.card as QuestionsCard} />;

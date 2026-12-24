@@ -351,6 +351,13 @@
       "when": 1796750399500,
       "tag": "0049_finance",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798077044521,
+      "tag": "0050_drop_benchmarks",
+      "breakpoints": true
     }
   ]
 }

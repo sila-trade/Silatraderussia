@@ -3060,14 +3060,11 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- customs-words.ts, as it says each
   "customs.dutyAtStakeWords.1": { en: "Duty at stake: about {k}", ru: "Возможный недобор пошлины: около {k}", p: { k: "text" }, moved: true },
-  "customs.lineAtStakeWords.1": { en: "about {k} of duty at stake", ru: "возможный недобор пошлины — около {k}", p: { k: "text" }, moved: true },
   "customs.claimStakeWords.1": { en: "{k} waived", ru: "Освобождение от пошлины: {k}", p: { k: "text" }, moved: true },
   "customs.claimStakeWords.2": { en: "{k} at stake", ru: "Возможный недобор: {k}", p: { k: "text" }, moved: true },
   "customs.remitAskedWords.1": { en: "Proof of the price paid asked for on {at}.", ru: "Подтверждение уплаченной цены запрошено {at}.", p: { at: "date" } },
   "customs.declaredGapWords.1": { en: "Declared {gap}% below the exporter's invoice. Possible undervaluation.", ru: "Заявлено на {gap}% ниже инвойса экспортера. Возможно занижение таможенной стоимости.", p: { gap: "code" }, moved: true },
   "customs.declaredGapWords.2": { en: "Declared {gap}% above the invoice. Freight or insurance may be included.", ru: "Заявлено на {gap}% выше инвойса. Возможно, включены фрахт или страхование.", p: { gap: "code" }, moved: true },
-  "customs.exportDeclWords.1": { en: "Asked of {imp} on {at}{passed, select, yes {, passed to {exp}} other {}}", ru: "Запрошено у компании {imp} {at}{passed, select, yes {, передано экспортеру {exp}} other {}}", p: { imp: "text", at: "date", exp: "text", passed: "key" }, moved: true },
-  "customs.exportCard.ask": { en: "Please send the declaration filed in {country} for the export of these goods, with its reference.", ru: "Пожалуйста, пришлите экспортную декларацию на эти товары, поданную в {country}, с ее номером.", p: { country: "text" } },
   "customs.packWords.1": { en: "Released · {ref}", ru: "Выпуск товаров · {ref}", p: { ref: "code" } },
   "customs.packWords.2": { en: "Released on {on}", ru: "Выпуск товаров {on}", p: { on: "date" } },
   "customs.packWords.4": { en: "Every document is in: {broker} prepares the declaration.", ru: "Все документы получены: {broker} готовит декларацию.", p: { broker: "text" }, moved: true },
@@ -3155,17 +3152,10 @@ export const MESSAGES = {
   "bankRules.instructionWhat.2": { en: "present the documents again{amt2, select, none {} other { for {amt2}}}{waiveCharges2, select, yes {{amt, select, yes {,} other {}} without the collection charges} other {}}", ru: "повторно представить документы{amt2, select, none {} other { на {amt2}}}{waiveCharges2, select, yes {{amt, select, yes {,} other {}} без инкассовой комиссии} other {}}", p: { amt: "key", amt2: "money", waiveCharges2: "key" } },
 
   // ---------------------------------------------------------------- signals.ts, as it says each
-  "signals.valueReview.1": { en: "all countries (none priced from {from})", ru: "все страны (по стране {from} цен нет)", p: { from: "text" }, moved: true },
-  "signals.valueReview.3": { en: "{at}. About {stake} of duty at stake", ru: "{at}. Возможный недобор пошлины — около {stake}", p: { at: "text", stake: "text" }, moved: true },
-  "signals.valueReview.5": { en: "Matches the invoice ({number})", ru: "Совпадает с инвойсом ({number})", p: { number: "code" } },
   "signals.signalsOf.1": { en: "Because {o} has suspended these imports", ru: "Ввоз приостановлен: {o}", p: { o: "text" }, moved: true },
   "signals.signalsOf.2": { en: "{o} measure {ref}: {t}", ru: "Мера {o} {ref}: {t}", p: { o: "text", ref: "code", t: "text" }, moved: true },
   "signals.signalsOf.3": { en: "{exp}, the supplier: {text}{sure}", ru: "{exp}, поставщик: {text}{sure}", p: { exp: "text", text: "text", sure: "text" }, moved: true },
   "signals.signalsOf.4": { en: "{named}: {said}{amount}", ru: "{named}: {said}{amount}", p: { named: "text", said: "text", amount: "text" }, moved: true },
-  "signals.signalsOf.5": { en: "Because the value is more than {fARABOVE} times the export price to Russia", ru: "Стоимость более чем в {fARABOVE} раза превышает цену экспорта в Россию", p: { fARABOVE: "code" }, moved: true },
-  // (the basis is the EAEU's: control of the customs value, a check of documents, risk management; the EU's method is only
-  // where the number came from, valuation.ts LOOK_CLOSELY; audit 14.12, RL-06)
-  "signals.signalsOf.6": { en: "Because the value is under {pct}% of the export price to Russia, the level for checking the customs value (EAEU Customs Code, Arts. 313 and 325; risk management, Arts. 376–378)", ru: "Стоимость ниже {pct}% цены экспорта в Россию — уровень для контроля таможенной стоимости (ТК ЕАЭС ст. 313, 325; система управления рисками, ст. 376–378)", p: { pct: "code" }, moved: true },
   "signals.signalsOf.7": { en: "the goods arrive in {days}", ru: "товары прибывают через {days}", p: { days: "text" }, moved: true },
   "signals.signalsOf.8": { en: "{label} not in yet; {when}", ru: "Еще не поступило: {label}; {when}", p: { label: "text", when: "text" }, moved: true },
   "signals.signalsOf.9": { en: "Sent to customs {notice} before arrival. The post asks for {want}", ru: "Направлено в таможню за {notice} до прибытия, а пост требует не позднее чем за {want}", p: { notice: "text", want: "text" }, moved: true },
@@ -3912,15 +3902,6 @@ export const MESSAGES = {
   "ops.ledger.batches": { en: "{n, plural, one {# batch} other {# batches}} waiting for their anchor", ru: "пакетов ждут закрепления: {n}", p: { n: "n" } },
   "ops.ledger.oldestBuilt": { en: "oldest built {ago}", ru: "самый ранний собран {ago}", p: { ago: "msg" } },
   "ops.ledger.lastAnchored": { en: "last anchored {ago}", ru: "последнее закрепление: {ago}", p: { ago: "msg" } },
-  "ops.bench.priced": { en: "{n, plural, one {# product and origin} other {# products and origins}} priced", ru: "с ценой пар «товар — происхождение»: {n}", p: { n: "n" } },
-  "ops.bench.none": { en: "{n} with none on Comtrade", ru: "без цены в Comtrade: {n}", p: { n: "n" } },
-  "ops.bench.failing": { en: "{n} failing", ru: "с ошибкой: {n}", p: { n: "n" } },
-  "ops.bench.failingSince": { en: "{n} failing (since {ago})", ru: "с ошибкой: {n} (первая — {ago})", p: { n: "n", ago: "msg" } },
-  "ops.bench.waiting": { en: "{n} not fetched yet", ru: "еще не загружено: {n}", p: { n: "n" } },
-  "ops.bench.oldest": { en: "the oldest price answered {ago}", ru: "самая старая цена получена: {ago}", p: { ago: "msg" } },
-  "ops.bench.down": { en: "Comtrade has failed for over a day: see the server's log", ru: "Comtrade не отвечает больше суток: см. журнал сервера" },
-  "ops.bench.stale": { en: "A price is over 45 days old: the monthly refresh missed it", ru: "Есть цена старше 45 дней: ежемесячное обновление ее пропустило" },
-  "ops.bench.stuck": { en: "Nothing tried for a day: the job isn't running", ru: "За сутки ни одной попытки: задача не запущена" },
   "ops.fx.read": {
     en: "Bank of Russia, {n, plural, one {# currency} other {# currencies}} for {day}; fetched {ago}",
     ru: "Банк России: курсы {n, plural, one {# валюты} few {# валют} many {# валют} other {# валюты}} на {day}; загружены {ago}",

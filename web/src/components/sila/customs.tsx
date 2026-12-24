@@ -1,21 +1,20 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, CircleAlert, CircleCheck, CircleDashed, CircleX, FileSearch, FileText, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Check, CircleCheck, CircleDashed, CircleX, FileText, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
 import { fmtAmount, fmtDate, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
-import { customsAt, DOC, POSTS, postName } from "@/lib/sila/catalog";
+import { DOC, POSTS, postName } from "@/lib/sila/catalog";
 import { customsReview, docOf, land, reviewStands, shippedInvoice } from "@/lib/sila/engine";
 import { reviewRecordOf } from "@/lib/sila/declared";
 import type { Me } from "@/lib/sila/me";
-import { askDocuments, askQuestion } from "@/lib/sila/store";
-import {    type ValueFinding } from "@/lib/sila/signals";
+import { askDocuments } from "@/lib/sila/store";
 import type { Doc, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
-import { Badge, btn, Card, CardHeader, cx, field, Flag, More, Select } from "../ui";
+import { Badge, Card, CardHeader, cx, field, Flag, More, Select } from "../ui";
 import { AnswerBy, byOf, rel, relArrival, useNow, useSay, useTx } from "./bits";
 import {    declaredGapWords } from "@/lib/sila/customs-words";
 import { TariffNote } from "./tariff-codes";
-import { exportCard, originCard, packRowCard, valueCard } from "@/lib/sila/customs-card";
+import { originCard, packRowCard, valueCard } from "@/lib/sila/customs-card";
 import { invoicesCard, type InvoicesCard } from "@/lib/sila/own-cards";
 import { DocInline } from "./doc-inline";
 import { isOpenForCustoms, sharedAt } from "@/lib/sila/brief";
@@ -117,20 +116,7 @@ export function PackRow({ s, st, ranked }: { s: Shipment; st: State; ranked?: bo
   );
 }
 
-const FOUND_ICON = { ok: CircleCheck, warn: CircleAlert, bad: CircleX, none: CircleDashed } as const;
-const FOUND_TONE = { ok: "text-ok", warn: "text-warn", bad: "text-bad", none: "text-faint" } as const;
 
-/** One comparison and what it found, with what it was compared with. */
-function Found({ name, f }: { name: string; f: ValueFinding }) {
-  const { L } = useT();
-  const Icon = FOUND_ICON[f.state];
-  return (
-    <li className="flex items-start gap-2">
-      <Icon className={cx("mt-0.5 size-3.5 shrink-0", FOUND_TONE[f.state])} />
-      <span className="min-w-0"><span className="text-fg">{name}</span><span className={cx("block", f.state === "bad" ? "text-bad" : f.state === "warn" ? "text-warn" : "text-muted")}>{L(f.text)}</span></span>
-    </li>
-  );
-}
 
 /**
  * The value, as customs weighs it before arrival (07 §8.2): the customs value and the duty on the documents' figures,
@@ -151,12 +137,10 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
     </Card>
   );
   const v = customsValue(st, s);
-  const review = m.data.review;
   // (of an invoice shipped in parts, the part this file carries is what is declared)
   const total = (shippedInvoice(st, s) ?? inv).total ?? 0;
   const d = Number(declared.replace(/[^\d.]/g, ""));
   const gap = d && total ? Math.round(((total - d) / total) * 1000) / 10 : null;
-  const many = (review?.lines.length ?? 0) > 1;
   return (
     <Card>
       <CardHeader title={say(CUSTOMS_UI.value)}
@@ -171,20 +155,6 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
       })()}
       {/* what the duty comes to on the documents' figures, for the officer to set against the declaration */}
       <div className="border-t border-line px-5 py-3.5 text-[12.5px]"><ValueAndDuty s={s} v={v} est={sheetDuty(st, s)} said={ownDuty(st, s, { L, tx, lang })} /></div>
-      {review && (
-        <div className="border-t border-line px-5 py-3.5 text-[12.5px]">
-          <h3 className="font-medium text-fg">{say(CUSTOMS_UI.whatSilaComparedItWith)}</h3>
-          {review.lines.map((x, i) => (
-            <div key={i} className="mt-2.5">
-              {many && <div className="mb-1 truncate font-medium text-fg">{L(x.line.desc)} <span className="ltr font-mono text-[12px] font-normal text-faint">{x.line.hs}</span></div>}
-              <ul className="space-y-1.5">
-                <Found name={say(CUSTOMS_UI.russiaSImportPricesFor)} f={x.bench} />
-              </ul>
-            </div>
-          ))}
-          <ul className="mt-2.5"><Found name={say(CUSTOMS_UI.theExportDeclaration)} f={review.export} /></ul>
-        </div>
-      )}
       <div className="border-t border-line bg-surface-2/50 px-5 py-4">
         <label htmlFor="declared" className="flex items-center gap-1.5 text-[12.5px] font-medium text-fg"><Scale className="size-3.5 text-muted" />{say(CUSTOMS_UI.compareWithTheDeclarationIn)}</label>
         {/* Sila isn't connected to the customs system: the officer reads the declared value there and enters it here to compare */}
@@ -314,41 +284,3 @@ export function OriginCard({ s, st, card }: { s: Shipment; st: State; card?: unk
   );
 }
 
-/**
- * The exporting country's export declaration against the invoice, product by product. Customs can ask the exporter
- * for it; the question lands on the exporter's checklist.
- */
-export function ExportCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me; card?: unknown }) {
-  const { L, lang } = useT();
-  const say = useSay();
-  // what it holds, what it says and what customs may ask: the rules core decides (customs-card.ts exportCard)
-  const m = (card as ReturnType<typeof exportCard> | undefined) ?? exportCard(st, s, me?.ws), g = m.data.gaps;
-  const ask = () => me && m.ask && askQuestion(me.actor, s.id, m.ask, "EXPORTDECL");
-  if (!g) return (
-    <Card>
-      <CardHeader title={say(DOC.EXPORTDECL.name)} sub={m.sub && say(m.sub)}
-        action={m.ask ? <button onClick={ask} className={cx(btn.secondary, "shrink-0 whitespace-nowrap")}><FileSearch className="size-4" />{say(CUSTOMS_UI.askTheImporterForIt)}</button> : undefined} />
-    </Card>
-  );
-  const money = (v: number, cur?: string) => fmtMoney(Math.round(v), cur ?? s.currency, lang);
-  return (
-    <Card>
-      <CardHeader title={<>{say(DOC.EXPORTDECL.name)} · <span className="ltr whitespace-nowrap">{g.doc.number}</span></>} sub={<>{L(g.doc.issuingBody ?? { en: "", ru: "" })} · {fmtDate(g.doc.date, lang)}</>}
-        action={m.badge ? <Badge tone={m.badge.tone}>{say(m.badge.words)}</Badge> : undefined} />
-      <ul className="divide-y divide-line border-t border-line text-[12.5px]">
-        {m.lines.map(({ data: { x }, under, stake }) => {
-          return (
-            <li key={x.hs} className="px-5 py-2.5">
-              <span className="block truncate">{L(x.desc)} <span className="ltr font-mono text-[12px] text-faint">{x.hs}</span></span>
-              <span className="mt-0.5 flex flex-wrap gap-x-3 text-[12px] text-muted">
-                <span>{say(CUSTOMS_UI.export)}: {fmtNum(x.exportQty, lang)} {unitIn(x.unit, lang)} · <span className="ltr">{money(x.exportValue, g.doc.currency)}</span></span>
-                <span className={cx(under && "font-medium text-bad")}>{say(DOC.INV.short)}: {fmtNum(x.invoiceQty, lang)} {unitIn(x.unit, lang)} · <span className="ltr">{money(x.invoiceValue, g.inv.currency)}</span></span>
-                {stake && <span className="font-medium text-warn">{say(stake)}</span>}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
-  );
-}

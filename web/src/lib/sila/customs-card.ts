@@ -4,15 +4,15 @@ import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate } from "../format";
 import { arrivalWord } from "./arrival";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
-import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportAskWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewChangedWords, reviewedAsWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
+import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, freeZoneWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewChangedWords, reviewedAsWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
 import { afterFilingOn } from "./env";
 import { govChecks } from "./filing";
 import { CHECK, customsQuestions, customsReview, reviewChanges, customsSide, declarationOf, declStage, docOf, exportGaps, fromFiling, gateOf, hasArrived, isDeclared, isOpen, land, noticeDays, originClaim, originWaitWords, progress, reachedCustomsAt, releaseOf, statesOrigin } from "./engine";
 import { govName } from "./law";
-import { type Actor, atCustoms, canMarkReviewed, canUndoReview } from "./policy";
-import { attentionOf, dutyAtStake, signalsOf, valueReview } from "./signals";
+import { type Actor, canMarkReviewed, canUndoReview } from "./policy";
+import { attentionOf, dutyAtStake, signalsOf } from "./signals";
 import type { DocType, Shipment, State, Me } from "./types";
-import { fromQuestion, questionOpen, rowQuestion } from "./rows";
+import { fromQuestion } from "./rows";
 import { wentAheadOf } from "./stage";
 
 // Customs' cards on a shared file (customs.tsx, customs/pack/page.tsx), each as customs reads it: whether it shows, what
@@ -53,13 +53,14 @@ export function packRowCard(st: State, s: Shipment, now: number) {
 /** The value against the invoice (customs.tsx ValueCard), for customs or another reader (`ws`). */
 export function valueCard(st: State, s: Shipment, ws?: string) {
   if (!docOf(st, s, "INV")) return { waiting: true as const };
-  const review = valueReview(st, s);
+  // the duty at stake on the value: an invoice priced under the export declaration (the documents' own cross-check)
+  const stake = Math.round((exportGaps(st, s)?.under.reduce((a, g) => a + g.stake, 0) ?? 0) * 1000) / 1000;
   // customs' own request for proof of the price paid, as its questions hold it
   const asked = customsQuestions(s).filter((q) => q.type === "REMIT" && !q.org).pop();
   return {
-    waiting: false as const, data: { review },
-    stake: review?.stake ? dutyAtStakeWords(review.stake) : undefined,
-    remit: review?.stake && ws === "customs" ? { asked: asked ? remitAskedWords(asked) : undefined } : undefined,
+    waiting: false as const,
+    stake: stake ? dutyAtStakeWords(stake) : undefined,
+    remit: stake && ws === "customs" ? { asked: asked ? remitAskedWords(asked) : undefined } : undefined,
     notDeclared: !(declarationOf(s).tempNo || declarationOf(s).finalNo),
   };
 }
@@ -91,22 +92,6 @@ export function originCard(st: State, s: Shipment) {
     shippedFrom: s.origin.from && s.origin.from !== s.origin.country ? land(s.origin.from) : undefined,
     claimed: claim && claim.state !== "pending" ? { title: claim.deal ? renderBi(msg("origin.ftaTitle", { agreement: { text: claim.deal.name } })) : claim.group === "least" ? b("Tariff preference: no duty on goods of a least developed country", "Тарифная преференция: без пошлины на товары наименее развитой страны") : b("Tariff preference: 75% of the rate on goods of a developing country", "Тарифная преференция: 75% ставки на товары развивающейся страны"),
       stake: known ? claimStakeWords(claim.stake, claim.state === "pass") : undefined, ifFails: known && claim.state !== "pass" } : undefined,
-  };
-}
-
-/** The exporting country's export declaration against the invoice (customs.tsx ExportCard), for customs or another
- * reader (`ws`). */
-export function exportCard(st: State, s: Shipment, ws?: string) {
-  const g = exportGaps(st, s), check = s.checks.find((c) => c.key === CHECK.export);
-  const asked = customsQuestions(s).find((q) => q.type === "EXPORTDECL" && questionOpen(q));
-  // customs asks the importer's side, which passes the request to the supplier who filed it
-  const passed = !!asked && s.checklist.some((i) => rowQuestion(i) === asked.id && i.owner === s.exporter);
-    return {
-    data: { gaps: g },
-    sub: g ? undefined : exportDeclWords(st, s, asked, passed),
-    ask: ws === "customs" && !asked && atCustoms(s) && !g ? exportAskWords(s.origin.from ?? s.origin.country) : undefined,
-    badge: g && check ? { tone: check.state === "pass" ? "ok" as const : "bad" as const, words: check.state === "pass" ? b("Matches the invoice", "Совпадает с инвойсом") : b("Differs from the invoice", "Отличается от инвойса") } : undefined,
-    lines: g ? g.groups.map((x) => { const under = g.values.includes(x) || g.qty.includes(x); return { data: { x }, under, stake: under && x.stake > 0 ? lineAtStakeWords(x.stake) : undefined }; }) : [],
   };
 }
 
@@ -191,7 +176,7 @@ export function signalsCard(st: State, s: Shipment) {
   const waiting = checks.filter((c) => c.state === "pending").length, noted = checks.filter((c) => c.state === "warn").map((c) => c.detail);
   // where the evidence for each signal is: the tab, and the link's words
   const where = (key: string) =>
-    key === "check-origin" || key === "check-export" || /^(valuation|overvalue|antidumping)-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "Посмотреть товары") }
+    key === "check-origin" || key === "check-export" || /^antidumping-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "Посмотреть товары") }
       : key.startsWith("check-") ? { tab: "checks" as const, words: b("See the check", "Посмотреть проверку") }
         : key.startsWith("approval-") || key.startsWith("fileread-") || key.startsWith("samefile-") ? { tab: "documents" as const, words: b("See the documents", "Посмотреть документы") }
           : undefined;

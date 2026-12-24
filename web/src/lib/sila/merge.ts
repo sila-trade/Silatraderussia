@@ -39,8 +39,6 @@ export function mergeFiles(before: State, part: State, only: string[], caps?: Ca
     // the companies and people the files name, as the viewer sees them; those named only on other files stay
     orgs: { ...before.orgs, ...part.orgs },
     people: { ...before.people, ...part.people },
-    benchmarks: { ...before.benchmarks, ...part.benchmarks },
-    benchmarkStates: { ...before.benchmarkStates, ...part.benchmarkStates },
     ...(part.screening ? { screening: { lists: part.screening.lists, orgs: { ...before.screening?.orgs, ...part.screening.orgs } } } : {}),
     ...(caps ? {
       notices: latest(before.notices, part.notices, caps.notices),

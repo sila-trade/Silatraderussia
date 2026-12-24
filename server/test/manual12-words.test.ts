@@ -17,8 +17,6 @@ import { ruleNote } from "@core/engine";
 import { sheetAs } from "@core/guide";
 import { goodsName, lineOf } from "@core/tariff";
 import { namedAgain } from "@core/workflow/text-props";
-import { signalsOf } from "@core/signals";
-import { setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
 
@@ -230,21 +228,6 @@ describe("customs' note on a supplier's page: on the document's row, never quote
     expect(`${p.title} ${p.body ?? ""}`).not.toContain(why.en);
     expect(p.title).toMatch(/asks for the amended commercial invoice/);
     expect(p.body ?? "").not.toMatch(/asks for it/);
-  });
-});
-
-describe("samples of no commercial value: no over-invoicing signal, nothing being paid (D580, M7 F74)", () => {
-  it("far above Russia's import price is a signal on a sale, never on samples sent free", () => {
-    setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Bank of Russia" });
-    st.benchmarks = { "940542-CN": { usdKg: 1, years: "2024–2025" } };
-    const lamps = { hs: "9405420039", desc: { en: "LED lamps" }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10_000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800 };
-    const over = (id: string) => signalsOf(st, file(id)).some((x) => x.key.startsWith("overvalue-"));
-    const sale = open({ incoterm: "CIF Saint Petersburg" });
-    send(sale, "INV", { number: "INV-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 10_000, lines: [lamps] });
-    expect(over(sale)).toBe(true);
-    const free = open({ incoterm: "CIF Saint Petersburg", payment: "ncv" });
-    send(free, "INV", { number: "PI-1", currency: "USD", incoterm: "CIF Saint Petersburg", total: 10_000, lines: [lamps] });
-    expect(over(free)).toBe(false);
   });
 });
 

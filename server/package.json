@@ -18,7 +18,7 @@
     "ref:locations": "tsx scripts/refresh-locations.ts",
     "admin:create": "tsx --env-file-if-exists=.env scripts/create-admin.ts",
     "db:reset": "tsx --env-file-if-exists=.env scripts/db-reset.ts",
-    "check:core": "node scripts/check-core-boundary.mjs && node scripts/check-wording.mjs && node scripts/check-facts.mjs",
+    "check:core": "node scripts/check-core-boundary.mjs && node scripts/check-wording.mjs && node scripts/check-facts.mjs && node scripts/check-screens.mjs",
     "ledger": "tsx --env-file-if-exists=.env scripts/ledger.ts",
     "verify-proof": "tsx scripts/verify-proof.ts",
     "check-order": "tsx --env-file-if-exists=.env scripts/check-order.ts",

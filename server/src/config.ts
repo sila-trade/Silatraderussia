@@ -186,11 +186,7 @@ const Schema = z.object({
   /** a file's papers, uploads and files are destroyed this many years after it closes; its log entries are anonymised
    * (core/closed.ts, isms/privacy.md; A6-08) */
   TRADE_RECORDS_YEARS: z.coerce.number().int().min(5).max(30).default(5),
-  // valuation benchmarks from UN Comtrade's public data, for the products and origins on files
-  BENCHMARKS: z.enum(["off", "on"]).default("off"),
-  /** Comtrade's address, or a stand-in in tests */
-  COMTRADE_BASE: z.string().url().default("https://comtradeapi.un.org"),
-  // the Bank of Russia's exchange rates, fetched daily for duty estimates and the valuation checks
+  // the Bank of Russia's exchange rates, fetched daily for duty estimates
   FX_RATES: z.enum(["off", "on"]).default("off"),
   /** where the bank's daily table is read (Frankfurter's mirror of it), or a stand-in in tests */
   FX_BASE: z.string().url().default("https://www.cbr.ru"),

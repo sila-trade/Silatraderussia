@@ -133,7 +133,7 @@ export function System() {
   const AREAS: { title: [string, string]; of: (n: string) => boolean }[] = [
     { title: ["Rules and regulations", "Правила и нормативные акты"], of: (n) => n.startsWith("regulation") || n === "reference:tariff" || n === "reference:rules" },
     { title: ["Know your customer and anti-money laundering", "Идентификация клиентов и ПОД/ФТ"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") || n === "reference:country-risk" },
-    { title: ["Reference data", "Справочные данные"], of: (n) => n === "reference:fx" || n === "benchmarks" },
+    { title: ["Reference data", "Справочные данные"], of: (n) => n === "reference:fx" },
     { title: ["Sila's own running", "Работа платформы"], of: (n) => n.startsWith("outbox") || n.startsWith("ledger") || n === "storage" },
   ];
   const all = s?.checks ?? [];

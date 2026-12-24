@@ -25,7 +25,7 @@ describe("a connection's state", () => {
     expect(at("anchoring", { keyed: true })).toBe("reading");
     expect(at("fts-statuses", { inRussia: true, keyed: true })).toBe("needs-access");
     // only what Sila reads itself is the admin's to switch
-    expect(CONNECTIONS.filter(switchable).map((x) => x.id)).toEqual(["regulation", "fx", "diligence", "country-risk", "benchmarks", "rosfinmonitoring", "egrul", "fts-representatives"]);
+    expect(CONNECTIONS.filter(switchable).map((x) => x.id)).toEqual(["regulation", "fx", "diligence", "country-risk", "rosfinmonitoring", "egrul", "fts-representatives"]);
   });
 });
 

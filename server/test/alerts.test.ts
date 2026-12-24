@@ -15,7 +15,7 @@ let pool: Pool, close: () => Promise<void>;
 const config = loadConfig();
 // (the exchange rates' check among the jobs: red with no table fetched, green once one is in; the test database's other
 // checks, its tariff not imported, are told too, and left out here)
-const jobs: Jobs = { anchoring: false, screening: false, benchmarks: false, fx: true, screeningHours: 24 };
+const jobs: Jobs = { anchoring: false, screening: false, fx: true, screeningHours: 24 };
 const told = async () => (await pool.query<{ title: string; body: string }>(
   "select data->'title'->>'en' as title, data->'body'->>'en' as body from notices where org = 'sila' and ws = 'admin' and data->>'href' = '/admin/monitoring/' and data->'title'->>'en' like '%Exchange rates%' order by at")).rows;
 

@@ -6,7 +6,6 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import { signalsOf } from "@core/signals";
 import type { State } from "@core/types";
-import { LOOK_CLOSELY } from "@core/valuation";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 import { withProducts } from "./products";
@@ -120,12 +119,6 @@ describe("days no rule sets", () => {
 });
 
 describe("the value checked against one published level", () => {
-  it("half of Russia's import price, the same at every post: targeting isn't a post's to set", () => {
-    expect(LOOK_CLOSELY).toBe(0.5);
-    COMMANDS.setPostConfig(st, { org: "fts", person: "p-petrov" }, "spb", { notice: 3 });
-    expect(Object.keys(st.posts.spb).sort()).toEqual(["notice", "noticeBy"]);
-  });
-
   it("every signal says why it got its level, and none compares a value with other traders' shipments", () => {
     const all = st.shipments.flatMap((s) => signalsOf(st, s, now));
     expect(all.length).toBeGreaterThan(0);

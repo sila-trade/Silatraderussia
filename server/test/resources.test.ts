@@ -64,7 +64,7 @@ describe("what one caller can make the server hold", () => {
   });
 
   it("stops uploads short of a full database, so every other change still writes, and shows Sila's admin how full it is", async () => {
-    const tight = { ...config, STORAGE_LIMIT_MB: 1 }, jobs = { anchoring: false, screening: false, benchmarks: false, screeningHours: 24 };
+    const tight = { ...config, STORAGE_LIMIT_MB: 1 }, jobs = { anchoring: false, screening: false, screeningHours: 24 };
     const was = app; app = await buildApp(tight, pool);
     try {
       const s = new Browser(); s.link = "t-0412";

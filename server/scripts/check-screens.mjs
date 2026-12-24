@@ -1,0 +1,37 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+// The screens the owner settled (docs/build/SCREENS-LOCK.md; the owner, 24 December 2026: «чтобы эта сука больше никогда
+// не возвращалась»): what was taken out of the product stays out. Each entry below is one removal, with the owner's
+// decision it carries out: a source, a screen's route, a sentence or a field. A line of the product (code, tests,
+// deployment settings, CI) that brings one back fails the commit. History stays where it is: the docs, the research,
+// the migrations already applied.
+//   node server/scripts/check-screens.mjs        fail on any, by file and line
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../..");
+const PRODUCT = /^(web\/src\/|web\/tests\/|server\/src\/|server\/test\/|server\/scripts\/|infra\/|\.github\/|render\.yaml$|Dockerfile$|server\/\.env\.example$)/;
+const EXT = /\.(ts|tsx|js|mjs|cjs|json|ya?ml|sh|example|sql)$|(^|\/)Dockerfile$/;
+// (this guard names what it forbids)
+const SELF = "server/scripts/check-screens.mjs";
+/** [what, the owner's decision, the pattern a product line may not hold] */
+export const LOCKED = [
+  ["UN Comtrade prices beside a declared value", "c5, 24 Dec: «к рф базе данных должна быть привязка»; first option: removed, nothing in its place",
+    /comtrade|\bbenchmarks?\b|\bvaluationOf\b|\bpriceStand\b|\bLOOK_CLOSELY\b|\bFAR_ABOVE\b|ref_benchmarks|refBenchmarks|ops\.bench\.|"overvalue-|`overvalue-|"valuation-|`valuation-/i],
+  ["The export declaration's card and line on customs' goods tab", "c26: «экспортная декларация какое отношение имеет к нам?»; removed from «Товары и стоимость»",
+    /\bexportCard\b|\bExportCard\b|customs\.exportCard\.|"the export"|exportDeclWords|exportAskWords/],
+];
+const found = [];
+const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);
+for (const rel of files) {
+  if (rel === SELF || !PRODUCT.test(rel) || !EXT.test(rel) || /package-lock\.json$|^server\/drizzle\//.test(rel) || !fs.existsSync(path.join(root, rel))) continue;
+  fs.readFileSync(path.join(root, rel), "utf8").split("\n").forEach((line, i) => {
+    for (const [what, why, re] of LOCKED) if (re.test(line)) found.push(`${rel}:${i + 1}: ${what} (${why}): ${line.trim().slice(0, 120)}`);
+  });
+}
+if (found.length) {
+  console.log(`${found.length} line(s) bring back what the owner took out of the screens (docs/build/SCREENS-LOCK.md):`);
+  for (const f of found.slice(0, 60)) console.log(`  ${f}`);
+  if (found.length > 60) console.log(`  … and ${found.length - 60} more`);
+  process.exit(1);
+}
+console.log("screens ok");

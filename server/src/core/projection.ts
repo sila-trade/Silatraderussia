@@ -8,7 +8,6 @@ import { carries, lookupKey, registered } from "@core/lookup";
 import { VERSION } from "@core/seed";
 import type { Doc, KybAlert, Org, Person, Shipment, State, Ws } from "@core/types";
 import { snapshot, type Q } from "../db/q";
-import { benchmarkStatesFor, benchmarksFor } from "../reference/comtrade";
 import { regulationState } from "../regulation/watch";
 import { screeningState } from "../screening/screening";
 import { latestRates, ratesOn } from "../reference/fx";
@@ -362,17 +361,6 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   }
   // a request link is between the company that sent it and the one it is for: nobody else on the file holds it
   st.requests = st.requests.map((r) => (admin || r.from === v.org || r.to === v.org ? r : { ...r, token: "" }));
-  // UN Comtrade's benchmarks for the products and origins on the goods lines in view, and each product from every country:
-  // customs' alone, so a trader never sees the reference prices its values are compared with
-  const keys = new Set<string>();
-  for (const l of [...st.shipments.flatMap((s) => s.lines ?? []), ...Object.values(st.docs).flatMap((d) => d.lines ?? [])]) {
-    const hs = String(l.hs ?? "").replace(/\D/g, "");
-    if (hs.length >= 6 && /^[A-Za-z]{2}$/.test(l.origin ?? "")) keys.add(`${hs.slice(0, 6)}-${l.origin.toUpperCase()}`).add(`${hs.slice(0, 6)}-WLD`);
-  }
-  const values = admin || (v.kind === "seat" && v.ws === "customs");
-  st.benchmarks = values ? await benchmarksFor(q, [...keys]) : {};
-  // and, where there is none, why: Comtrade has none, or the last try failed (not fetched yet where neither)
-  st.benchmarkStates = values ? await benchmarkStatesFor(q, [...keys]) : {};
   // the sanctions lists as last checked, and when the companies in view were last screened against them
   st.screening = await screeningState(q, Object.keys(st.orgs));
   // the Bank of Russia's rates the estimates convert with, so the browser's match the server's

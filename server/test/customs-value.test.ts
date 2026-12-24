@@ -6,16 +6,15 @@ import { goodsLines, originClaim, recheck, runChecks, shippedInvoice } from "@co
 import { customsValue, valuationUses } from "@core/value";
 import { sheetDuty } from "@core/filing";
 import { seed } from "@core/seed";
-import { attentionOf, dutyAtStake, signalsOf, valueReview } from "@core/signals";
+import { signalsOf } from "@core/signals";
 import { setRates, toRub } from "@core/tariff";
 import type { Doc, State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
 
-// Customs' value and the duty at stake on it, as the file pays duty (findings 58, 59, 60 and 49; coverage G4, G5): a
-// line's price against imports of the product carries the duty a file would pay on the gap, so none under its
-// exemption, or on goods repaired abroad; of an invoice
+// Customs' value and the duty at stake on it, as the file pays duty (findings 58, 59, 60 and 49; coverage G4, G5): an
+// invoice under the export declaration carries the duty on the gap; a tariff preference what it takes off; of an invoice
 // shipped in parts, the part the file carries; the estimate every screen shows is the declaration sheet's.
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -40,43 +39,18 @@ const packing = (id: string, qty: number, origin = "CN") => send(id, "PL", { num
   lines: [{ ...fans(origin), qty, unitPrice: 0, value: 0, netKg: qty * 1.8, grossKg: qty * 2, packages: qty / 10 }] });
 // (the invoice first, without the shipping marks: the packing list is then asked, ТК ЕАЭС ст. 29, Решение Совета ЕЭК
 // № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
-const valuation = (id: string) => signalsOf(st, file(id)).find((x) => x.key.startsWith("valuation-"));
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
   resetEnv(); st = seed(AT);
   setEnv({ fabricate: false, now: () => Date.parse(AT) });
   setRates({ USD: 0.307 }, { date: "2026-10-01", source: "Bank of Russia" });
-  st.benchmarks = { "851610-CN": { usdKg: 20, years: "2024–2025" } };
-});
-
-describe("why there is no price to compare (manual run 2, 15 November)", () => {
-  it("with the value complete and no exchange rate, says the rate, not the freight invoice", () => {
-    // an invoice in a currency the rate table doesn't have, the value otherwise complete (CIF: no freight owed)
-    const id = open();
-    send(id, "INV", { number: `NB-INV-${id}`, currency: "MYR", incoterm: "CIF Saint Petersburg", total: 47000, grossKg: 2000, packages: 100,
-      lines: [{ ...fans("CN"), qty: 1000, unitPrice: 47, value: 47000, netKg: 1800, grossKg: 2000, packages: 100 }] });
-    packing(id, 1000);
-    expect(customsValue(st, file(id))).toMatchObject({ complete: true, rated: false });
-    expect(valueReview(st, file(id))!.lines[0].bench.text.en).toBe("No exchange rate for one of the file's currencies, so no CIF price to compare");
-  });
 });
 
 describe("the duty at stake, as the file pays duty", () => {
-  it("on an ordinary file, the tariff's rate on the gap: (RUB 6.14 − 1.71) a kilo × 1,800 kg × 10%", () => {
-    const id = open(); invoice(id); packing(id, 1000);
-    expect(valuation(id)).toMatchObject({ level: "high", stake: 798.2 });
-    // the desk's order and its figure: the file leads, with its duty at stake (G5)
-    expect(attentionOf(signalsOf(st, file(id)))).toBe("high");
-    expect(dutyAtStake(signalsOf(st, file(id)))).toBe(798);
-  });
-
-
-
-  it("none on goods repaired abroad: their duty falls on the repair's value, which no price of the goods measures", () => {
+  it("on goods repaired abroad the duty falls on the repair's value", () => {
     const id = open(); invoice(id); packing(id, 1000);
     COMMANDS.recordDutyExempt(st, imp, id, "repaired", "EXP-2", "2026-08-01T09:00:00.000Z", undefined, 1000);
-    expect(valuation(id)).toBeUndefined();
     // the sheet charges the repair's share alone
     expect(sheetDuty(st, file(id)).rub).toBe(30.7);
   });
@@ -106,11 +80,8 @@ describe("the duty at stake, as the file pays duty", () => {
     expect(est.rub).toBeCloseTo(toRub(400, "USD") + toRub(60, "EUR"), 2);
   });
 
-  it("of an invoice shipped in parts, the part the file carries: its lines, its duty at stake, its value (59)", () => {
+  it("of an invoice shipped in parts, the part the file carries: its lines and its value (59)", () => {
     const id = open(); invoice(id, { partial: true }); packing(id, 400);
-    expect(valueReview(st, file(id))!.lines.map((x) => x.line.qty)).toEqual([400]);
-    // 400 fans, 720 kg: (6.14 − 1.71) × 720 × 10%
-    expect(valuation(id)?.stake).toBe(319.28);
     // what the declared value is compared with on customs' value card, and what the sheet declares
     expect(shippedInvoice(st, file(id))!.total).toBe(4000);
     expect(goodsLines(st, file(id)).map((l) => l.qty)).toEqual([400]);
@@ -145,14 +116,12 @@ describe("the export declaration's signal (G4)", () => {
     recheck(st, s);
   };
 
-  it("an invoice under it carries the duty on the difference, and the import price's signal stands aside for that product", () => {
+  it("an invoice under it carries the duty on the difference", () => {
     const id = open(); invoice(id); packing(id, 1000);
     declared(id);
     const sig = signalsOf(st, file(id));
     // (USD 5,000 × 0.307 × 10%)
     expect(sig.find((x) => x.key === "check-export")).toMatchObject({ level: "high", stake: 153.5 });
-    expect(sig.some((x) => x.key.startsWith("valuation-"))).toBe(false);
-    expect(valueReview(st, file(id))!.stake).toBe(153.5);
   });
 
 

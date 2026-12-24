@@ -12,7 +12,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  * organisation the law obliges to check it. */
 export type Access = "open" | "russia" | "key" | "agreement" | "subscription" | "account";
 /** The server's job that reads a source, switched on or off by Sila's admin as one. */
-export type ConnectionJob = "regulation" | "screening" | "diligence" | "registries" | "fx" | "country-risk" | "benchmarks" | "anchoring";
+export type ConnectionJob = "regulation" | "screening" | "diligence" | "registries" | "fx" | "country-risk" | "anchoring";
 
 export type Connection = { id: string; name: Bi; gives: Bi; access: Access; needs?: Bi; job?: ConnectionJob; /** the checks on the monitoring page that say how it reads */ checks?: string };
 
@@ -34,10 +34,6 @@ export const CONNECTIONS: Connection[] = [
   { id: "country-risk", job: "country-risk", access: "open", checks: "reference:country-risk",
     name: b("FATF's lists of high-risk jurisdictions", "Списки ФАТФ: юрисдикции высокого риска"),
     gives: b("The countries the due diligence weighs a party by", "Страны, по которым взвешивается риск контрагента") },
-  { id: "benchmarks", job: "benchmarks", access: "open", checks: "benchmarks",
-    name: b("UN Comtrade import prices", "Цены импорта UN Comtrade"),
-    gives: b("A price per kilogram by product and origin, beside a declared value", "Цена за килограмм по товару и происхождению рядом с заявленной стоимостью") },
-  // Russia's sanctions lists, which Sila reads by itself (QA RC-10): a match is a flag for the reviewer, never a hold
   { id: "rosfinmonitoring", job: "screening", access: "open", checks: "sanctions:",
     name: b("Russia's sanctions lists", "Санкционные перечни России"),
     gives: b("Every company and signatory screened against Rosfinmonitoring's list of terrorists and extremists (115-FZ art. 6), the UN Security Council's consolidated list Russia applies (art. 7.5) and the lists of Government Resolution No. 851, each match shown with what the list says of the one it names",

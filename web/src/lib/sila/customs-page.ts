@@ -1,7 +1,7 @@
 import { testsRequired } from "./conformity";
 import { invoicesCard, otherDocsCard, questionsCard } from "./own-cards";
 import { type Bi } from "../i18n";
-import { exportCard, originCard, packFactsCard, signalsCard, standsCard, valueCard } from "./customs-card";
+import { originCard, packFactsCard, signalsCard, standsCard, valueCard } from "./customs-card";
 import { checklistCard } from "./checklist-card";
 import { pageOpens } from "./page-opens";
 import { clock } from "./env";
@@ -38,7 +38,7 @@ export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock())
   return {
     review: once(review),
     documents: once([card("the checklist", true, checklistCard(st, s, a.org, now, false)), (() => { const m = otherDocsCard(st, s, a.org, "customs"); return card("other documents", !!m, m); })()]),
-    goods: once([card("the value", true, valueCard(st, s, "customs")), (() => { const m = invoicesCard(st, s); return card("the invoice against the proforma", !!m, m); })(), card("the origin", true, originCard(st, s)), card("the export", true, exportCard(st, s, "customs"))]),
+    goods: once([card("the value", true, valueCard(st, s, "customs")), (() => { const m = invoicesCard(st, s); return card("the invoice against the proforma", !!m, m); })(), card("the origin", true, originCard(st, s))]),
     checks: once([card("the checks", true, s.checks.length ? checksCard(s, "customs") : undefined)]),
     // (the tests and inspections the bodies at the border still make on the goods, as a note: conformity.ts)
     tests: once([(() => { const m = testsRequired(st, s); return card("the tests", m.length > 0, m); })()]),

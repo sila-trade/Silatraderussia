@@ -55,8 +55,10 @@ types() {
   node server/scripts/check-reads.mjs > "$log/reads" 2>&1 & i=$!
   # (the platform is Russia's: no name of the market it was adapted from, in code, tests or tools)
   node server/scripts/check-home.mjs > "$log/home" 2>&1 & h=$!
-  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $j || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1
-  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint" "$log/eslint-server"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home"; return $r
+  # (what the owner took out of the screens stays out: docs/build/SCREENS-LOCK.md)
+  node server/scripts/check-screens.mjs > "$log/screens" 2>&1 & k=$!
+  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $j || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1; wait $k || r=1
+  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint" "$log/eslint-server"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home" "$log/screens"; return $r
 }
 tests() {
   case $lane in
