@@ -179,8 +179,9 @@ const Schema = z.object({
   SOURCE_COMMIT: z.string().regex(/^[0-9a-f]{7,40}$/).optional(),
   /** eBLs issued, received and passed on in Sila (core env.ts): Sila's own record of the bill between the file's parties
    * on Sila. Its standing as a Russian electronic bill (КТМ РФ ст. 117, ГИС ЭПД), a ledger and other platforms' eBLs come
-   * later (docs/architecture/EBL-RUSSIA.md); `off` leaves paper bills and sea waybills only */
-  EBL: z.enum(["off", "on"]).default("on"),
+   * later (docs/architecture/EBL-RUSSIA.md); `off` (the default, the owner 24 December 2026: until Sila is connected to
+   * ГИС ЭПД with an enhanced signature) shows the eBL greyed with its reason and leaves paper bills and sea waybills */
+  EBL: z.enum(["off", "on"]).default("off"),
   /** an antivirus daemon (ClamAV's clamd, host:port) every upload is scanned by before it is kept; unset or `off`, PDFs
    * are still refused when they carry active content (lib/scan.ts). Production needs it given, `off` included */
   CLAMAV: z.string().regex(/^([\w.-]+:\d{2,5}|off)$/, "CLAMAV is host:port, or off").optional(),

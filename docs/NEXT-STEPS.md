@@ -146,9 +146,9 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
        quantity, packages, gross weight, value, currency, totals per currency) and saves it as a table (CSV)
        (`summary-spec.ts`). Open: its electronic form under Решения Коллегии ЕЭК № 73 and № 74 and Приказ Минфина № 144н,
        once those acts are read into the library (№ 73's page was not found on docs.eaeunion.org).
-   - *CF-06, the electronic bill of lading:* eBLs issued in Sila are on, as Sila's own record of the bill between the
-     file's parties (`EBL=on`, the owner, 7 December 2026); it is not a Russian electronic bill and the file never says
-     so. Its standing under Russian law (КТМ ст. 117, ГИС ЭПД, the tax service's format), the ledger and other platforms'
+   - *CF-06, the electronic bill of lading:* eBLs issued in Sila are off, shown greyed with their reason, until Sila is
+     connected to ГИС ЭПД with an enhanced signature (`EBL=off`, the owner, 24 December 2026; before, on as Sila's own
+     record of the bill, 7 December); even on, it is not a Russian electronic bill and the file never says so. Its standing under Russian law (КТМ ст. 117, ГИС ЭПД, the tax service's format), the ledger and other platforms'
      eBLs come later: `docs/architecture/EBL-RUSSIA.md`, an operator admitted to ГИС ЭПД and an enhanced-signature check,
      both owner decisions.
    - *Set aside with its feature:* the eBL interop stage of the A-Z run (5b-platforms).

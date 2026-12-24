@@ -296,6 +296,8 @@ jobs:
       KEYCLOAK_REALM: sila_test
       KEYCLOAK_CLIENT_SECRET: sila-test-client-secret-0001  # secret-scan: test
       KEYCLOAK_ADMIN_CLIENT_SECRET: sila-test-admin-secret-0001  # secret-scan: test
+      # the eBL stays walked while it is off where Sila runs (config.ts EBL): its suites (ebl) keep it ready
+      EBL: "on"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }

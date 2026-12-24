@@ -1,6 +1,6 @@
 
 import type { Bi } from "../i18n";
-import { billHint, DOC, docOn } from "./catalog";
+import { billHint, billUnavailable, DOC, docOn } from "./catalog";
 import { blIssueWords } from "./bl-words";
 import { onePage, pageNames, pageThings, type PageBlock } from "./page";
 import { eblOrderHint } from "./parties";
@@ -43,7 +43,7 @@ export function blForms(st: Pick<State, "orgs">, s: Shipment & { bl: NonNullable
   const kindFor = suggestKind(s, (x) => eblReady(st, x));
   return {
     suggested: s.billKind ?? (kindFor === "ebl" && !eblOpen ? (throughBanks(s) ? "paper" : "swb") : kindFor),
-    offered: s.billKind ? [s.billKind] : (["ebl", "swb", "paper"] as BlKind[]).filter((k) => k !== "ebl" || eblOn()),
+    offered: s.billKind ? [s.billKind] : (["ebl", "swb", "paper"] as BlKind[]),
   };
 }
 
@@ -54,7 +54,8 @@ export function blForms(st: Pick<State, "orgs">, s: Shipment & { bl: NonNullable
  */
 export function blIssuePage(st: State, s: Shipment & { bl: NonNullable<Shipment["bl"]> }, org: string, o: { early: boolean; offered: BlKind[]; suggested: BlKind; pay?: string }): PageBlock[] {
   const bl = draftBill(s)!, bw = blIssueWords(st, s, org), amending = billAmending(s), stage = billStage(s);
-  const kinds = blKinds(s, !!bl.toOrder, bl.consignee), blocked = bw.eblBlocked;
+  // (an eBL where Sila doesn't issue them stays in the list, greyed with its reason: catalog.ts billUnavailable)
+  const kinds = blKinds(s, !!bl.toOrder, bl.consignee), blocked = billUnavailable("ebl") ?? bw.eblBlocked;
   const issuing = stage === "approved" || (stage === "checking" && o.early);
   const blocks: PageBlock[] = [
     { id: "the heading", shown: true, title: amending ? bw.amendTitle : docOn(s, "BL"), key: bl.number },
@@ -62,9 +63,9 @@ export function blIssuePage(st: State, s: Shipment & { bl: NonNullable<Shipment[
     { id: "issue it", shown: issuing, title: b("Issue it", "Выдать"), act: true,
       line: s.billKind ? b("The form the buyer and seller agreed, as the file records it.", "Форма, согласованная покупателем и продавцом, как записано в досье.") : o.pay ? bw.suggested(o.pay, o.suggested) : undefined,
       rows: o.offered.map((k) => {
-        const off = k === "ebl" && !!blocked;
+        const off = k === "ebl" && !!blocked, unavailable = k === "ebl" && !!billUnavailable("ebl");
         return { kind: off ? "blocked" : k === o.suggested && !s.billKind ? "suggested" : "form", key: k, heading: kinds[k].name,
-          line: off ? b(`${blocked!.en}.${s.billKind ? "" : " Issue a sea waybill or paper meanwhile."}`, `${ruOf(blocked!)}.${s.billKind ? "" : " Пока выдайте морскую накладную или бумажный коносамент."}`) : kinds[k].hint };
+          line: unavailable ? blocked : off ? b(`${blocked!.en}.${s.billKind ? "" : " Issue a sea waybill or paper meanwhile."}`, `${ruOf(blocked!)}.${s.billKind ? "" : " Пока выдайте морскую накладную или бумажный коносамент."}`) : kinds[k].hint };
       }) },
     // once issued, the bill is the record: the form behind it goes away
     { id: "the form", shown: !(stage === "issued" && !amending), act: true },

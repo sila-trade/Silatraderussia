@@ -4,7 +4,7 @@
 // authorised signatory approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-air.cjs
 const { T, K, money, dutyOnSheet } = require("./ru.cjs");
 const { start, acceptOrder } = require("./lib.cjs");
-const { parties, PW } = require("./parties.cjs");
+const { parties, PW, handToClerk } = require("./parties.cjs");
 
 let t;
 (async () => {
@@ -118,10 +118,11 @@ let t;
     await bk.getByRole("button", { name: T(/^Handle the collection$/) }).click(); await bk.waitForTimeout(1500);
     // the seller's documents go for collection with its collection instruction (URC 522 Art. 4), given on its link
     await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-    const terms = sp.locator("#ct-account");
+    // (the copy of the instruction it gave its bank: Sila fills none of it, the owner c61)
+    const terms = sp.locator("#ct-copy");
     ok(await terms.count() > 0, "the bank named, the supplier is asked for its collection instruction on its link");
     if (await terms.count()) {
-      await terms.fill("CN58 BKCH 4520 0000 1234 5678"); await sp.fill("#ct-bank", "Bank of China, Shenzhen Branch");
+      await terms.setInputFiles(t.file("collection-instruction.pdf")); await sp.waitForTimeout(800);
       await sp.getByRole("button", { name: T(/^Give the instruction$/) }).click(); await sp.waitForTimeout(400);
       await signHere(sp, "Chen Hao", "Sign and send");
       await until(col, (st) => !!st.shipments.find((x) => x.id === fileId)?.collectionTerms);
@@ -202,6 +203,7 @@ let t;
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
+  await handToClerk(t, brk, fileId);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it

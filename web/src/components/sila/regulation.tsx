@@ -29,7 +29,7 @@ function Analysis({ c }: { c: RegChange }) {
   const say = useSay();
   const a = c.analysis;
   if (!me) return null;
-  if (!a) return <p className="mt-2 text-[12.5px] text-muted">{say(L_REGULATION_UI.readingWaits)}</p>;
+  if (!a) return me.st.regulation?.reads && !c.file ? <p className="mt-2 text-[12.5px] text-muted">{say(L_REGULATION_UI.readingWaits)}</p> : null;
   return (
     <div className="mt-2 rounded-md border border-line px-3 py-2 text-[12.5px]">
       <div className="font-semibold">{say(L_REGULATION_UI.readingOfTheChange)}</div>

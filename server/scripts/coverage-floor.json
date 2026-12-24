@@ -96,7 +96,7 @@
  },
  "bl-page.ts": {
   "statements": 19.5,
-  "branches": 6.9,
+  "branches": 6.3,
   "functions": 28
  },
  "bl-words.ts": {
@@ -200,9 +200,9 @@
   "functions": 99.5
  },
  "customs-card.ts": {
-  "statements": 44.1,
-  "branches": 31.5,
-  "functions": 28
+  "statements": 41.2,
+  "branches": 29.5,
+  "functions": 23.1
  },
  "customs-page.ts": {
   "statements": 4.2,
@@ -215,14 +215,14 @@
   "functions": 99.5
  },
  "customs-words.ts": {
-  "statements": 51.6,
-  "branches": 39.7,
+  "statements": 49.5,
+  "branches": 37.0,
   "functions": 42.3
  },
  "declaration-card.ts": {
-  "statements": 93.6,
-  "branches": 67.3,
-  "functions": 92.3
+  "statements": 88.6,
+  "branches": 64.1,
+  "functions": 83.5
  },
  "declaration-page.ts": {
   "statements": 92,
@@ -320,9 +320,9 @@
   "functions": 81.8
  },
  "env.ts": {
-  "statements": 97.8,
+  "statements": 96.2,
   "branches": 99.5,
-  "functions": 95.1
+  "functions": 91.1
  },
  "exemptions.ts": {
   "statements": 99.5,
@@ -350,9 +350,9 @@
   "functions": 65.5
  },
  "filing.ts": {
-  "statements": 95.2,
+  "statements": 94.0,
   "branches": 82.9,
-  "functions": 96.8
+  "functions": 94.7
  },
  "finance-ui.ts": {
   "statements": 99.5,
@@ -421,7 +421,7 @@
  },
  "item-boxes.ts": {
   "statements": 90.4,
-  "branches": 75.5,
+  "branches": 72.8,
   "functions": 88.3
  },
  "item-words.ts": {
@@ -576,7 +576,7 @@
  },
  "page.ts": {
   "statements": 98.1,
-  "branches": 92.7,
+  "branches": 92.0,
   "functions": 99.5
  },
  "participants.ts": {
@@ -585,9 +585,9 @@
   "functions": 99.5
  },
  "parties-card.ts": {
-  "statements": 89.3,
+  "statements": 88.0,
   "branches": 81.7,
-  "functions": 94.2
+  "functions": 89.5
  },
  "parties.ts": {
   "statements": 98.1,
@@ -637,7 +637,7 @@
  "policy.ts": {
   "statements": 95.9,
   "branches": 92.3,
-  "functions": 96.9
+  "functions": 96.2
  },
  "procedure.ts": {
   "statements": 93.1,

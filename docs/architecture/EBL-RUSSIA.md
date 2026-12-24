@@ -41,11 +41,14 @@ A study of what Russian law makes an electronic bill of lading, how the state sy
 
 ## Where Sila stands
 
-- **eBLs issued in Sila are on, as Sila's own record of the bill between the file's parties** (`EBL=on` in
-  `render.yaml`, the owner, 7 December 2026): the carrier issues it, the holder endorses it and surrenders it for
-  delivery, each step signed in Sila. It is not a Russian electronic bill (no tax-service format, no UID from ГИС ЭПД,
-  no enhanced signature), and the file never says it is; its standing under Russian law, the ledger and other platforms'
-  eBLs come later, by the steps below. `EBL=off` leaves paper bills and sea waybills only.
+- **eBLs issued in Sila are off, shown greyed with their reason** (`EBL=off`, the default; the owner, 24 December
+  2026: the eBL is the most sensitive pathway, legally and in practice, and isn't chosen until Sila is connected to
+  ГИС ЭПД with an enhanced signature and has its rulebook and permissions). The opening form, the file's details and the
+  bill's page list it greyed, «Пока недоступно» and nothing more (`catalog.ts billUnavailable`; the reason stays
+  here, never on a screen); every command refuses it. The mechanics stay built and walked (`EBL=on` in CI's live and scenario jobs): the carrier issues
+  it, the holder endorses it and surrenders it for delivery, each step signed in Sila. Even switched on it is Sila's
+  own record of the bill between the file's parties, not a Russian electronic bill (no tax-service format, no UID from
+  ГИС ЭПД, no enhanced signature), and the file never says it is.
 - **eBLs from other platforms** (DCSA PINT, `server/src/dcsa/pint.ts`) are set aside (`EBL_INTEROP = false`).
 - Nothing in Sila signs with an enhanced electronic signature, holds a UID from ГИС ЭПД, or exchanges the tax service's
   XML.

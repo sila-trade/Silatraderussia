@@ -5,7 +5,7 @@
 //   BASE=http://localhost:8080 node tests/e2e-live/everyone-rail.cjs
 const { T, K, dutyOnSheet, money } = require("./ru.cjs");
 const { start, acceptOrder } = require("./lib.cjs");
-const { parties, PW } = require("./parties.cjs");
+const { parties, PW, handToClerk } = require("./parties.cjs");
 
 let t;
 (async () => {
@@ -77,12 +77,9 @@ let t;
     await fill();
     return ok(await send(who, signer, name), `${name.toLowerCase()} sent, signed`);
   };
-  // two invoices in one wagon (decided 26 October): the supplier adds the second, with its packing list, on its link
+  // one invoice per supplier (the owner, c64): the link offers no second invoice of the supplier's own
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  const more = sp.getByRole("button", { name: T("Add an invoice") });
-  if (await more.count()) { await more.click(); await sp.waitForTimeout(1200); }
-  const two = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter((i) => i.part === 2).length === 2);
-  ok(!!two, "the supplier adds a second invoice, with its packing list, on its link: the wagon carries goods under two invoices");
+  ok(!(await sp.getByRole("button", { name: T("Add an invoice") }).count()), "the supplier's link offers no second invoice of its own (c64)");
   await docOnLink(sp, tok(sup), "Wang Lei", "Commercial invoice", async () => {
     await sp.fill("#e-number", "JSF-INV-26-0814"); await sp.fill("#e-date", day(0));
     // a Chinese supplier invoices in yuan, whatever currency the importer opened the file in
@@ -95,24 +92,13 @@ let t;
     await sp.fill("#e-number", "JSF-PL-26-0814"); await sp.fill("#e-date", day(0)); await sp.fill("#l0-desc", "Steel office desks, 160 x 80 cm");
     await sp.fill("#l0-packages", "60"); await sp.fill("#l0-netKg", "3300"); await sp.fill("#l0-grossKg", "3720");
   });
-  await docOnLink(sp, tok(sup), "Wang Lei", "Commercial invoice 2", async () => {
-    await sp.fill("#e-number", "JSF-INV-26-0815"); await sp.fill("#e-date", day(0));
-    await sp.locator("#e-currency").selectOption("CNY");
-    await sp.fill("#l0-desc", "Steel office desks, 120 x 60 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9403105100"); await sp.fill("#l0-qty", "20"); await sp.fill("#l0-unitPrice", "480");
-    if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
-    await t.certifyOrigin(sp);
-  });
-  await docOnLink(sp, tok(sup), "Wang Lei", "Packing list 2", async () => {
-    await sp.fill("#e-number", "JSF-PL-26-0815"); await sp.fill("#e-date", day(0)); await sp.fill("#l0-desc", "Steel office desks, 120 x 60 cm");
-    await sp.fill("#l0-packages", "20"); await sp.fill("#l0-netKg", "1100"); await sp.fill("#l0-grossKg", "1280");
-  });
-  // the forwarder's railway consignment note (СМГС), with the wagon: both invoices' goods
+  // the forwarder's railway consignment note (СМГС), with the wagon: the invoice's goods
   const fw = await page("forwarder"); fw.link = fwdTok;
   await docOnLink(fw, fwdTok, "Zhao Peng", "Rail consignment note", async () => {
     await fw.fill("#e-number", "МЗ-26-55102"); if (await fw.locator("#e-container").count()) await fw.fill("#e-container", "95012345");
     if (await fw.locator("#e-date").count()) await fw.fill("#e-date", day(0));
-    if (await fw.locator("#l0-packages").count()) { await fw.fill("#l0-packages", "80"); await fw.fill("#l0-grossKg", "5000"); }
-    if (await fw.locator("#e-packages").count()) { await fw.fill("#e-packages", "80"); await fw.fill("#e-grossKg", "5000"); }
+    if (await fw.locator("#l0-packages").count()) { await fw.fill("#l0-packages", "60"); await fw.fill("#l0-grossKg", "3720"); }
+    if (await fw.locator("#e-packages").count()) { await fw.fill("#e-packages", "60"); await fw.fill("#e-grossKg", "3720"); }
     await fw.selectOption("#e-pod", "zabaikalsk"); await fw.selectOption("#e-consignee", s0.importer);
   });
   // terms that leave the transport to the buyer: the rail freight to the crossing is part of the customs value
@@ -123,8 +109,7 @@ let t;
   const s1 = sent.shipments.find((x) => x.id === fileId);
   {
     const c = (k) => s1?.checks.find((x) => x.key === k);
-    ok(s1?.checklist.filter((i) => i.part === 2).length === 2 && s1?.checklist.filter((i) => i.part === 2).every((i) => i.state === "checked"), "the second invoice and its packing list are in and checked");
-    ok(c("weights")?.state === "pass" && c("math")?.state === "pass", `the checks read both invoices together: weights ${c("weights")?.state} (${c("weights")?.detail.en}), sums ${c("math")?.state} (${c("math")?.detail.en})`);
+    ok(c("weights")?.state === "pass" && c("math")?.state === "pass", `the checks read the invoice and packing list against the railway note: weights ${c("weights")?.state} (${c("weights")?.detail.en}), sums ${c("math")?.state} (${c("math")?.detail.en})`);
   }
   ok(["INV", "PL", "CIM"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's documents and the railway note are in and checked (${s1.checklist.map((i) => `${i.type} ${i.state}`).join(", ")})`);
   const invoice = sent.docs[s1.checklist.find((i) => i.type === "INV")?.doc];
@@ -138,6 +123,7 @@ let t;
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${rs?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
+  await handToClerk(t, brk, fileId);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it

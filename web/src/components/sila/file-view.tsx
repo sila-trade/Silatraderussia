@@ -723,9 +723,9 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
     onClose();
   };
   // (a value the choices don't hold reads as unset: ui.tsx Select)
-  const sel = (id: string, lab: string, value: string, on: (v: string) => void, choices: { v: string; l: string }[], fixed?: string) => (
+  const sel = (id: string, lab: string, value: string, on: (v: string) => void, choices: { v: string; l: string; off?: boolean }[], fixed?: string) => (
     <div><label className={label} htmlFor={id}>{lab}</label>
-      <Select id={id} value={value} disabled={!!fixed} onChange={(e) => on(e.target.value)} className={field}>{choices.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</Select>
+      <Select id={id} value={value} disabled={!!fixed} onChange={(e) => on(e.target.value)} className={field}>{choices.map((o) => <option key={o.v} value={o.v} disabled={o.off}>{o.l}</option>)}</Select>
       {fixed && <p className="mt-1 text-[12px] text-faint">{fixed}</p>}</div>
   );
   return (
@@ -760,7 +760,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
           {!withinUnion(s) && sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), [...(way.post ? [] : [{ v: "", l: "—" }]), ...Object.entries(POSTS).filter(([k]) => postBy(k, way.mode) && postTakes(k, leaves)).map(([k, p]) => ({ v: k, l: L(p.name) }))], wayFixed)}
           {way.mode === "sea" && (bill || "paper") === "paper" && sel("cd-bulk", say(FILE_UI.cargo), way.bulk ? "bulk" : "containers", (v) => setWay({ ...way, bulk: v === "bulk" }), [{ v: "containers", l: say(FILE_UI.inContainers) }, { v: "bulk", l: say(BULK_CARGO) }], wayFixed)}
           {multimodalTo(way.mode) && sel("cd-multimodal", say(FILE_UI.transportDocument), way.multimodal ? "fbl" : "cmr", (v) => setWay({ ...way, multimodal: v === "fbl" }), [{ v: "cmr", l: say(DOC.CMR.name) }, { v: "fbl", l: say(FILE_UI.multimodalBillOfLadingFrom) }], wayFixed)}
-          {way.mode === "sea" && sel("cd-bill", say(FILE_UI.transportDocument), bill, (v) => setBill(v as BlKind), [...(s.billKind ? [] : [{ v: "", l: "—" }]), ...billChoices(s.billKind).map((k) => ({ v: k.k, l: L(k.name) }))], billFixed ? say(FILE_UI.itSInTheFile) : undefined)}
+          {way.mode === "sea" && sel("cd-bill", say(FILE_UI.transportDocument), bill, (v) => setBill(v as BlKind), [...(s.billKind ? [] : [{ v: "", l: "—" }]), ...billChoices(s.billKind).map((k) => ({ v: k.k, l: L(k.name), off: !!k.off }))], billFixed ? say(FILE_UI.itSInTheFile) : undefined)}
           {telexOpen && sel("cd-originals", say(FILE_UI.originalBillsOfLading), telex ? "telex" : "courier", (v) => setTelex(v === "telex"), [{ v: "courier", l: say(FILE_UI.sentByCourier) }, { v: "telex", l: say(FILE_UI.releasedByTelexAtOrigin) }])}
           {f.payment === "lc" && draws.length > 0 && sel("cd-credit", say(DOC.LC.name), credit, setCredit, [{ v: "", l: say(FILE_UI.aNewCreditForThis) }, ...draws.map((k) => ({ v: k.file, l: say(creditDrawWords(k)) }))])}
           {ownSupplier && sel("cd-supplier", say(FILE_UI.supplier), f.exporter, (v) => setF({ ...f, exporter: v }), [...exporters.map((o) => ({ v: o.id, l: L(o.short) })), { v: "__new", l: say(FILE_UI.aNewSupplier) }], supplierFixed ? say(FILE_UI.alreadySentDocuments) : undefined)}

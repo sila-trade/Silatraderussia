@@ -143,7 +143,8 @@ async function sayProductsImpl(p, c, say = {}) {
  * doesn't ask for them. Done when the file shows them ("Change dates").
  */
 async function setDatesImpl(p, etd, eta) {
-  const open = p.getByRole("button", { name: T(/^Add dates$/) }).first();
+  // (no dates yet: the key facts' line «Даты отправки и прибытия неизвестны» with «Указать» beside it, c76)
+  const open = p.locator("#dates").getByRole("button", { name: T(/^Give$/) }).first();
   await open.waitFor({ timeout: 20000 }); await open.click(); await p.waitForTimeout(300);
   const dlg = p.getByRole("dialog");
   await dlg.locator("input[data-day]").nth(0).fill(etd); await dlg.locator("input[data-day]").nth(1).fill(eta);

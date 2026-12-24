@@ -464,8 +464,8 @@ function Wizard({ client }: { client: string }) {
                     : say(wizardWords.asAgreed(supplierBi))}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
                     {billChoices().filter((k) => opensOn(st, importer, { billKind: k.k })).map((k) => (
-                      <button key={k.k} onClick={() => set({ bill: k.k })} aria-pressed={f.bill === k.k} className={choice(f.bill === k.k)}>
-                        <span className="block font-medium text-fg">{L(k.name)}</span><span className="mt-0.5 block text-[12px] text-muted">{L(billHint(k.k, f.payment || undefined))}</span>
+                      <button key={k.k} disabled={!!k.off} onClick={() => set({ bill: k.k })} aria-pressed={f.bill === k.k} className={cx(choice(f.bill === k.k), k.off && "cursor-not-allowed opacity-50")}>
+                        <span className="block font-medium text-fg">{L(k.name)}</span><span className="mt-0.5 block text-[12px] text-muted">{L(k.off ?? billHint(k.k, f.payment || undefined))}</span>
                       </button>
                     ))}
                   </div>

@@ -4,9 +4,9 @@ import type { State } from "@core/types";
 import { deskPosts, personal, projectionSince, type Reach, type Viewer } from "../core/projection";
 import type { Bus, Change } from "./bus";
 
-// A company's people at one desk read the same state but for each one's notices and messages and a head of post's
-// integrity briefs (core/projection.ts, personal). A whole read is kept for the desk and handed to its next person, with that person's
-// own part read for them, for a minute at most, while the desk has heard of no change: none published (every instance
+// A company's people at one desk read the same state but for the files each handles (c106), each one's notices and messages and a head of post's
+// integrity briefs (core/projection.ts, personal). A whole read is kept for the person and read again by them, with their
+// own part read fresh, for a minute at most, while the desk has heard of no change: none published (every instance
 // hears every change, quiet ones too, at once where it was made: bus.ts), and no command touching it written after the
 // read was taken, from whatever process (the command log, by its transaction) (ARCHITECTURE.md §5).
 
@@ -78,7 +78,9 @@ export class KeptReads {
   /** The viewer's state (a change's files alone, and a link's, are read each time). */
   async read(pool: Pool, v: Viewer, reach: Reach): Promise<Read> {
     if (v.kind !== "seat" || reach.only) return projectionSince(pool, v, reach);
-    const key = `${v.ws}|${v.org}|${v.post ?? ""}|${(reach.files ?? []).join(",")}|${reach.history ? 1 : 0}|${deskPosts(v, reach)?.join(",") ?? ""}|${reach.upTo ?? 0}`;
+    // (each person's own: since c106 a company's people see the files each handles, and every one of them only for its
+    // administrators, so one person's read is never another's; projection.ts seesOwn)
+    const key = `${v.ws}|${v.org}|${v.person}|${v.post ?? ""}|${(reach.files ?? []).join(",")}|${reach.history ? 1 : 0}|${deskPosts(v, reach)?.join(",") ?? ""}|${reach.upTo ?? 0}`;
     const n = this.heardBy(v), k = this.kept.get(key);
     const fresh = k && k.heard === n && Date.now() - k.at <= KEEP_MS ? await k.read.then((r) => this.since(pool, v, r).then((x) => (x ? null : r)), () => null) : null;
     const read = fresh ? Promise.resolve(fresh) : this.take(key, n, projectionSince(pool, v, reach));

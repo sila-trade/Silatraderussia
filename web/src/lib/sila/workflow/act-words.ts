@@ -380,9 +380,10 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     // (what the seller instructed is the step's heading: here only how the bank records it)
     return msg("plan.unpaid.act.body", { what: { text: instructionWhat(st, s, x, ins) }, day: { date: ins.at }, kind: { key: unpaidInstructionKind(x) === "amend" ? "amend" : "other" }, request: { text: requestName(s) } }); },
   // (paid, by the importer or the party the seller had the documents released to: the proceeds to the seller's account, less
-  // the bank's charges unless the importer bears them; URC 522 Art. 16, 21)
+  // the bank's charges unless the importer bears them; URC 522 Art. 16, 21. The account is named only when the seller's
+  // instruction typed it: the instruction can be its own copy alone, SC5)
   "proceeds.remit": (st, s) => { const x = setAtBank(st, s), last = x ? actsOf(x)?.at(-1) : undefined; if (!x) return undefined;
-    const party = last?.kind === "delivered" ? instructionOf(x)?.to : undefined, k = s.collectionTerms, account = k ? `${k.account}${k.remitting ? `, ${k.remitting}` : ""}` : "";
+    const party = last?.kind === "delivered" ? instructionOf(x)?.to : undefined, k = s.collectionTerms, account = k?.account ? `${k.account}${k.remitting ? `, ${k.remitting}` : ""}` : "";
     // (financed by the importer's bank, the importer paid nothing: the bank's import loan paid; the seller is paid all the
     // same)
     const fin = party || last?.kind === "delivered" ? undefined : financedBy(s);

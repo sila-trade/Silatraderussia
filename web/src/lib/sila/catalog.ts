@@ -614,8 +614,16 @@ export const BILL_KINDS: { k: BlKind; name: Bi; hint: Bi }[] = [
 ];
 
 /** The forms a file may ask for: an eBL, which the line or forwarder issues in Sila, or a paper bill or a sea waybill,
- * which it uploads as it issued them. An eBL only where Sila issues them (env.ts), or on a file that already asks for one. */
-export const billChoices = (current?: BlKind) => BILL_KINDS.filter((k) => k.k !== "ebl" || eblOn() || current === "ebl");
+ * which it uploads as it issued them. Every form is shown; one Sila doesn't take is shown greyed with its reason
+ * (`billUnavailable`), and a file that already asks for it keeps it. */
+export const billChoices = (current?: BlKind) => BILL_KINDS.map((k) => ({ ...k, off: k.k === current ? undefined : billUnavailable(k.k) }));
+/** A form that can't be chosen, said so: an eBL where Sila doesn't issue them (env.ts EBL=off). Under Russian law an electronic
+ * bill of lading is made in the tax service's format, signed with an enhanced electronic signature and registered in
+ * ГИС ЭПД (КТМ РФ ст. 117), and Sila is connected to none of these yet (docs/architecture/EBL-RUSSIA.md; the owner,
+ * 24 December 2026). */
+export const billUnavailable = (k: BlKind): Bi | undefined => (k === "ebl" && !eblOn()
+  ? b("Not available yet", "Пока недоступно")
+  : undefined);
 
 /** A bill form's hint, as the file is paid: through the banks, a sea waybill names the bank or the importer as the terms make it. */
 export const billHint = (k: BlKind, payment?: Payment): Bi => k !== "swb" ? BILL_KINDS.find((x) => x.k === k)!.hint

@@ -45,7 +45,9 @@ export function regulationFrom(config: Config, get: Getter = httpGet, sources = 
 }
 /** the sources the running server can't read from where it runs, for Sila's screens and its checks (set when the watcher starts) */
 let waiting = new Set<string>();
-export const waitingFor = (ctx: RegulationCtx) => { waiting = ctx.waiting ?? new Set(); };
+/** whether the running server has a model read each change for the reviewer (REG_ANALYSIS; the owner, c105) */
+let reads = false;
+export const waitingFor = (ctx: RegulationCtx) => { waiting = ctx.waiting ?? new Set(); reads = !!ctx.analyse; };
 export const waitingForRussia = (id: string) => waiting.has(id);
 
 // ---------------------------------------------------------------- reading a page
@@ -241,7 +243,7 @@ export async function regulationState(q: Q | Pool, sources = SOURCES, everyHours
   });
   // (the corpus changes only when it is rebuilt and deployed: read once)
   stale ??= staleRegimes();
-  return { every: everyHours ?? watchEvery, sources: out, stale };
+  return { every: everyHours ?? watchEvery, sources: out, stale, ...(reads ? { reads: true } : {}) };
 }
 
 let stale: ReturnType<typeof staleRegimes> | undefined;

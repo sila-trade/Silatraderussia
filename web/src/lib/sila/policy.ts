@@ -1363,8 +1363,10 @@ export const canRemoveOrg = (st: St, a: Actor, org: string) =>
 /** Sila's reviewer says what a change at a government source means for Sila's own rules (ADR 0016). */
 export const canReviewRegulation = (st: St, a: Actor) => isSila(st, a);
 /** "No change to the rules" closes a change whose lines were read only once its reviewer confirmed or rejected the
- * model's reading of it (the owner, c105); a document whose text isn't read has no reading to wait for. */
-export const canSayNoChange = (st: St, a: Actor, c: Pick<RegChange, "file" | "analysis">) => canReviewRegulation(st, a) && (!!c.file || !!c.analysis?.review);
+ * model's reading of it (the owner, c105), where the server has a model read them; a document whose text isn't read
+ * has no reading to wait for. */
+export const awaitsReading = (st: Pick<State, "regulation">, c: Pick<RegChange, "file" | "analysis">) => !!st.regulation?.reads && !c.file && !c.analysis?.review;
+export const canSayNoChange = (st: St & Pick<State, "regulation">, a: Actor, c: Pick<RegChange, "file" | "analysis">) => canReviewRegulation(st, a) && !awaitsReading(st, c);
 export { eblReady };
 /** The title holder may send an active eBL to a party on another platform (its own people, verified company). */
 export const canSendEblAway = (st: St, a: Actor, doc: { ebl?: { state: string; holder: string } }) =>

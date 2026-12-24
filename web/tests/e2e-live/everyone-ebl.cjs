@@ -5,7 +5,7 @@
 // arrival; the authorised signatory approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl.cjs
 const { T, K, dutyOnSheet, among } = require("./ru.cjs");
 const { start, acceptOrder } = require("./lib.cjs");
-const { parties, PW } = require("./parties.cjs");
+const { parties, PW, handToClerk } = require("./parties.cjs");
 
 let t;
 (async () => {
@@ -160,7 +160,7 @@ let t;
   await sp.getByRole("button", { name: T("Approve the draft") }).click(); await sp.waitForTimeout(1200);
   await fw.goto("about:blank"); await fw.goto(blPage); await fw.waitForTimeout(1800);
   ok(!(await fw.locator("input[name=bl-kind]").first().isDisabled()), "with both companies verified, the eBL the file asks for can be issued");
-  await fw.locator("label").filter({ hasText: T("eBL to order") }).click();
+  await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Baltic Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway.example");
   const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false });
@@ -250,6 +250,7 @@ let t;
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
+  await handToClerk(t, brk, fileId);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it

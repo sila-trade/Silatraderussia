@@ -7,7 +7,7 @@
 // BASE=http://localhost:8080 node tests/e2e-live/everyone.cjs
 const { T, K } = require("./ru.cjs");
 const { start } = require("./lib.cjs");
-const { parties, PW } = require("./parties.cjs");
+const { parties, PW, handToClerk } = require("./parties.cjs");
 
 const moscowDay = (iso) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(iso)) : "");
 
@@ -148,8 +148,9 @@ let t;
   // and with the last of them they are presented to it in the seller's name: nothing for the importer to send
   await bk.goto("about:blank"); await bk.goto(t.local(bankUrl)); await bk.waitForTimeout(2000);
   const bkText = await main(bk);
-  // (the page's title: the importer's name, then the credit; the lead: the seller presented them, their scans here)
-  ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bkText) && T(/The seller presented \{count\}[^,]*, and their scans are here/).test(bkText) && /BB-ILC-26-004417/.test(bkText) && T(/Presented under the credit/).test(bkText), `the issuing bank has the four documents the credit calls for, presented with the last of them (${bkText.split("\n").slice(0, 4).join(" / ")})`);
+  // (the page's title: the importer's name, then the credit; the lead: the originals awaited, the bank's five banking
+  // days, c55)
+  ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bkText) && T(/The original documents are awaited/).test(bkText) && /BB-ILC-26-004417/.test(bkText) && T(/Presented under the credit/).test(bkText), `the issuing bank has the four documents the credit calls for, presented with the last of them (${bkText.split("\n").slice(0, 40).join(" / ")})`);
   await bk.screenshot({ path: `${t.OUT}/everyone-5-bank.png`, fullPage: true });
   // the bank takes in the originals, finds the presentation complying, and, once the importer has settled, releases the
   // documents to it: the broker declares from them, so the declaration is approved only after this
@@ -242,6 +243,7 @@ let t;
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
+  await handToClerk(t, brk, fileId);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   const prep = clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) });
   if (await prep.count()) { await prep.click(); await clerk.waitForTimeout(1500); }

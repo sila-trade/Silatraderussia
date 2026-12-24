@@ -204,7 +204,11 @@ describe("a change at a source, read by a model for the reviewer (c105)", () => 
   const system = { org: "sila", person: "" };
   const reading = { at: AT, model: "m", summary: "s", rules: [], draft: "" };
 
-  it("closes as no change to the rules only once the reviewer confirmed or rejected the server's reading; a changed file needs none", () => {
+  it("closes as no change to the rules only once the reviewer confirmed or rejected the server's reading, where the server reads changes; a changed file needs none", () => {
+    // (a server without a model's reading has none to wait for)
+    COMMANDS.regulationChanged(st, system, found);
+    COMMANDS.decideRegChange(st, reviewer, st.regChanges![0].id, "no_change", "Nothing for the rules");
+    st.regulation = { every: 168, sources: [], reads: true };
     COMMANDS.regulationChanged(st, system, found);
     const id = st.regChanges![0].id;
     expect(() => COMMANDS.decideRegChange(st, reviewer, id, "no_change", "Nothing for the rules")).toThrow();

@@ -61,10 +61,9 @@ let t;
   await bk.goto(t.local(bankUrl)); await bk.waitForTimeout(2000);
   await bk.getByRole("button", { name: T(/^Handle the collection$/) }).click(); await bk.waitForTimeout(1500);
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  if (await sp.locator("#ct-account").count()) {
-    // (a seller with accounts Sila verified names one of them, already chosen: only an unverified one is typed)
-    if ((await sp.locator("#ct-account").evaluate((e) => e.tagName)) !== "SELECT") await sp.fill("#ct-account", "CN58 BKCH 4000 0000 8812 0417");
-    await sp.fill("#ct-bank", "Bank of China, Guangzhou Branch");
+  // (the copy of the instruction it gave its bank: Sila fills none of it, the owner c61)
+  if (await sp.locator("#ct-copy").count()) {
+    await sp.locator("#ct-copy").setInputFiles(t.file("collection-instruction.pdf")); await sp.waitForTimeout(800);
     await sp.getByRole("button", { name: T(/^Give the instruction$/) }).click(); await sp.waitForTimeout(400);
     await signHere(sp, "Zhao Min", "Sign and send");
   }

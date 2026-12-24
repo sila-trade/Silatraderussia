@@ -84,4 +84,16 @@ async function parties(t) {
   return { adm, head, desk, officer, brk, clerk, imp, col, brokerOrg };
 }
 
-module.exports = { parties, PW };
+/**
+ * The brokerage's authorised signatory, who runs its desk, hands a file to the clerk (c106: a person sees and is told of
+ * the files they answer for; the desk's administrator sees all of them and names who answers), on the file's own page.
+ */
+async function handToClerk(t, brk, fileId) {
+  await brk.goto(`${t.B}/broker/file/?id=${fileId}`); await brk.waitForTimeout(1500);
+  await brk.getByLabel(T("Answers for the file")).selectOption({ label: "Марина Савельева" }); await brk.waitForTimeout(1200);
+  const named = (x) => Object.values(x.shipments.find((f) => f.id === fileId)?.handler ?? {}).some((id) => [x.people[id]?.name?.ru, x.people[id]?.name?.en].includes("Марина Савельева"));
+  const st = await t.until(brk, named);
+  t.ok(!!st && named(st), "the authorised signatory hands the file to the clerk, who answers for it");
+}
+
+module.exports = { parties, PW, handToClerk };

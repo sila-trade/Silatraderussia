@@ -8,7 +8,7 @@
 // declaration. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl-credit.cjs
 const { T, K } = require("./ru.cjs");
 const { start, acceptOrder } = require("./lib.cjs");
-const { parties, PW } = require("./parties.cjs");
+const { parties, PW, handToClerk } = require("./parties.cjs");
 
 let t;
 (async () => {
@@ -183,7 +183,7 @@ let t;
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   await sp.getByRole("button", { name: T("Approve the draft") }).click(); await sp.waitForTimeout(1200);
   await fw.goto("about:blank"); await fw.goto(blPage); await fw.waitForTimeout(1800);
-  await fw.locator("label").filter({ hasText: T("eBL to order") }).click();
+  await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Baltic Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway.example");
   { const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false }); if (await terms.count()) await terms.first().click(); }
   await fw.getByRole("button", { name: T(/Sign and issue/) }).click(); await fw.waitForTimeout(400);
@@ -310,6 +310,7 @@ let t;
   // ================================================================ the declaration: Sila's last step
   const ready = await until(brk, (st) => fileOf(st)?.checklist.every((i) => i.state === "checked"), 20000);
   ok(fileOf(ready)?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${fileOf(ready)?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
+  await handToClerk(t, brk, fileId);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }

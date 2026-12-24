@@ -220,14 +220,10 @@ const photo = (shade) => {
   ok(await card.getByRole("button", { name: T("Open") }).count() > 0, "the case shows the uploaded paper to open");
   ok((await adm.request.get(`${B}/api/blobs/${crSha}`)).status() === 200 && (await imp.request.get(`${B}/api/blobs/${crSha}`)).status() === 404, "the reviewer can open it; another company can't");
 
-  // ---- the directory: a shipping agent Sila adds is there for every importer to name (a bank is never added: it
-  // works through the link an importer sends it)
+  // ---- the directory: no line or agent is added by Sila's team; it comes in by the link of the file that names it
+  // (c16, SCREENS-LOCK)
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1200);
-  await adm.getByRole("button", { name: T("Add a carrier or agent") }).click(); await adm.waitForTimeout(300); await adm.getByLabel(T("Sea", { exact: true }), { exact: true }).check();
-  await adm.fill("#n-en", "Vesy Shipping Agency"); await adm.fill("#n-ru", "Весы Шиппинг Эйдженси"); await adm.fill("#n-email", "do@vesyagency.example");
-  await adm.getByRole("button", { name: T(/^Add$/) }).click();
-  const st5 = await until(reg, (st) => Object.values(st.orgs).some((o) => [o.name.en, o.name.ru].includes("Vesy Shipping Agency")));
-  ok(Object.values(st5.orgs).some((o) => [o.name.en, o.name.ru].includes("Vesy Shipping Agency") && o.kind === "carrier" && o.verified === "verified"), "a shipping agent Sila adds is in every importer's directory, verified");
+  ok(await adm.getByRole("button", { name: T("Add a carrier or agent") }).count() === 0, "Sila's team has no «Add a carrier or agent»");
 
   // ---- Sila adds the head of a customs post, who accepts the invitation and works in customs
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
