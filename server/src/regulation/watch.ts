@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
+import { analyseChange, type Found } from "./analyse";
 import type { Pool } from "pg";
-import type { RegSource, State } from "@core/types";
+import type { RegAnalysis, RegChange, RegSource, Rule, State } from "@core/types";
 import type { Config } from "../config";
 import { execute, systemCaller } from "../core/execute";
 import type { Q } from "../db/q";
@@ -26,7 +27,9 @@ const RETRY_HOURS = 6;
 
 /** `waiting`: the sources this server can't read from where it runs, left until it can; `proxyFor`: the gateway a source
  * that answers only from Russia is read through */
-export type RegulationCtx = { everyHours: number; sources: Source[]; urlOf: (s: Source) => string; get: Getter; waiting?: Set<string>; proxyFor?: (s: Source) => string | undefined };
+export type RegulationCtx = { everyHours: number; sources: Source[]; urlOf: (s: Source) => string; get: Getter; waiting?: Set<string>; proxyFor?: (s: Source) => string | undefined;
+  /** a model's reading of a change, for the reviewer (analyse.ts; the owner, c105): where the server is set to read them */
+  analyse?: (found: Found, rules: Rule[]) => Promise<Omit<RegAnalysis, "review">> };
 
 /** The watcher as this server can run it, whether or not it runs now: Sila's admin switches it (ops/connections.ts,
  * QA RF-06), and REGULATION_WATCH is where it starts. */
@@ -35,8 +38,10 @@ export function regulationFrom(config: Config, get: Getter = httpGet, sources = 
   // a site that answers only from Russia waits for a server there (or a mirror, or the gateway there): read from abroad,
   // it only ever fails
   const here = (s: Source) => !s.homeOnly || !!mirror || !!gateway || config.HOST_COUNTRY === HOME.country;
+  const key = config.REG_ANALYSIS === "claude" ? config.ANTHROPIC_API_KEY : undefined;
   return { everyHours: config.REGULATION_WATCH_EVERY_HOURS, sources, get, urlOf: (s) => (mirror ? `${mirror}/${s.id}` : s.url), waiting: new Set(sources.filter((s) => !here(s)).map((s) => s.id)),
-    ...(gateway ? { proxyFor: (s: Source) => (s.homeOnly ? gateway : undefined) } : {}) };
+    ...(gateway ? { proxyFor: (s: Source) => (s.homeOnly ? gateway : undefined) } : {}),
+    ...(key ? { analyse: (found: Found, rules: Rule[]) => analyseChange({ apiKey: key, model: config.REG_ANALYSIS_MODEL, baseUrl: config.ANTHROPIC_BASE_URL }, found, rules) } : {}) };
 }
 /** the sources the running server can't read from where it runs, for Sila's screens and its checks (set when the watcher starts) */
 let waiting = new Set<string>();
@@ -203,7 +208,26 @@ export async function checkSources(pool: Pool, ctx: RegulationCtx, log: Log, for
       log.warn({ source: s.id, url, error: why }, "regulation source not read");
     }
   }
+  if (ctx.analyse) await readChanges(pool, ctx.analyse, log, publish);
   return { changed, failed, first };
+}
+
+/**
+ * The model's reading of each open change it hasn't read yet, a few a round: one just found, or one an earlier round
+ * couldn't read (the model refused, the gateway was down). A document whose text isn't read has nothing to read.
+ */
+async function readChanges(pool: Pool, analyse: NonNullable<RegulationCtx["analyse"]>, log: Log, publish: (c: Change) => void) {
+  const open = (await pool.query<{ id: string; data: RegChange }>("select id, data from reg_changes where state = 'open' and data->'analysis' is null and data->>'file' is null order by at limit 5")).rows;
+  for (const { data: c } of open) {
+    try {
+      const rules = c.rules.length ? (await pool.query<{ data: Rule }>("select data from rules where id = any($1)", [c.rules])).rows.map((r) => r.data) : [];
+      const reading = await analyse(c, rules);
+      const out = await execute(pool, SYSTEM, "recordRegAnalysis", [c.id, reading], `reg-reading:${c.id}`);
+      if (out.changed) publish?.({ ...changeOf(out), orgs: [...out.orgs, OPERATOR] });
+    } catch (e) {
+      log.warn({ change: c.id, error: (e instanceof Error ? e.message : String(e)).slice(0, 300) }, "regulation change not read");
+    }
+  }
 }
 
 /** The sources and how each stood at its last check, for Sila's screens. */

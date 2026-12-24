@@ -101,6 +101,10 @@ const Schema = z.object({
   /** the model's endpoint; production points it at the in-country gateway so documents stay in Russia */
   ANTHROPIC_BASE_URL: z.string().url().default("https://api.anthropic.com"),
   READER_MODEL: z.string().min(1).default("claude-sonnet-5-5"),
+  /** a model's reading of each change the regulation watcher finds, for Sila's reviewer to confirm or reject (the owner,
+   * c105; research/21_AI_SCOPE.md): on with "claude" and the server's own ANTHROPIC_API_KEY. The law's wording only */
+  REG_ANALYSIS: z.enum(["off", "claude"]).default("off"),
+  REG_ANALYSIS_MODEL: z.string().min(1).default("claude-opus-5-6"),
   /** staging only: let documents reach the model outside Russia */
   READER_ALLOW_ABROAD: bool.default(false),
   /** a type is read onto the sender's form only once readings agree this often with what senders state, over this many */
@@ -263,6 +267,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if ((c.CHAIN_DOCUMENTS || c.CHAIN_TITLES) && !(anchoring === 4 && c.CHAIN_DOCUMENTS && c.CHAIN_KEY_SEED))
     throw new Error("Deliveries on chain need anchoring set up, CHAIN_DOCUMENTS and CHAIN_KEY_SEED (CHAIN_TITLES for eBLs)");
   if (c.READER_PROVIDER === "claude" && !c.ANTHROPIC_API_KEY) throw new Error("READER_PROVIDER=claude needs ANTHROPIC_API_KEY");
+  if (c.REG_ANALYSIS === "claude" && !c.ANTHROPIC_API_KEY) throw new Error("REG_ANALYSIS=claude needs ANTHROPIC_API_KEY");
   // government-grade hosting: in production, documents reach the model only through the in-country endpoint
   if (c.READER_PROVIDER === "claude" && c.NODE_ENV === "production" && c.ANTHROPIC_BASE_URL === "https://api.anthropic.com" && !c.READER_ALLOW_ABROAD)
     throw new Error("The reader would send documents outside Russia: set ANTHROPIC_BASE_URL to the in-country gateway (or READER_ALLOW_ABROAD=true on staging)");

@@ -89,7 +89,18 @@ export async function projectionSince(pool: Pool, v: Viewer, reach: Reach = {}):
 }
 
 /** The notices a person reads: their own, their desk's, and their post's. */
-const NOTICES = "org = $1 and ws = $2 and (person is null or person = $3) and (post is null or $4::text is null or post = $4)";
+/**
+ * A file of the company's (parameter `o`) the person (parameter `p`) sees: theirs or no one's there, or every one for
+ * its administrators (the owner, c106). The rules core's policy.ts seesOwnFile and handlerOf, as SQL on the row
+ * `shipments`: the one named, or else the first who worked it, while on the team.
+ */
+const seesOwn = (o: number, p: number) => {
+  const on = (x: string) => `(select id from people where id = ${x} and org = $${o} and data->>'left' is null)`;
+  const first = `(select w.id from jsonb_array_elements_text(coalesce(shipments.data->'workers'->$${o}, '[]'::jsonb)) with ordinality as t(id, i) join people w on w.id = t.id and w.org = $${o} and w.data->>'left' is null order by t.i limit 1)`;
+  return `(coalesce(${on(`shipments.data->'handler'->>$${o}`)}, ${first}, $${p}) = $${p} or exists (select 1 from people where id = $${p} and (data->>'admin')::boolean and data->>'left' is null))`;
+};
+const NOTICES = `org = $1 and ws = $2 and (person is null or person = $3) and (post is null or $4::text is null or post = $4)
+  and (shipment is null or not exists (select 1 from shipments where shipments.id = notices.shipment and not ${seesOwn(1, 3)}))`;
 const noticesOf = (v: Extract<Viewer, { kind: "seat" }>) => [v.org, v.ws, v.person, v.post ?? null];
 
 /** What is a person's own in their state, not their company's desk's: their notices, and a head of post's integrity
@@ -200,7 +211,7 @@ function scopeOf(v: Viewer): [string, unknown[]] {
   // October); each one's own post is only where their desk starts (web: the location filter)
   if (v.ws === "customs") return [`shared and not cancelled and ${ownAccount(1)}`, [v.person]];
   if (v.ws === "agency") return [`$1 = any(agency_orgs) and not cancelled and ${ownAccount(2)}`, [v.org, v.person]];
-  return ["$1 = any(parties)", [v.org]];
+  return [`$1 = any(parties) and ${seesOwn(1, 2)}`, [v.org, v.person]];
 }
 
 async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {

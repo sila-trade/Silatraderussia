@@ -15,7 +15,7 @@ import { certsToBank, originalsExpected, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
-import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, Shipment, State, Verification, Ws } from "./types";
+import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, RegChange, Shipment, State, Verification, Ws } from "./types";
 import { DUTY_BASES, financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, runsForClient, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
@@ -84,7 +84,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     "setCustomsCode", "addAccount", "pickAccount", "giveKyb", "requestInvoice"),
   // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
   ...sentFrom(AT_FILE,
-    "openedLink", "createShipment", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
+    "openedLink", "createShipment", "assignFile", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
     "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "declareWithoutPreference", "deleteShipment", "setShared",
     "releaseDocuments", "requestItems", "updateDates", "addInvoice", "chooseSender", "dropInvoice", "answerQuestion",
     "passOn", "askOptional", "takeTripDoc", "submitDocument", "addDocument", "resolveReview", "nameSupplier",
@@ -125,7 +125,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
   ...sentFrom(AT_SILA,
     "clearFiles", "addOrg", "addPersonAt", "deleteAccountOf", "removePersonAt", "renamePersonAt", "decideVerification",
     "checkByHand", "decideAlert", "suspendOrg", "removeOrg", "reviewFinding", "editOrg", "addRule", "toggleRule",
-    "recordTopUp", "recordRefund", "saveSeller", "setBilling", "decideRegChange", "publishBan", "liftBan"),
+    "recordTopUp", "recordRefund", "saveSeller", "setBilling", "decideRegChange", "reviewRegAnalysis", "publishBan", "liftBan"),
 ]);
 /** and the banks' sets, where the party sees them (a view says which documents are in one where it doesn't) */
 type StB = St & Partial<Pick<State, "bankSets">>;
@@ -425,8 +425,29 @@ export function canTopUp(st: Pick<State, "orgs" | "people">, a: Actor) {
   return !!o?.member && o.kind === "trading" && o.profile === "importer" && !!p && p.org === a.org && isAdmin(p);
 }
 /** Sila's fee and its books (the «Финансы» window): switching the fee, Sila's details, recording payments and refunds.
- * Sila's own administrator. */
-export const canManageFinances = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
+ * Sila's main administrator and its finance staff only; the rest of Sila's people neither see nor change them (the
+ * owner, c8). */
+export const canManageFinances = (st: Pick<State, "orgs" | "people">, a: Actor) => {
+  const p = st.people[a.person];
+  return st.orgs[a.org]?.kind === "operator" && p?.org === a.org && !p.left && (isAdmin(p) || !!p.finance);
+};
+/**
+ * Who answers for a file at a company (the owner, c106): the one its administrator named, or else whoever opened it or
+ * first worked it there in Sila (noteWork), while they are on the team. None: the file is everyone's there.
+ */
+export function handlerOf(st: Pick<State, "people">, s: Pick<Shipment, "workers" | "handler">, org: string): string | undefined {
+  const on = (id?: string) => !!id && st.people[id]?.org === org && !st.people[id].left;
+  const named = s.handler?.[org];
+  return on(named) ? named : (s.workers?.[org] ?? []).find(on);
+}
+/** A person sees a file of their company's, and hears of it, when it is theirs or no one's there yet; its
+ * administrators see every one (the owner, c106). The server reads the same in SQL (projection.ts scopeOf). */
+export const seesOwnFile = (st: Pick<State, "people">, s: Pick<Shipment, "workers" | "handler">, p: Pick<Person, "id" | "org" | "admin" | "left">) => {
+  const h = handlerOf(st, s, p.org);
+  return !h || h === p.id || isAdmin(p as Person);
+};
+/** Naming who answers for a file at a company: its administrator, on a file still open (the owner, c106). */
+export const canAssignFile = (st: St, a: Actor, s: Shipment) => !isCancelled(s) && !isClosed(s) && partiesOf(s).includes(a.org) && isTeamAdmin(st, a);
 /** What Sila changes across every company for good: removing companies, deleting someone's account, restoring the
  * companies files since cleared worked with. Sila's own administrator, never any of its people (audit 14.12, SR-06). */
 export const canChangeEveryCompany = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
@@ -1341,6 +1362,9 @@ export const canRemoveOrg = (st: St, a: Actor, org: string) =>
   isSila(st, a) && !!st.orgs[org] && !st.orgs[org].removed && ["trading", "broker", "carrier", "bank"].includes(st.orgs[org].kind);
 /** Sila's reviewer says what a change at a government source means for Sila's own rules (ADR 0016). */
 export const canReviewRegulation = (st: St, a: Actor) => isSila(st, a);
+/** "No change to the rules" closes a change whose lines were read only once its reviewer confirmed or rejected the
+ * model's reading of it (the owner, c105); a document whose text isn't read has no reading to wait for. */
+export const canSayNoChange = (st: St, a: Actor, c: Pick<RegChange, "file" | "analysis">) => canReviewRegulation(st, a) && (!!c.file || !!c.analysis?.review);
 export { eblReady };
 /** The title holder may send an active eBL to a party on another platform (its own people, verified company). */
 export const canSendEblAway = (st: St, a: Actor, doc: { ebl?: { state: string; holder: string } }) =>

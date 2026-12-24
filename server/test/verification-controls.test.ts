@@ -63,7 +63,10 @@ describe("verifying a company", () => {
   });
 
   it("a Russian shipping agent's application is the reviewer's once its papers are in, as any company's", () => {
-    const org = COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Neva Bridge Shipping Agencies" }, email: "do@nevabridge-agency.ru", country: "RU", modes: ["sea"] }) as string;
+    // (it comes in by the file that names it, never added by Sila's team: the owner, c16)
+    const file = open();
+    COMMANDS.askForOrder(st, imp, file, { name: "Neva Bridge Shipping Agencies", email: "do@nevabridge-agency.ru", country: "RU" });
+    const org = st.shipments.find((x) => x.id === file)!.agent!;
     const person = Object.values(st.people).find((p) => p.org === org)!.id;
     COMMANDS.claimAccount(st, { org, person }, org, "Grigory Morozov");
     const v = st.verifications.find((x) => x.org === org && !x.person && x.state === "pending_review")!;
@@ -114,8 +117,11 @@ describe("a bank", () => {
 });
 
 describe("a shipping line or ship agent", () => {
-  it("Sila's team opens its account as it opens a bank's, verified; its desk's own mailbox becomes the seat (owner, 3 Nov)", () => {
-    const line = COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Test Line" }, email: "docs@testline.example", country: "RU" }) as string;
+  it("named on a file, never added by Sila's team (c16); Sila opens its account as a bank's, verified; its desk's own mailbox becomes the seat (owner, 3 Nov)", () => {
+    expect(() => COMMANDS.addOrg(st, grigorieva, { kind: "carrier", name: { en: "Test Line" }, email: "docs@testline.example", country: "RU" } as never)).toThrow();
+    const file = open();
+    COMMANDS.askForOrder(st, imp, file, { name: "Test Line", email: "docs@testline.example", country: "RU" });
+    const line = st.shipments.find((x) => x.id === file)!.agent!;
     expect(st.orgs[line]).toMatchObject({ member: false });
     const desk = Object.values(st.people).find((p) => p.org === line && p.unnamed)!;
     // the mailbox Sila wrote to is named and invited, not doubled

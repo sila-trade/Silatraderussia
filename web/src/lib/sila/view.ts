@@ -496,11 +496,13 @@ function withActs(full: State, v: State, org: string): State {
 
 /** Who works a file at another company is that company's own (actions.ts noteWork): each sees its own people on it. */
 function ownWorkers(st: State, org: string): State {
-  if (!st.shipments.some((s) => s.workers && Object.keys(s.workers).some((o) => o !== org))) return st;
+  // (and who answers for it there: policy.ts handlerOf)
+  const others = (r?: Record<string, unknown>) => !!r && Object.keys(r).some((o) => o !== org);
+  if (!st.shipments.some((s) => others(s.workers) || others(s.handler))) return st;
   return { ...st, shipments: st.shipments.map((s) => {
-    if (!s.workers || !Object.keys(s.workers).some((o) => o !== org)) return s;
-    const { workers, ...rest } = s;
-    return workers[org] ? { ...rest, workers: { [org]: workers[org] } } : rest;
+    if (!others(s.workers) && !others(s.handler)) return s;
+    const { workers, handler, ...rest } = s;
+    return { ...rest, ...(workers?.[org] ? { workers: { [org]: workers[org] } } : {}), ...(handler?.[org] ? { handler: { [org]: handler[org] } } : {}) };
   }) };
 }
 

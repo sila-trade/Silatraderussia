@@ -424,3 +424,7 @@ from their issuers before the goods leave and checks them against each other (`r
    of which desks send each command (6), the walks' Russian cast (7).
 7. A broker's file for a client off Sila: open account under a paper bill or waybill only (`policy.ts opensOn`), or design
    the client's bank steps for it.
+8. A company's papers stay checked by hand by Sila's reviewer with their issuer (`actions.ts checkByHand`; the owner, 24
+   December, c14). For later, once Sila has the access: the Federal Tax Service's register of legal entities (ЕГРЮЛ/ЕГРИП),
+   the FCS register of customs representatives, and Rosfinmonitoring's list through its personal account, read by the
+   server instead of by hand.

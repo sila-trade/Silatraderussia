@@ -197,7 +197,10 @@ export type Person = { id: string; org: string; name: Bi; role: Bi; email: strin
   /** when the last day's e-mail went */
   digestAt?: string;
   /** a request link's contact Sila knows only by e-mail: named by the name they sign with, or give at sign-up */
-  unnamed?: true };
+  unnamed?: true;
+  /** at Sila: keeps Sila's details and books («Финансы») beside its main administrator, and nothing else of an
+   * administrator's (the owner, c8) */
+  finance?: true };
 
 /**
  * A customs post's own settings, approved by its head (research/10 A5): how many days' notice it asks for, and which
@@ -1202,6 +1205,9 @@ export type Shipment = {
   /** the people of each company who have worked the file in Sila (actions.ts noteWork): their morning e-mail is about
    * their own files. Each company sees only its own (view.ts) */
   workers?: Record<string, string[]>;
+  /** the person who answers for the file at a company, named by its administrator (the owner, c106); until one is
+   * named, whoever first worked the file there (policy.ts handlerOf). Each company sees only its own (view.ts) */
+  handler?: Record<string, string>;
   createdAt: string;
   createdBy: string;
   /** Sila's fee for opening the file, charged once and never changed or returned (payments.ts setupFee; billing on only): the
@@ -1694,8 +1700,17 @@ export type RegChange = {
   state: "open" | "no_change" | "rules_changed" | "measure";
   /** the measure, or the lift, Sila read in the lines it added (regulation/circular.ts): for the reviewer to approve or correct */
   proposal?: CircularReading;
+  /** the model's reading of the change for the reviewer (the owner, c105; research/21_AI_SCOPE.md): never a decision */
+  analysis?: RegAnalysis;
   decided?: { by: string; at: string; note: string; rules: string[]; measures?: string[] };
 };
+
+/**
+ * A model's reading of a change at a source of law (server regulation/analyse.ts): what the source now says, what it
+ * changes for each rule that cites it, and a draft of the rule as it would read. Sila's reviewer confirms it or rejects
+ * it (`review`); a rule changes only in Sila's code, with its tests, in a release.
+ */
+export type RegAnalysis = { at: string; model: string; summary: string; rules: { id: string; what: string }[]; draft: string; review?: { by: string; at: string; ok: boolean } };
 
 /** A government source the regulation watcher reads, and how it stood at its last check. */
 export type RegSource = {

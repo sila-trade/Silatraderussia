@@ -6,6 +6,7 @@ import type { Bi } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export const FILE_UI = {
+  handler: b("Answers for the file", "Ответственный"),
   aNewCreditForThis: b("A new credit for this file", "Новый аккредитив для этого досье"),
   aNewForwarder: b("A new forwarder", "Новый экспедитор"),
   nameAnotherForwarder: b("Name another forwarder", "Укажите другого экспедитора"),

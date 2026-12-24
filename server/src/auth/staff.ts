@@ -10,7 +10,10 @@ import { argon2Credential, deleteKcUser, kcUser, KcError, setKcPassword, signOut
  * password again, and ends the sessions it had. The password is as typed (Keycloak's policy applies) or an argon2 hash
  * of it (staging's `ALLOW_ANY_PASSWORD`).
  */
-export async function createStaff(pool: Pool, config: Config, s: { email: string; name: string; username?: string; password?: string; passwordHash?: string }) {
+/** Sila's staff: its main administrators (the default), its finance staff («Финансы», Sila's details and books only:
+ * the owner, c8), or staff with neither. */
+export type StaffRole = "admin" | "finance" | "staff";
+export async function createStaff(pool: Pool, config: Config, s: { email: string; name: string; username?: string; password?: string; passwordHash?: string; role?: StaffRole }) {
   if (!keycloakOn(config)) throw new Error("Keycloak is not configured: KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET and KEYCLOAK_ADMIN_CLIENT_SECRET");
   if (!s.password && !s.passwordHash) throw new Error("a password, or its hash");
   const org = await pool.query<{ id: string }>("select id from orgs where kind = 'operator' limit 1");
@@ -42,8 +45,11 @@ export async function createStaff(pool: Pool, config: Config, s: { email: string
       await q.query("delete from sessions where user_id = $1", [userId]);
     }
     const id = `p-${userId.slice(0, 8)}`;
-    const person = { id, org: sila, name: { en: s.name }, role: { en: "Sila staff", ru: "Команда Sila" }, admin: true, email };
-    await q.query("insert into people (id, data, org, email, user_id) values ($1, $2, $3, $4, $5) on conflict (id) do nothing", [id, person, sila, email, userId]);
+    const role = s.role ?? "admin";
+    const person = { id, org: sila, name: { en: s.name }, role: role === "finance" ? { en: "Finance", ru: "Финансы" } : { en: "Sila staff", ru: "Команда Sila" },
+      ...(role === "admin" ? { admin: true } : {}), ...(role === "finance" ? { finance: true } : {}), email };
+    // (run again, the person takes the role given: the main administrator's or finance's access follows it)
+    await q.query("insert into people (id, data, org, email, user_id) values ($1, $2, $3, $4, $5) on conflict (id) do update set data = excluded.data", [id, person, sila, email, userId]);
     return id;
   });
 }

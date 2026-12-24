@@ -23,10 +23,10 @@ import type { Me } from "@/lib/sila/me";
 import { requestChat, requestMessage } from "@/lib/sila/request-message";
 import { InvitationLink, InvitationShare, ShareLink } from "./share-link";
 import { brokerageAt } from "@/lib/sila/actions";
-import { arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
+import { assignFile, arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
-import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive } from "@/lib/sila/policy";
+import { canAssignFile, handlerOf, paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive } from "@/lib/sila/policy";
 import { INCOTERM_RULES } from "@/lib/sila/incoterms";
 import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
 import { LedgerTimeline } from "../ledger";
@@ -39,6 +39,27 @@ import { DocIcon, OrgLine, Parties, useNow, useSay, useTx } from "./bits";
 import { WhoSends } from "./party-screen";
 import { FileHeader } from "./file-header";
 export { FileHeader };
+
+/**
+ * Who answers for the file at the viewer's company (the owner, c106): named under the file's head where the team has
+ * more than one person; its administrator names another (policy.ts canAssignFile).
+ */
+function Handler({ s, me }: { s: Shipment; me: Me }) {
+  const { L } = useT();
+  const say = useSay();
+  const team = Object.values(me.st.people).filter((p) => p.org === me.org.id && !p.left && !p.unnamed);
+  if (team.length < 2) return null;
+  const h = handlerOf(me.st, s, me.org.id);
+  const label = say(FILE_UI.handler);
+  if (!canAssignFile(me.st, me.actor, s)) return h ? <div className="mt-2 text-[12.5px] text-muted">{label}: <span className="text-fg">{L(me.st.people[h].name)}</span></div> : null;
+  return (
+    <label className="mt-2 flex items-center gap-2 text-[12.5px] text-muted">{label}
+      <Select value={h ?? ""} onChange={(e) => e.target.value && assignFile(me.actor, s.id, e.target.value)} className="rounded-md border border-line bg-surface px-2 py-1 text-[12.5px] text-fg">
+        {team.map((p) => <option key={p.id} value={p.id}>{L(p.name)}</option>)}
+      </Select>
+    </label>
+  );
+}
 import { WentAheadCard } from "./went-ahead";
 import { addDays, customsDeclined, customsQuestions, DAY, declarationOf, docOf, hasArrived, houseBillExpected, inParts, isOpen, partDocs, partnersOf, sharedWithCustoms, shipped, withinUnion } from "@/lib/sila/engine";
 import { approvalsOf, lineOf, tariffLines, tariffReady, isTariffCode } from "@/lib/sila/tariff";
@@ -948,7 +969,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
 
   return (
     <>
-      <FileHeader s={s} back={back} actions={<>
+      <FileHeader s={s} back={back} notes={<Handler s={s} me={me} />} actions={<>
         {actions}
         <RequestDocument s={s} me={me} />
         <button onClick={() => setShowHistory(true)} className={cx(btn.secondary, "px-3 py-1.5 text-[13px]")}><History className="size-4" />{say(FILE_UI.history)}</button>

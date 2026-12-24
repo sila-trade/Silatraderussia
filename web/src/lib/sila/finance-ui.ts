@@ -12,7 +12,7 @@ export const FINANCE_UI = {
   needYou: b("Needs you", "Нужно вам"),
   // (a page opened by someone it isn't for says so, rather than an empty page: PS-09)
   financesClosed: b("Finances are kept by Sila's administrator", "Раздел «Финансы» ведет администратор Sila"),
-  financesClosedSub: b("Ask Sila's administrator for the fee, the invoices or a company's balance.", "По плате, счетам и балансу компании обратитесь к администратору Sila."),
+  financesClosedSub: b("Ask Sila's main administrator or its finance staff for the fee, the invoices or a company's balance.", "По плате, счетам и балансу компании обратитесь к главному администратору Sila или в «Финансы»."),
   balanceClosed: b("There is no balance with Sila", "Баланса в Sila нет"),
   balanceClosedSub: b("An importer's balance opens once Sila charges for opening a file or its company has paid Sila.", "Баланс импортера открывается, когда Sila взимает плату за открытие досье или компания уже платила Sila."),
   feeOffFill: b("The fee is off. To switch it on, fill in Sila's details: invoices are issued with them.", "Плата выключена. Чтобы её можно было включить, заполните реквизиты Sila — по ним выставляются счета."),

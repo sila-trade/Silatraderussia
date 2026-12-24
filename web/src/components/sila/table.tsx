@@ -1,4 +1,5 @@
 "use client";
+import { seesOwnFile } from "@/lib/sila/policy";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LIVE } from "@/lib/mode";
@@ -26,7 +27,11 @@ import { brokerFiles } from "@/lib/sila/broker-words";
  * same rows (number, goods, route, arrival, where it stands), the open ones first and the rest in the archive.
  */
 export function FilesList({ me }: { me: Me }) {
-  const rows = useMemo(() => me.ws === "broker" ? brokerFiles(me.st, me.org.id) : me.st.shipments.filter((s) => partiesOf(s).includes(me.org.id)), [me]);
+  // (a person's own files, or no one's there yet; its administrators every one: policy.ts seesOwnFile, the owner, c106)
+  const rows = useMemo(() => {
+    const p = me.st.people[me.actor.person];
+    return (me.ws === "broker" ? brokerFiles(me.st, me.org.id) : me.st.shipments.filter((s) => partiesOf(s).includes(me.org.id))).filter((s) => !p || seesOwnFile(me.st, s, p));
+  }, [me]);
   return (
     <section>
       <ShipmentTable rows={rows} st={me.st} href={(s) => me.ws === "broker" ? `/broker/file/?id=${s.id}` : `/trade/shipment/?id=${s.id}`} me={me.ws === "broker" ? undefined : me} />

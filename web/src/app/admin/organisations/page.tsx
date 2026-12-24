@@ -49,7 +49,6 @@ export default function Organisations() {
   const [f, setF] = useState({ name: "", email: "", cr: "", brokerLicence: "", customsCode: "", street: "", postCode: "", carrierCode: "", carrierProvider: "SMDG" as "SMDG" | "NMFTA", terms: "", modes: [] as Mode[] });
   const [why, setWhy] = useState("");
   // the directory files choose from, and the first person at a body Sila runs on the platform
-  const [adding, setAdding] = useState(false);
   // a bank Sila's team onboarded once it got in touch
   const [addingBank, setAddingBank] = useState(false);
   const [n, setN] = useState({ en: "", ru: "", email: "", country: HOME.country, city: "", modes: [] as Mode[] });
@@ -83,7 +82,6 @@ export default function Organisations() {
         actions={<>
           {offBodies.length > 0 && <button onClick={() => setBody({ id: offBodies[0].id, email: "" })} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addAGovernmentAgency)}</button>}
           <button onClick={() => { setN({ en: banksHere()[0].id, ru: "", email: "", country: HOME.country, city: "", modes: [] }); setAddingBank(true); }} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addABank)}</button>
-          <button onClick={() => { setN({ en: "", ru: "", email: "", country: HOME.country, city: "", modes: [] }); setAdding(true); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.addACarrierOrAgent)}</button>
         </>} />
       <div className="mb-4 space-y-3">
         <div className="relative max-w-xl">
@@ -169,18 +167,6 @@ export default function Organisations() {
           </>}
         </div>
         <p className="mt-3 text-[12.5px] text-muted">{say(AD_ORGANISATIONS_UI.forFixingAMistakeOr)}</p>
-      </Modal>
-      <Modal open={adding} onClose={() => setAdding(false)} title={say(AD_ORGANISATIONS_UI.addACarrierOrAgent)}
-        footer={<><button onClick={() => setAdding(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { addOrg(me.actor, { kind: "carrier", name: { en: n.en, ru: n.ru || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined, modes: n.modes }); setAdding(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div><label className={label} htmlFor="n-en">{say(AD_ORGANISATIONS_UI.nameInEnglish)}</label><input id="n-en" value={n.en} onChange={(e) => setN({ ...n, en: e.target.value })} className={cx(field, "ltr")} /></div>
-          <div><label className={label} htmlFor="n-ru">{say(AD_ORGANISATIONS_UI.nameInRussian)}</label><input id="n-ru" value={n.ru} onChange={(e) => setN({ ...n, ru: e.target.value })} className={field} /></div>
-          <div className="sm:col-span-2"><label className={label} htmlFor="n-email">{say(AD_ORGANISATIONS_UI.eMailForDeliveryOrders)}</label><input id="n-email" type="email" value={n.email} onChange={(e) => setN({ ...n, email: e.target.value })} className={cx(field, "ltr")} /></div>
-          <div><label className={label} htmlFor="n-country">{say(AD_ORGANISATIONS_UI.country)}</label>
-            <Select id="n-country" value={n.country} onChange={(e) => setN({ ...n, country: e.target.value })} className={field}>{countriesBy(L).map(([c, x]) => <option key={c} value={c}>{L(x)}</option>)}</Select></div>
-          <div><label className={label} htmlFor="n-city">{say(AD_ORGANISATIONS_UI.city)}</label><input id="n-city" value={n.city} onChange={(e) => setN({ ...n, city: e.target.value })} className={field} /></div>
-          <ModesField value={n.modes} onChange={(modes) => setN({ ...n, modes })} />
-        </div>
       </Modal>
       <Modal open={addingBank} onClose={() => setAddingBank(false)} title={say(AD_ORGANISATIONS_UI.addABank)}
         footer={<><button onClick={() => setAddingBank(false)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!n.en.trim() || !emailOk(n.email)} onClick={() => { const k = isHome(n.country) ? homeBank(n.en) : undefined; addOrg(me.actor, { kind: "bank", name: k ? { ...k.name } : { en: n.en, ru: n.ru || n.en }, email: n.email.trim(), country: n.country, city: n.city || undefined }); setAddingBank(false); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.add)}</button></>}>

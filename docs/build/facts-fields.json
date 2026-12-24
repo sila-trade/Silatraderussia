@@ -89,6 +89,7 @@
         "caught": "recorded",
         "events": "recorded",
         "workers": "recorded",
+        "handler": "recorded",
         "createdAt": "recorded",
         "createdBy": "recorded",
         "fee": "recorded",

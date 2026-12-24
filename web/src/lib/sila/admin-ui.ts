@@ -89,7 +89,6 @@ export const AD_MONITORING_UI = {
 export const AD_ORGANISATIONS_UI = {
   add: b("Add", "Добавить"),
   addABank: b("Add a bank", "Добавить банк"),
-  addACarrierOrAgent: b("Add a carrier or agent", "Добавить перевозчика или агента"),
   addAGovernmentAgency: b("Add a government agency", "Добавить государственный орган"),
   addAPerson: b("Add a person", "Добавить сотрудника"),
   addAndInvite: b("Add and invite", "Добавить и пригласить"),
@@ -103,7 +102,6 @@ export const AD_ORGANISATIONS_UI = {
   carrierCode: b("Carrier code", "Код перевозчика"),
   carrierOrShippingAgent: b("Carrier or shipping agent", "Перевозчик или морской агент"),
   carriersAndAgents: b("Carriers and agents", "Перевозчики и агенты"),
-  city: b("City", "Город"),
   close: b("Close", "Закрыть"),
   codeList: b("Code list", "Список кодов"),
   contactEMail: b("Contact e-mail", "Контактный адрес электронной почты"),
@@ -116,7 +114,6 @@ export const AD_ORGANISATIONS_UI = {
   eGAskedByE: b("e.g. Asked by e-mail on 27 October", "например: запрошено по электронной почте 27 октября"),
   eGCommercialRegistrationExpired: b("e.g. The company is being wound up, as its USRLE extract says", "например: компания в процессе ликвидации, согласно выписке из ЕГРЮЛ"),
   eGRegisteredByMistake: b("e.g. Registered by mistake", "например: зарегистрирована по ошибке"),
-  eMailForDeliveryOrders: b("E-mail for delivery orders", "Адрес электронной почты для деливери-ордеров"),
   edit: b("Edit", "Изменить"),
   everySeatTheAccountHolds: b("Every seat the account holds ends, and its sign-in and e-mail address are deleted. The name stays on the files' records.", "Все роли этой учетной записи прекращаются, данные для входа и адрес электронной почты удаляются. Имя сохраняется в записях досье."),
   files: b("Files", "Досье"),

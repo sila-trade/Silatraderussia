@@ -45,6 +45,8 @@ export const LOCKED = [
     /T_SHIPMENTS_UI|BROKER_FILES_UI|yourShipmentsToRussia|b\("Your shipments", |b\("Your files", |b\("All shipments", |b\("Pre-arrival", "До прибытия"\)|b\("Desk", "Рабочее место"\)|label: SHELL_NAV_UI\.(?:home|allFiles|preArrival|files|desk)\b|<Arriving\b/],
   ["The link page titled «Документы для компании …» above a card of its own", "m-file, m-link: one «Досье» for every party, its head the same; only what it shows is the party's",
     /title text-\[24px\] text-fg sm:text-\[28px\]">\{say\(head\.title\)\}/],
+  ["Sila's team adding a shipping line or agent by hand", "c16: «Да»: a line or an agent comes in by the link of the file that names it, never added at /admin",
+    /addACarrierOrAgent|Добавить перевозчика или агента|kind: z\.literal\("carrier"\)/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

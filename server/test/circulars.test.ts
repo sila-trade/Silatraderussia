@@ -197,3 +197,25 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
     expect(st.audit[0].what.en).toBe("Recorded that FTS of Russia 44/2026 lifts 31/2026, as Sila read it");
   });
 });
+
+describe("a change at a source, read by a model for the reviewer (c105)", () => {
+  beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
+  const found = { source: "fts-news", publisher: { en: "FCS" }, title: { en: "Announcements" }, url: "https://www.customs.gov.ru/CustomAnnouncement", rules: [], added: ["Новая строка"], removed: [] };
+  const system = { org: "sila", person: "" };
+  const reading = { at: AT, model: "m", summary: "s", rules: [], draft: "" };
+
+  it("closes as no change to the rules only once the reviewer confirmed or rejected the server's reading; a changed file needs none", () => {
+    COMMANDS.regulationChanged(st, system, found);
+    const id = st.regChanges![0].id;
+    expect(() => COMMANDS.decideRegChange(st, reviewer, id, "no_change", "Nothing for the rules")).toThrow();
+    expect(() => COMMANDS.recordRegAnalysis(st, reviewer, id, reading)).toThrow();
+    expect(() => COMMANDS.reviewRegAnalysis(st, reviewer, id, true)).toThrow();
+    COMMANDS.recordRegAnalysis(st, system, id, reading);
+    expect(() => COMMANDS.decideRegChange(st, reviewer, id, "no_change", "Nothing for the rules")).toThrow();
+    COMMANDS.reviewRegAnalysis(st, reviewer, id, false);
+    COMMANDS.decideRegChange(st, reviewer, id, "no_change", "Nothing for the rules");
+    expect(st.regChanges![0]).toMatchObject({ state: "no_change", analysis: { review: { ok: false, by: "p-grigorieva" } } });
+    COMMANDS.regulationChanged(st, system, { ...found, added: [], file: true });
+    COMMANDS.decideRegChange(st, reviewer, st.regChanges![0].id, "no_change", "Nothing for the rules");
+  });
+});

@@ -8,8 +8,8 @@ import { fmtDate } from "@/lib/format";
 import { api } from "@/lib/live/api";
 import { DOC } from "@/lib/sila/catalog";
 import { useMe } from "@/lib/sila/me";
-import { decideRegChange } from "@/lib/sila/store";
-import { canReviewRegulation } from "@/lib/sila/policy";
+import { decideRegChange, reviewRegAnalysis } from "@/lib/sila/store";
+import { canReviewRegulation, canSayNoChange } from "@/lib/sila/policy";
 import type { RegChange, State } from "@/lib/sila/types";
 import { approveReading, BanFormFor, ImpactOf, LiftForm, ReadingOf } from "./circulars";
 import { changeDecidedWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords, staleRegimeWords } from "@/lib/sila/watch-words";
@@ -21,6 +21,30 @@ import { listIn } from "@/lib/i18n";
 // for a reviewer to say what it means for Sila's rules; and the sources it reads, with how each last went.
 
 const lines = (c: RegChange) => c.added.length + c.removed.length + (c.more ?? 0);
+
+/** The model's reading of a change, once the server has it: what changed, what for each rule, the draft on demand; and
+ * the reviewer's word on it. */
+function Analysis({ c }: { c: RegChange }) {
+  const me = useMe();
+  const say = useSay();
+  const a = c.analysis;
+  if (!me) return null;
+  if (!a) return <p className="mt-2 text-[12.5px] text-muted">{say(L_REGULATION_UI.readingWaits)}</p>;
+  return (
+    <div className="mt-2 rounded-md border border-line px-3 py-2 text-[12.5px]">
+      <div className="font-semibold">{say(L_REGULATION_UI.readingOfTheChange)}</div>
+      <p dir="auto" className="mt-1 whitespace-pre-line">{a.summary}</p>
+      {a.rules.length > 0 && <ul className="mt-1 space-y-0.5">{a.rules.map((r) => <li key={r.id} dir="auto"><span className="ltr font-mono">{r.id}</span>: {r.what}</li>)}</ul>}
+      {a.draft && <details className="mt-1"><summary className="cursor-pointer text-accent-text">{say(L_REGULATION_UI.draftOfTheRule)}</summary><p dir="auto" className="mt-1 whitespace-pre-line">{a.draft}</p></details>}
+      {a.review
+        ? <div className="mt-1 text-muted">{say(a.review.ok ? L_REGULATION_UI.readingConfirmed : L_REGULATION_UI.readingRejected)}</div>
+        : canReviewRegulation(me.st, me.actor) && <div className="mt-2 flex flex-wrap gap-2">
+          <button onClick={() => reviewRegAnalysis(me.actor, c.id, true)} className={cx(btn.secondary, "px-3 py-1 text-[12.5px]")}>{say(L_REGULATION_UI.readingRight)}</button>
+          <button onClick={() => reviewRegAnalysis(me.actor, c.id, false)} className={cx(btn.ghost, "px-3 py-1 text-[12.5px]")}>{say(L_REGULATION_UI.readingWrong)}</button>
+        </div>}
+    </div>
+  );
+}
 
 /** The changes waiting for a reviewer, each with its lines on demand, and the decision, signed. */
 export function RegChanges({ st }: { st: State }) {
@@ -58,6 +82,8 @@ export function RegChanges({ st }: { st: State }) {
                     </ul>
                   </details>
                 )}
+                {/* the model's reading of it (the owner, c105): the reviewer confirms or rejects it; it decides nothing */}
+                {!c.file && <Analysis c={c} />}
                 {/* the measure, or the lift, Sila read in it: the reviewer approves it as read, or corrects it */}
                 {c.proposal && <div className="mt-2"><ReadingOf st={st} r={c.proposal} /></div>}
                 {/* what the lines it now says touch in Sila: codes, goods, countries, requirements, open files */}
@@ -70,7 +96,7 @@ export function RegChanges({ st }: { st: State }) {
                 {c.proposal && !c.proposal.missing.length && <button onClick={() => approveReading(me.actor, c.proposal!, c)} className={cx(btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(L_REGULATION_UI.approve)}</button>}
                 <button onClick={() => (c.proposal?.action === "lift" ? setLifting(c) : setBanning(c))} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>
                   {c.proposal ? (c.proposal.missing.length ? say(L_REGULATION_UI.completeIt) : say(L_REGULATION_UI.correctIt)) : say(L_REGULATION_UI.recordAMeasureFromIt)}</button>
-                <button onClick={() => { setNote(""); setRules([]); setDeciding({ c, outcome: "no_change" }); }} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{say(L_REGULATION_UI.noChangeToTheRules)}</button>
+                <button disabled={!canSayNoChange(me.st, me.actor, c)} onClick={() => { setNote(""); setRules([]); setDeciding({ c, outcome: "no_change" }); }} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{say(L_REGULATION_UI.noChangeToTheRules)}</button>
                 <button onClick={() => { setNote(""); setRules([]); setDeciding({ c, outcome: "rules_changed" }); }} className={cx(c.proposal ? btn.secondary : btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(L_REGULATION_UI.rulesChanged)}</button>
               </div>
             </div>

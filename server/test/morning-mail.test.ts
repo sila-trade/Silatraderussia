@@ -5,6 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
+import { handlerOf, seesOwnFile } from "@core/policy";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
 
@@ -65,6 +66,25 @@ describe("each person's morning e-mail, about their own work", () => {
     // someone who has left works nothing: their files are everyone's again
     st.people["p-volkov"].left = AT;
     expect(ownFile(st, file(b), st.people["p-sokolova"])).toBe(true);
+  });
+
+  it("who answers for a file there: the one its administrator names, else who opened or first worked it; its administrators see every file (c106)", () => {
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
+    as(volkov, () => COMMANDS.updateDates(st, volkov, a, "2026-10-05T09:00:00.000Z", "2026-10-25T09:00:00.000Z"), a);
+    const sees = (id: string) => seesOwnFile(st, file(a), st.people[id]);
+    expect([handlerOf(st, file(a), "gorizont"), ownFile(st, file(a), st.people["p-volkov"]), sees("p-volkov")]).toEqual(["p-sokolova", false, false]);
+    // only the company's administrator names another, on its own team
+    expect(() => COMMANDS.assignFile(st, volkov, a, "p-volkov")).toThrow();
+    expect(() => COMMANDS.assignFile(st, sokolova, a, "p-kozlova")).toThrow();
+    COMMANDS.assignFile(st, sokolova, a, "p-volkov");
+    expect([handlerOf(st, file(a), "gorizont"), ownFile(st, file(a), st.people["p-sokolova"]), sees("p-volkov"), sees("p-sokolova")]).toEqual(["p-volkov", false, true, true]);
+    expect(st.notices[0]).toMatchObject({ person: "p-volkov", shipment: a });
+    // the file's e-mails go to the one who answers for it
+    news("gorizont", a, "On the file");
+    expect(morning().map((m) => m.person)).not.toContain("p-sokolova");
+    // they leave: the file is the first worker's again
+    st.people["p-volkov"].left = AT;
+    expect(handlerOf(st, file(a), "gorizont")).toBe("p-sokolova");
   });
 
   it("a company of one: its one person hears of all of its files", () => {

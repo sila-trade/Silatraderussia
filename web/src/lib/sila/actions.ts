@@ -38,7 +38,7 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { canRecordCollectionAnswer, canDropPartner, canMarkHandover, payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
+import { canSayNoChange, canAssignFile, handlerOf, canRecordCollectionAnswer, canDropPartner, canMarkHandover, payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei, validOgrn, shortFromName } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, clientOffSila, commercialSet, CUSTOMS, docsOn, importerSide, inForce, othersSent, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
@@ -49,7 +49,7 @@ import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
 import { originalsFor, originalsOwed, originalsSentBy, originalsWhat, certsToBank, sentSet } from "./originals";
 import { paidAbroad } from "./money";
-import type { Purpose, Declaration, EarlyReleaseBasis, FilingUndone, PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
+import type { RegAnalysis, Purpose, Declaration, EarlyReleaseBasis, FilingUndone, PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
 import { fileLine, fileTitle, readyTitle } from "./titles";
 import { countOf, counted, fragment, isMessage, type Msg, msg, type Ref, type RefOf, renderBi, type Words, wordsOf, edged } from "./msg";
 import { flagsFor } from "./open";
@@ -818,7 +818,10 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
  * those at the post (customs). Returns whether anyone was e-mailed.
  */
 function mailPeople(st: State, org: string, subject: Bi, body: Bi, href: string, kind: MailKind, shipment?: string, to?: { post?: string; person?: string; lines?: Bi[] }, notice?: string) {
-  const people = Object.values(st.people).filter((p) => p.org === org && !p.left && !!p.email && (!to?.person || p.id === to.person) && (!to?.post || !p.post || p.post === to.post));
+  // (a file's news goes to the one who answers for it at the company, where someone does: the owner, c106)
+  const s = shipment ? st.shipments.find((x) => x.id === shipment) : undefined;
+  const one = to?.person ?? (s ? handlerOf(st, s, org) : undefined);
+  const people = Object.values(st.people).filter((p) => p.org === org && !p.left && !!p.email && (!one || p.id === one) && (!to?.post || !p.post || p.post === to.post));
   for (const p of people) st.mails.unshift({ id: uid("ML"), at: now(), to: org, person: p.id, email: p.email, shipment, subject, body, href, kind, ...(to?.lines?.length ? { lines: to.lines } : {}), ...(notice ? { notice } : {}) });
   return people.length > 0;
 }
@@ -6639,7 +6642,7 @@ const paidDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Da
  * hears it by e-mail. A payer other than the company may pay for it (ГК РФ ст. 313): the window says so; it isn't refused.
  */
 export function recordTopUp(st: State, a: Actor, invoice: string, pay: TopUpPayment) {
-  need(canManageFinances(st, a), "not_now", "Sila's administrator records a payment", "Оплату отмечает администратор Sila");
+  need(canManageFinances(st, a), "not_now", "Sila's main administrator or its finance staff record a payment", "Оплату отмечают главный администратор Sila или «Финансы»");
   const inv = (st.billing ?? []).find((e) => e.id === invoice && e.kind === "invoice");
   if (!inv) throw new Missing(invoice);
   need(!(st.billing ?? []).some((e) => e.kind === "topup" && e.invoice === invoice), "already_paid", "That invoice is already recorded as paid", "Этот счет уже отмечен как оплаченный");
@@ -6659,7 +6662,7 @@ export function recordTopUp(st: State, a: Actor, invoice: string, pay: TopUpPaym
  * letter (a company that leaves Sila gets its unused advance back): at most the balance; the journal keeps it.
  */
 export function recordRefund(st: State, a: Actor, org: string, pay: Omit<TopUpPayment, "payerInn">) {
-  need(canManageFinances(st, a), "not_now", "Sila's administrator records a refund", "Возврат записывает администратор Sila");
+  need(canManageFinances(st, a), "not_now", "Sila's main administrator or its finance staff record a refund", "Возврат записывают главный администратор Sila или «Финансы»");
   need(!!st.orgs[org], "not_found", "No such company", "Такой компании нет");
   const o = pay.order.trim();
   need(!!o, "order_needed", "Give the number of Sila's payment order for the refund", "Укажите номер платежного поручения Sila на возврат");
@@ -6673,7 +6676,7 @@ export function recordRefund(st: State, a: Actor, org: string, pay: Omit<TopUpPa
 
 /** Sila's administrator keeps Sila's details for its invoices: only whole and holding their check digits and keys. */
 export function saveSeller(st: State, a: Actor, seller: Seller) {
-  need(canManageFinances(st, a), "not_now", "Sila's administrator keeps Sila's details", "Реквизиты Sila ведет администратор Sila");
+  need(canManageFinances(st, a), "not_now", "Sila's main administrator or its finance staff keep Sila's details", "Реквизиты Sila ведут главный администратор Sila или «Финансы»");
   const clean = Object.fromEntries(Object.entries(seller).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]).filter(([, v]) => v !== "" && v !== undefined)) as Seller;
   const gaps = sellerGaps(clean);
   const why = renderBi(msg("finance.missing", { fields: { list: gaps.map((g) => ({ text: SELLER_LABEL[g] })), join: "bare" } }));
@@ -6690,7 +6693,7 @@ export function saveSeller(st: State, a: Actor, seller: Seller) {
  * switching it off keeps the balances, the invoices and the journal.
  */
 export function setBilling(st: State, a: Actor, on: boolean) {
-  need(canManageFinances(st, a), "not_now", "Sila's administrator switches the fee", "Плату включает администратор Sila");
+  need(canManageFinances(st, a), "not_now", "Sila's main administrator or its finance staff switch the fee", "Плату включают главный администратор Sila или «Финансы»");
   const fin = financeOf(st) ?? { on: false };
   if (fin.on === on) return;
   need(!on || (fin.seller && !sellerGaps(fin.seller).length), "no_details", "Fill in Sila's details first: invoices are issued with them", "Сначала заполните реквизиты Sila: по ним выставляются счета");
@@ -6995,13 +6998,13 @@ export function renamePersonAt(st: State, a: Actor, org: string, personId: strin
   audit(st, a, "admin", renderBi(msg("audit.renamePersonAt.1", { was: { text: was }, to: { text: { en } }, org: { org } }), { st }), p.post);
 }
 
-export type NewOrg = { kind: "carrier" | "bank"; name: { en: string; ru?: string }; email: string; country: string; city?: string; modes?: Mode[] }
+export type NewOrg = { kind: "bank"; name: { en: string; ru?: string }; email: string; country: string; city?: string }
   | { kind: "agency"; body: string; email: string };
 
 /**
- * Sila adds a shipping line or agent to the directory files choose from: verified, since Sila adds it itself. The same
- * e-mail for the same kind is the same company. A bank that got in touch is added the same way, once Sila's team has
- * onboarded it (a bank the Bank of Russia licenses): its account opens with its first person
+ * Sila adds a bank that got in touch, once its team has onboarded it (a bank the Bank of Russia licenses): verified,
+ * since Sila adds it itself; the same e-mail is the same bank. A shipping line or agent is never added here: it comes in
+ * by the link of the file that names it, and asks for its account by it (the owner, c16). Its account opens with its first person
  * (addPersonAt). Or it puts a body the tariff names for releases on Sila as an agency, answering for the tariff's
  * numbers for it and its departments (law.ts): one agency per body. Its head is added next (addPersonAt), and adds the
  * colleagues.
@@ -7021,6 +7024,7 @@ export function addOrg(st: State, a: Actor, d: NewOrg): string | undefined {
     audit(st, a, "admin", renderBi(msg("audit.addOrg.1", { name: { text: body.name }, trim: { code: `${d.email.trim()}` } })));
     return id;
   }
+  need(d.kind === "bank", "comes_by_link", "A shipping line or agent comes in by the link of the file that names it", "Линия или агент приходят в Sila по ссылке из досье, в котором их указали");
   const email = d.email.trim().toLowerCase();
   const known = Object.values(st.orgs).find((o) => o.kind === d.kind && !o.removed && o.email.trim().toLowerCase() === email);
   if (known) return known.id;
@@ -7028,7 +7032,7 @@ export function addOrg(st: State, a: Actor, d: NewOrg): string | undefined {
   const name = (d.kind === "bank" ? homeBank(d.name.en)?.name : undefined) ?? { en: d.name.en.trim(), ru: ruOf(d.name).trim() };
   const city = d.city?.trim() ?? "";
   st.orgs[id] = { id, kind: d.kind, ...partyNames(name), country: d.country, city: { en: city }, verified: "verified", member: false, email: d.email.trim(), ids: {},
-    ...(d.kind === "carrier" && d.modes?.length ? { modes: MODES.filter((m) => d.modes!.includes(m)) } : {}) };
+ };
   // its desk, who opens the links Sila sends and signs on them by name
   st.people[`p-${id}`] = contactFor(id, d.email, d.kind);
   audit(st, a, "admin", renderBi(msg("audit.addOrg.2", { name: { text: name }, trim: { code: `${d.email.trim()}` } })));
@@ -7053,6 +7057,22 @@ export function setAccess(st: State, a: Actor, personId: string, change: { admin
     if (p.licence) checkLicence(st, p);
     audit(st, a, ws, p.licence ? renderBi(msg("audit.setAccess.4", { p: { text: p.name, owns: true }, licence: { code: `${p.licence}` } })) : renderBi(msg("audit.setAccess.3", { name: { text: p.name } })));
   }
+}
+
+/**
+ * Naming who answers for a file at the company (the owner, c106): the company's administrator names a colleague, who
+ * then sees it and hears of it, the rest of the team no longer; the administrators see every file.
+ */
+export function assignFile(st: State, a: Actor, shipId: string, personId: string) {
+  const s = st.shipments.find((x) => x.id === shipId);
+  need(s, "no_file", "There is no such file", "Такого досье нет");
+  need(canAssignFile(st, a, s), "not_admin", "The company's administrator names who answers for a file", "Ответственного по досье назначает администратор компании");
+  need(onTeam(st, a, personId), "not_colleague", "That person isn't on your team", "Этого человека нет в вашей команде");
+  if (handlerOf(st, s, a.org) === personId) return;
+  s.handler = { ...s.handler, [a.org]: personId };
+  const ws = wsOf(st, a.org), p = st.people[personId];
+  audit(st, a, ws, renderBi(msg("audit.assignFile.1", { name: { text: p.name }, file: { code: s.id } })));
+  if (personId !== a.person) notify(st, ws, a.org, msg("notice.fileAssigned.1", { file: { code: s.id } }), msg("notice.fileAssigned.2", { by: { text: nameOf(st, a) } }), fileHref(ws, s.id), { shipment: s.id, person: personId });
 }
 
 /** Removing someone's access. Their name stays on what they did. A head of post removes officers of that post only. */
@@ -7860,9 +7880,10 @@ export const DIGEST_DAYS = 3;
  * A person's own files, for their morning e-mail (the owner, 7 November): those they worked on in Sila (noteWork), and
  * those nobody at their company has worked on yet, which are everyone's there. A company of one has all of its own.
  */
-export function ownFile(st: Pick<State, "people">, s: Pick<Shipment, "workers">, p: Pick<Person, "id" | "org">) {
-  const by = (s.workers?.[p.org] ?? []).filter((id) => !!st.people[id] && !st.people[id].left);
-  return !by.length || by.includes(p.id);
+export function ownFile(st: Pick<State, "people">, s: Pick<Shipment, "workers" | "handler">, p: Pick<Person, "id" | "org">) {
+  // (the one who answers for it there, policy.ts handlerOf: the owner, c106)
+  const h = handlerOf(st, s, p.org);
+  return !h || h === p.id;
 }
 
 /**
@@ -9009,7 +9030,8 @@ export function decideVerification(st: State, a: Actor, id: string, approve: boo
 
 /**
  * Sila's reviewer checked one of an application's papers with its issuer (the registry, the licensing body, the Chamber,
- * the bank's regulator), which Sila can't ask itself: on the application with who and when, and in the log.
+ * the bank's regulator), which Sila can't ask itself: on the application with who and when, and in the log. By hand
+ * for now (the owner, c14); the registers to read instead once Sila has the access: docs/NEXT-STEPS.md §7.
  */
 export function checkByHand(st: State, a: Actor, id: string, key: string) {
   const v = st.verifications.find((x) => x.id === id);
@@ -9216,6 +9238,24 @@ export function regulationChanged(st: State, a: Actor, c: RegFound) {
   audit(st, a, "admin", renderBi(msg("audit.regulationChanged.1", { title: { text: c.title }, publisher: { text: c.publisher } })));
 }
 
+/** The model's reading of a change, recorded by the server as it comes (server regulation/analyse.ts; the owner, c105). */
+export function recordRegAnalysis(st: State, a: Actor, id: string, analysis: Omit<RegAnalysis, "review">) {
+  need(a.org === OPERATOR && !st.people[a.person], "not_system", "Only Sila's server records a reading of a change", "Разбор изменения записывает только сервер Sila");
+  const c = st.regChanges?.find((x) => x.id === id);
+  need(c && c.state === "open" && !c.analysis, "no_change", "There is no such change waiting for a reading", "Нет изменения, ожидающего разбора");
+  c.analysis = { at: analysis.at, model: analysis.model, summary: analysis.summary, draft: analysis.draft, rules: analysis.rules.filter((r) => c.rules.includes(r.id)) };
+}
+
+/** Sila's reviewer confirms the model's reading of a change, or rejects it (the owner, c105). Signed. */
+export function reviewRegAnalysis(st: State, a: Actor, id: string, ok: boolean) {
+  need(canReviewRegulation(st, a), "not_sila", "Only Sila's reviewers say what a change at a source means for Sila's rules", "Что изменение в источнике означает для правил Sila, решают только проверяющие Sila");
+  const c = st.regChanges?.find((x) => x.id === id);
+  need(c && c.analysis, "no_reading", "There is no reading of that change", "Разбора этого изменения нет");
+  need(c.state === "open" && !c.analysis.review, "already_decided", "The reading is already reviewed", "Разбор уже рассмотрен");
+  c.analysis.review = { by: a.person, at: now(), ok };
+  audit(st, a, "admin", renderBi(msg(ok ? "audit.regAnalysis.ok" : "audit.regAnalysis.no", { title: { text: c.title }, publisher: { text: c.publisher } })));
+}
+
 /**
  * Sila's reviewer reads a change and says what it means for Sila's own rules: nothing, or the rules changed for it
  * (in the rules editor, or in a release). Signed. What the publisher decided stays the publisher's; this records what
@@ -9228,6 +9268,7 @@ export function decideRegChange(st: State, a: Actor, id: string, outcome: "no_ch
   need(c, "no_change", "There is no such change", "Такого изменения нет");
   need(c.state === "open", "already_decided", "The change is already reviewed", "Изменение уже рассмотрено");
   need(why, "no_reason", "Say why", "Укажите причину");
+  need(outcome !== "no_change" || canSayNoChange(st, a, c), "no_reading", "Confirm or reject the reading of the change first", "Сначала подтвердите или отклоните разбор изменения");
   const changed = outcome === "rules_changed" ? [...new Set(rules)].filter((r) => st.rules.some((x) => x.id === r)) : [];
   need(outcome !== "rules_changed" || changed.length, "no_rules_named", "Name the rules the change led to", "Укажите правила, к которым привело изменение");
   c.state = outcome;
@@ -9351,6 +9392,8 @@ export const SIGNED = [
 export const isSigned = (name: string) => (SIGNED as readonly string[]).includes(name);
 
 const RAW = {
+  recordRegAnalysis, reviewRegAnalysis,
+  assignFile,
   chooseValuationMethod, stateDeclarationBoxes, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, reuseContract, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, chooseProducts, setProformaServes, setPurpose, declareWithoutPreference, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, recordCollectionAnswer, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,

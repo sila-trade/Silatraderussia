@@ -300,6 +300,7 @@ export const TYPED = {
   // and of its bank's release of the documents, where the bank isn't on Sila: the bank's reference and the day
   recordBankRelease: spec(t(id, text(80), iso.optional()), onFile),
   recordCollectionAnswer: spec(t(id, text(80)), onFile),
+  assignFile: spec(t(id, id), onFile),
   askFinancing: spec(t(id, z.enum(FINANCING).nullable()), onFile),
   answerFinancing: spec(t(id, z.boolean(), text(80), iso.optional(), text(300).optional()), onFile),
   // the goods in before the original bills: the importer's record of its bank's shipping guarantee to the carrier (the
@@ -454,10 +455,9 @@ export const TYPED = {
   changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] })),
   addMember: spec(t(z.object({ name: text(200), email, title: text(120).optional(), admin: z.boolean().optional(), licence: text(60).optional() }).strict()), () => ({})),
   addOrg: spec(t(z.union([
-    z.object({ kind: z.literal("carrier"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional(), modes: z.array(z.enum(MODES)).max(3).optional() }).strict(),
     z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional() }).strict(),
     z.object({ kind: z.literal("agency"), body: text(40), email }).strict(),
-  ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "carrier" || d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }),
+  ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }),
   addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional() }).strict()), (a) => ({ orgs: [a[0] as string] })),
   setAccess: spec(t(id, z.object({ admin: z.boolean().optional(), licence: text(60).nullable().optional() }).strict()), () => ({})),
   removeMember: spec(t(id), () => ({})),
@@ -608,6 +608,10 @@ export const TYPED = {
     head: text(200), accountant: text(200).optional(), vat: z.enum(["osn22", "usn5", "usn7", "none"]),
   }).strict()), () => ({})),
   setBilling: spec(t(z.boolean()), () => ({})),
+  // the model's reading of a change (regulation/analyse.ts), as the server records it, and the reviewer's word on it (c105)
+  recordRegAnalysis: spec(t(id, z.object({ at: text(40), model: text(100), summary: text(4000), draft: text(8000), rules: z.array(z.object({ id, what: text(2000) }).strict()).max(200) }).strict()),
+    (a) => ({ regChanges: [a[0] as string] }), { system: true }),
+  reviewRegAnalysis: spec(t(id, z.boolean()), (a) => ({ regChanges: [a[0] as string] })),
   decideRegChange: spec(t(id, z.enum(["no_change", "rules_changed"]), z.string().trim().min(1).max(2000), z.array(id).max(200).optional()), (a) => ({ regChanges: [a[0] as string] })),
   // a body's ban from its circular, recorded by Sila's reviewer: every open file reads it, so every one is loaded
   publishBan: spec(t(z.object({

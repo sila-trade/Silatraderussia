@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Seller } from "@core/finance";
 import { entryWords, feeOn, feesInMonth, journalCsv, journalOf, paymentPurpose, rublesInWords, sellerGaps, unpaidInvoices, validAccount, validCorrAccount, vatIn } from "@core/finance";
 import { renderBi } from "@core/msg";
+import { canManageFinances } from "@core/policy";
 import type { BillingEntry, Org, State } from "@core/types";
 
 // Sila's own books for its fee (decision В-41, «Финансы»): its details as its invoices carry them, checked by their
@@ -90,6 +91,18 @@ describe("an importer's journal with Sila", () => {
     // what was typed is never a formula in Excel or Calc (audit 14.12, SR-14)
     const typed = { ...st, orgs: { imp: { ...st.orgs.imp, name: { en: "x", ru: '=HYPERLINK("http://x","y")' }, ids: { customsCode: "@SUM(1)" } } } } as unknown as State;
     expect(journalCsv(typed, "2026-12").split("\n")[1]).toBe(`2026-12-01,"'=HYPERLINK(""http://x"",""y"")",'@SUM(1),плата,1000.00,180.33,SF-26/2,,`);
+  });
+});
+
+describe("who keeps Sila's details and books", () => {
+  it("Sila's main administrator and its finance staff, while on Sila's team; no one else at Sila or elsewhere (c8)", () => {
+    const people = {
+      chief: { id: "chief", org: "sila", admin: true }, money: { id: "money", org: "sila", finance: true }, staff: { id: "staff", org: "sila" },
+      gone: { id: "gone", org: "sila", finance: true, left: "2026-12-01T00:00:00.000Z" }, imp: { id: "imp", org: "imp", admin: true, finance: true },
+    } as unknown as State["people"];
+    const orgs = { sila: { id: "sila", kind: "operator" }, imp: { id: "imp", kind: "trading" } } as unknown as State["orgs"];
+    expect(["chief", "money", "staff", "gone", "imp"].map((p) => canManageFinances({ orgs, people }, { org: people[p].org, person: p })))
+      .toEqual([true, true, false, false, false]);
   });
 });
 

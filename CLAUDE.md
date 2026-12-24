@@ -17,7 +17,8 @@ lives.
   decides in its own system (customs, the agencies, banks, carriers). Sila carries the request and records the decision
   with that body's reference. Follow the rules that govern each step for who acts (a credit's documents are examined; a
   collection's are only presented);
-- AI only reads uploads into fields (`research/21_AI_SCOPE.md`). Every check, signal and suggestion is a fixed rule on
+- AI only reads uploads into fields, and reads a change at a source of law for Sila's reviewer, who confirms or rejects it
+  (`research/21_AI_SCOPE.md`). Every check, signal and suggestion is a fixed rule on
   codes and confirmed fields, and only the sender confirms or corrects what Sila read with low confidence.
 
 ## Working rules

@@ -1,6 +1,6 @@
 # 21 · AI scope
 
-AI has one job in Sila: reading an uploaded document into fields. Everything else stays fixed rules, so that a check gives the same answer every time and can be explained by the rule and the source it cites.
+AI has two jobs in Sila: reading an uploaded document into fields, and reading a change at a source of law for Sila's reviewer (section 1a, the owner, December 2026). Everything else stays fixed rules, so that a check gives the same answer every time and can be explained by the rule and the source it cites.
 
 **Current setting (October 2026): fixed rules, with an OCR model for scans.**
 - **Reader:** Sila reads uploads with its own reader, by fixed rules, on its server (`server/src/reader/rules.ts`).
@@ -30,6 +30,19 @@ AI has one job in Sila: reading an uploaded document into fields. Everything els
 | **On the form** | Filled only when the sender presses Autofill; every filled field tinted for the sender to check against the document beside it |
 | **Below the confidence threshold** | The field is marked on the form; after signing, it goes to the sender to confirm or correct, in its own file. It shows in their "Needs you" and at the top of their documents |
 | **Nobody else edits it** | What a document says is for its sender to state. Sila's staff see only how the reader performs (Admin › Uncertain reads), never a field to change |
+
+## 1a. Reading a change at a source of law
+
+The regulation watcher finds each change at the sources Sila's rules cite (ADR 0016). A model reads every change whose
+text the watcher read, beside the rules that cite the source (`server/src/regulation/analyse.ts`):
+
+| | |
+|---|---|
+| **Output** | What the source now says, what changes for each rule that cites it, and a draft of the rule as it would read |
+| **Who decides** | Sila's reviewer confirms the reading or rejects it. "No change to the rules" closes a change only after that (`policy.ts canSayNoChange`) |
+| **How a rule changes** | Only in Sila's code, with its tests, in a release. The model's draft is text for the reviewer, never applied |
+| **What it is sent** | The source's public wording and Sila's rules. No company's data |
+| **Switched** | `REG_ANALYSIS=claude` with the server's own `ANTHROPIC_API_KEY`; off, a change waits for its reading |
 
 ## 2. What AI does not do
 
@@ -70,4 +83,5 @@ Each rule runs on confirmed fields and codes, cites its source and gives the sam
 | AI compliance review of documents | No |
 | Who confirms an uncertain field | The sender only. The earlier Sila review queue, where Sila's staff confirmed or corrected fields, is withdrawn |
 | When Autofill is on | For every document type from the first document (owner, 16 Oct 2026). The earlier rule, a type read only once it cleared an accuracy bar, is withdrawn |
+| Reading a change at a source of law for the reviewer | Yes (owner, December 2026, c105): the reviewer confirms or rejects every reading; the rules change only through code and tests |
 | Anything else for AI | Needs its own decision first: the job, the measured accuracy, and the fallback |

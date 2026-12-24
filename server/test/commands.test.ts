@@ -116,7 +116,6 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["importer clears its notices", seat("trade", "gorizont", "p-sokolova"), "markRead", ["trade"]],
   ["admin adds a colleague", seat("trade", "gorizont", "p-sokolova"), "addMember", [{ name: "Nina Rybakova", email: "noor@gorizont.example", title: "Logistics", admin: false }]],
   ["importer appoints a second broker", seat("trade", "kap", "p-kap"), "appointBroker", ["tpartner", true]],
-  ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-grigorieva"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
   ["importer uploads its renewed authority to sign", seat("trade", "gorizont", "p-sokolova"), "addPaper", ["SIG", { name: "sig.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "SIG-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
   ["Sila adds a rule", seat("admin", "sila", "p-grigorieva"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular" }, note: { en: "Safety data sheet" } }]],
   // (a declaration signed and not filed keeps its file open: the rule reaches SF-26-0398, approved above; release run of 8 December)
