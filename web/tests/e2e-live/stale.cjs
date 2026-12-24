@@ -44,7 +44,10 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);
   { const said = await volkov.locator("body").innerText();
     ok(T(/The file was cancelled/).test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
-  ok(!(await volkov.getByRole("button", { name: T("Close this file") }).count()) && T(/Cancelled on/).test(await volkov.locator("main").innerText()), "and the screen catches up: the file shows cancelled, its controls gone");
+  { await volkov.waitForTimeout(1500); const now = await volkov.locator("body").innerText(), controls = await volkov.getByRole("button", { name: T("Close this file") }).count();
+    // (the file shows cancelled, or, when the cancelling made the colleague its handler and Dmitry is no administrator,
+    // it is no longer among his: each sees the files they handle, c106)
+    ok(!controls && (T(/Cancelled on/).test(now) || T(/Shipment not found/).test(now)), `and the screen catches up: the file shows cancelled, or is no longer his (c106), its controls gone (${controls ? "«Close this file» still there; " : ""}${now.split("\n").slice(0, 40).join(" / ")})`); }
   ok(JSON.stringify((await file(sokolova)).customs) === JSON.stringify(cancelled.customs), "nothing changed on the file");
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);

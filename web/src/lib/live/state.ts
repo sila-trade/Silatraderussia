@@ -135,14 +135,17 @@ export function wantHistory(): Promise<void> {
  */
 export function useFileById(id: string | null | undefined): boolean {
   useSyncExternalStore(subscribeAnswered, () => answeredVersion, () => 0);
+  // asked for when it isn't in the state, also when it leaves it while open (cancelled under another's window): the
+  // page would otherwise wait for ever on a file it once had
+  const here = !!id && !!current && current.shipments.some((x) => x.id === id);
   useEffect(() => {
-    if (!id || !current || current.shipments.some((x) => x.id === id) || wanted.has(id)) return;
+    if (!id || !current || here || wanted.has(id)) return;
     wanted.add(id);
     void refetch().catch(() => {}).finally(() => { answered.add(id); answeredVersion++; answeredSubs.forEach((f) => f()); });
     // (asked again once the state is in: before it, there is nothing to look in, and the page would wait for ever)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, !!current]);
-  return !!id && !!current && !current.shipments.some((x) => x.id === id) && !answered.has(id);
+  }, [id, !!current, here]);
+  return !!id && !!current && !here && !answered.has(id);
 }
 /** the files asked for by address whose answer came back (there or not) */
 const answered = new Set<string>();
