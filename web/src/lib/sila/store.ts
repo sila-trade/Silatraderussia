@@ -11,7 +11,6 @@ import type { Notice, State, Ws } from "./types";
 import type { Actor } from "./policy";
 import { LIVE, SHOWING } from "../mode";
 import { setEnv } from "./env";
-import { preview } from "../live/preview";
 
 // The browser's side of the state. In the demo it is the whole world, kept in this browser. In live mode it is the
 // viewer's slice from the server (live.ts installs the transport): each action runs here first for instant feedback,
@@ -163,11 +162,6 @@ const QUIET = new Set<string>(["openedLink", "viewPack", "viewAgencyFile", "read
 
 function command<N extends CommandName>(name: N, a: Actor | null, ...args: Args<N>): Promise<Out<N> | undefined> {
   if (LIVE && !transport) return Promise.resolve(undefined);
-  // Sila's admin viewing a customs or agency desk: nothing is done from it (what only marks a read is let go quietly)
-  if (LIVE && preview()) {
-    if (!QUIET.has(name)) reportProblem({ en: "You're viewing this desk as its officer: acting stays with them.", ru: "Вы просматриваете это рабочее место как его должностное лицо: действовать остается за ним." });
-    return Promise.resolve(undefined);
-  }
   const run = (st: State) => (COMMANDS[name] as (st: State, a: Actor | null, ...args: unknown[]) => Out<N>)(st, a, ...args);
   if (LIVE && transport && CREATES.has(name)) {
     if (probe(run).refused) return Promise.resolve(undefined);

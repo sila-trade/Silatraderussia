@@ -8,7 +8,7 @@ import { countriesBy, COUNTRY, DOC, MODE, POSTS, PROFILE } from "@/lib/sila/cata
 import { useMe } from "@/lib/sila/me";
 import { api, ApiError } from "@/lib/live/api";
 import { problemText } from "@/components/live/auth";
-import { addOrg, addPersonAt, editOrg, removeOrg, removePersonAt, suspendOrg } from "@/lib/sila/store";
+import { addOrg, editOrg, removeOrg, removePersonAt, suspendOrg } from "@/lib/sila/store";
 import { canAddPersonAt, canChangeEveryCompany, canRemoveOrg, canRemovePersonAt } from "@/lib/sila/policy";
 import { MODES, type Mode, type Org, type OrgKind } from "@/lib/sila/types";
 import { usePages } from "@/components/sila/pages";
@@ -17,14 +17,14 @@ import { partiesOf } from "@/lib/sila/engine";
 import { HOME, isHome } from "@/lib/sila/home";
 import { banksHere, homeBank } from "@/lib/sila/banks";
 import { AGENCY_BODIES, authority, bodyName } from "@/lib/sila/law";
-import { addPersonAtWords, editWho, orgCountsWords, removeFromSilaWords, suspendWho, whyDeletedWords } from "@/lib/sila/org-words";
+import { editWho, orgCountsWords, removeFromSilaWords, suspendWho, whyDeletedWords } from "@/lib/sila/org-words";
 import { peopleAtWords } from "@/lib/sila/talk-words";
-import { opensAccountWords } from "@/lib/sila/org-words";
 import { PARTY } from "@/lib/sila/parties";
 import { AD_ORGANISATIONS_UI } from "@/lib/sila/admin-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { listedOrgs } from "@/lib/sila/admin-words";
 import { found } from "@/components/sila/search";
+import { AddPersonAt } from "@/components/sila/add-person-at";
 
 /** Every organisation on Sila: trading companies, brokerages, customs and the operator. */
 export default function Organisations() {
@@ -54,7 +54,6 @@ export default function Organisations() {
   const [n, setN] = useState({ en: "", ru: "", email: "", country: HOME.country, city: "", modes: [] as Mode[] });
   const [body, setBody] = useState<{ id: string; email: string } | null>(null);
   const [at, setAt] = useState<Org | null>(null);
-  const [m, setM] = useState({ name: "", email: "", title: "", post: "" });
   // a company Sila removed is gone from the list (its record stays in the audit log)
   // (agencies are set aside in the MVP: none is listed or added: docs/build/MVP-PLAN.md §1)
   const orgs = me ? listedOrgs(me.st.orgs) : [];
@@ -109,7 +108,7 @@ export default function Organisations() {
                 <span className="flex shrink-0 flex-wrap justify-end gap-1">{o.suspended ? <Badge tone="bad">{say(AD_ORGANISATIONS_UI.suspended)}</Badge> : o.verified !== "verified" && <Badge tone={o.verified === "pending" ? "warn" : "neutral"}>{o.verified === "pending" ? say(AD_ORGANISATIONS_UI.pending) : say(AD_ORGANISATIONS_UI.notVerified)}</Badge>}</span>
               </div>
               <div className="mt-0.5 text-muted">{kind(o.kind)}{o.profile ? ` · ${L(PROFILE[o.profile])}` : ""}{onFiles(o) ? say(orgCountsWords(files(o.id))) : ""}{staffed(o) ? say(orgCountsWords(undefined, people(o.id))) : ""}{!o.member ? say(AD_ORGANISATIONS_UI.requestLinkOnly) : ""}</div>
-              {staffed(o) && <div className="mt-1 flex gap-4"><button onClick={() => { setM({ name: "", email: "", title: "", post: Object.keys(POSTS)[0] }); setAt(o); }} className="font-medium text-accent-text">{say(AD_ORGANISATIONS_UI.addAPerson)}</button>
+              {staffed(o) && <div className="mt-1 flex gap-4"><button onClick={() => { setAt(o); }} className="font-medium text-accent-text">{say(AD_ORGANISATIONS_UI.addAPerson)}</button>
                 {people(o.id) > 0 && <button onClick={() => { setLeaving(""); setCrew(o); }} className="font-medium text-accent-text hover:underline">{say(AD_ORGANISATIONS_UI.people)}</button>}</div>}
               {o.suspended && <div className="text-muted">{o.suspended.reason}</div>}
               {o.kind !== "operator" && o.kind !== "customs" && <div className="mt-1 flex gap-4">
@@ -134,7 +133,7 @@ export default function Organisations() {
                   <Td className="ltr text-start font-mono text-[12px] text-muted">{[o.ids.cr, o.ids.customsCode, o.ids.brokerLicence].filter(Boolean).join(" · ") || "—"}</Td>
                   <Td className="tabular-nums">{onFiles(o) ? files(o.id) : "—"}</Td>
                   <Td><div className="flex flex-wrap gap-1.5"><Badge tone={o.verified === "verified" ? "ok" : o.verified === "pending" ? "warn" : "neutral"}>{o.verified === "verified" ? say(AD_ORGANISATIONS_UI.verified) : o.verified === "pending" ? say(AD_ORGANISATIONS_UI.pending) : say(AD_ORGANISATIONS_UI.notVerified)}</Badge>{!o.member && <Badge tone="neutral">{say(AD_ORGANISATIONS_UI.requestLinkOnly2)}</Badge>}{o.suspended && <Badge tone="bad">{say(AD_ORGANISATIONS_UI.suspended)}</Badge>}</div>{o.suspended && <div className="mt-1 text-[12px] text-muted">{o.suspended.reason}</div>}</Td>
-                  <Td className="whitespace-nowrap text-[12.5px]">{staffed(o) && <button onClick={() => { setM({ name: "", email: "", title: "", post: Object.keys(POSTS)[0] }); setAt(o); }} className="me-3 font-medium text-accent-text">{say(AD_ORGANISATIONS_UI.addAPerson)}</button>}{staffed(o) && people(o.id) > 0 && <button onClick={() => { setLeaving(""); setCrew(o); }} className="me-3 font-medium text-accent-text hover:underline">{say(AD_ORGANISATIONS_UI.people)}</button>}{o.kind !== "operator" && o.kind !== "customs" && <div className="inline-flex gap-3">
+                  <Td className="whitespace-nowrap text-[12.5px]">{staffed(o) && <button onClick={() => { setAt(o); }} className="me-3 font-medium text-accent-text">{say(AD_ORGANISATIONS_UI.addAPerson)}</button>}{staffed(o) && people(o.id) > 0 && <button onClick={() => { setLeaving(""); setCrew(o); }} className="me-3 font-medium text-accent-text hover:underline">{say(AD_ORGANISATIONS_UI.people)}</button>}{o.kind !== "operator" && o.kind !== "customs" && <div className="inline-flex gap-3">
                     <button onClick={() => { setF({ name: o.name.en, email: o.email, cr: o.ids.cr ?? "", brokerLicence: o.ids.brokerLicence ?? "", customsCode: o.ids.customsCode ?? "", street: o.address?.street ?? "", postCode: o.address?.postCode ?? "", carrierCode: o.carrier?.code ?? "", carrierProvider: o.carrier?.provider ?? "SMDG", terms: o.carrier?.terms ?? "", modes: o.modes ?? [] }); setEdit(o); }} className="font-medium text-accent-text hover:underline">{say(AD_ORGANISATIONS_UI.edit)}</button>
                     {o.suspended
                       ? <button onClick={() => suspendOrg(me.actor, o.id, null)} className="font-medium text-ok">{say(AD_ORGANISATIONS_UI.reinstate)}</button>
@@ -194,19 +193,7 @@ export default function Organisations() {
           <div><label className={label} htmlFor="b-email">{say(AD_ORGANISATIONS_UI.itsContactEMail)}</label><input id="b-email" type="email" value={body.email} onChange={(e) => setBody({ ...body, email: e.target.value })} className={cx(field, "ltr")} /></div>
         </div>}
       </Modal>
-      <Modal open={!!at} onClose={() => setAt(null)} title={say(addPersonAtWords(at ? L(at.short) : ""))}
-        footer={<><button onClick={() => setAt(null)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!m.name.trim() || !emailOk(m.email)} onClick={() => { if (at) addPersonAt(me.actor, at.id, { name: m.name, email: m.email.trim(), title: m.title || undefined, post: at.kind === "customs" && m.post ? m.post : undefined }); setAt(null); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.addAndInvite)}</button></>}>
-        <p className="mb-3 text-[13px] text-muted">{say(AD_ORGANISATIONS_UI.theyGetAnInvitationBy)}{(at?.kind === "bank" || at?.kind === "carrier") && (!at.member || at.verified !== "verified") ? say(opensAccountWords(at.short)) : ""}</p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div><label className={label} htmlFor="m-name">{say(AD_ORGANISATIONS_UI.fullName)}</label><input id="m-name" value={m.name} onChange={(e) => setM({ ...m, name: e.target.value })} className={field} /></div>
-          <div><label className={label} htmlFor="m-email">{say(AD_ORGANISATIONS_UI.workEMail)}</label><input id="m-email" type="email" value={m.email} onChange={(e) => setM({ ...m, email: e.target.value })} className={cx(field, "ltr")} /></div>
-          <div><label className={label} htmlFor="m-title">{say(AD_ORGANISATIONS_UI.title)}</label><input id="m-title" value={m.title} onChange={(e) => setM({ ...m, title: e.target.value })} className={field} /></div>
-          {at?.kind === "customs" && <div><label className={label} htmlFor="m-post">{say(AD_ORGANISATIONS_UI.customsPost)}</label>
-            <Select id="m-post" value={m.post} onChange={(e) => setM({ ...m, post: e.target.value })} className={field}>
-              {Object.entries(POSTS).map(([k, x]) => <option key={k} value={k}>{L(x.name)}</option>)}<option value="">{say(AD_ORGANISATIONS_UI.preArrivalDeskAllPosts)}</option>
-            </Select></div>}
-        </div>
-      </Modal>
+      <AddPersonAt org={at} onClose={() => setAt(null)} />
       <Modal open={!!suspend} onClose={() => setSuspend(null)} title={say(suspendWho(suspend ? L(suspend.short) : ""))}
         footer={<><button onClick={() => setSuspend(null)} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!why.trim()} onClick={() => { if (suspend) suspendOrg(me.actor, suspend.id, why); setSuspend(null); }} className={btn.danger}>{say(AD_ORGANISATIONS_UI.suspend)}</button></>}>
         <p className="mb-3 text-[13px] text-muted">{say(AD_ORGANISATIONS_UI.itsPeopleCanTAct)}</p>

@@ -17,11 +17,9 @@ import { COOKIE, csrfFor, readSession, type Session } from "../auth/sessions";
 import type { Config } from "../config";
 import { HttpError, type Caller } from "../core/execute";
 import type { Viewer } from "../core/projection";
-import { randomUUID } from "node:crypto";
 import { deskOfKind } from "@core/policy";
 import { requestDeclined, requestTakenBack, requestUntil, requestWithdrawn, rowDocId } from "@core/rows";
 
-import { ruOf } from "../../../web/src/lib/i18n";
 // Who is calling: a signed-in person in a seat, a person through one of their API keys (`Authorization: Bearer`), or a
 // request link (`x-sila-link`). Writes from a session also carry the CSRF header the session's /me answer gave out; a
 // key is no cookie a browser sends by itself, so it needs none.
@@ -113,10 +111,6 @@ export async function who(pool: Pool, config: Config, req: FastifyRequest, opts:
     const sent = req.headers["x-sila-csrf"];
     if (typeof sent !== "string" || !safeEqual(sent, csrfFor(config.APP_SECRET, session.id))) throw new HttpError(403, "csrf");
   }
-  // Sila's admin looking at a customs or agency desk as one of its people (`x-sila-preview`, or `?preview=` where a
-  // header can't be set): read-only, on the audit once a sitting
-  const asked = req.headers["x-sila-preview"] ?? (req.query as { preview?: unknown } | undefined)?.preview;
-  if (typeof asked === "string" && asked) return previewOf(pool, session, asked, !!opts.write);
   if (!session.person) throw new HttpError(403, "no_seat_chosen");
   const p = await pool.query<{ data: Person; user_id: string }>("select data, user_id from people where id = $1", [session.person]);
   const person = p.rows[0]?.data;
@@ -154,38 +148,6 @@ async function byKey(pool: Pool, req: FastifyRequest, token: string, write: bool
   return {
     kind: "seat", session, person, org, key: { id: k.id, name: k.name, access: k.access },
     caller: { kind: "seat", userId: k.user_id, sessionId: session.id, ws, actor, key: { id: k.id, name: k.name } },
-    viewer: { kind: "seat", ws, org: org.id, person: person.id, post: person.post },
-  };
-}
-
-// a preview is recorded once per session and desk a day: the set starts afresh each day, so it never grows past one
-let previewed = new Set<string>(), previewDay = "";
-
-/** A real officer's desk, as they see it, for Sila's admin: nothing written from it. */
-async function previewOf(pool: Pool, session: Session, target: string, write: boolean): Promise<Who> {
-  if (write) throw new HttpError(403, "preview_read_only");
-  const admin = await silaAdminSeat(pool, session.userId);
-  if (!admin) throw new HttpError(403, "sila_admins_only");
-  const r = (await pool.query<{ p: Person; o: Org }>(
-    `select p.data as p, o.data as o from people p join orgs o on o.id = p.org
-      where p.id = $1 and not p."left" and o.data->>'kind' in ('customs', 'agency')`, [target])).rows[0];
-  if (!r || !seatOpens(r.o)) throw new HttpError(404, "no_such_desk");
-  const { p: person, o: org } = r;
-  const day = new Date().toISOString().slice(0, 10);
-  if (day !== previewDay) { previewed = new Set(); previewDay = day; }
-  const key = `${session.id}|${person.id}`;
-  if (!previewed.has(key)) {
-    previewed.add(key);
-    const id = `AU-${randomUUID()}`, at = new Date().toISOString();
-    const entry = { id, at, who: { en: `${admin.person.name.en} (${admin.org.short.en})`, ru: `${ruOf(admin.person.name)} (${ruOf(admin.org.short)})` },
-      what: { en: `Viewed ${org.short.en}'s desk as ${person.name.en}, read-only`, ru: `Просмотр рабочего места ${ruOf(org.short)} от имени ${ruOf(person.name)}, только чтение` }, ws: "admin", org: admin.org.id };
-    await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, 'admin', null, $4)", [id, at, admin.org.id, entry]);
-  }
-  const ws = wsOfKind(org.kind);
-  const actor = { org: org.id, person: person.id };
-  return {
-    kind: "seat", session, person, org,
-    caller: { kind: "seat", userId: session.userId, sessionId: session.id, ws, actor },
     viewer: { kind: "seat", ws, org: org.id, person: person.id, post: person.post },
   };
 }

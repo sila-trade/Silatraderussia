@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import {
   Activity,
   Archive, ArrowLeft, ArrowLeftRight, BarChart3, Bell, BookOpen, Building2, Check, ChevronDown, FilePlus2, Files, FolderOpen,
-  Eye, Inbox, Landmark, LayoutDashboard, LifeBuoy, Lightbulb, ListChecks, LogOut, type LucideIcon, Menu, MessageSquareText, MessagesSquare, Package, Radar, RotateCcw, ScanSearch, ShieldBan, ShieldCheck,
+  Inbox, Landmark, LayoutDashboard, LifeBuoy, Lightbulb, ListChecks, LogOut, type LucideIcon, Menu, MessageSquareText, MessagesSquare, Package, Radar, RotateCcw, ScanSearch, ShieldBan, ShieldCheck,
   SlidersHorizontal, UserCog, Users, UsersRound, Wallet, X,
 } from "lucide-react";
 import { unpaidInvoices } from "@/lib/sila/finance";
@@ -18,7 +18,6 @@ import { canManageFinances, canSeeBalance } from "@/lib/sila/policy";
 import { chooseWorkspace, enterAs, logout, PERSONAS, useSession } from "@/lib/auth";
 import { LIVE, SANDBOX_BUILD, SHOWING } from "@/lib/mode";
 import { currentMe, subscribeMe } from "@/lib/live/session";
-import { endPreview, usePreview } from "@/lib/live/preview";
 import { fmtDate } from "@/lib/format";
 import { type Bi, inLangOf, initialsOf } from "@/lib/i18n";
 import { POSTS } from "@/lib/sila/catalog";
@@ -137,7 +136,7 @@ const NAV: Record<Ws, Group[]> = {
       { href: "/admin/rules", label: SHELL_NAV_UI.documentRules, icon: Files, count: (me) => (me.st.regChanges ?? []).filter((c) => c.state === "open").length },
       // how well Sila reads each type of document onto senders' forms
       { href: "/admin/reviews", label: SHELL_NAV_UI.autofill, icon: ListChecks },
-      // customs and the agencies as their officers see Sila, read-only (live/preview.ts)
+      // the customs and agency officers on Sila, and Sila adding one (the owner, c22)
       ...(LIVE ? [{ href: "/admin/desks", label: agenciesOn() ? SHELL_NAV_UI.customsAndAgencies : SHELL_NAV_UI.customsDesks, icon: Landmark }] : []),
       // Sila's fee: switching it on, its details for invoices, payments to record (decision В-41)
       { href: "/admin/finances", label: FINANCE_UI.finances, icon: Wallet, show: (me) => canManageFinances(me.st, me.actor), count: (me) => unpaidInvoices(me.st).length },
@@ -359,7 +358,6 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
   // an importer or a brokerage finishes registering with its papers before anything else (policy: papersMissing)
   const registering = (me.ws === "trade" || me.ws === "broker") && registersPapers(me.org) && papersMissing(me.st, me.org.id).length > 0;
   // then Sila verifies it: until it has, the company keeps to its papers, its team and its settings
-  const viewing = usePreview();
   const verifying = !registering && (me.ws === "trade" || me.ws === "broker") && awaitsVerification(me.st, me.org.id);
   const OWN = ["/trade/settings", "/trade/papers", "/broker/team", "/broker/papers"];
   const ownPages = OWN.some((p) => path === p || path.startsWith(p + "/"));
@@ -417,7 +415,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
         <header className="sticky top-0 z-20 print:hidden border-b border-line bg-white/70 backdrop-blur-xl">
           <div className="mx-auto flex h-[60px] max-w-[1320px] items-center gap-2 px-4 sm:px-8">
             <button className="-ms-2.5 rounded-lg p-2.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label={said(lang, "shell.openMenu")} aria-expanded={open}><Menu className="size-5" /></button>
-            {!backSay && !viewing && <Back me={me} path={path} />}
+            {!backSay && <Back me={me} path={path} />}
             <span className="hidden truncate text-[13.5px] font-medium text-muted sm:block">{L(me.org.name)}</span>
             <div className="ms-auto flex items-center gap-1">
               <HelpButton me={me} />
@@ -429,13 +427,6 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
           </div>
         </header>
         <main className="mx-auto max-w-[1320px] px-4 pb-28 pt-7 sm:px-8 print:max-w-none print:p-0">
-          {viewing && (
-            <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-sea-300/60 bg-sea-300/10 px-4 py-3 text-[13px]">
-              <Eye className="size-4 shrink-0 text-sea-600" />
-              <span className="min-w-0 flex-1">{said(lang, "shell.viewingAs", { name: { text: viewing.name }, org: { text: viewing.orgName } })}</span>
-              <button onClick={endPreview} className="font-medium text-accent-text">{said(lang, "shell.backToAdmin")}</button>
-            </div>
-          )}
           {verifying && ownPages && (
             <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-line bg-surface-solid/80 px-4 py-3 text-[13px] text-muted">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-sea-600" />
@@ -451,9 +442,8 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
           ) : registering ? <FinishRegistering me={me} /> : verifying && !ownPages ? <BeingVerified me={me} /> : <OwnBack.Provider value={setBackSay}>{children}</OwnBack.Provider>}
         </main>
       </div>
-      {/* what is wrong or missing, sent to Sila's team from the corner of the screen (Sila's admin reads them, and a
-          preview of a desk is read-only) */}
-      {me.ws !== "admin" && !viewing && <Suggestions />}
+      {/* what is wrong or missing, sent to Sila's team from the corner of the screen (Sila's admin reads them) */}
+      {me.ws !== "admin" && <Suggestions />}
     </div>
   );
 }

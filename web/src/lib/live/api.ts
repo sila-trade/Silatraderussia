@@ -1,6 +1,5 @@
 "use client";
 import { ApiError, readReply } from "./reply";
-import { previewHeaders } from "./preview";
 
 // The browser's side of Sila's API: same origin, the session cookie sent automatically, the CSRF header on writes,
 // and a request link's token when the page works from one.
@@ -13,10 +12,10 @@ export const setCsrf = (t: string) => { csrf = t; };
 export const setLink = (t: string) => { link = t; };
 export const linkToken = () => link;
 /** What says who reads: a request link's token, or the desk Sila's admin is viewing (never on the sign-in's own calls). */
-export const readHeaders = (path = ""): Record<string, string> => ({ ...(link ? { "x-sila-link": link } : {}), ...(path.startsWith("/api/auth/") ? {} : previewHeaders()) });
+export const readHeaders = (): Record<string, string> => ({ ...(link ? { "x-sila-link": link } : {}) });
 
 export async function api<T = unknown>(method: "GET" | "POST", path: string, body?: unknown, opts: { raw?: BodyInit; type?: string } = {}): Promise<T> {
-  const headers: Record<string, string> = readHeaders(path);
+  const headers: Record<string, string> = readHeaders();
   if (method === "POST") headers["x-sila-csrf"] = csrf;
   if (opts.raw) headers["content-type"] = opts.type || "application/octet-stream";
   else if (body !== undefined) headers["content-type"] = "application/json";
@@ -26,7 +25,7 @@ export async function api<T = unknown>(method: "GET" | "POST", path: string, bod
 
 /** A file Sila serves, saved by the browser under `name` (with a request link's token where the page works from one). */
 export async function download(path: string, name: string) {
-  const res = await fetch(path, { headers: readHeaders(path), credentials: "same-origin", cache: "no-store" });
+  const res = await fetch(path, { headers: readHeaders(), credentials: "same-origin", cache: "no-store" });
   if (!res.ok) throw new ApiError(res.status, "download_failed", res.statusText);
   const url = URL.createObjectURL(await res.blob());
   const a = Object.assign(document.createElement("a"), { href: url, download: name });

@@ -3,7 +3,6 @@ import { useSyncExternalStore } from "react";
 import type { Ws } from "./sila/types";
 import { LIVE, SHOWING } from "./mode";
 import { chooseSeat, currentMe, ensureMe, seatOf, signInWithPassword, signOut, subscribeMe, type Me } from "./live/session";
-import { preview } from "./live/preview";
 import { resetLiveState } from "./live/state";
 import { clearAllDrafts } from "./drafts";
 import { DESK_SEATS } from "./sila/demo-seats";
@@ -111,10 +110,7 @@ function liveSnapshot(): Session | null | undefined {
   const me = currentMe();
   if (me === liveCache.me) return liveCache.value;
   const seat = seatOf(me);
-  // Sila's admin viewing a customs or agency desk (live/preview.ts): the app is that officer's, read-only
-  const as = seat?.ws === "admin" ? preview() : null;
   const value = me === undefined ? undefined : me === null || !me.mfa.done ? null
-    : as ? { user: me.user.email, ws: as.ws, org: as.org, person: as.person, exp: Date.parse(me.expiresAt) }
     : { user: me.user.email, ws: seat?.ws, org: seat?.org, person: seat?.person, exp: Date.parse(me.expiresAt) };
   liveCache = { me, value };
   return value;

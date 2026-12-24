@@ -29,8 +29,8 @@ export const AD_DESKS_UI = {
   customsDesks: b("Customs desks", "Рабочие места таможни"),
   noCustomsOfficersOnSila: b("No customs officers on Sila yet", "В Sila пока нет должностных лиц таможни"),
   noCustomsOrAgencyOfficers: b("No customs or agency officers on Sila yet", "В Sila пока нет должностных лиц таможни и контролирующих органов"),
-  openADeskAsOne: b("Open a desk as one of its officers to see the real files as they do. Nothing can be changed from it, and each opening is on the audit log.", "Откройте рабочее место от имени одного из должностных лиц, чтобы увидеть реальные досье так, как видят их они. Изменить там ничего нельзя; каждое открытие фиксируется в журнале аудита."),
-  openAsThem: b("Open as them", "Открыть от имени должностного лица"),
+  addCustomsOfficer: b("Add a customs officer", "Добавить сотрудника таможни"),
+  addOfficer: b("Add an officer", "Добавить сотрудника"),
   theDesksCouldnTBe: b("The desks couldn't be loaded", "Не удалось загрузить рабочие места"),
 } as const;
 

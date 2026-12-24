@@ -35,8 +35,6 @@ export const MESSAGES = {
   "shell.menu": { en: "Menu", ru: "Меню" },
   "shell.closeMenu": { en: "Close menu", ru: "Закрыть меню" },
   "shell.openMenu": { en: "Open menu", ru: "Открыть меню" },
-  "shell.viewingAs": { en: "Viewing as {name}, {org}. Read-only.", ru: "Просмотр от имени: {name}, {org}. Только чтение.", p: { name: "text", org: "text" } },
-  "shell.backToAdmin": { en: "Back to Sila admin", ru: "Назад в администрирование Sila" },
   "shell.suspended.title": { en: "Your company's account is suspended", ru: "Учетная запись вашей компании приостановлена" },
   "shell.suspended.body": { en: "Contact Sila to reinstate it. Your files are kept as they are.", ru: "Свяжитесь с Sila, чтобы восстановить ее. Ваши досье сохраняются без изменений." },
   "shell.cancel": { en: "Cancel", ru: "Отмена" },

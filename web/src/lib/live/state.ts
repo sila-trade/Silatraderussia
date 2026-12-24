@@ -9,7 +9,6 @@ import { mergeFiles, type Caps } from "../sila/merge";
 import { linkDoneWords } from "../sila/link-words";
 import type { Bi } from "../i18n";
 import { api, ApiError, linkToken, readHeaders } from "./api";
-import { preview } from "./preview";
 import { takeSignature } from "./sign";
 import { keyFor } from "./keys";
 import { CONTACT } from "../sila/home";
@@ -170,7 +169,7 @@ function listen() {
   if (linkToken()) { watchLink(); return; }
   if (events || typeof EventSource === "undefined") return;
   // a header can't go with an event stream: the desk Sila's admin is viewing goes in the address
-  events = new EventSource(preview() ? `/api/events?preview=${encodeURIComponent(preview()!.person)}` : "/api/events");
+  events = new EventSource("/api/events");
   // one refetch at a time, at most one every two seconds, and one more after it when something changed meanwhile: the
   // files the changes named since the last, or everything
   events.addEventListener("changed", (e) => {

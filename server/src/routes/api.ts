@@ -126,8 +126,8 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     return { ok: true, ...(config.SOURCE_COMMIT ? { commit: config.SOURCE_COMMIT.slice(0, 8) } : {}), ...(webBuild() ? { web: webBuild() } : {}) };
   });
 
-  // the customs and agency desks Sila's admin may view as their people, read-only (http/caller.ts, previewOf)
-  route("GET", "/api/preview/desks", async (req) => {
+  // the customs and agency officers on Sila, for Sila's admin to see who is there and add one (the owner, c22)
+  route("GET", "/api/desks", async (req) => {
     const w = await who(pool, config, req);
     if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin") throw new HttpError(403, "sila_admins_only");
     const rows = (await pool.query<{ p: Person; o: Org }>(
