@@ -26,7 +26,7 @@ import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } 
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
-import { consignments, declDay, dutyOnFiling, litresToState, reviewRecord } from "./filing";
+import { consignments, declDay, declItems, dutyOnFiling, litresToState, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
 import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
@@ -4815,8 +4815,11 @@ const clearDue = (st: State, s: Shipment) => {
 };
 
 /** A set of the documents presented now, in the seller's name. */
-function presentDocs(st: State, a: Actor, s: Shipment, docs: string[], auto: boolean) {
+function presentDocs(st: State, a: Actor, s: Shipment, given: string[], auto: boolean) {
   const at = now();
+  // (a collection's documents go with the copy of the seller's instruction to its bank: URC 522 Art. 4(a), the owner c61)
+  const copy = s.payment === "cad" ? s.collectionTerms?.copy : undefined;
+  const docs = copy && !given.includes(copy) ? [...given, copy] : given;
   let id = `BDS-${s.id.slice(3)}-${uid("X").slice(2).toUpperCase()}`;
   while ((st.bankSets ?? []).some((x) => x.id === id)) id = `BDS-${s.id.slice(3)}-${uid("X").slice(2).toUpperCase()}`;
   const set: BankSet = { id, shipment: s.id, org: s.exporter, by: a.person, at, docs, terms: againstTerms(st, s, { docs, at }), ...(auto ? { auto: true as const } : {}) };
@@ -5300,29 +5303,30 @@ export function declineAmendment(st: State, a: Actor, shipId: string, key: strin
 }
 
 /**
- * The seller's collection instruction (URC 522 Art. 4): where the proceeds go, who bears the charges, whether the draft
- * is protested and what the bank does with documents that go unpaid, and under D/A the draft's tenor. Its documents go
- * for collection with it; the collecting bank and the importer see it.
+ * The seller's collection instruction (URC 522 Art. 4): it gives it to its bank on the bank's own form, and uploads a copy
+ * as it is (the owner c61: Sila fills none of it, the account and the bank's details are on the copy). With it the seller
+ * says the terms the banks' steps follow: who bears the charges, whether the draft is protested, what the bank does with
+ * documents that go unpaid, and under D/A the draft's tenor. The copy goes for collection with the documents; the
+ * collecting bank and the importer see it.
  */
-export function setCollectionTerms(st: State, a: Actor, shipId: string, terms: { account: string; remitting?: string; charges: "drawee" | "drawer"; protest: boolean; onUnpaid: CollectionInstruction; tenor?: { days: number; from: "sight" | "bl" }; other?: string }) {
+export function setCollectionTerms(st: State, a: Actor, shipId: string, terms: { file: DocFile; charges: "drawee" | "drawer"; protest: boolean; onUnpaid: CollectionInstruction; tenor?: { days: number; from: "sight" | "bl" } }) {
   const s = ship(st, shipId);
   need(s.payment === "cad" && actsAsSeller(st, s, a), "not_seller", "Only the seller gives its collection instruction", "Инкассовое поручение дает только продавец");
   need(!proformaPending(s), "wait_for_proforma", "Send your proforma invoice first: the collection instruction goes with your shipping documents, once the deal stands", "Сначала направьте проформу-инвойс: инкассовое поручение идет с отгрузочными документами после заключения сделки");
   need(!!s.bank, "no_bank", `The collection instruction names the collecting bank: ${st.orgs[s.importer]?.name.en ?? "the importer"} names it first`, `Инкассовое поручение указывает инкассирующий банк: сначала его называет ${st.orgs[s.importer] ? `компания ${ruOf(st.orgs[s.importer].name)}` : "импортер"}`);
   need(canSetCollectionTerms(st, s, a), "not_now", "Only the seller gives its collection instruction, before its documents go for collection", "Инкассовое поручение дает только продавец — до отправки документов на инкассо");
-  const account = terms.account.trim().slice(0, 80);
-  need(account, "no_account", "Give the account the proceeds are paid to", "Укажите счет для зачисления выручки");
-  // the proceeds go to an account Sila verified for the seller when it has any: named among them, never typed, from a
-  // link least of all (the owner, 3 November); it is then the file's account
-  const verified = verifiedAccounts(st.orgs[s.exporter]);
-  need(!verified.length || verified.some((x) => plainAccount(x.iban) === plainAccount(account)), "not_verified_account", "The proceeds go to one of the accounts Sila verified for you: name it", "Выручка зачисляется на один из счетов, проверенных Sila для вас: укажите его");
-  if (verified.length) s.sellerAccount = plainAccount(account);
-  need(["drawee", "drawer"].includes(terms.charges) && ["hold", "return", "protest"].includes(terms.onUnpaid), "bad_terms", "Choose who bears the charges and what the bank does if it isn't paid", "Выберите, кто несет комиссии и что банк делает при неоплате");
+  need(!!terms.file?.name, "no_copy", "Upload the copy of the instruction you gave your bank", "Загрузите копию поручения, которое вы дали своему банку");
   const da = s.collection === "da", days = terms.tenor?.days;
   need(!da || (Number.isInteger(days) && days! >= 1 && days! <= 360 && ["sight", "bl"].includes(terms.tenor!.from)), "no_tenor", "Give the draft's tenor: 1 to 360 days, after sight or after the transport document's date", "Укажите срок тратты: от 1 до 360 дней после предъявления или после даты транспортного документа");
-  const had = !!s.collectionTerms;
-  s.collectionTerms = { account, ...(terms.remitting?.trim() ? { remitting: terms.remitting.trim().slice(0, 120) } : {}), charges: terms.charges, protest: !!terms.protest, onUnpaid: terms.onUnpaid,
-    ...(da ? { tenor: { days: days!, from: terms.tenor!.from } } : {}), ...(terms.other?.trim() ? { other: terms.other.trim().slice(0, 500) } : {}), at: now(), by: a.person };
+  const had = !!s.collectionTerms, t = now();
+  // (the copy, a document on the file of the seller's: a new one takes the earlier one's place)
+  const doc = readDocument(s, "COLLINS", a.org, a.person, t, { source: "member" });
+  doc.fingerprint = terms.file.sha256 ?? digest(`${terms.file.name}|${terms.file.size}|${doc.id}`); doc.file = terms.file;
+  const old = s.collectionTerms?.copy ? st.docs[s.collectionTerms.copy] : undefined;
+  if (old) { doc.supersedes = old.id; doc.version = old.version + 1; }
+  st.docs[doc.id] = doc; s.docs.push(doc.id);
+  s.collectionTerms = { copy: doc.id, charges: terms.charges, protest: !!terms.protest, onUnpaid: terms.onUnpaid,
+    ...(da ? { tenor: { days: days!, from: terms.tenor!.from } } : {}), at: t, by: a.person };
   addEvent(s, now(), renderBi(msg("history.setCollectionTerms.1", { org: { org: a.org }, had: { key: had ? "changed" : "gave" } }), { st }), nameOf(st, a), "banks");
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setCollectionTerms.1", { id: { code: `${s.id}` } })));
   presentWhenReady(st, s);
@@ -7304,7 +7308,7 @@ export function chooseValuationMethod(st: State, a: Actor, shipId: string, metho
  * value takes the box back off. And a goods line's quantity in litres where excise is due on it by the litre and no
  * confirmed line gives it (box 41's additional unit «л»; filing.ts litresToState; Obs-18j); none takes it back off.
  */
-export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string; litres?: Record<string, number | null> }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
+export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string; litres?: Record<string, number | null>; desc31?: Record<string, string | null> }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   stillOpen(s);
   need(canEditDeclaration(s, a), "not_now", "Only the file's broker fills in the declaration, before it is signed", "Декларацию заполняет таможенный представитель по досье до ее подписания");
   const entry = boxes.entryPost?.trim(), pre = boxes.preNo?.trim().toUpperCase();
@@ -7322,6 +7326,16 @@ export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes
       if (v === null) delete litres[line]; else litres[line] = Math.round(v * 1000) / 1000;
     }
     if (Object.keys(litres).length) d.litres = litres; else delete d.litres;
+  }
+  if (boxes.desc31) {
+    const items = declItems(st, s).length, desc31 = { ...(d.desc31 ?? {}) };
+    for (const [item, v] of Object.entries(boxes.desc31)) {
+      need(Number(item) >= 1 && Number(item) <= items, "bad_request", "There is no such item in the declaration", "В декларации нет такой позиции");
+      const text = v?.trim();
+      need(!text || (/[А-Яа-яЁё]/.test(text) && text.length <= 1000), "bad_request", "Write the description in Russian", "Напишите описание по-русски");
+      if (!text) delete desc31[item]; else desc31[item] = text;
+    }
+    if (Object.keys(desc31).length) d.desc31 = desc31; else delete d.desc31;
   }
   s.declaration = d;
   audit(st, a, "broker", renderBi(msg("audit.stateDeclarationBoxes", { id: { code: s.id }, boxes: { text: { en: [entry && `29: ${entry}`, pre && `44: ${pre}`, ...Object.entries(boxes.litres ?? {}).map(([n, v]) => `41 (${n}): ${v ?? "—"} l`)].filter(Boolean).join("; ") || "—" } } })));

@@ -30,15 +30,24 @@ function Sent({ me }: { me: Me }) {
   const [tab, setTab] = useState<"received" | "sent">("received");
   const [q, setQ] = useState("");
   const [view, setView] = useState<string | null>(null);
+  // (and narrowed by the file, the document and the company: the owner c41)
+  const [byFile, setByFile] = useState(""), [byType, setByType] = useState(""), [byOrg, setByOrg] = useState("");
   const st = me.st;
   // the page as its model has it (list-page.ts documentsPage): received and sent, the latest first, and eBLs to attach
   const page = documentsPage(st, me.org.id);
   // (found by the document's name or number, its file's number or goods, or the company it went to or came from)
-  const list = page.rows[tab].map((r) => ({ ...r.data, name: r.name, o: st.orgs[r.data.other] }))
-    .filter(({ s, d, name, o }) => found(q, name, d.number, s.id, s.goods, o?.name));
+  const all = page.rows[tab].map((r) => ({ ...r.data, name: r.name, o: st.orgs[r.data.other] }));
+  const choices = <K extends string>(xs: [K, Bi | string][]) => [...new Map(xs).entries()];
+  const files = choices(all.map((x) => [x.s.id, x.s.id])), types = choices(all.map((x) => [x.d.type, x.name])), orgs = choices(all.filter((x) => x.o).map((x) => [x.o!.id, x.o!.short]));
+  const list = all.filter(({ s, d, name, o }) => found(q, name, d.number, s.id, s.goods, o?.name) && (!byFile || s.id === byFile) && (!byType || d.type === byType) && (!byOrg || o?.id === byOrg));
   const loose = page.loose, open = (loose?.files ?? []).map((id) => st.shipments.find((s) => s.id === id)!).filter(Boolean);
   // in pages that fit the screen
-  const { shown, top, pager } = usePages(list, `${tab}|${q}`);
+  const { shown, top, pager } = usePages(list, `${tab}|${q}|${byFile}|${byType}|${byOrg}`);
+  const pick = (label: Bi, value: string, set: (v: string) => void, xs: [string, Bi | string][]) => (
+    <Select aria-label={say(label)} value={value} onChange={(e) => set(e.target.value)} className={cx(field, "w-auto min-w-[180px]")}>
+      <option value="">{say(label)}</option>
+      {xs.map(([k, v]) => <option key={k} value={k}>{typeof v === "string" ? v : L(v)}</option>)}
+    </Select>);
   return (
     <>
       <PageHeader title={say(page.title)} sub={say(page.sub)} />
@@ -50,9 +59,10 @@ function Sent({ me }: { me: Me }) {
       )}
       <div className="mb-4 space-y-3">
         <SearchBox value={q} onChange={setQ} placeholder={say(T_DOCUMENTS_UI.searchByDocumentNumberFile)} />
+        <div className="flex flex-wrap gap-2">{pick(T_DOCUMENTS_UI.everyFile, byFile, setByFile, files)}{pick(T_DOCUMENTS_UI.everyDocument, byType, setByType, types)}{pick(T_DOCUMENTS_UI.everyCompany, byOrg, setByOrg, orgs)}</div>
         <Tabs value={tab} onChange={setTab} items={page.tabs.map((t) => ({ value: t.value, label: say(t.label), count: t.count }))} /></div>
       <Card className="overflow-hidden">
-        {list.length === 0 ? <Empty icon="documents" title={q.trim() ? say(T_DOCUMENTS_UI.nothingFound) : say(page.empty)} /> : (<>
+        {list.length === 0 ? <Empty icon="documents" title={q.trim() || byFile || byType || byOrg ? say(T_DOCUMENTS_UI.nothingFound) : say(page.empty)} /> : (<>
           <div ref={top}>
           {/* on a phone, each document in a few lines: what it is and its number, then the file, the company and when */}
           <ul className="divide-y divide-line md:hidden">

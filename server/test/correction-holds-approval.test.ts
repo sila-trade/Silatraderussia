@@ -68,7 +68,7 @@ describe("a document out for correction, at the broker's approval", () => {
     expect(sign.held.map((x) => x.ru).join(" ")).toMatch(/уже есть в досье SF-26-01003/);
     expect(sign.lead.ru).not.toMatch(/^Все документы получены и проверены/);
     // (and the document is said once, by what holds it: never flagged beside it as differing from the others)
-    expect(sign.flagged.map((x) => x.ru).join(" ")).not.toMatch(/расходится с другими документами|It is on another file|находится в другом досье/);
+    expect(sign.fix.map((x) => x.title.ru ?? "").join(" ")).not.toMatch(/расходится с другими документами|It is on another file|находится в другом досье/);
   });
 
   // a refusal before the declaration is prepared holds the one-go signing as well: its button is off, the refusal said

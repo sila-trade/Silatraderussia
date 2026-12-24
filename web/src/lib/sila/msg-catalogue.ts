@@ -3344,7 +3344,7 @@ export const MESSAGES = {
   "upload.autofillWords.1": { en: "What Sila read matches the form. Check each field against the document and edit any that differ.{m}", ru: "Прочитанное Sila совпадает с формой. Сверьте каждое поле с документом и исправьте расхождения.{m}", p: { m: "text" }, moved: true },
 
   // ---------------------------------------------------------------- entry-words.ts, as it says each
-  "entry.toShipperOrderWords.1": { en: "To order of the shipper, {shipper}", ru: "Приказу грузоотправителя, {shipper}", p: { shipper: "text" }, moved: true },
+  "entry.toShipperOrderWords.1": { en: "To order of the shipper", ru: "Приказу грузоотправителя", note: "As the bill prints it: the shipper is named in its own box (the owner c74)." },
   "entry.presentationDaysWords.1": { en: "Days after shipment to present the documents ({presentationDays} if it doesn't say)", ru: "Срок представления документов, дней после отгрузки ({presentationDays}, если не указан)", p: { presentationDays: "code" }, moved: true },
   "entry.lineNoWords.1": { en: "Line {n}", ru: "Позиция {n}", p: { n: "code" } },
   "entry.negative": { en: "{field}: a number can't be negative.", ru: "{field}: число не может быть отрицательным.", p: { field: "text" } },
@@ -3650,6 +3650,8 @@ export const MESSAGES = {
   "filing.vatWithoutExcise": { en: ", without the excise", ru: ", без учета акциза" },
   // Sila's excise estimate (filing.ts sheetExcise, DT-11), and the one thing an invoice line still has to say for it
   "filing.exciseEstimate": { en: "{rub}, Sila's estimate at the Tax Code's rates (Art. 193); customs assesses it", ru: "{rub}, оценка Sila по ставкам НК РФ ст. 193; исчисляется таможенным органом", p: { rub: "code" } },
+  "declaration.fixStorageReport": { en: "Boxes 29 and 30: the warehouse's DO-1 report", ru: "Графы 29 и 30: отчет ДО-1 склада временного хранения" },
+  "declaration.box31Ru": { en: "Box 31, item {item}: the description in Russian", ru: "Графа 31, позиция {item}: описание на русском", p: { item: "n" }, note: "The broker writes it where the documents give no Russian words (the owner c56)." },
   "declaration.litresOfLine": { en: "Line {line}: quantity in litres (box 41)", ru: "Строка {line}: количество в литрах (гр. 41)", p: { line: "n" } },
   "filing.exciseLitres": {
     en: "Due on these goods (Tax Code, Art. 193); to estimate it, state line {line}'s quantity in litres on the declaration (box 41)",
@@ -3836,8 +3838,6 @@ export const MESSAGES = {
     note: "The bank a set was presented to, and its own bank it went through." },
   "pdf.goodsRoute": { en: "{goods} · {country} to {post}", ru: "{goods} · {country} — {post}", p: { goods: "text", country: "text", post: "text" } },
   "pdf.daRelease": { en: "Against acceptance (D/A) of a draft at {tenor}", ru: "Против акцепта (D/A) тратты сроком {tenor}", p: { tenor: "text" } },
-  "pdf.account": { en: "account {account}", ru: "счет {account}", p: { account: "code" } },
-  "pdf.bankAccount": { en: "{bank}, account {account}", ru: "{bank}, счет {account}", p: { bank: "text", account: "code" } },
   "pdf.briefTitle": { en: "Integrity brief · {month}", ru: "Аналитическая справка · {month}", p: { month: "text" } },
   "pdf.sharedAhead": {
     en: "{when, select, before {{days, plural, one {# day} other {# days}} before arrival} other {{days, plural, one {# day} other {# days}} after arrival}}",

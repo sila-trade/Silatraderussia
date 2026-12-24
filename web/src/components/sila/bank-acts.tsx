@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { verifiedAccounts } from "@/lib/sila/kyb";
+import { uploadChosen, uploadTrouble } from "@/lib/live/state";
 import { Fragment, useState } from "react";
 import { Check, ChevronDown, Circle, FileStack, FileText, FileUp, Landmark, PackageCheck, Printer, Send } from "lucide-react";
 import { fmtDate } from "@/lib/format";
@@ -22,7 +22,7 @@ import { BlockHeader, wordsOf } from "./page-block";
 import type { PageBlock } from "@/lib/sila/page";
 import { collectionInstructionCard, type CollectionInstructionCard } from "@/lib/sila/party-cards";
 import { amendmentCard, collectionCard, collectionStepList, presentedCard, receiptOf, setCard } from "@/lib/sila/bank-card";
-import { StillNeeded, useNow, useSay, WithRefs } from "./bits";
+import { StillNeeded, useNow, useSay, useTx, WithRefs } from "./bits";
 import { tidy, type Bi, listBi } from "@/lib/i18n";
 import { MetaLine, StepList, type Step } from "./steps";
 import { DocModal } from "./paper";
@@ -370,21 +370,17 @@ export function InstructGoods({ s, me, open, onClose }: { s: Shipment; me: Me; o
 /** The seller's collection instruction (URC 522 Art. 4), given before its documents go for collection. */
 export function CollectionTerms({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) {
   const { L } = useT();
+  const tx = useTx();
   const say = useSay();
   const k = s.collectionTerms;
-  // the proceeds go to an account Sila verified for the seller when it has any: named among them, never typed (the
-  // owner, 3 November); the file's named account first
-  const verified = verifiedAccounts(me.st.orgs[s.exporter]);
-  // (one verified account is no choice; among several, the seller picks: none chosen for it, manual run E5)
-  const only = verified.length === 1 ? verified[0].iban : "";
-  const [account, setAccount] = useState(k?.account ?? s.sellerAccount ?? only);
-  const [remitting, setRemitting] = useState(k?.remitting ?? "");
+  // (the copy of the instruction the seller gave its bank, on the bank's form: Sila fills none of it, the owner c61)
+  const [copy, setCopy] = useState<{ name: string; size: number; sha256: string; mime: string } | null>(null);
+  const [trouble, setTrouble] = useState("");
   const [charges, setCharges] = useState<"drawee" | "drawer">(k?.charges ?? "drawer");
   const [protest, setProtest] = useState(k?.protest ?? false);
   const [onUnpaid, setOnUnpaid] = useState<CollectionInstruction>(k?.onUnpaid ?? "hold");
   const [days, setDays] = useState(k?.tenor ? String(k.tenor.days) : "");
   const [from, setFrom] = useState<"sight" | "bl">(k?.tenor?.from ?? "sight");
-  const [other, setOther] = useState(k?.other ?? "");
   const [signing, setSigning] = useState(false);
   // given, it shows as one line; "Change" opens the form again while it can still change
   const [editing, setEditing] = useState(false);
@@ -404,13 +400,10 @@ export function CollectionTerms({ s, me, card }: { s: Shipment; me: Me; card?: u
         action={k && can && !editing ? <button onClick={() => setEditing(true)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}>{say(BANK_ACTS_UI.change)}</button> : undefined} />
       {can && (!k || editing) ? (
         <div className="space-y-4 px-5 py-4 text-[13px]">
-          <div className="flex flex-wrap gap-3">
-            <div className="w-64"><label htmlFor="ct-account" className={label}>{say(BANK_ACTS_UI.accountForTheProceeds)}</label>
-              {verified.length
-                ? <Select id="ct-account" value={account} onChange={(e) => { setAccount(e.target.value); const v = verified.find((x) => x.iban === e.target.value); if (v?.bank) setRemitting(v.bank); }} className={cx(field, "ltr")}>{verified.map((x) => <option key={x.iban} value={x.iban}>{x.iban}{x.bank ? ` · ${x.bank}` : ""}</option>)}</Select>
-                : <><input id="ct-account" value={account} onChange={(e) => setAccount(e.target.value)} className={cx(field, "ltr")} /><p className="mt-1 text-[12px] text-muted">{say(BANK_ACTS_UI.silaHasnTVerifiedAn)}</p></>}</div>
-            <div className="w-64"><label htmlFor="ct-bank" className={label}>{say(BANK_ACTS_UI.yourBankOptional)}</label><input id="ct-bank" value={remitting} onChange={(e) => setRemitting(e.target.value)} maxLength={120} className={field} /></div>
-          </div>
+          <div><label htmlFor="ct-copy" className={label}>{say(BANK_ACTS_UI.copyOfTheInstruction)}</label>
+            <input id="ct-copy" type="file" accept=".pdf,image/*" onChange={async (e) => { const xs = [...(e.target.files ?? [])]; if (!xs.length) return; setTrouble("");
+              try { setCopy((await uploadChosen(xs)).up); } catch (x) { setTrouble(uploadTrouble(xs, tx, x)); } }} className="text-[12.5px]" />
+            {trouble && <p className="mt-1 text-[12px] text-bad">{trouble}</p>}</div>
           <div><div className={label}>{say(BANK_ACTS_UI.collectionCharges)}</div><div className="flex flex-wrap gap-2">{opt(charges === "drawer", () => setCharges("drawer"), say(BANK_ACTS_UI.ours))}{opt(charges === "drawee", () => setCharges("drawee"), say(BANK_ACTS_UI.theImporterS))}</div></div>
           {/* (under D/P, protest is among what the bank does if unpaid, below; under D/A, apart, at maturity) */}
           {da && <div><div className={label}>{say(BANK_ACTS_UI.protestTheDraftIfIt)}</div><div className="flex flex-wrap gap-2">{opt(!protest, () => setProtest(false), say(BANK_ACTS_UI.no))}{opt(protest, () => setProtest(true), say(BANK_ACTS_UI.yes))}</div></div>}
@@ -419,23 +412,18 @@ export function CollectionTerms({ s, me, card }: { s: Shipment; me: Me; card?: u
             <div className="w-28"><label htmlFor="ct-days" className={label}>{say(BANK_ACTS_UI.tenorDays)}</label><input id="ct-days" type="number" min={1} max={360} value={days} onChange={(e) => setDays(e.target.value)} className={field} /></div>
             <div className="flex flex-wrap gap-2">{opt(from === "sight", () => setFrom("sight"), say(BANK_ACTS_UI.afterSight))}{opt(from === "bl", () => setFrom("bl"), say(BANK_ACTS_UI.afterTheTransportDocumentS))}</div>
           </div>}
-          {/* anything else for the bank, in the seller's words (interest, a case-of-need, a waiver): carried as written */}
-          <div className="max-w-xl"><label htmlFor="ct-other" className={label}>{say(BANK_ACTS_UI.otherInstructionsToTheBank)}</label>
-            <textarea id="ct-other" rows={2} maxLength={500} value={other} onChange={(e) => setOther(e.target.value)} className={field} />
-            <p className="mt-1 text-[12px] text-muted">{say(BANK_ACTS_UI.forAnythingTheAnswersAbove)}</p></div>
           <div className="flex flex-wrap gap-2">
-            <button disabled={!account.trim() || (da && !(Number(days) >= 1 && Number(days) <= 360))} onClick={() => setSigning(true)} className={btn.primary}>{k ? say(BANK_ACTS_UI.saveTheInstruction) : say(BANK_ACTS_UI.giveTheInstruction)}</button>
+            <button disabled={!copy || (da && !(Number(days) >= 1 && Number(days) <= 360))} onClick={() => setSigning(true)} className={btn.primary}>{k ? say(BANK_ACTS_UI.saveTheInstruction) : say(BANK_ACTS_UI.giveTheInstruction)}</button>
             {k && <button onClick={() => setEditing(false)} className={btn.ghost}>{say(UI.cancel)}</button>}
           </div>
-          <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("setCollectionTerms", s.id, { account, remitting, charges, protest: da ? protest : onUnpaid === "protest", onUnpaid, ...(da ? { tenor: { days: Math.round(Number(days)), from } } : {}), ...(other.trim() ? { other: other.trim() } : {}) })}
+          <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("setCollectionTerms", s.id, { file: copy!, charges, protest: da ? protest : onUnpaid === "protest", onUnpaid, ...(da ? { tenor: { days: Math.round(Number(days)), from } } : {}) })}
             title={say(w.signTitle)}
             fields={[
-              { label: say(BANK_ACTS_UI.proceedsTo), value: `${account.trim()}${remitting.trim() ? `, ${remitting.trim()}` : ""}`, mono: true },
+              { label: say(BANK_ACTS_UI.copyOfTheInstruction), value: copy?.name ?? "" },
               { label: say(BANK_ACTS_UI.collectionCharges), value: charges === "drawer" ? say(BANK_ACTS_UI.ours) : say(BANK_ACTS_UI.theImporterS) },
               ...(da ? [{ label: say(BANK_ACTS_UI.protestAtMaturity), value: protest ? say(BANK_ACTS_UI.yes) : say(BANK_ACTS_UI.no) }] : []),
               { label: da ? say(BANK_ACTS_UI.ifNotAccepted) : say(BANK_ACTS_UI.ifUnpaid), value: say(unpaidDo(onUnpaid)) },
               ...(da ? [{ label: say(BANK_ACTS_UI.tenor), value: L(tenorText({ days: Math.round(Number(days)), from })) }] : []),
-              ...(other.trim() ? [{ label: say(BANK_ACTS_UI.otherInstructions), value: other.trim() }] : []),
             ]}
             confirmLabel={say(BANK_ACTS_UI.signAndSend)}
             onSigned={(a) => { runSigned(me.actor, a); setSigning(false); setEditing(false); }} />

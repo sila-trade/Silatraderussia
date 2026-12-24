@@ -51,7 +51,6 @@ export const PDF_UI = {
   protestNonPayment: b("Protest for non-payment", "Протест в неплатеже"),
   noProtest: b("No protest", "Без протеста"),
   ifUnpaid: b("If unpaid", "При неплатеже"),
-  proceedsTo: b("Proceeds to", "Выручку перечислить на"),
   setReason: b("Sila made this document set from the documents in it", "Sila составила этот комплект из входящих в него документов"),
 
   // ---- the post's monthly brief

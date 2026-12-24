@@ -67,7 +67,7 @@ describe("run G", () => {
     s.checks = runChecks(st, s);
     expect(s.checks.find((c) => c.key === "references")?.state).toBe("warn");
     const card = declarationCard(st, s, { org: s.broker!, person: who.id });
-    expect(card.sign?.flagged.map((x) => x.en)).toContainEqual(expect.stringMatching(/^Container ASLU1178013 on the .+: its check digit should be 8$/));
+    expect(card.sign?.fix.map((x) => x.title.en)).toContainEqual(expect.stringMatching(/^Container ASLU1178013 on the .+: its check digit should be 8$/));
   });
 
   it("the signer reads what the procedure says to it alone: a declaration filed today that lapses before the goods arrive (RA-69)", () => {
@@ -75,7 +75,7 @@ describe("run G", () => {
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     // (counted from the file's today at its post, as the procedure counts it)
     const today = Date.parse(preliminaryLapse({ ...s, eta: "2099-01-01T00:00:00.000Z" })!.from);
-    const said = (days: number) => { s.eta = new Date(today + days * 86_400_000).toISOString(); return declarationCard(st, s, { org: s.broker!, person: who.id }).sign?.flagged.map((x) => x.en).join(" ") ?? ""; };
+    const said = (days: number) => { s.eta = new Date(today + days * 86_400_000).toISOString(); return declarationCard(st, s, { org: s.broker!, person: who.id }).sign?.fix.map((x) => x.title.en).join(" ") ?? ""; };
     expect(said(43)).toMatch(/more than 30 days after a declaration registered today/);
     expect(said(20)).not.toMatch(/more than 30 days/);
   });

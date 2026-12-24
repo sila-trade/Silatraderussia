@@ -66,10 +66,10 @@ describe("the importer's bank, named from the banks licensed in Russia", () => {
     // with every document the collection lists already in, they go for collection once the bank takes it on: it sees
     // those, and nothing else of the file's
     expect(sets().find((x) => x.to === bank.id)).toBeUndefined();
-    COMMANDS.setCollectionTerms(st, seller, FILE, { account: "AE07 0331 2345", charges: "drawer", protest: false, onUnpaid: "hold" });
+    COMMANDS.setCollectionTerms(st, seller, FILE, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold" });
     COMMANDS.answerCollection(st, { org: bank.id, person: `p-${bank.id}` }, FILE, true, "NBK-COL-1");
     const sent = sets().find((x) => x.to === bank.id)!;
-    expect(sent.docs.map((d) => st.docs[d].type).sort()).toEqual(["BL", "INV", "PL"]);
+    expect(sent.docs.map((d) => st.docs[d].type).sort()).toEqual(["BL", "COLLINS", "INV", "PL"]);
     expect(Object.keys(viewFor(st, bank.id).docs).sort()).toEqual([...sent.docs].sort());
   });
 
@@ -128,7 +128,7 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     // every document the collection lists is in: once the bank named takes it on, they go to it for collection
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const desk = { org: bankOf().id, person: `p-${bankOf().id}` };
-    COMMANDS.setCollectionTerms(st, seller, FILE, { account: "AE07 0331 2345", charges: "drawer", protest: false, onUnpaid: "hold" });
+    COMMANDS.setCollectionTerms(st, seller, FILE, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold" });
     COMMANDS.answerCollection(st, desk, FILE, true, "COLL-5530");
     const id = sets()[0].id;
     COMMANDS.receiveOriginals(st, desk, FILE, id, "IN-1");

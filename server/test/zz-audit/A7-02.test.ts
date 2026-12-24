@@ -126,7 +126,7 @@ function walk(id: string, until: (s: Shipment) => boolean, problems: string[]) {
     if (until(s)) return;
     const pf = s.checklist.find((i) => i.type === "PROFORMA");
     if (s.payment === "cad" && pf?.doc && !s.bank) { COMMANDS.nameBank(st, imp, id, "severny"); COMMANDS.answerCollection(st, actor("severny"), id, true, `COL-${n++}`); continue; }
-    if (s.payment === "cad" && s.bank && !s.collectionTerms) { COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { account: "CN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", ...(s.collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); continue; }
+    if (s.payment === "cad" && s.bank && !s.collectionTerms) { COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold", ...(s.collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); continue; }
     const next = s.checklist.filter((i) => isOpen(i) && i.state === "to_submit" && i.owner !== "fts" && isActionable(i, s, now) && !heldBack(st, s, i)
       && i.type !== "MANDATE" && i.type !== "LC" && gateOf(i) !== "release" && !fromFiling(i) && !(i.type === "DO" && billAtBank(st, s).length));
     if (!next.length) {

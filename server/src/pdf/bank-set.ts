@@ -27,7 +27,6 @@ function collectionRows(s: Shipment): [string, string][] {
     [say(PDF_UI.charges), say(t.charges === "drawee" ? PDF_UI.forDrawee : PDF_UI.forDrawer)],
     [say(PDF_UI.protest), say(!t.protest ? PDF_UI.noProtest : s.collection === "da" ? PDF_UI.protestNonAcceptance : PDF_UI.protestNonPayment)],
     [say(PDF_UI.ifUnpaid), unpaid],
-    [say(PDF_UI.proceedsTo), t.remitting ? said(msg("pdf.bankAccount", { bank: { text: { en: t.remitting } }, account: { code: t.account } })) : said(msg("pdf.account", { account: { code: t.account } }))],
   ];
 }
 

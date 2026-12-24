@@ -146,12 +146,12 @@ stage("breakers", async (k) => {
     ok(T(/for collection once it gives its collection instruction/).test(await main(bk)), `taken on, the bank reads that the documents come with Rheinwerk's collection instruction (${(await main(bk)).split("\n").slice(0, 8).join(" / ")})`);
     await go(fan, `/trade/shipment/?id=${id}`, 1800);
     ok(!T(/isn.t on Sila/).test(await main(fan)) && !(await fan.getByRole("button", { name: T(/^Record the release$/) }).count()), "the bank took the collection on in Sila: Mayak isn't asked to record its release");
-    // Rheinwerk gives its collection instruction on its link, signed: its account, its bank, what happens if unpaid
+    // Rheinwerk gives its collection instruction on its link, signed: the copy of what it gave its bank, what happens if unpaid
     await go(sp, `/request/?t=${o.supTok}`, 1800);
-    const terms = sp.locator("#ct-account");
+    const terms = sp.locator("#ct-copy");
     ok(await terms.count() > 0, "the bank named and taking it on, Rheinwerk is asked for its collection instruction on its link");
     if (await terms.count()) {
-      await terms.fill("DE89 3705 0198 0000 4417 26"); await sp.fill("#ct-bank", "Sparkasse KölnBonn");
+      await terms.setInputFiles(await k.instruction(f.supplier.name, "Sparkasse KölnBonn", "DE89 3705 0198 0000 4417 26")); await sp.waitForTimeout(800);
       await sp.getByRole("button", { name: T(/^Give the instruction$/) }).click(); await sp.waitForTimeout(400);
       await signHere(sp, f.supplier.contact, "Sign and send");
       await until(fan, (st) => !!F.fileOf(st, id)?.collectionTerms);

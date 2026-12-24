@@ -85,7 +85,7 @@ export function RequirementSheet({ s, me, itemKey, onClose, onSubmit, onRemind, 
             {/* its sender corrects a document already in, of its own accord: a new version, the earlier one kept */}
             {!appoint && !open && correctable(me.st, s, me.actor, it) && <button onClick={() => { onClose(); onSubmit(it.key); }} className={btn.secondary}><FileUp className="size-4" />{say(SHEET_UI.sendACorrectedVersion)}</button>}
             {canChase && isDueSoon(it, now) && <button onClick={() => { onRemind(it.owner, [it.key]); onClose(); }} className={btn.primary}><BellRing className="size-4" />{say(sw.remind)}</button>}
-            {forThem && <button onClick={() => { onClose(); onSubmit(it.key); }} className={btn.secondary}><FileUp className="size-4" />{say(SHEET_UI.uploadAsReceivedOutsideSila)}</button>}
+            {forThem && <button onClick={() => { onClose(); onSubmit(it.key); }} className={btn.secondary}><FileUp className="size-4" />{say(SHEET_UI.upload)}</button>}
             {canChase && owner?.member && <button onClick={() => { onClose(); onMessage(it.owner); }} className={btn.secondary}><MessagesSquare className="size-4" />{say(SHEET_UI.message)}</button>}
             {doc && <button onClick={() => { onClose(); onView(doc.id); }} className={btn.secondary}><Eye className="size-4" />{say(SHEET_UI.open)}</button>}
           </div>

@@ -109,7 +109,7 @@ describe("financing by the importer's bank", () => {
     for (const i of file().checklist) if (i.owner === "siam" && i.state !== "checked") Object.assign(i, { state: "checked" });
     // (what Sila read with low confidence, confirmed)
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
-    COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12 3456", charges: "drawee", protest: true, onUnpaid: "hold", tenor: { days: 30, from: "bl" } });
+    COMMANDS.setCollectionTerms(st, seller, FILE, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawee", protest: true, onUnpaid: "hold", tenor: { days: 30, from: "bl" } });
     expect(planOf("siam")?.body).toMatch(/^Your documents are in\. They go to it for collection once it agrees to handle it, and it presents them to Avtodetal Import for acceptance of your draft\.$/);
   });
 

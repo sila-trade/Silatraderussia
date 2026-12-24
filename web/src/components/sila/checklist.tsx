@@ -469,7 +469,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
       {!readOnly && isOpen(it) && it.type !== "MANDATE" && ((surrender && !later) || (mine && onSubmit) || forThem || passable) && (
         <div className="mt-2 flex flex-wrap gap-2">
           {passable && <button onClick={() => passOn(me.actor, s.id, [it.key])} className={cx(leads("passOn", true) ? btn.primary : btn.secondary, "px-3 py-1.5")}><Send className="size-4" />{say(askForWords(me.st, toAskOf(it)))}</button>}
-          {forThem && (why ? !whySaid && <span className="text-[12.5px] text-muted">{L(why)}</span> : <button onClick={() => onSubmit!(it.key)} className={cx(btn.ghost, "px-2.5 py-1 text-[12.5px] text-muted")}><FileUp className="size-3.5" />{say(CHECKLIST_UI.uploadAsReceivedOutsideSila)}</button>)}
+          {forThem && (why ? !whySaid && <span className="text-[12.5px] text-muted">{L(why)}</span> : <button onClick={() => onSubmit!(it.key)} className={cx(btn.secondary, "px-3 py-1.5")}><FileUp className="size-4" />{say(CHECKLIST_UI.upload)}</button>)}
           {surrender && !later && <button onClick={() => setSigning(surrender)} className={cx(leads("surrender") ? btn.primary : btn.secondary, "px-3 py-1.5")}><ArrowRightLeft className="size-4" />{say(CHECKLIST_UI.surrenderTheEbl)}</button>}
           {mine && onSubmit && (why
             ? !whySaid && <span className="text-[12.5px] text-muted">{L(why)}</span>

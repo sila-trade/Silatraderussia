@@ -714,11 +714,13 @@ export function declItems(st: Pick<State, "docs"> & Partial<Pick<State, "papers"
   // too: п. 6, regulation/lists.ts onAppendix1; В-18)
   const same = (x?: string) => (x ?? "").trim().toLowerCase();
   lines.forEach((l, i) => { const k = `${l.hs ?? ""} ${l.origin ?? ""}${onAppendix1(l.hs ?? "") ? ` ${same(l.brand)} ${same(l.model)}` : ""}`; by.set(k, [...(by.get(k) ?? []), i]); });
-  return [...by.values()].map((at) => {
+  // (an item's Russian description the broker wrote, where its documents give none: box 31 reads it, the owner c56)
+  const ru31 = statedBoxes(s).desc31;
+  return [...by.values()].map((at, n) => {
     const ls = at.map((i) => lines[i]), ps = at.map((i) => packed[i]), sum = (xs: number[]) => Math.round(xs.reduce((a, x) => a + (x || 0), 0) * 1000) / 1000;
     const qs = at.map((i) => tariffQty(lines[i], packed[i])), kinds = [...new Set(ps.map((p) => p.kind))];
-    const descs = [...new Map(ls.map((l) => box31(l)).map((d) => [d.en, d])).values()];
-    return { lines: at, hs: ls[0].hs, origin: ls[0].origin, desc: listBi(descs, { and: false }), value: Math.round(sum(ls.map((l) => l.value)) * 100) / 100,
+    const descs = [...new Map(ls.map((l) => box31(l)).map((d) => [d.en, d])).values()], own = ru31[String(n + 1)]?.trim();
+    return { lines: at, hs: ls[0].hs, origin: ls[0].origin, desc: own ? { ...listBi(descs, { and: false }), ru: own } : listBi(descs, { and: false }), value: Math.round(sum(ls.map((l) => l.value)) * 100) / 100,
       packages: sum(ps.map((p) => p.packages ?? 0)), kind: kinds.length === 1 ? kinds[0] : undefined, netKg: sum(ps.map((p) => p.netKg ?? 0)), grossKg: sum(ps.map((p) => p.grossKg ?? 0)),
       ...(qs.every((q) => q && q.unit.en === qs[0]!.unit.en) ? { tariff: { qty: sum(qs.map((q) => q!.qty)), unit: qs[0]!.unit } } : {}) };
   });
@@ -826,6 +828,13 @@ export function litresToState(st: State, s: Shipment): { line: number; label: Bi
     const x = exciseLine(l, declaredOn(s));
     return (x && "need" in x && x.need === "litres") || stated[String(i + 1)] ? [{ line: i + 1, label: renderBi(msg("declaration.litresOfLine", { line: { n: i + 1 } })) }] : [];
   });
+}
+/** The items the broker writes box 31 in Russian for: those whose documents give no Russian words, and those it already
+ *  wrote (the owner c56), by the item's number. */
+export function descToState(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { item: number; label: Bi }[] {
+  const stated = statedBoxes(s).desc31;
+  return declItems(st, s).flatMap((it, i) => !stated[String(i + 1)] && /[А-Яа-яЁё]/.test(ruOf(it.desc)) ? []
+    : [{ item: i + 1, label: renderBi(msg("declaration.box31Ru", { item: { n: i + 1 } })) }]);
 }
 export function boxesToFill(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): ("entryPost" | "preNo")[] {
   const gaps = new Set(declarationGaps(st, s).map((g) => g.field)), td = transitDeclaration(st, s);

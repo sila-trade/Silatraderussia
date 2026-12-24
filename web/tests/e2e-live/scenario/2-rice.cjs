@@ -132,7 +132,7 @@ stage("rice", async (k) => {
   await go(sp, `/request/?t=${supTok}`);
   await sp.getByRole("button", { name: T("Approve the draft") }).click(); await sp.waitForTimeout(1200);
   await go(fw, `/request/bl/?t=${fwTok}`);
-  await fw.locator("label").filter({ hasText: T("eBL to order") }).click();
+  await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", f.agent.name); await fw.fill("#bl-agent-email", f.agent.email);
   const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false });

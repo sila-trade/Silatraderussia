@@ -60,7 +60,7 @@ describe("the collecting bank's page says its step once", () => {
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", tenor: { days: 60, from: "sight" } } as never);
+    COMMANDS.setCollectionTerms(st, supplier, id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold", tenor: { days: 60, from: "sight" } } as never);
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-2");
     const calls = bankCalls(st, file(id));
     // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
@@ -114,7 +114,7 @@ describe("the collecting bank's page says its step once", () => {
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold" } as never);
+    COMMANDS.setCollectionTerms(st, supplier, id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold" } as never);
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-5");
     const calls = bankCalls(st, file(id));
     // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)
@@ -172,7 +172,7 @@ describe("the delivery order on a paper bill, the documents released through the
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";
     const desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold" } as never);
+    COMMANDS.setCollectionTerms(st, supplier, id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold" } as never);
     COMMANDS.answerCollection(st, desk, id, true, "STB-COL-6");
     const calls = bankCalls(st, file(id));
     // (twice: a packing list is asked once the invoice is in, where it gives no packages or weights)

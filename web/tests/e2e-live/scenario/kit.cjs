@@ -33,6 +33,9 @@ async function stage(name, run) {
     shot: async (p, label) => { shots++; await p.screenshot({ path: path.join(DIR, "shots", `${String(shots).padStart(3, "0")}-${label.replace(/[^\w-]+/g, "-")}.png`), fullPage: true }); },
     /** a document printed to PDF, ready to upload */
     pdf: async (file, spec) => printPdf(t.browser, spec, path.join(DIR, "docs", file)),
+    /** the copy of the seller's collection instruction to its bank, on the bank's form: Sila fills none of it (the owner c61) */
+    instruction: async (seller, bank, account) => printPdf(t.browser, { issuer: { name: bank ?? `${seller} bank`, color: "#1f3a5f" }, title: "Collection instruction", titleRu: "Инкассовое поручение",
+      meta: [["Drawer", seller], ["Proceeds to", account ?? "—"]], blocks: [{ text: "Documents against payment. Charges for the drawer. If unpaid, hold the documents (URC 522)." }] }, path.join(DIR, "docs", `instruction-${seller.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}.pdf`)),
     /** sign in as someone in the scenario (an e-mail address, or the staff username) */
     as: async (who, home, opts) => { const p = await page(who, opts); await t.signIn(p, who, PW, home); return p; },
     /** the newest e-mail Sila sent an address (and its first link), from the test server's outbox; `subject` in the core's

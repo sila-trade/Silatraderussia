@@ -234,7 +234,7 @@ describe("every kind of import, walked through", () => {
       // a collection, once the deal stands: the importer names its bank, which takes the collection on, and the seller
       // gives its collection instruction, which its documents go with (URC 522 Art. 1(c), 4)
       if (s.payment === "cad" && pf?.doc && !s.bank) { COMMANDS.nameBank(st, imp, id, "severny"); COMMANDS.answerCollection(st, actor("severny"), id, true, `COL-${n++}`); problems.push(...invariants(id, "collecting bank")); continue; }
-      if (s.payment === "cad" && s.bank && !s.collectionTerms) { COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { account: "CN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", ...(s.collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); problems.push(...invariants(id, "collection instruction")); continue; }
+      if (s.payment === "cad" && s.bank && !s.collectionTerms) { COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold", ...(s.collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); problems.push(...invariants(id, "collection instruction")); continue; }
       const t = walkTitle(id, n++);
       if (t) { problems.push(...invariants(id, t)); continue; }
       // paid in advance: once the importer's transfer confirmation is in, the seller confirms the money arrived

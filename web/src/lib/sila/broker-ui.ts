@@ -27,6 +27,7 @@ export const DECLARATION_UI = {
   preNo: b("Preliminary information number (box 44)", "Номер предварительной информации (гр. 44)"),
   contractNo: b("Contract with the declarant (box 54): number, if you want it on the sheet", "Договор с декларантом (гр. 54): номер, если нужен на листе"),
   contractOn: b("Contract date", "Дата договора"),
+  whatToFix: b("What to fix", "Что исправить"),
   saveBoxes: b("Save", "Сохранить"),
   dts1: b("Declaration of customs value (DVD-1)", "Декларация таможенной стоимости (ДТС-1)"),
   dts1Columns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Price (box 11a)", "Цена (гр. 11а)"), b("Price, RUB (box 12)", "Цена, руб. (гр. 12)"), b("Carriage (box 17)", "Перевозка (гр. 17)"),
@@ -96,7 +97,7 @@ export const SHEET_UI = {
   signTheAppointment: b("Sign the appointment", "Подписать назначение"),
   steps: b("Steps", "Шаги"),
   submit: b("Submit", "Представить"),
-  uploadAsReceivedOutsideSila: b("Upload as received outside Sila", "Загрузить как полученный вне Sila"),
+  upload: b("Upload", "Загрузить"),
   yoursToProvide: b("Yours to provide", "Представляете вы"),
 } as const;
 

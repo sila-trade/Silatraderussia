@@ -17,7 +17,7 @@ export type Never = { types: DocType[]; roles: Role[]; why: string; ref: string;
 /** The documents of carriage, by every mode. */
 const CARRIAGE: DocType[] = [...CARRIAGE_TYPES, "TELEX"];
 /** The banks' and the payment's own papers. */
-const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "BANKREF"];
+const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "COLLINS", "BANKREF"];
 /** What the declaration and the agencies' decisions on it are: the importer's side and the authorities' business. */
 // (the documents of conformity and the registrations, ТР ЕАЭС certificates and declarations, СГР, the registration
 // certificate, are the goods' own: the supplier makes them or holds them, and a credit may call for them)

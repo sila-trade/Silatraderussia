@@ -9,6 +9,9 @@ import { approveBlockers, prepareBlockers, refusals, signingAheadBlockers } from
 import type { Blocker } from "./refuse";
 import { isLicensed, teamOf } from "./roles";
 import type { Shipment, State } from "./types";
+import { descToState } from "./filing";
+import { statedBoxes } from "./declared";
+import { msg, renderBi } from "./msg";
 
 // The broker's declaration sheet (broker/declaration/page.tsx), as the person at the brokerage reads it: where the
 // declaration stands and who acts next, what holds the signing and what only flags. The sheet lays
@@ -29,6 +32,14 @@ export function heldWords(held: Blocker[], todoSaid = false): Bi[] {
 }
 /** The flags on approving that the signer reads on the signing step and nowhere else (procedure.ts approveBlockers). */
 const SIGNER_ONLY = ["flagged", "to_confirm", "arrives_late", "description_ru", "no_storage_report"];
+/** The flags on signing as rows to fix: box 31 in Russian, one row per item with its field; boxes 29 and 30 waiting for
+ *  the warehouse's DO-1 report; any other its fact (the owner c56). */
+function toFix(st: State, s: Shipment, flagged: Blocker[]): { title: Bi; why?: Bi; item?: number }[] {
+  return flagged.flatMap((x) => x.code === "description_ru"
+    ? descToState(st, s).filter((d) => !statedBoxes(s).desc31[String(d.item)]).map((d) => ({ title: d.label, why: x.reason, item: d.item }))
+    : x.code === "no_storage_report" ? [{ title: renderBi(msg("declaration.fixStorageReport")), why: x.reason }]
+    : [{ title: x.fact ?? x.reason }]);
+}
 export function declarationCard(st: State, s: Shipment, a: Actor) {
   const person = st.people[a.person];
   const licensed = a.org === s.broker && isLicensed(person);
@@ -84,7 +95,10 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
       // for it. Each read "… Approve the declaration once it is in", and an optional document said so under "Signing
       // doesn't wait for these": release run 353's walks, D466)
       // (the delivery order alone: the line above says to approve once it is in, D471)
-      held: heldWords(held.filter((x) => !saidAbove(x)), orderOnly(held.map((x) => x.code))), flagged: flagged.filter((x) => !saidAbove(x)).map((x) => x.fact ?? x.reason),
+      held: heldWords(held.filter((x) => !saidAbove(x)), orderOnly(held.map((x) => x.code))),
+      // (what only flags, as a list «Что исправить»: a row per thing, with its field where the broker writes it, why under
+      // its «?»; the owner c56, in place of the yellow paragraphs)
+      fix: toFix(st, s, flagged.filter((x) => !saidAbove(x))),
       orderFirst: !held.length && noOrder ? deliveryOrderFirstWords(st, s, hasArrived(s)) : undefined,
     } : undefined,
     unlicensed: licensed ? undefined : declStage(s) === "draft" ? onlyLicensedWords(approver?.name) : b("Only an authorised signatory approves and signs it.", "Подписывает ее только таможенный представитель."),

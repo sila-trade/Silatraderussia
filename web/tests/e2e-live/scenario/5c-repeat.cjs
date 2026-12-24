@@ -65,7 +65,7 @@ stage("repeat", async (k) => {
       ok(F.fileOf(ap, id)?.bl?.state === "approved", "the supplier approves the draft");
     } else ok(false, `no draft for the supplier to approve: ${await seen(sp, 30)}`);
     await go(fw, `/request/bl/?t=${fwTok}`);
-    await fw.locator("label").filter({ hasText: T("eBL to order") }).click();
+    await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
     // the agent at Saint Petersburg, the one it named on the first file: from the list where Sila's directory has it, else by
     // its name and e-mail again (the same company: each is on Sila once)
     if (await fw.locator("#bl-agent").count() && !(await fw.locator("#bl-agent").inputValue())) {

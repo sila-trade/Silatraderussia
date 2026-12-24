@@ -146,7 +146,7 @@ describe("payment and title, every combination", () => {
       COMMANDS.answerOrder(st, actor("ningbo"), id, true);
       plan("ningbo", "order accepted", /^Send (your|the) proforma invoice$/, "do");
       plan("tpartner", "opened", /^Waiting for Ningbo Everbright Lighting's proforma invoice$|^Waiting for |once the goods/, "wait");
-      if (bankFirst) { COMMANDS.nameBank(st, actor("gorizont"), id, "severny"); const r = refused(() => COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { account: "CN12 3456", charges: "drawer", protest: false, onUnpaid: "hold" }), "wait_for_proforma"); if (r) fail("before the proforma", `the collection instruction: ${r}`); }
+      if (bankFirst) { COMMANDS.nameBank(st, actor("gorizont"), id, "severny"); const r = refused(() => COMMANDS.setCollectionTerms(st, actor("ningbo"), id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold" }), "wait_for_proforma"); if (r) fail("before the proforma", `the collection instruction: ${r}`); }
       send("PROFORMA");
       check("proforma in");
     }
@@ -167,7 +167,7 @@ describe("payment and title, every combination", () => {
       check("paid in advance");
     }
     // a collection's bank takes it on as it is named (URC 522, Art. 1(c)); its documents go to it once it has
-    const takeOn = () => { if (pay !== "lc") { plan("severny", "named", /^Handle the collection/, "do"); COMMANDS.answerCollection(st, actor("severny"), id, true, "QB-COL"); COMMANDS.setCollectionTerms(st, actor(file().exporter), id, { account: "CN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", ...(pay === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); } };
+    const takeOn = () => { if (pay !== "lc") { plan("severny", "named", /^Handle the collection/, "do"); COMMANDS.answerCollection(st, actor("severny"), id, true, "QB-COL"); COMMANDS.setCollectionTerms(st, actor(file().exporter), id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold", ...(pay === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) }); } };
     if (bankFirst) { COMMANDS.nameBank(st, actor("gorizont"), id, "severny"); check("bank named"); takeOn(); }
     for (const t of SELLERS) if (file().checklist.some((i) => i.type === t && isOpen(i))) {
       send(t);
@@ -205,7 +205,7 @@ describe("payment and title, every combination", () => {
     // (no packing list: the invoice gives each line's packages and weights; and a certificate of origin only for goods the
     // tariff preference reaches: of a user country, on its list)
     const duty = file().checklist.some((i) => i.rule === "O-COO-A");
-    const expected = ["INV", ...(duty ? ["COO"] : []), st.docs[item("BL").doc!].type, ...(insured ? ["INSCERT"] : []), ...(pay === "da" ? ["BOE"] : [])].sort();
+    const expected = ["INV", ...(duty ? ["COO"] : []), st.docs[item("BL").doc!].type, ...(insured ? ["INSCERT"] : []), ...(pay === "da" ? ["BOE"] : []), ...(pay !== "lc" ? ["COLLINS"] : [])].sort();
     if (short) {
       // Sila's pre-check finds the invoice over the credit: held for the seller to decide, never by anyone else
       if (sets().length || !due()?.held.some((r) => r.label.en === "Amount")) fail("short credit", "not held by the pre-check");

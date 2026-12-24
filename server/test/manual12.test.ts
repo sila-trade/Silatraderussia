@@ -239,7 +239,7 @@ describe("the collecting bank sees the seller's collection instruction before it
     const m = collectionCard(st, file(id), "severny", actor("severny"))!;
     expect(m.answerCollection).toBeTruthy();
     expect(m.terms.map((r) => r.heading.en)).toEqual(["Collection instruction", "Other instructions"]);
-    expect(m.terms[0].line!.en).toMatch(/^Proceeds to TR330006100519786457841326\. Charges for the importer\. If unpaid, return the documents\./);
+    expect(m.terms[0].line!.en).toMatch(/^Charges for the importer\. If unpaid, return the documents\./);
     expect(m.terms[1].line!.en).toBe("Interest at 12% a year from presentation.");
     const page = partyFilePage(st, file(id), "severny", actor("severny"));
     expect(page.find((x) => x.id === "the collection's steps")?.rows?.[0].heading.en).toBe("Collection instruction");

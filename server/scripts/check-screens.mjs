@@ -31,6 +31,16 @@ export const LOCKED = [
     /broker\/package|\/api\/files\/[^/"`]+\/package|recordPackagePdf|filingPdf|packagePage|BROKER_PACKAGE_UI|filingPackageWords|filingLeftOut|"filingPackage"|openTheFilingPackage|reviewTheFilingPackage|by: "package"|kind: "filing"/],
   ["«Договор таможенного представителя: Не указан» in the client's card", "c37: the row shows only once the broker recorded the contract; whether the declaration names it is the broker's call",
     /BROKER_CLIENTS_UI\.notRecorded|Не указан: его номер и дату называет графа 54/],
+  ["The broker's «Внести клиента» form asking the client's ИНН, КПП, ОГРН, address and contract, beside a separate «Пригласить клиента»", "c30: one «Добавить клиента», its name and e-mail and «Пригласить в Sila»; the ИНН is never asked or fetched there",
+    /id="rec-(?:inn|kpp|ogrn|address|no|on)"|recordAClientHint|BROKER_DESK_UI\.(?:inn|kpp|ogrn|registeredAddress|recordAClient|inviteAClient)\b/],
+  ["The issuing bank's waiting lead retelling the presentation, and its «Товары, отгруженные на ваше имя» note on endorsing and the guarantee", "c55: two lines, the originals awaited and its five banking days; the endorsement and the guarantee are the importer's to read",
+    /их сканы уже здесь\. Отметьте получение оригиналов|Оригиналов коносаментов у вас пока нет: когда вы отметите/],
+  ["The collection instruction filled in Sila: the proceeds' account, the seller's bank and other instructions typed into a form", "c61, c78: the seller gives its bank the instruction on the bank's form and uploads a copy; Sila fills none of it",
+    /id="ct-(?:account|bank|other)"|accountForTheProceeds|yourBankOptional|otherInstructionsToTheBank|silaHasnTVerifiedAn|PDF_UI\.proceedsTo|"pdf\.bankAccount"/],
+  ["«Загрузить как полученный вне Sila» on another party's document", "c59: one plain «Загрузить» on each document of another party, for the importer and the broker",
+    /uploadAsReceivedOutsideSila|Загрузить как полученный вне Sila/],
+  ["The yellow paragraphs under the signing step (box 31 without Russian words, the DO-1 report)", "c56: one list «Что исправить», a field per row, why under its «?»",
+    /sign\??\.flagged\.map\(\(x, i\) => <p/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

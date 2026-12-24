@@ -48,7 +48,7 @@ describe("goods consigned to the collecting bank after the documents went back u
     Object.assign(file(FILE), { payment: "cad", collection: "dp", collecting: undefined, order: { org: "siam", answer: "accepted", at: AT, by: "p-somchai" }, bankHold: { bank: "severny" } });
     for (const r of st.reviews) if (r.shipment === FILE) r.state = "done" as never;
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");
-    COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12", charges: "drawer", protest: true, onUnpaid: "protest" });
+    COMMANDS.setCollectionTerms(st, seller, FILE, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: true, onUnpaid: "protest" });
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     COMMANDS.presentBankSet(st, seller, FILE, set, "");
     COMMANDS.receiveOriginals(st, bank, FILE, set, "QB-IN");

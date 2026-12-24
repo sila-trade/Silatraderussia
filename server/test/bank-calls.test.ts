@@ -62,7 +62,7 @@ describe("an accepted draft returned unpaid at maturity, the seller not calling 
   it("reads as returned, not protested (URC 522 Art. 26)", () => {
     collect("da");
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL");
-    COMMANDS.setCollectionTerms(st, seller, FILE, { account: "TH12", charges: "drawee", protest: false, onUnpaid: "hold", tenor: { days: 30, from: "bl" } });
+    COMMANDS.setCollectionTerms(st, seller, FILE, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawee", protest: false, onUnpaid: "hold", tenor: { days: 30, from: "bl" } });
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     COMMANDS.presentBankSet(st, seller, FILE, set, "");
     COMMANDS.receiveOriginals(st, bank, FILE, set, "QB-IN");

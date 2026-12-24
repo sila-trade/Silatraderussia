@@ -33,7 +33,7 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
       hint: b("Sila fills it in from the checked documents. An authorised signatory checks it and signs.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
       meta: d.approvedBy ? { who: who(d.approvedBy), at: d.approvedAt } : undefined,
       // (to an authorised signatory, what holds the signing and what only flags; to a colleague without the licence, who signs)
-      text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.flagged, ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
+      text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.fix.flatMap((x) => [x.title, ...(x.why ? [x.why] : [])]), ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
     { key: "file", name: b("File in the customs system", "Подать в таможенную систему"), done: b("Filed in the customs system", "Подана в таможенную систему"), state: state(1),
       hint: b("Key the declaration's values into your filing software and file it.", "Перенесите сведения в программу подачи и подайте ДТ."),
       meta: d.tempNo ? { ref: d.tempNo, at: d.filedAt } : undefined,

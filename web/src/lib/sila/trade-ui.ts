@@ -36,6 +36,9 @@ export const T_PARTNERS_UI = {
 } as const;
 
 export const T_DOCUMENTS_UI = {
+  everyFile: b("Every file", "Все досье"),
+  everyDocument: b("Every document", "Все документы"),
+  everyCompany: b("Every company", "Все компании"),
   attach: b("Attach", "Приложить"),
   chooseItsShipmentFile: b("Choose its shipment file", "Выберите досье поставки"),
   document: b("Document", "Документ"),

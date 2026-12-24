@@ -489,14 +489,12 @@ export function collectionTermsLine(s: Shipment, bare?: boolean): Bi | undefined
   // (`again`: the draft just named by the condition isn't named a second time, "If the draft isn't accepted, have it
   // protested": audit of 15 November)
   const again = da && k.onUnpaid === "protest";
-  // (the remitting bank once: the account the proceeds go to names its bank already, "Bank of China, Yiwu Branch, SWIFT
-  // BKCHCNBJ92A, Bank of China, Yiwu Branch", audit Obs-7i)
-  const remitting = k.remitting && !k.account.toLowerCase().includes(k.remitting.trim().toLowerCase()) ? k.remitting : undefined;
-  const en = `proceeds to ${k.account}${remitting ? `, ${remitting}` : ""}. Charges for the ${k.charges === "drawee" ? "importer" : "seller"}.${k.tenor ? ` Draft at ${tenorText(k.tenor).en}.` : ""} If ${da ? "the draft isn't accepted" : "unpaid"}, ${again ? "have it protested and return the documents" : lowerFirst(UNPAID_DO[k.onUnpaid].en)}.${da ? k.protest ? " The draft is protested if unpaid at maturity." : " No protest at maturity." : ""}`;
+  // (the account and its bank are on the copy of the instruction, never typed into Sila: the owner c61)
+  const en = `charges for the ${k.charges === "drawee" ? "importer" : "seller"}.${k.tenor ? ` Draft at ${tenorText(k.tenor).en}.` : ""} If ${da ? "the draft isn't accepted" : "unpaid"}, ${again ? "have it protested and return the documents" : lowerFirst(UNPAID_DO[k.onUnpaid].en)}.${da ? k.protest ? " The draft is protested if unpaid at maturity." : " No protest at maturity." : ""}`;
   return b(bare ? upperFirst(en) : en,
-    // (URC 522: the proceeds' account, who bears the charges, the draft's tenor, what the bank does if unpaid or not
+    // (URC 522: who bears the charges, the draft's tenor, what the bank does if unpaid or not
     // accepted, and the protest)
-    (() => { const ru = `выручка зачисляется на счет ${k.account}${remitting ? `, ${remitting}` : ""}. Расходы несет ${k.charges === "drawee" ? "импортер" : "продавец"}.${k.tenor ? ` Тратта сроком ${ruOf(tenorText(k.tenor))}.` : ""} ${da ? "При неакцепте тратты" : "При неплатеже"} — ${again ? "опротестовать ее и вернуть документы" : lowerFirstRu(ruOf(UNPAID_DO[k.onUnpaid]))}.${da ? k.protest ? " При неплатеже в срок тратта опротестовывается." : " При неплатеже в срок протест не совершается." : ""}`; return bare ? upperFirst(ru) : ru; })());
+    (() => { const ru = `расходы несет ${k.charges === "drawee" ? "импортер" : "продавец"}.${k.tenor ? ` Тратта сроком ${ruOf(tenorText(k.tenor))}.` : ""} ${da ? "При неакцепте тратты" : "При неплатеже"} — ${again ? "опротестовать ее и вернуть документы" : lowerFirstRu(ruOf(UNPAID_DO[k.onUnpaid]))}.${da ? k.protest ? " При неплатеже в срок тратта опротестовывается." : " При неплатеже в срок протест не совершается." : ""}`; return bare ? upperFirst(ru) : ru; })());
 }
 
 /** The seller's collection instruction, its form and its line (bank-acts.tsx CollectionTerms). `can`: it may still give

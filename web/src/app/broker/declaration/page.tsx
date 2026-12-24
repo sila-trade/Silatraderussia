@@ -19,6 +19,7 @@ import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-p
 import { AfterFiling, FilingUndone } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
 import { DeclarationBoxes } from "@/components/sila/declaration-boxes";
+import { ToFix } from "@/components/sila/to-fix";
 import { originalsOf, box31, consignmentOf, consignments, declItems, itemOfLine, prefClaimUnmet, packagesIn, packedLines, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
 import { fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
@@ -141,7 +142,7 @@ function Inner() {
       ? <>{c.sign && <p className="text-muted">{say(c.sign.lead)}</p>}
         {/* the arrival comes with the transport document, from whoever books the carriage: until then, not approvable */}
         {c.sign && c.sign.held.length > 0 && <ul className="space-y-1.5 rounded-xl bg-warn-soft px-3 py-2.5 text-[12.5px] text-fg">{c.sign.held.map((x, i) => <li key={i}>{say(x)}</li>)}</ul>}
-        {c.sign?.flagged.map((x, i) => <p key={i} className="text-[12.5px] text-warn">{say(x)}</p>)}
+        {c.sign && c.sign.fix.length > 0 && <ToFix rows={c.sign.fix} s={s} actor={me.actor} consignor={one} />}
         {c.sign?.orderFirst && <p className="text-muted">{say(c.sign.orderFirst)}</p>}
         {/* (the one thing to do first; one column in the sheet's narrow side column, where two cut the package's label to three lines) */}
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">

@@ -528,15 +528,13 @@ function matrix(k) {
     return true;
   }
 
-  /** a collection: the seller's collection instruction (URC 522 Art. 4), on its link or in its account: where the proceeds
-   * are paid and the bank it banks with, signed */
+  /** a collection: the seller's collection instruction (URC 522 Art. 4), on its link or in its account: the copy of what it
+   * gave its bank, uploaded as it is (the owner c61), signed */
   async function giveInstruction(R, who) {
     const p = who.page;
-    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: /^(Give the instruction|Draw up the instruction|Дать поручение|Оформить поручение)$/ });
-    if (await terms.count() && await terms.isEditable() && await give.count()) {
-      // (a seller with accounts Sila verified names one of them, already chosen: only an unverified one is typed)
-      if ((await terms.evaluate((e) => e.tagName)) !== "SELECT") await terms.fill(R.f.supplier.account ?? "SA03 8000 0000 6080 1016 7519");
-      if (await p.locator("#ct-bank").count()) await p.fill("#ct-bank", R.f.supplier.bank?.name ?? `${R.f.supplier.name} bank`);
+    const copy = p.locator("#ct-copy"), give = p.getByRole("button", { name: /^(Give the instruction|Draw up the instruction|Дать поручение|Оформить поручение)$/ });
+    if (await copy.count() && await give.count()) {
+      await copy.setInputFiles(await k.instruction(R.f.supplier.name, R.f.supplier.bank?.name, R.f.supplier.account)); await p.waitForTimeout(800);
       // (documents against acceptance: the bill of exchange's tenor, in days)
       if (await p.locator("#ct-days").count()) await p.fill("#ct-days", String(R.f.tenorDays ?? 60));
       await give.click(); await p.waitForTimeout(400);
@@ -567,7 +565,7 @@ function matrix(k) {
     const toShipper = p.getByRole("button", { name: T(/^Send to /) });
     if (await toShipper.count() && await toShipper.isEnabled()) { await toShipper.click(); await p.waitForTimeout(1500); R.log(who, "drafts the eBL and sends it to the shipper to check"); return true; }
     // approved: issue it to order, naming the agent at the port
-    const order = p.locator("label").filter({ hasText: T(/eBL to order/) });
+    const order = p.locator("label").filter({ hasText: T(/Electronic bill of lading \(eBL\)/) });
     if (await order.count()) await order.first().click();
     if (await p.locator("#bl-agent").count() && R.agentOrg) await p.selectOption("#bl-agent", R.agentOrg).catch(() => {});
     const issue = p.getByRole("button", { name: T(/Sign and issue/) });
@@ -674,7 +672,7 @@ function matrix(k) {
   async function addOutside(R) {
     const who = R.parties.importer ?? R.parties.broker, p = who.page;
     await go(p, `${who.url()}#documents`, 2200);
-    const btn = /^Upload as received outside Sila$/;
+    const btn = /^Upload$/;
     for (const row of await p.locator("li").filter({ has: p.getByRole("button", { name: T(btn)}) }).all()) {
       const label = (await row.innerText()).split("\n")[0].trim();
       if (R.skip.has(`outside:${label}`)) continue;

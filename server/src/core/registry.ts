@@ -315,8 +315,8 @@ export const TYPED = {
   sendSetOriginals: spec(t(id, id, text(80), text(80).optional()), onFile),
   // (a collection's documents found missing or other than listed, advised at once: URC 522 Art. 12(a))
   receiveOriginals: spec(t(id, id, text(80).optional(), z.array(z.object({ doc: id, how: z.enum(SHORTS), note: text(200).optional() }).strict()).max(60).optional()), onFile),
-  setCollectionTerms: spec(t(id, z.object({ account: text(80), remitting: text(120).optional(), charges: z.enum(["drawee", "drawer"]), protest: z.boolean(), onUnpaid: z.enum(["hold", "return", "protest"]),
-    tenor: z.object({ days: z.number().int().min(1).max(360), from: z.enum(["sight", "bl"]) }).strict().optional(), other: text(500).optional() }).strict()), onFile),
+  setCollectionTerms: spec(t(id, z.object({ file, charges: z.enum(["drawee", "drawer"]), protest: z.boolean(), onUnpaid: z.enum(["hold", "return", "protest"]),
+    tenor: z.object({ days: z.number().int().min(1).max(360), from: z.enum(["sight", "bl"]) }).strict().optional() }).strict()), onFile),
   instructCollection: spec(t(id, id, z.enum(["hold", "return", "protest", "amend", "deliver"]), text(1000).optional(),
     z.object({ amount: z.number().positive().max(1e12).optional(), waiveCharges: z.boolean().optional(), to: text(200).optional(), against: z.number().positive().max(1e12).optional(), drawee: z.boolean().optional() }).strict().optional()), onFile),
   refuseCollection: spec(t(id, id, text(1000)), onFile),
@@ -384,7 +384,7 @@ export const TYPED = {
   approveDeclaration: spec(t(id, id.nullish()), onFile),
   chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile),
   // what the declaration states that no document gives: the office of entry (графа 29) and the preliminary information's number (графа 44)
-  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional(), litres: z.record(z.string().regex(/^\d{1,3}$/), z.number().positive().max(1e9).nullable()).optional() }).strict(), id.nullish()), onFile),
+  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional(), litres: z.record(z.string().regex(/^\d{1,3}$/), z.number().positive().max(1e9).nullable()).optional(), desc31: z.record(z.string().regex(/^\d{1,3}$/), z.string().max(1000).nullable()).optional() }).strict(), id.nullish()), onFile),
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile),

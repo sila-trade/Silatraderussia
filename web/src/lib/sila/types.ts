@@ -252,7 +252,7 @@ export const DOC_TYPES = [
   // certificates, permits and approvals
   "HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "SGR", "REGCERT", "COC", "TYPE", "DOCONF", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "DUALUSE", "FREESALE", "CITES",
   // finance and insurance
-  "LC", "BOE", "PN", "GUARANTEE", "INSCERT", "INSPOL", "CLAIM", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER",
+  "LC", "BOE", "PN", "GUARANTEE", "INSCERT", "INSPOL", "CLAIM", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER", "COLLINS",
   // company papers
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
@@ -830,6 +830,9 @@ export type Declaration = {
    * declaration's additional unit «л», box 41; НК РФ ст. 193), by the line's number: the broker states it (the owner, 21
    * December 2026; audit Obs-18j) */
   litres?: Record<string, number>;
+  /** an item's description in Russian for box 31, where its documents give none, by the item's number: the broker writes
+   * it (Решение КТС № 257, раздел I п. 7; the owner c56) */
+  desc31?: Record<string, string>;
   /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */
@@ -1249,7 +1252,9 @@ export type Shipment = {
    * account the proceeds are paid to and the bank it is with, who bears the collection charges, whether the draft is
    * protested if it isn't paid or accepted, what the bank does with the documents then, and under D/A the draft's tenor.
    */
-  collectionTerms?: { account: string; remitting?: string; charges: "drawee" | "drawer"; protest: boolean; onUnpaid: CollectionInstruction;
+  /** (the copy of the instruction the seller gave its bank, on the bank's form: Sila fills none of it, the owner c61; the
+   *  account and its bank were typed before, on files kept from then) */
+  collectionTerms?: { copy?: string; account?: string; remitting?: string; charges: "drawee" | "drawer"; protest: boolean; onUnpaid: CollectionInstruction;
     tenor?: { days: number; from: "sight" | "bl" };
     /** anything else for the bank in the seller's own words (interest, a case-of-need, a waiver): carried as written, never read (owner, 5 Nov) */
     other?: string; at: string; by: string };

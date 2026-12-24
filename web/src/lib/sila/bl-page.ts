@@ -22,10 +22,11 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export function blKinds(s: Pick<Shipment, "payment" | "collection" | "sellerBank" | "bank" | "exporter">, toOrder: boolean, consignee?: string): Record<BlKind, { name: Bi; hint: Bi }> {
   const pay = s.payment;
   return {
-    // (a bill made out to its consignee is a straight eBL: named so, and passed on by transfer, never by endorsement,
-    // the act its holder's button names, bank-words.ts titleStepWords; manual run 4, M49)
-    ebl: toOrder ? { name: b("eBL to order", "Ордерный eBL"), hint: eblOrderHint(s, consignee) }
-      : { name: b("Straight eBL", "Именной eBL"), hint: b("Made out to the consignee it names: it passes on by transfer in Sila, never by endorsement, and only that consignee takes delivery with it.", "Выписан на названного в нем грузополучателя: переходит передачей в Sila, никогда индоссаментом, и получить по нему груз может только этот грузополучатель.") },
+    // (a bill made out to its consignee passes on by transfer, never by endorsement, the act its holder's button names,
+    // bank-words.ts titleStepWords; manual run 4, M49)
+    // (its form, straight or to order, is the bill's own as issued, never one Sila names beforehand: the owner c101)
+    ebl: toOrder ? { name: b("Electronic bill of lading (eBL)", "Электронный коносамент (eBL)"), hint: eblOrderHint(s, consignee) }
+      : { name: b("Electronic bill of lading (eBL)", "Электронный коносамент (eBL)"), hint: b("Made out to the consignee it names: it passes on by transfer in Sila, never by endorsement, and only that consignee takes delivery with it.", "Выписан на названного в нем грузополучателя: переходит передачей в Sila, никогда индоссаментом, и получить по нему груз может только этот грузополучатель.") },
     swb: { name: DOC.SWB.name, hint: pay === "lc" || pay === "cad" ? billHint("swb", pay) : b("No title and no originals: the agent releases to the named consignee. For goods already paid for.", "Без права собственности и без оригиналов: агент выдает груз названному грузополучателю. Для уже оплаченных товаров.") },
     paper: { name: b("Paper bill of lading", "Бумажный коносамент"), hint: b("Printed for you to sign. The originals travel by courier or through the banks, or are surrendered at origin, tracked in the file.", "Печатается для вашей подписи. Оригиналы идут курьером или через банки либо сдаются в стране отправления; это отслеживается в досье.") },
   };

@@ -359,7 +359,7 @@ describe("a check the broker's sheet notes says what it found (W4)", () => {
       detail: b("Container ASLU2611612 on the bill of lading: its check digit should be 4"), docs: [] }];
     // (said once on the sheet: under the signing step, where the authorised signatory decides whether to sign past it, D807)
     const c = declarationCard(st, s, actor(s.broker!));
-    const said = (c.sign?.flagged ?? []).map((x) => x.en);
+    const said = (c.sign?.fix ?? []).map((x) => x.title.en);
     expect(said.filter((x) => x.includes("ASLU2611612"))).toEqual(["Container ASLU2611612 on the bill of lading: its check digit should be 4"]);
   });
 });

@@ -239,6 +239,9 @@ export const LIBRARY: LibraryEntry[] = [
   E("FINLETTER", "finance", "signed", b("Bank's financing approval", "Решение банка о финансировании"), b("Financing approval", "Решение о финансировании"),
     b("The importer's bank's letter granting the financing asked on the file.", "Письмо банка импортера о предоставлении финансирования, запрошенного по досье."),
     b("Uploaded by the importer where its bank doesn't work in Sila; seen only by the importer and its bank.", "Загружается импортером, если его банк не работает в Sila; видят только импортер и его банк.")),
+  E("COLLINS", "finance", "signed", b("Copy of the collection instruction", "Копия инкассового поручения"), b("Collection instruction copy", "Копия инкассового поручения"),
+    b("The seller's instruction to its bank on the documents it sends for collection (URC 522 Art. 4): where the proceeds go, the charges, what the bank does if unpaid.", "Поручение продавца своему банку по документам, направляемым на инкассо (URC 522, ст. 4): куда зачислить выручку, комиссии, действия банка при неоплате."),
+    b("Given by the seller to its bank on the bank's form; a copy is uploaded as it is and goes with the documents.", "Продавец дает его своему банку на бланке банка; копия загружается как есть и идет с документами.")),
   E("DCA", "finance", "signed", b("Debit or credit advice", "Дебетовое или кредитовое авизо"), b("Debit/credit advice", "Дебет/кредит-авизо"),
     b("A bank's or seller's advice of a charge or credit.", "Авизо банка или продавца о списании или зачислении.")),
 

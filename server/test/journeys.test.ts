@@ -23,7 +23,6 @@ import { originalsOwed } from "@core/originals";
 import { eblLive, guaranteeStage, originalsAt } from "@core/bills";
 import { fileViewHere, guideSteps, pageNames, pageThings, partyFilePage } from "@core/file-page";
 import { fileSteps } from "@core/workflow/act-plan";
-import { verifiedAccounts } from "@core/kyb";
 import { ownFilePage } from "@core/own-page";
 import { customsFilePage } from "@core/customs-page";
 import { declarationSheetPage } from "@core/declaration-page";
@@ -3151,11 +3150,11 @@ function moveOnce(): boolean {
       if (held) once.add("held-then-returned");
       (held ? ofItsOwn : doing)(org, what, () => COMMANDS.instructCollection(st, actor(org), id, x.id, kind, note, terms)); return true;
     }
-    // (the proceeds account: one Sila verified for the seller where it has any, picked as the form offers them; else typed)
-    if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#collection") { const account = verifiedAccounts(st.orgs[org])[0]?.iban ?? "CN12 3456 7890"; doing(org, "gives its collection instruction", () => COMMANDS.setCollectionTerms(st, actor(org), id, how.collect === "terms"
+    // (the copy of the instruction the seller gave its bank: the owner c61)
+    if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#collection") { doing(org, "gives its collection instruction", () => COMMANDS.setCollectionTerms(st, actor(org), id, how.collect === "terms"
       // its own terms: the drawee bears the charges, protest if unpaid, the documents back if refused, a draft at 90 days from the bill's date
-      ? { account, charges: "drawee", protest: true, onUnpaid: "return", ...(file().collection === "da" ? { tenor: { days: 90, from: "bl" as const } } : {}) }
-      : { account, charges: "drawer", protest: false, onUnpaid: "hold", ...(file().collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) })); return true; }
+      ? { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawee", protest: true, onUnpaid: "return", ...(file().collection === "da" ? { tenor: { days: 90, from: "bl" as const } } : {}) }
+      : { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold", ...(file().collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) })); return true; }
   }
   // the banks: what the bank records next on the documents presented to it, the importer's answer first
   const set = sets()[0];

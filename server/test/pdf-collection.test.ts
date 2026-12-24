@@ -33,7 +33,8 @@ describe("a collection's documents, as Sila's PDF schedules them", () => {
     expect(t).toMatch(/За счет плательщика/);
     expect(t).toMatch(/Протест в неакцепте или неплатеже/);
     expect(t).toMatch(/Опротестовать тратту и вернуть документы/);
-    expect(t).toMatch(/Ziraat Bankasi, Izmir, счет TR33/);
+    // (the account is on the copy of the seller's instruction, never in Sila's schedule: the owner c61)
+    expect(t).not.toMatch(/TR33/);
   });
   it("against payment: no protest, the documents kept or returned as the seller said", async () => {
     const keep = await schedule({ account: "TR33 0006 1005 1978 6457 8413 26", charges: "drawer", protest: false, onUnpaid: "hold", at: AT, by: "p-emre" }, "dp");

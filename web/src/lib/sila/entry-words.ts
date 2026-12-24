@@ -17,7 +17,7 @@ import { ruOf, lowerFirstRu } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** A transport document made out to the order of the shipper (its name). */
-export const toShipperOrderWords = (shipper: Bi): Bi => renderBi(msg("entry.toShipperOrderWords.1", { shipper: { text: shipper } }));
+export const toShipperOrderWords = (): Bi => renderBi(msg("entry.toShipperOrderWords.1"));
 /** A certificate of origin naming the supplier as the producer. */
 export const namesProducerWords = (supplier?: Bi): Bi => b(`It names ${supplier?.en ?? "the supplier"} as the producer`, `В нем производителем указан ${supplier ? ruOf(supplier) : "поставщик"}`);
 /** The days a credit gives to present the documents, and UCP 600's when it doesn't say (Art. 14(c)). */

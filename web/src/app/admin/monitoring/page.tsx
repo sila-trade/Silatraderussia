@@ -198,7 +198,7 @@ function Lists() {
       <CardHeader title={say(AD_MONITORING_UI.sanctionsLists)} sub={s?.on ? say(screenedWords(s.screened, s.hits)) : s ? say(AD_MONITORING_UI.screeningIsOff) : undefined}
         action={s?.on ? <button onClick={run} disabled={busy} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{busy ? say(AD_MONITORING_UI.screening2) : say(AD_MONITORING_UI.screenNow)}</button> : undefined} />
       {problem && <p role="alert" className="px-5 pt-3 text-[12.5px] text-bad">{problem}</p>}
-      {s && !s.lists.length ? <Empty icon="verify" title={say(AD_MONITORING_UI.notFetchedYet)} /> : (
+      {s && !s.lists.some((l) => l.entries > 0) ? <p role="alert" className="px-5 py-4 text-[13px] font-medium text-bad">{say(AD_MONITORING_UI.notFetchedYet)}</p> : (
         <ul className="divide-y divide-line">
           {(s?.lists ?? []).map((l) => (
             <li key={l.id} className="px-5 py-3.5">

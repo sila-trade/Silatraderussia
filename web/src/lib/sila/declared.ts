@@ -109,7 +109,9 @@ export const chosenMethod = (s: Pick<Shipment, "declaration">) => s.declaration.
  * the customs office of entry (графа 29), the preliminary information's number by road (графа 44), and a line's litres. */
 export const statedBoxes = (s: Pick<Shipment, "declaration">) => ({ entryPost: s.declaration?.entryPost?.trim() || undefined, preNo: s.declaration?.preNo?.trim() || undefined,
   // (and a goods line's litres, where excise is due by the litre and no confirmed line gives them: by the line's number)
-  litres: s.declaration?.litres ?? {} });
+  litres: s.declaration?.litres ?? {},
+  // (and an item's Russian description for box 31, where its documents give none: by the item's number)
+  desc31: s.declaration?.desc31 ?? {} });
 /**
  * The method of customs valuation the declaration states (графа 43): the broker's choice, else the transaction value,
  * the first, on a sale; goods sent free of charge have no sale to value (ТК ЕАЭС ст. 39 п. 1), so none until the

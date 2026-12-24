@@ -192,7 +192,7 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
 }
 
 /** The banks' own papers on a file: the credit, the draft drawn under it, and the payment and settlement records. */
-export const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "BANKREF", "FINLETTER"];
+export const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "COLLINS", "BANKREF", "FINLETTER"];
 /**
  * The proof the goods were paid: the importer's bank transfer confirmation and its remittance advice. Where the goods
  * were paid before they are declared, the declaration lists them in box 44 (code 04023, Решение КТС № 378, приложение 8) and customs
@@ -251,7 +251,7 @@ export const seesChecklist = (st: St, s: Shipment, org: string) =>
  * the bookings, or a claim's papers; the freight invoice and the insurance paper only where they count toward the
  * customs value.
  */
-const BROKER_SKIPS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "DCA", "BANKADV", "FINLETTER", "CLAIM", "DMG", "SURVEY",
+const BROKER_SKIPS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "DCA", "COLLINS", "BANKADV", "FINLETTER", "CLAIM", "DMG", "SURVEY",
   "PROFORMA", "PO", "ORSP", "BOM", "BKRQ", "BKCF", "SI", "VGM", "MATE", "LOI", "INTENT", "CHARTER", "BANKREF"];
 /**
  * Does the file's broker use a document of this kind: what the declaration, the agencies' applications and collecting

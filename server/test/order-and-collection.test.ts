@@ -60,7 +60,7 @@ const sets = (id: string) => (st.bankSets ?? []).filter((x) => x.shipment === id
 /** the seller's proforma invoice: the deal, which its shipping documents and its collection instruction follow */
 const proforma = (id: string) => FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("PROFORMA"), "link", undefined, { number: "PI-1", date: AT.slice(0, 10), currency: "USD", total: 30000 });
 /** the seller's collection instruction (URC 522 Art. 4), which its documents go for collection with */
-const terms = (id: string) => COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", ...(file(id).collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) });
+const terms = (id: string) => COMMANDS.setCollectionTerms(st, supplier, id, { file: { name: "collection-instruction.pdf", size: 48000 }, charges: "drawer", protest: false, onUnpaid: "hold", ...(file(id).collection === "da" ? { tenor: { days: 60, from: "sight" as const } } : {}) });
 
 // what Sila tells a party to do on the file now, as its screens show it
 const words = { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en };
@@ -420,7 +420,7 @@ describe("the collecting bank", () => {
 });
 
 describe("the seller's verified accounts (owner, 3 Nov)", () => {
-  it("the collection's proceeds go to an account Sila verified, the one named for the file; payments are checked against it", () => {
+  it("the account named for the file is one Sila verified; payments are checked against it", () => {
     // the seller verified with one account, and a second it added with its bank's letter
     const o = st.orgs.ningbo;
     o.kyb!.given = { at: AT, iban: "CN1111111111", bank: "Bank of China, BKCHCNBJ", letter: "DOC-L1" };
@@ -429,10 +429,6 @@ describe("the seller's verified accounts (owner, 3 Nov)", () => {
     const id = open({ payment: "cad", collection: "dp" });
     proforma(id);
     bankFor(id);
-    // an account Sila hasn't verified is refused, from the link or not
-    expect(() => COMMANDS.setCollectionTerms(st, supplier, id, { account: "SA03 8000 0000 6080 1016 7519", charges: "drawer", protest: false, onUnpaid: "hold" })).toThrow(expect.objectContaining({ code: "not_verified_account" }));
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "6222 0210 0998 7654 321", charges: "drawer", protest: false, onUnpaid: "hold" });
-    expect(file(id).sellerAccount).toBe("6222021009987654321");
     // naming another for the file: only among the verified
     expect(() => COMMANDS.pickAccount(st, supplier, id, "SA0380000000608010167519")).toThrow(expect.objectContaining({ code: "not_verified_account" }));
     expect(() => COMMANDS.pickAccount(st, imp, id, "CN1111111111")).toThrow(expect.objectContaining({ code: "not_seller" }));
@@ -491,21 +487,6 @@ describe("the declaration, paid through the banks", () => {
   });
 });
 
-
-describe("the seller's other instructions to the bank", () => {
-  it("anything the four answers don't cover goes in the seller's own words, trimmed, at most 500 characters, and only when written", () => {
-    const id = open({ payment: "cad", collection: "dp" });
-    proforma(id);
-    bankFor(id);
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", other: "  Interest at 6% a year from the due date. Case-of-need: Ivan Petrov, +7 812 555 00 00.  " });
-    expect(file(id).collectionTerms?.other).toBe("Interest at 6% a year from the due date. Case-of-need: Ivan Petrov, +7 812 555 00 00.");
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", other: "x".repeat(600) });
-    expect(file(id).collectionTerms?.other).toHaveLength(500);
-    // left empty, nothing is carried
-    COMMANDS.setCollectionTerms(st, supplier, id, { account: "IN12 3456", charges: "drawer", protest: false, onUnpaid: "hold", other: "   " });
-    expect(file(id).collectionTerms).not.toHaveProperty("other");
-  });
-});
 
 describe("the draft under a collection against payment (owner, 5 Nov)", () => {
   it("the seller may add a bill of exchange under D/P; D/A asks it on every file; a draft added stands for D/A's", () => {

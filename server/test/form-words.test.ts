@@ -29,7 +29,7 @@ describe("the bill's and the forms' words", () => {
 
   it("says what the forms ask, from the rules and the file", () => {
     expect(presentationDaysWords().en).toBe(`Days after shipment to present the documents (${PERIODS.presentationDays} if it doesn't say)`);
-    expect(toShipperOrderWords({ en: "Ningbo Co." }).en).toBe("To order of the shipper, Ningbo Co.");
+    expect(toShipperOrderWords().en).toBe("To order of the shipper");
     expect(fileDeclaresWords("9405420039").en).toBe("The file declares 9405420039. A different code here is flagged on the file.");
     expect(callsForWords().en).toBe("What the beneficiary presents to you after shipment. Sila asks for them once the credit is in.");
     expect(callsForWords({ en: "Ningbo" }).en).toBe("What Ningbo presents to you after shipment. Sila asks for them once the credit is in.");
