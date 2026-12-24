@@ -235,6 +235,10 @@ export const eblLive = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Par
 /** An eBL active on the file: title, and with it the goods, passes only by its endorsement (КТМ РФ ст. 148). */
 export const eblActive = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>) =>
   eblDocsOf(st, s).some((d) => d.ebl.state === "active");
+
+/** A collection whose documents go on paper, no eBL in Sila: the importer collects the originals at the bank once it
+ * paid or accepted the draft (URC 522 Art. 7; the owner, c62). With an eBL they pass to it in Sila. */
+export const collectAtBank = (st: Pick<State, "docs">, s: Pick<Shipment, "docs" | "payment"> & Partial<Pick<Shipment, "checklist">>) => s.payment === "cad" && !eblActive(st, s);
 /** A straight eBL on the file names a company as consignee and it holds it, active: a bank so named stops the goods
  * with it, and releases them itself. */
 export const straightEblHeldBy = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>, org: string) =>

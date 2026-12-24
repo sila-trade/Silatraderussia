@@ -8,7 +8,7 @@ import { answersCall, bankCalls, advancePending, creditPending, lastToPresent, a
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
-import { guaranteeBankFor, billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
+import { collectAtBank, guaranteeBankFor, billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
 import { actsOf, replacementOf, advanceSentOf, adviceOf, amendmentAnswer, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
 import { byDue } from "../process";
 import type { Bi } from "../../i18n";
@@ -1362,7 +1362,7 @@ const bankActNews = (act: string) => (s: Shipment, st: St, to: string, by: strin
   const what = actName(s, kind, actsOf(set), undefined, honourOf(st, s, set)), bank = { ...shortOf(st, by), org: by }, ref = k.ref.trim(), note = k.note?.trim() ?? "";
   const also = kind === "discrepant" && k.disposal ? fragment(msg("act.bankAct.disposal", { what: { text: DISPOSAL[k.disposal] } }))
     : kind === "accepted" && k.maturity ? fragment(msg("act.bankAct.1", { maturity: { date: k.maturity } })) : { en: "", ru: "" };
-  return { title: msg("notice.instructBankOnGoods.1", { seller: { text: bank }, what: { text: actTo(what, to === s.importer ? "importer" : to === s.exporter ? "seller" : undefined), noun: true }, file: { code: s.id } }),
+  return { title: msg("notice.instructBankOnGoods.1", { seller: { text: bank }, what: { text: actTo(what, to === s.importer ? "importer" : to === s.exporter ? "seller" : undefined, collectAtBank(st as never, s)), noun: true }, file: { code: s.id } }),
     body: msg("notice.bankAct.11", { file: { code: set.id }, r: { key: ref ? "yes" : "no" }, ref: { code: ref }, also: { text: also }, note: { code: note ? ` · ${note}` : "" } }), mail: "bank_decision" };
 };
 /** The set the seller presented last, to the importer's bank. */

@@ -29,6 +29,8 @@ export const LOCKED = [
     /customs\/lookup|CUSTOMS_DESK_UI\.(?:lookUp|lookUpANumber|lookUpAFileContainer|fileContainerOrBillNumber)\b/],
   ["«Пакет для подачи»: the package screen, its PDF and its check report on the declaration sheet", "m-package, c0, c97, c65: the broker attaches each document as the file it came in; the checks stay in the file's history",
     /broker\/package|\/api\/files\/[^/"`]+\/package|recordPackagePdf|filingPdf|packagePage|BROKER_PACKAGE_UI|filingPackageWords|filingLeftOut|"filingPackage"|openTheFilingPackage|reviewTheFilingPackage|by: "package"|kind: "filing"/],
+  ["«Договор таможенного представителя: Не указан» in the client's card", "c37: the row shows only once the broker recorded the contract; whether the declaration names it is the broker's call",
+    /BROKER_CLIENTS_UI\.notRecorded|Не указан: его номер и дату называет графа 54/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

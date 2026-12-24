@@ -2694,6 +2694,28 @@
    "ru": "{name}: оплачено, документы выданы импортеру · {file}"
   },
   {
+   "en": "{name}: paid: collect the original documents at the bank · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "bank_decision",
+    "update"
+   ],
+   "ru": "{name}: оплачено: получите оригиналы документов в банке · {file}"
+  },
+  {
+   "en": "{name}: draft accepted: collect the original documents at the bank · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "bank_decision",
+    "update"
+   ],
+   "ru": "{name}: тратта акцептована: получите оригиналы документов в банке · {file}"
+  },
+  {
    "en": "{name}: present the documents again for USD {ref} · {file}",
    "to": [
     "importer's bank"

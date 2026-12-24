@@ -552,12 +552,16 @@ export function heldBy(st: Pick<State, "orgs" | "bankSets">, s: Shipment, holder
 }
 
 /** What a bank records on a set presented to it, by what the file is paid under (the decision is the bank's). */
-export const BANK_ACT: Record<BankActKind, { name: Bi; lc?: Bi; cad?: Bi; da?: Bi }> = {
+export const BANK_ACT: Record<BankActKind, { name: Bi; lc?: Bi; cad?: Bi; da?: Bi; atBank?: Bi }> = {
   complying: { name: b("Complying presentation, honoured", "Соответствующее представление, аккредитив исполнен") },
   discrepant: { name: b("Discrepant, refused", "С расхождениями, отказано") },
   presented: { name: b("Presented to the importer for payment", "Представлено импортеру для оплаты"), da: b("Presented to the importer for acceptance", "Представлено импортеру для акцепта") },
-  released: { name: b("Documents released to the importer", "Документы выданы импортеру"), cad: b("Paid, documents released to the importer", "Оплачено, документы выданы импортеру") },
-  accepted: { name: b("Draft accepted, documents released to the importer", "Тратта акцептована, документы выданы импортеру") },
+  // (`atBank`: a collection's documents on paper, as the importer reads their release: it collects the originals at the
+  // bank against its payment or acceptance, URC 522 Art. 7; the owner, c62)
+  released: { name: b("Documents released to the importer", "Документы выданы импортеру"), cad: b("Paid, documents released to the importer", "Оплачено, документы выданы импортеру"),
+    atBank: b("Paid: collect the original documents at the bank", "Оплачено: получите оригиналы документов в банке") },
+  accepted: { name: b("Draft accepted, documents released to the importer", "Тратта акцептована, документы выданы импортеру"),
+    atBank: b("Draft accepted: collect the original documents at the bank", "Тратта акцептована: получите оригиналы документов в банке") },
   unpaid: { name: b("Not paid by the importer", "Импортер не оплатил"), da: b("Draft not accepted by the importer", "Импортер не акцептовал тратту") },
   // (a credit's go back to the presenter, UCP 600 Art. 16; a collection's, unpaid, to the seller who sent them, URC 522 Art. 26)
   returned: { name: b("Documents returned to the presenter", "Документы возвращены представляющему лицу"), cad: b("Documents returned to the seller", "Документы возвращены продавцу") },
@@ -568,9 +572,12 @@ export const BANK_ACT: Record<BankActKind, { name: Bi; lc?: Bi; cad?: Bi; da?: B
   delivered: { name: b("Released on the seller's instruction", "Выдано по указанию продавца") },
 };
 /** A bank's act as the importer or the seller it names reads it: "documents released to you" (the bank's own record
- * keeps "to the importer"). */
-export const actTo = (name: Bi, reader?: "importer" | "seller"): Bi => {
+ * keeps "to the importer"). A collection's documents on paper (`atBank`, bills.ts collectAtBank) the importer reads as
+ * originals to collect at the bank. */
+export const actTo = (name: Bi, reader?: "importer" | "seller", atBank = false): Bi => {
   if (!reader) return name;
+  if (reader === "importer" && atBank) for (const k of ["released", "accepted"] as const)
+    if (name === BANK_ACT[k].cad || name === BANK_ACT[k].name) return BANK_ACT[k].atBank!;
   const en = reader === "importer"
     ? name.en.replace(/ (to|by) the importer\b/g, " $1 you")
     : name.en.replace(/ to the seller\b/g, " to you").replace(/the seller's instruction/g, "your instruction");

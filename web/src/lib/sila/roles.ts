@@ -11,22 +11,40 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  */
 export type Access = { member: { name: Bi; can: Bi }; admin: { name: Bi; can: Bi }; licensed?: { name: Bi; can: Bi };
   /** who signs for the company, where no switch in Sila says it (the owner, 21 December 2026) */
-  signs?: { name: Bi; can: Bi } };
+  signs?: { name: Bi; can: Bi };
+  /** what can be done in Sila, as the team screen lists it, one line each (the owner, c31) */
+  does?: Bi[] };
 
 export const ACCESS: Record<Ws, Access> = {
   trade: {
     member: { name: b("Everyone", "Каждый сотрудник"), can: b("Opens shipment files, requests and checks documents, and messages the parties.", "Открывает досье поставок, запрашивает и проверяет документы, переписывается со сторонами.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
     signs: { name: b("Signature", "Подпись"), can: b("A person the company authorises signs.", "Подписывает уполномоченное лицо компании.") },
+    does: [
+      b("Open shipment files and invite the parties", "Открывать досье поставок и приглашать стороны"),
+      b("Request, upload and check documents", "Запрашивать, загружать и проверять документы"),
+      b("Sign documents: the person the company authorises", "Подписывать документы: уполномоченное лицо компании"),
+      b("Message the parties", "Переписываться со сторонами"),
+      b("Add and remove people: the admin only", "Добавлять и удалять сотрудников: только администратор"),
+    ],
   },
   broker: {
     member: { name: b("Everyone", "Каждый сотрудник"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит проекты деклараций и записывает номер из таможенной системы.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
     licensed: { name: b("Authorised signatory", "Уполномоченный сотрудник"), can: b("Also approves and signs declarations, under a power of attorney from the company that Sila checks.", "Также подписывает декларации по доверенности компании, проверенной Sila.") },
+    does: [
+      b("Open files for clients and invite the parties", "Открывать досье клиентов и приглашать стороны"),
+      b("Upload and check documents", "Загружать и проверять документы"),
+      b("Prepare the draft declaration", "Готовить проект ДТ"),
+      b("Sign declarations: the authorised signatory only", "Подписывать ДТ: только уполномоченный сотрудник"),
+      b("Answer customs' questions", "Отвечать на вопросы таможни"),
+      b("Record the release", "Отмечать выпуск"),
+      b("Add and remove people: the admin only", "Добавлять и удалять сотрудников: только администратор"),
+    ],
   },
   customs: {
-    member: { name: b("Officer", "Должностное лицо"), can: b("Looks up and verifies, reviews the files shared for the post, asks brokers.", "Проверяет и сверяет, рассматривает досье, направленные на пост, задает вопросы таможенным представителям.") },
-    admin: { name: b("Head of post", "Начальник поста"), can: b("Also signs the post's document rules and notice, assigns files to officers, sees the post's numbers and brief, and gives and removes officers' access. Appointed by the customs administration.", "Также утверждает правила поста по документам и срок уведомления, распределяет досье между должностными лицами, видит показатели и сводку поста, предоставляет и отзывает доступ должностных лиц. Назначается таможенной администрацией.") },
+    member: { name: b("Officer", "Должностное лицо"), can: b("Reviews the files shared for the post and asks brokers.", "Рассматривает досье, направленные на пост, и задает вопросы таможенным представителям.") },
+    admin: { name: b("Head of post", "Начальник поста"), can: b("Also assigns files to officers, sees the post's numbers and brief, and gives and removes officers' access. Appointed by the customs administration.", "Также распределяет досье между должностными лицами, видит показатели и сводку поста, предоставляет и отзывает доступ должностных лиц. Назначается таможенной администрацией.") },
   },
   agency: {
     member: { name: b("Inspector", "Инспектор"), can: b("Sees the shared files whose goods the agency approves, checks their certificates, plans sampling or inspection, records the agency's decisions and asks the broker.", "Видит досье, направленные органу, по товарам в его компетенции, проверяет их сертификаты, планирует отбор проб или досмотр, записывает решения органа и задает вопросы таможенному представителю.") },

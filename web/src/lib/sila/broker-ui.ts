@@ -278,7 +278,6 @@ export const BROKER_CLIENTS_UI = {
   needContractOn: b("the contract date", "дата договора"),
   record: b("Record", "Записать"),
   change: b("Change", "Изменить"),
-  notRecorded: b("Not recorded: box 54 of the declaration names it", "Не указан: его номер и дату называет графа 54 декларации"),
   appointmentAndPapers: b("Appointment and papers", "Назначение и документы"),
   backToTheDesk: b("Back to the desk", "Назад к рабочему месту"),
   client: b("Client", "Клиент"),

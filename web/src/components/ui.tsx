@@ -194,7 +194,8 @@ export function Tabs<T extends string>({ value, onChange, items, label }: { valu
   return (
     <div className="border-b border-line">
       <div ref={row} role="tablist" aria-label={label} className="scroll-row -mb-px flex gap-1 overflow-x-auto">
-        {items.map((it) => (
+        {/* a tab with nothing in it isn't shown: the first (the whole list) and the one in view stay (the owner, c11) */}
+        {items.filter((it, i) => it.count !== 0 || i === 0 || it.value === value).map((it) => (
           <button key={it.value} role="tab" aria-selected={value === it.value} onClick={() => onChange(it.value)}
             className={cx("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[13.5px] font-medium transition",
               value === it.value ? "border-navy-800 text-fg" : "border-transparent text-muted hover:text-fg")}>
