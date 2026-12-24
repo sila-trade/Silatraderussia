@@ -32,3 +32,14 @@ export function SaveFile({ sha256, name, label }: { sha256: string; name: string
     </button>
   );
 }
+
+/** Save each of several files as it came in (live mode), one after another, each under a name that says what it is. */
+export function SaveEach({ files, label, className }: { files: { sha256: string; name: string }[]; label: string; className?: string }) {
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    setBusy(true);
+    for (const f of files) await download(`/api/blobs/${f.sha256}`, f.name).catch(() => {});
+    setBusy(false);
+  };
+  return <button onClick={() => void save()} disabled={busy || !files.length} className={className ?? btn.secondary}>{busy ? <LoaderCircle className="size-4 animate-spin" /> : <Download className="size-4" />}{label}</button>;
+}

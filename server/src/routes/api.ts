@@ -20,7 +20,6 @@ import { FINANCE_ID, type Finance } from "@core/finance";
 import { invoicePdf } from "../pdf/invoice";
 import { blobStream, keepWithinBudget, readBlob, storeBlob } from "../core/blobs";
 import { pdfThread } from "../pdf/worker";
-import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, seatState, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
 import { PAGES_PIXELS, pngPixels } from "../lib/image";
@@ -40,7 +39,6 @@ import { systemCaller } from "../core/execute";
 import { OPERATOR } from "@core/gov";
 import { POSTS } from "@core/catalog";
 import { storageFull } from "../ops/storage";
-import { declarationOf } from "@core/engine";
 
 import { ruOf } from "../../../web/src/lib/i18n";
 // The product's API: the viewer's state, every change as a command, live notice of changes, uploads, and Russia's
@@ -584,34 +582,6 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       return out.result as string;
     });
     return servePdf(reply, sha, `${id}.pdf`);
-  });
-
-  // the filing package the broker attaches in the customs system, as one PDF made by Sila (server/src/pdf/filing.ts): for the
-  // file's broker, built from the documents as the broker holds them, kept for the file's current check report
-  route("GET", "/api/files/:id/package", async (req, reply) => {
-    const w = await who(pool, config, req);
-    const id = (req.params as { id: string }).id;
-    if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new HttpError(404, "not_found");
-    const v = w.viewer as Viewer;
-    const seen = (await projection(pool, v, { files: [id], alone: true })).shipments.find((x) => x.id === id);
-    const admin = v.kind === "seat" && v.ws === "admin";
-    if (!seen?.broker || !(admin || (v.kind === "seat" && v.ws === "broker" && v.org === seen.broker))) throw new HttpError(404, "not_found");
-    const held = await projection(pool, { kind: "seat", ws: "broker", org: seen.broker, person: v.kind === "seat" && !admin ? v.person : "system" }, { files: [id], alone: true });
-    const s = held.shipments.find((x) => x.id === id)!;
-    const report = reportIdOf(s);
-    const pkg = declarationOf(s).package;
-    let sha = pkg?.report === report ? pkg.sha256 : undefined;
-    if (!sha) sha = await building(`pkg:${id}:${report}`, async () => {
-      await joinable(s.docs);
-      const made = await pdfs.make({ kind: "filing", st: held, file: s.id }, (h) => readBlob(pool, h), config.PUBLIC_URL);
-      const buf = Buffer.from(made.bytes);
-      const h = createHash("sha256").update(buf).digest("hex");
-      await storeBlob(pool, h, buf, "application/pdf", OPERATOR);
-      const out = await execute(pool, systemCaller("system"), "recordPackagePdf", [id, report, { sha256: h, size: buf.length, pages: made.pages }], `package-pdf:${id}:${report}`, { publicUrl: config.PUBLIC_URL });
-      if (out.changed && !out.quiet) bus.publish(changeOf(out));
-      return out.result as string;
-    });
-    return servePdf(reply, sha, `${report}.pdf`);
   });
 
   // a post's integrity brief for a month, kept by Sila (server/src/ops/briefs.ts): for those whose state carries it

@@ -6,7 +6,6 @@ import { amendmentCard } from "@core/bank-card";
 import { canAnswerAmendment } from "@core/policy";
 import { reusedHere } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
-import { filingLeftOut } from "@core/filing";
 import { planFor } from "@core/plan";
 import { stepsOf } from "@core/process";
 import { seed } from "@core/seed";
@@ -17,7 +16,7 @@ import { withProducts } from "./products";
 
 // The owner's answers of 31 October to the questions from the runs of 30 October, each as practice runs it: the order
 // before the proforma (2), the latest shipment date on the supplier's banner (5), a document used on another file
-// replaced rather than corrected (9), what the filing package leaves out (10), the bank correcting its own upload of an
+// replaced rather than corrected (9), the bank correcting its own upload of an
 // amendment (12), a bank's request with a past day kept and flagged (15).
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -100,19 +99,6 @@ describe("9. a document already on another file is replaced by the one issued fo
     const p = planOf("ningbo", two);
     expect(p.title).toMatch(/^Send .+ issued for this shipment$/);
     expect(p.body).toMatch(/A document is issued for one shipment only, so send the one issued for this shipment\. The one you sent stays on the record\./);
-  });
-});
-
-describe("10. the filing package says what its report leaves out", () => {
-  it("a check not passed on a document the package doesn't carry is named with that document", () => {
-    const id = open();
-    FORM.submitDocument(st, supplier, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", lines: [{ ...lamp } as never] } as never);
-    const pf = item(id, "PROFORMA").doc!;
-    file(id).checks.push({ key: "x-proforma", label: { en: "Something on the proforma" }, state: "fail", detail: { en: "" }, docs: [pf] });
-    expect(filingLeftOut(st, file(id))).toEqual([expect.objectContaining({ label: expect.objectContaining({ en: "Something on the proforma" }), state: "fail", docs: expect.objectContaining({ en: "Proforma invoice" }) })]);
-    // a passed one left out misleads no one
-    file(id).checks.at(-1)!.state = "pass";
-    expect(filingLeftOut(st, file(id))).toEqual([]);
   });
 });
 

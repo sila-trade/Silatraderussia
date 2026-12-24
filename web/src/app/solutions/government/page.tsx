@@ -1,5 +1,5 @@
 "use client";
-import { BarChart3, Braces, FileSearch, MonitorSmartphone, Search, ShieldCheck } from "lucide-react";
+import { BarChart3, Braces, MonitorSmartphone, ShieldCheck } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
@@ -25,9 +25,7 @@ export default function Government() {
       ]}
       items={[
         { icon: MonitorSmartphone, title: tx("Nothing to integrate", "Никакой интеграции"), line: tx("Officers use Sila in the browser, beside the clearance system.", "Должностные лица таможни работают в Sila через браузер, наряду с системой таможенного оформления.") },
-        { icon: Search, title: tx("Look up a shipment", "Поиск поставки"), line: tx("By declaration, bill of lading, container or truck plate.", "По номеру ДТ, коносамента, контейнера или по госномеру автомобиля.") },
         { icon: ShieldCheck, title: tx("Verify any paper", "Проверка любого документа"), line: tx("By its number or the copy received: who sent it, when, and whether it has changed.", "По номеру или по полученной копии: кто отправил, когда и изменялся ли документ.") },
-        { icon: FileSearch, title: tx("A filing package with the declaration", "Пакет для подачи вместе с декларацией"), line: tx("The check report and every document in one PDF the officer can verify.", "Отчет о проверке и все документы одним PDF-файлом, подлинность которого должностное лицо таможни может проверить.") },
         { icon: BarChart3, title: tx("Monthly integrity brief", "Ежемесячная аналитическая справка"), line: tx("For the head of each post: problems caught before filing, in aggregate.", "Для начальника каждого поста: проблемы, выявленные до подачи деклараций, в обобщенном виде.") },
         { icon: Braces, title: tx("Data in the WCO structure", "Данные по Модели данных ВТамО"), line: tx("Each file downloads on the WCO Data Model, for reference: not the FCS electronic declaration format.", "Каждое досье выгружается по Модели данных Всемирной таможенной организации (ВТамО) для справки: это не формат электронной декларации ФТС.") },
       ]}

@@ -24,7 +24,7 @@ export type Scene = {
 };
 
 export type ShowPage =
-  | "trade/shipment" | "trade/shipments" | "trade/home" | "trade/bank-set" | "broker/home" | "broker/declaration" | "broker/package" | "customs/home"
+  | "trade/shipment" | "trade/shipments" | "trade/home" | "trade/bank-set" | "broker/home" | "broker/declaration" | "customs/home"
   | "customs/arrivals" | "customs/pack" | "customs/brief" | "agency/home" | "agency/file" | "request" | "request/bank-set" | "verify";
 
 const IMPORTER = { ws: "trade", org: "gorizont", person: "p-sokolova" } as const;
@@ -44,7 +44,6 @@ export const SCENES = {
   request: { title: { en: "A supplier's request link", ru: "Ссылка на запрос поставщика" }, page: "request", params: { t: "t-0412" }, height: 620 },
   desk: { title: { en: "A broker's client files", ru: "Досье клиентов таможенного представителя" }, page: "broker/home", as: BROKER, height: 600 },
   declaration: { title: { en: "A declaration sheet", ru: "Проект декларации" }, page: "broker/declaration", params: { id: "SF-26-0398" }, as: BROKER, height: 640 },
-  package: { title: { en: "A filing package", ru: "Пакет для подачи" }, page: "broker/package", params: { id: "SF-26-0398" }, as: BROKER, height: 600 },
   customs: { title: { en: "Customs before arrival", ru: "Таможня до прибытия" }, page: "customs/home", as: CUSTOMS, height: 600 },
   arrivals: { title: { en: "Arrivals at a customs post", ru: "Прибытия на таможенный пост" }, page: "customs/arrivals", as: CUSTOMS, height: 560 },
   pack: { title: { en: "A file at customs", ru: "Досье на таможне" }, page: "customs/pack", params: { id: "SF-26-0416" }, as: CUSTOMS, height: 620 },

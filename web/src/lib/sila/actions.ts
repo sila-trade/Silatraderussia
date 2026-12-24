@@ -7537,18 +7537,6 @@ export function recordSetPdf(st: State, _a: Actor | null, shipId: string, setId:
   return set.pdf.sha256;
 }
 
-/**
- * Sila made the filing package for the file's current check report, on the server, from the documents as the broker
- * holds them: its fingerprint is kept on the declaration (a later report, after a change on the file, makes a new
- * one; the ledger keeps each). Sila's own act, never a person's.
- */
-export function recordPackagePdf(st: State, _a: Actor | null, shipId: string, report: string, pdf: { sha256: string; size: number; pages: number }): string {
-  const s = ship(st, shipId);
-  if (s.declaration.package?.report === report) return s.declaration.package.sha256;
-  s.declaration.package = { report, ...pdf, at: now() };
-  return pdf.sha256;
-}
-
 /** A post's brief for a month, by its post and month: BRF-SPB-2026-09. */
 export const briefId = (post: string, month: string) => `BRF-${post.toUpperCase()}-${month}`;
 
@@ -9324,7 +9312,7 @@ const RAW = {
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, chooseProducts, setProformaServes, setPurpose, declareWithoutPreference, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
   requestInvoice, recordTopUp, recordRefund, saveSeller, setBilling, papersToAccounts, recheckFiles, retariffFiles, inviteClient, recordClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
-  makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setBackstop, recordStep,
+  makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, recordDutyExempt, declineCredit, recordSetPdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,
   recordOutcome, decideAlert, checkByHand, screened, diligenced, reviewFinding, addAccount, pickAccount,
   decideVerification, resolveReview, suspendOrg, removeOrg, removePersonAt, editOrg, addRule, toggleRule, publishRules, remindDue, sendDigests, sendMessage, readMessages, markRead,

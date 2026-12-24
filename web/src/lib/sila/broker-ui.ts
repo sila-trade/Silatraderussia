@@ -10,6 +10,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export const DTS1_LAW = cite("eec-board-83-2018");
 
 export const DECLARATION_UI = {
+  downloadTheDocuments: b("Download the documents", "Скачать документы"),
   afterTheFiling: b("After the filing", "После подачи"),
   approveAndSign: b("Approve and sign", "Подписать"),
   approveDeclaration: b("Approve declaration", "Подписать декларацию"),
@@ -41,9 +42,8 @@ export const DECLARATION_UI = {
   description: b("Description", "Описание"),
   file: b("File", "Досье"),
   fileNotFound: b("File not found", "Досье не найдено"),
-  filingPackage: b("Filing package", "Пакет для подачи"),
   grossKg: b("Gross kg", "Брутто, кг"),
-  groupedAsOnTheCustoms: b("Grouped as on the customs declaration, each from the checked document named beside it. The filing package carries the same.", "Сгруппированы по графам декларации на товары; каждое значение взято из проверенного документа, указанного рядом. В пакете для подачи — те же сведения."),
+  groupedAsOnTheCustoms: b("Grouped as on the customs declaration, each from the checked document named beside it.", "Сгруппированы по графам декларации на товары; каждое значение взято из проверенного документа, указанного рядом."),
   hide: b("Hide", "Скрыть"),
   hsCode: b("HS code", "Код ТН ВЭД"),
   hsCodes: b("HS codes", "Коды ТН ВЭД"),
@@ -53,7 +53,6 @@ export const DECLARATION_UI = {
   items: b("Items", "Позиции"),
   lines: b("Lines", "Позиции"),
   netKg: b("Net kg", "Нетто, кг"),
-  openTheFilingPackage: b("Open the filing package", "Открыть пакет для подачи"),
   orTakeItFromThe: b("Or take it from the customs system's printout", "Или считать с распечатки из таможенной системы"),
   origin: b("Origin", "Происхождение"),
   packages: b("Packages", "Места"),
@@ -64,7 +63,6 @@ export const DECLARATION_UI = {
   readFromThePrintoutCheck: b("Read from the printout: check it against the customs system before you record it.", "Распознано с распечатки: перед сохранением сверьте с таможенной системой."),
   readingThePrintout: b("Reading the printout…", "Распознавание распечатки…"),
   recordAsFiled: b("Record as filed", "Отметить как поданную"),
-  reviewTheFilingPackage: b("Review the filing package", "Проверить пакет для подачи"),
   sendItAnyway: b("Send it anyway", "Направить в любом случае"),
   sendToALicensedBroker: b("Send to an authorised signatory to sign", "Направить на подпись уполномоченному лицу"),
   shipmentFile: b("Shipment file", "Досье поставки"),
@@ -303,37 +301,6 @@ export const BROKER_CLIENTS_UI = {
   usualSuppliers: b("Usual suppliers", "Постоянные поставщики"),
   yourOffSilaClientSFiles: b("Your client isn't on Sila: its files that aren't declared yet leave your desk and wait until it registers and names another broker. Declared files stay as they are.", "Клиент не работает в Sila: его досье, по которым декларация еще не подана, уйдут с вашего стола и будут ждать, пока клиент не зарегистрируется и не выберет другого таможенного представителя. Досье с поданной декларацией остаются без изменений."),
   yourClientSFilesThat: b("Your client's files that aren't declared yet go back to it, to name another broker. Declared files stay as they are.", "Досье клиента, по которым декларация еще не подана, возвращаются к нему для выбора другого таможенного представителя. Досье с поданной декларацией остаются без изменений."),
-} as const;
-
-export const BROKER_PACKAGE_UI = {
-  attachedDocuments: b("Attached documents", "Приложенные документы"),
-  backToTheDesk: b("Back to the desk", "Назад к рабочему месту"),
-  backToTheSheet: b("Back to the sheet", "Назад к листу"),
-  crossChecks: b("Cross-checks", "Перекрестные проверки"),
-  declarationValues: b("Declaration values", "Сведения для декларации"),
-  description: b("Description", "Описание"),
-  document: b("Document", "Документ"),
-  fileNotFound: b("File not found", "Досье не найдено"),
-  filingPackage: b("Filing package", "Пакет для подачи"),
-  grossKg: b("Gross kg", "Брутто, кг"),
-  groupedAsOnTheCustoms: b("Grouped as on the customs declaration, each from the checked document named beside it.", "Сгруппированы по графам декларации на товары; каждое значение взято из проверенного документа, указанного рядом."),
-  hsCode: b("HS code", "Код ТН ВЭД"),
-  issuedBy: b("Issued by", "Кем выдан"),
-  items: b("Items", "Позиции"),
-  netKg: b("Net kg", "Нетто, кг"),
-  notInThisPackageChecks: b("Not in this package: checks on documents it doesn't carry", "Нет в пакете: проверки документов, которые в него не входят"),
-  number: b("Number", "Номер"),
-  origin: b("Origin", "Происхождение"),
-  packages: b("Packages", "Места"),
-  preparing: b("Preparing…", "Подготовка…"),
-  quantity: b("Quantity", "Количество"),
-  rate: b("Rate", "Ставка"),
-  saveAsPdf: b("Save as PDF", "Сохранить в PDF"),
-  shipmentFile: b("Shipment file", "Досье поставки"),
-  thePdfCouldnTBe: b("The PDF couldn't be prepared. Try again in a moment.", "Не удалось подготовить PDF. Попробуйте через минуту."),
-  total: b("Total", "Итого"),
-  value: b("Value", "Стоимость"),
-  verification: b("Verification", "Проверка"),
 } as const;
 
 export const BROKER_REQUESTS_UI = {

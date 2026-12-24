@@ -1,8 +1,7 @@
 import type { Bi } from "../i18n";
 
-// The words of the PDFs Sila makes on the server (server/src/pdf, ADR 0020): the filing package the broker attaches to
-// the declaration, the bank document set, the post's monthly brief, and the pages every one of them shares. Plain
-// labels only; a sentence with values in it is in the catalogue (msg-catalogue.ts, `pdf.*`). The server draws each in
+// The words of the PDFs Sila makes on the server (server/src/pdf, ADR 0020): the bank document set, the post's monthly
+// brief, and the pages every one of them shares. Plain labels only; a sentence with values in it is in the catalogue (msg-catalogue.ts, `pdf.*`). The server draws each in
 // the platform's language (home.ts HOME.language).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -21,42 +20,8 @@ export const PDF_UI = {
   noFile: b("This document has no uploaded file in Sila (an electronic record): its details as Sila holds them.", "У этого документа нет загруженного в Sila файла (электронная запись): ниже его сведения в том виде, в каком они хранятся в Sila."),
   imageNotCarried: b("The file of this document is an image a PDF can't carry (TIFF or WebP): open it in Sila by its number or fingerprint.", "Файл этого документа — изображение, которое нельзя вложить в PDF (TIFF или WebP): откройте его в Sila по номеру или отпечатку."),
 
-  // ---- the filing package
-  checkReport: b("Check report", "Отчет о проверке"),
-  importer: b("Importer", "Импортер"),
-  customsBroker: b("Customs broker", "Таможенный представитель"),
-  registeringPost: b("Customs office of registration", "Таможенный орган регистрации"),
+  // ---- a workbook's print form
   workbookPrint: b("Print form of an Excel workbook, drawn by Sila from the values its cells hold", "Печатная форма книги Excel, составленная Sila по значениям ее ячеек"),
-  arrivalPlace: b("Place of arrival", "Место прибытия"),
-  prepared: b("Prepared", "Подготовлена"),
-  approvedBySignatory: b("Approved by the authorised signatory", "Подписана уполномоченным лицом"),
-  notYetApproved: b("Not yet approved", "Еще не подписана"),
-  crossChecks: b("Cross-checks", "Перекрестные проверки"),
-  matches: b("Matches", "Совпадает"),
-  mismatch: b("Mismatch", "Расхождение"),
-  toReview: b("To review", "Требует проверки"),
-  waiting: b("Waiting", "Ожидается"),
-  notInPackage: b("Not in this package: checks on documents it doesn't carry", "Нет в пакете: проверки документов, которые в него не входят"),
-  attachedDocuments: b("Attached documents", "Приложенные документы"),
-  declarationValues: b("Declaration values", "Сведения для декларации на товары"),
-  declarationValuesLead: b("Grouped as on the customs declaration, each from the checked document named beside it.", "Сгруппированы по графам декларации на товары; каждое значение взято из проверенного документа, указанного рядом."),
-  items: b("Items", "Товары"),
-  itemNo: b("#", "№"),
-  description: b("Description", "Описание"),
-  hsCode: b("HS code", "Код ТН ВЭД"),
-  origin: b("Origin", "Происх."),
-  packages: b("Pkgs", "Мест"),
-  quantity: b("Quantity", "Количество"),
-  netKg: b("Net kg", "Нетто, кг"),
-  grossKg: b("Gross kg", "Брутто, кг"),
-  value: b("Value", "Стоимость"),
-  rate: b("Rate", "Ставка"),
-  duty: b("Duty", "Пошлина"),
-  total: b("Total", "Итого"),
-  pref: b("pref.", "преф."),
-  prefNotBorneOut: b("pref.: not borne out", "преф.: не подтверждена"),
-  filingSubject: b("Filing package: check report, declaration values and attached documents", "Пакет для подачи: отчет о проверке, сведения для декларации и приложенные документы"),
-  filingReason: b("Sila made this filing package from the documents on the file", "Sila составила этот пакет для подачи из документов досье"),
 
   // ---- the bank document set
   presentedUnderCredit: b("Documents presented under a letter of credit", "Документы, представленные по аккредитиву"),

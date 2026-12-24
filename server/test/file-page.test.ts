@@ -243,9 +243,8 @@ describe("the broker's declaration sheet as data", () => {
     expect(steps.map((x) => [x.key, x.state])).toEqual([["sign", "done"], ["file", "current"], ["release", "later"]]);
     const signer = st.people[s.declaration.approvedBy!].name;
     expect(metaLine(steps[0].meta!, "en", (iso) => iso.slice(0, 10))).toBe(`${signer.en} · ${s.declaration.approvedAt!.slice(0, 10)}`);
-    // (the step in hand: key the values, the attestation first; the release's hint said once, while it is ahead)
-    // (no attestation of the invoice by a ministry before the declaration: Russia's, not the EAEU's)
-    expect(steps[1].text!.map((x) => x.en)).toEqual([expect.stringMatching(/^In the customs system, key the values below and attach the filing package\./)]);
+    // (the step in hand, in one line: the owner, c65; the release's hint said once, while it is ahead)
+    expect(steps[1].text!.map((x) => x.en)).toEqual(["Key the declaration's values into your filing software and file it."]);
     expect(stepSeen(steps[2]).line).toEqual([steps[2].hint]);
     const names = pageNames(st, s);
     for (const lang of ["en"] as const) expect(saidTwiceOnPage(pageSeen(page, lang), names, pageThings(s))).toBeUndefined();
@@ -266,7 +265,7 @@ describe("the declaration sheet once the goods are released (manual run E1 again
 });
 
 describe("a failing check on the declaration sheet", () => {
-  it("is said once, in what is still open: never again under the signing step or in the filing package (D433)", () => {
+  it("is said once, in what is still open: never again under the signing step (D433)", () => {
     const s = st.shipments.find((x) => !!x.broker && x.declaration.state === "not_ready" && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     s.checklist = s.checklist.map((i) => ({ ...i, state: "checked", reason: undefined, held: undefined }));

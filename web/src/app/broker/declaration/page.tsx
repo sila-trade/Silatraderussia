@@ -6,8 +6,8 @@ import { flags, numberBlockers, refusals } from "@/lib/sila/procedure";
 import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, CircleCheck, CircleX, Copy, FileCheck2, FileDown, FileUp, PenLine, ShieldAlert, TriangleAlert } from "lucide-react";
-import { btn, Card, CardHeader, cx, Empty, field, More, Select } from "@/components/ui";
+import { ArrowLeft, Check, Copy, FileCheck2, FileUp, PenLine, TriangleAlert } from "lucide-react";
+import { btn, Card, CardHeader, cx, Empty, field, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
 import { Cites } from "@/components/sila/law";
 import { OrgLine, RouteLine, useSay, useTx } from "@/components/sila/bits";
@@ -19,12 +19,12 @@ import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-p
 import { AfterFiling, FilingUndone } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
 import { DeclarationBoxes } from "@/components/sila/declaration-boxes";
-import { attachOnItsOwn, box31, consignmentOf, consignments, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
+import { originalsOf, box31, consignmentOf, consignments, declItems, itemOfLine, prefClaimUnmet, packagesIn, packedLines, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
-import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
+import { fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { dutyRateText, dutyUnsure, lineOf, isTariffCode } from "@/lib/sila/tariff";
-import { SaveFile } from "@/components/live/file";
-import {  COUNTRY, docNamed, docOn } from "@/lib/sila/catalog";
+import { SaveEach } from "@/components/live/file";
+import { COUNTRY, docOn } from "@/lib/sila/catalog";
 import { chosenMethod, declStage, docOf, goodsLines, shippedInvoice } from "@/lib/sila/engine";
 import { useMe } from "@/lib/sila/me";
 import { shipmentsAskedOf } from "@/components/sila/appoint";
@@ -41,7 +41,6 @@ import { useT } from "@/components/i18n-provider";
 import { uploadChosen, uploadTrouble, useFileById } from "@/lib/live/state";
 import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
-import { TermHelp } from "@/components/sila/explain";
 import { useTariff } from "@/components/sila/tariff-codes";
 import { DECLARATION_UI, DTS1_LAW, FILING_UNDONE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
 import { rowDoc, rowDocId } from "@/lib/sila/rows";
@@ -67,7 +66,7 @@ function CopyBtn({ value }: { value: string }) {
 /**
  * The declaration sheet: the data for the customs system, built from the checked documents, with the maker/checker steps. Sila
  * isn't connected to the customs system: the authorised signatory's approval is Sila's last step, and the broker keys the values
- * there and attaches the filing package. What the customs system gives back stays in the customs system.
+ * there and attaches each document as the file it came in. What the customs system gives back stays in the customs system.
  */
 
 function Inner() {
@@ -124,8 +123,6 @@ function Inner() {
   // (an EAEU line whose duty-free claim the certificate doesn't bear out says so beside its 0%, as the duty above does)
   const unmet = prefClaimUnmet(st, s);
   const prefWords = say(unmet ? GOODS_UI.preferenceUnmet : GOODS_UI.preference);
-  const reportId = reportIdOf(s);
-  const pkg = `/broker/package/?id=${s.id}`;
   // where the declaration stands, what holds the signing and what only flags, as this person reads it
   // (declaration-card.ts): the same for every brokerage
   // (the sheet's lines as its model has them, said once: declaration-page.ts declarationSheetPage, what the walks read)
@@ -152,7 +149,6 @@ function Inner() {
           {declStage(s) === "not_ready"
             ? <GoAhead disabled={!!c.sign?.blocked} open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.signItAnyway)} onGo={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</GoAhead>
             : <button disabled={!!c.sign?.blocked} onClick={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</button>}
-          <Link href={pkg} className={cx(btn.secondary, "w-full")}><FileDown className="size-4" />{say(DECLARATION_UI.reviewTheFilingPackage)}</Link>
         </div></>
       // (without the licence: it passes the sheet to the brokerage's authorised signatories, who are told)
       : declStage(s) === "draft"
@@ -161,7 +157,8 @@ function Inner() {
           <GoAhead open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.sendItAnyway)} onGo={() => prepareDeclaration(me.actor, s.id, one)} className={cx(btn.primary, "w-full")}><FileCheck2 className="size-4" />{say(DECLARATION_UI.sendToALicensedBroker)}</GoAhead></>,
     file: <>
       {text("file").map((x, i) => <p key={i} className="text-muted">{say(x)}</p>)}
-      <Link href={pkg} className={cx(btn.secondary, "w-full")}><FileDown className="size-4" />{say(DECLARATION_UI.openTheFilingPackage)}</Link>
+      {/* each document as the file it came in, to attach in the filing software (the owner: m-package, c65) */}
+      <div className="flex flex-wrap gap-2">{LIVE && <SaveEach files={originalsOf(st, s).map(({ doc, sha256 }) => ({ sha256, name: savedName(s, doc) }))} label={say(DECLARATION_UI.downloadTheDocuments)} />}<WcoDownload s={s} st={st} /></div>
       <form onSubmit={(e) => { e.preventDefault(); if (noOk) recordFiled(me.actor, s.id, filedNo.trim(), printout ?? undefined, one); }} className="mt-3 space-y-2 border-t border-line pt-3">
         <label htmlFor="filed-no" className="block text-[12.5px] font-medium text-fg">{say(DECLARATION_UI.temporaryDeclarationNumberInThe)}</label>
         <input id="filed-no" value={filedNo} onChange={(e) => setFiledNo(e.target.value)} autoComplete="off" spellCheck={false} aria-describedby="filed-no-why" className={cx(field, "ltr font-mono")} />
@@ -185,11 +182,6 @@ function Inner() {
       : text("release").length ? <>{text("release").map((x, i) => <p key={i} className="text-muted">{say(x)}</p>)}</> : undefined,
   };
 
-  const passing = govChecks(s).filter((c) => c.state === "pass");
-  const pw = c.package;
-  const check = (c: (typeof passing)[number]) => <li key={c.key} className="flex items-center gap-1.5"><CircleCheck className="size-3.5 shrink-0 text-ok" /><span className="text-fg">{L(c.label)}</span></li>;
-  // a check to note, with what it found under its name (declaration-card.ts)
-  const note = (n: (typeof c.notes)[number]) => <li key={n.key} className="flex items-start gap-1.5">{n.state === "fail" ? <CircleX className="mt-0.5 size-3.5 shrink-0 text-bad" /> : <ShieldAlert className="mt-0.5 size-3.5 shrink-0 text-warn" />}<span className="min-w-0"><span className={cx("block", n.state === "fail" ? "text-bad" : "text-fg")}>{L(n.label)}</span>{L(n.found) && <span className={cx("mt-0.5 block leading-relaxed", n.state === "fail" ? "text-bad" : "text-warn")}>{L(n.found)}</span>}</span></li>;
   return (
     <>
       <div className="rise mb-6">
@@ -325,34 +317,6 @@ function Inner() {
           )}
         </div>
 
-        <div className="space-y-6 xl:col-start-2 xl:row-start-2">
-          <Card>
-            <CardHeader title={<span className="inline-flex items-center gap-1">{say(DECLARATION_UI.filingPackage)}<TermHelp term="filingPackage" /></span>} sub={say(line("the filing package"))} />
-            {/* (the report's number above what it found: beside it, it squeezed the findings into a column a word wide) */}
-            <div className="space-y-2 px-5 py-4">
-              <div className="ltr font-mono text-[11px] text-muted">{reportId}</div>
-              {/* what needs attention is listed; the checks that passed open on demand */}
-              <div className="min-w-0 space-y-1.5 text-[12px]">
-                {c.notes.length > 0 && <ul className="space-y-1.5">{c.notes.map(note)}</ul>}
-                {passing.length > 0 && <More show={say(pw.passed)} hide={say(DECLARATION_UI.hide)}><ul className="space-y-1.5">{passing.map(check)}</ul></More>}
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2 border-t border-line px-5 py-3"><Link href={pkg} className={btn.secondary}><FileDown className="size-4" />{say(DECLARATION_UI.openTheFilingPackage)}</Link><WcoDownload s={s} st={st} /></div>
-            {/* the customs system takes each document in its own place: the originals one by one, named for what they are */}
-            <details id="one-by-one" className="border-t border-line">
-              <summary className="cursor-pointer px-5 py-3 text-[13px] font-medium text-accent-text">{say(pw.each)}</summary>
-              <ul className="divide-y divide-line border-t border-line text-[12.5px]">
-                {attachOnItsOwn(st, s).map(({ doc: x, save }) => (
-                  <li key={x.id} className="flex items-center justify-between gap-3 px-5 py-2.5">
-                    <div className="min-w-0"><div className="font-medium">{L(docNamed(s, x))}</div><div className="text-muted"><span className="ltr font-mono">{x.number}</span>{x.date && <> · {fmtDate(x.date, lang)}</>}</div></div>
-                    {!save ? <Link href={pkg} className="shrink-0 text-[12px] text-accent-text">{say(pw.inPackage)}</Link>
-                      : LIVE && save.sha256 && <SaveFile sha256={save.sha256} name={savedName(s, x)} label={say(pw.save(x))} />}
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </Card>
-        </div>
       </div>
       <Card className="mt-6">
         <CardHeader title={say(DECLARATION_UI.items)} count={items.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)} />

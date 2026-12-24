@@ -58,7 +58,7 @@ import { PURPOSES, type DocType, type Shipment, type State, type UnpaidInstructi
 import { stepsAfter, stepsOf } from "@core/process";
 import { wcoDataset } from "@core/wco";
 import { seed } from "@core/seed";
-import { boxesToFill, reportIdOf, sheetDuty } from "@core/filing";
+import { boxesToFill, sheetDuty } from "@core/filing";
 import { owns, plainText, ruOf } from "../../web/src/lib/i18n";
 import { bankAtWork, bankSpace, CUSTOMS, govShare, importerSide, needsDoc, releasePlan, seesDoc, toRelease, usersOf, viewFor } from "@core/view";
 import { breaches, record, type Trace } from "@core/workflow/check";
@@ -3268,11 +3268,10 @@ function moveOnce(): boolean {
     const fill = boxesToFill(st, s).filter((b) => !d[b]);
     if (go && fill.length && /^Complete the/i.test(p!.title)) { doing(s.broker, "fills in the declaration what no document gives", () => COMMANDS.stateDeclarationBoxes(st, actor(s.broker!), id, { ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}), ...(fill.includes("preNo") ? { preNo: `RU/${iso(now).slice(8, 10)}${iso(now).slice(5, 7)}${iso(now).slice(2, 4)}/${String(step).padStart(9, "0")}` } : {}) })); return true; }
     if (go && d.state === "draft" && /approve/i.test(p!.title) && !holdForArrival && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
-    // (with the filing package Sila made on the server for the file's check report: api.ts)
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
     const printout = pace === "after-filing" ? { name: "dt-printout.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
     if (go && d.state === "approved") {
-      doing(s.broker, `downloads the filing package and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, dtNo(file(), "0000001"), printout); });
+      doing(s.broker, `downloads the documents and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordFiled(st, actor(s.broker!), id, dtNo(file(), "0000001"), printout); });
       const decl = printout && file().docs.find((x) => st.docs[x]?.type === "DECL");
       if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: the customs system's printout isn't on the file for ${nm(imp)}`);
       return true;

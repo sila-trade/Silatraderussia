@@ -1,10 +1,9 @@
 import { overland } from "./catalog";
 import { HOME } from "./home";
 import type { Bi } from "../i18n";
-import { declarationStatusWords, deliveryOrderFirstWords, filingPackageWords, onlyLicensedWords, orderOnly } from "./broker-words";
+import { declarationStatusWords, deliveryOrderFirstWords, onlyLicensedWords, orderOnly } from "./broker-words";
 import { declStage, hasArrived, isOpen } from "./engine";
 import { agenciesOn } from "./env";
-import { filingDocs, govChecks } from "./filing";
 import type { Actor } from "./policy";
 import { approveBlockers, prepareBlockers, refusals, signingAheadBlockers } from "./procedure";
 import type { Blocker } from "./refuse";
@@ -12,7 +11,7 @@ import { isLicensed, teamOf } from "./roles";
 import type { Shipment, State } from "./types";
 
 // The broker's declaration sheet (broker/declaration/page.tsx), as the person at the brokerage reads it: where the
-// declaration stands and who acts next, what holds the signing, what only flags, and the filing package. The sheet lays
+// declaration stands and who acts next, what holds the signing and what only flags. The sheet lays
 // it out and decides nothing; the walks read the same with the page that draws it (page.ts), so the same scenario reads the same, for every
 // brokerage (the owner, 5 November). The procedure's own records are under `data`.
 
@@ -54,17 +53,14 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
   // by sea and air the customs system files it against the delivery order, which the shipping agent issues after arrival
   const noOrder = HOME.declaration.againstOrder && (declStage(s) === "draft" || declStage(s) === "not_ready") && !overland(s.mode) && s.checklist.some((i) => i.type === "DO" && isOpen(i));
   const refused = refusals(toPrepare);
-  const checks = govChecks(s);
   // the documents the sheet lists as still open, and those of them that hold the signing: each said once, there (run I,
   // 10 November: three documents with the importer read twice, "you can approve and sign it now" above them while the
   // signing waited for them)
-  // (and a check that fails, by its key: said in the list, never again under the signing step or in the filing package,
-  // D433, found by the walks' check of this sheet as data)
+  // (and a check that fails, by its key: said in the list, never again under the signing step: D433)
   const listed = new Set(toPrepare.map((x) => x.on).filter(Boolean)), listedChecks = new Set(toPrepare.map((x) => x.check).filter(Boolean));
   const holding = new Set(held.map((x) => x.on).filter(Boolean)), holdingChecks = new Set(held.map((x) => x.check).filter(Boolean));
   const listedHold = toPrepare.some((x) => (!!x.on && holding.has(x.on)) || (!!x.check && holdingChecks.has(x.check)));
   const saidAbove = (x: { on?: string; check?: string }) => (!!x.on && listed.has(x.on)) || (!!x.check && listedChecks.has(x.check));
-  const flaggedChecks = new Set(flagged.filter((x) => !saidAbove(x)).map((x) => x.check).filter(Boolean));
   return {
     data: { toPrepare, held, flagged },
     licensed,
@@ -92,13 +88,5 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
       orderFirst: !held.length && noOrder ? deliveryOrderFirstWords(st, s, hasArrived(s)) : undefined,
     } : undefined,
     unlicensed: licensed ? undefined : declStage(s) === "draft" ? onlyLicensedWords(approver?.name) : b("Only an authorised signatory approves and signs it.", "Подписывает ее только таможенный представитель."),
-    // the filing package: the documents attached, the checks that pass and those to note
-    package: filingPackageWords(st, s, { attached: filingDocs(st, s).length, passed: checks.filter((c) => c.state === "pass").length, toNote: checks.filter((c) => c.state !== "pass").length }),
-    // each check to note with what it found: its name alone reads as passed ("Transport references are well formed"
-    // beside a container whose check digit fails)
-    // (a check the sheet already names as still open, or as holding the signing, is said there: D433)
-    // (nor one the signing step flags, the authorised signatory deciding there whether to sign past it: the exceptions in the
-    // walks, an invoice's origin or codes other than the file's said under both, D807)
-    notes: checks.filter((c) => c.state !== "pass" && !listedChecks.has(c.key) && !(licensed && (holdingChecks.has(c.key) || flaggedChecks.has(c.key)))).map((c) => ({ key: c.key, state: c.state, label: c.label, found: c.detail })),
   };
 }

@@ -13,6 +13,8 @@ import { buildApp } from "../src/app";
 import { createSession } from "../src/auth/sessions";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
+import { execute, type Caller } from "../src/core/execute";
+import { dbState } from "./state";
 import { loadConfig } from "../src/config";
 import { finish, sealFrom } from "../src/pdf/seal";
 import { freshDb } from "./db";
@@ -136,14 +138,19 @@ describe("Sila's PDFs, sealed", () => {
   });
   afterAll(async () => { await app.close(); await close(); });
 
-  it("the filing package goes out sealed, and its fingerprint is the sealed file's", async () => {
+  it("a bank set's PDF goes out sealed, and its fingerprint is the sealed file's", async () => {
     const user = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ('k@seal.example', 'k', now()) returning id")).rows[0].id;
-    await pool.query("update people set user_id = $1 where id = 'p-orlov'", [user]);
-    const token = (await createSession(pool, user, { mfaDone: true, person: "p-orlov" })).token;
-    const r = await app.inject({ method: "GET", url: "/api/files/SF-26-0412/package", cookies: { sila_session: token } });
+    await pool.query("update people set user_id = $1 where id = 'p-somchai'", [user]);
+    const token = (await createSession(pool, user, { mfaDone: true, person: "p-somchai" })).token;
+    const siam: Caller = { kind: "seat", userId: user, sessionId: "test", ws: "trade", actor: { org: "siam", person: "p-somchai" } };
+    const st = await dbState(pool);
+    const s = st.shipments.find((x) => x.id === "SF-26-0415")!;
+    const sent = s.checklist.filter((i) => i.doc && st.docs[i.doc].submittedBy === "siam").map((i) => i.doc!);
+    const set = (await execute(pool, siam, "makeBankSet", ["SF-26-0415", sent], "seal-set")).result as string;
+    const r = await app.inject({ method: "GET", url: `/api/bank-sets/${set}/pdf`, cookies: { sila_session: token } });
     expect(r.statusCode).toBe(200);
     expect(checkSeal(r.rawPayload, cert.pem)).toBe("Sila test seal");
     const sha = createHash("sha256").update(r.rawPayload).digest("hex");
-    expect((await app.inject({ method: "GET", url: `/api/verify?q=${sha}` })).json()).toMatchObject({ by: "package" });
+    expect((await app.inject({ method: "GET", url: `/api/verify?q=${sha}` })).json()).toMatchObject({ by: "set" });
   });
 });

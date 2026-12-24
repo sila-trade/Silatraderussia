@@ -6,8 +6,6 @@ import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
 import { FORM } from "../form";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
-import { filingPdf } from "../../src/pdf/filing";
-import { pdfText } from "../../src/reader/text";
 import { withProducts } from "../products";
 
 export const AT = "2026-10-01T09:00:00.000Z";
@@ -49,7 +47,3 @@ export const heater = { hs: "8516101100", desc: "Instantaneous water heaters", q
 export const p1 = () => build("P1", { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", incoterm: "CIF Saint Petersburg", currency: "USD", billKind: "swb" },
   [{ ...heater, origin: "CN" }, { ...heater, origin: "VN", qty: 500, packages: 50, grossKg: 1000, netKg: 900 }],
   { BL: { shipper: "NINGBO HAITIAN INTERNATIONAL FORWARDING CO., LTD.", consignee: "gorizont" } });
-
-export async function pdfOf(id: string) {
-  return (await pdfText(Buffer.from((await filingPdf(world.st, file(id), world.st.orgs.tpartner, async () => null, "https://sila.test")).bytes)))!.text.replace(/\s+/g, " ");
-}

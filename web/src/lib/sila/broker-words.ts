@@ -9,7 +9,7 @@ import { sentBack } from "./rows";
 import { openFor } from "./policy";
 
 // What the broker's declaration sheet says (broker/declaration/page.tsx): where the declaration stands and who acts next,
-// what holds it, and the filing package, as functions of the file and of who reads it (the owner, 5 November: every
+// what holds it, as functions of the file and of who reads it (the owner, 5 November: every
 // sentence about a file is a function in the core, the screens lay it out).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -51,17 +51,6 @@ export const releaseByImporterWords = (self = false): Bi => self ? b("Once custo
 /** Without the licence: the sheet goes to the brokerage's authorised signatories, who are told. */
 export const onlyLicensedWords = (approver?: Bi): Bi => renderBi(msg("broker.onlyLicensedWords.1", { approver: { text: approver ?? { en: "", ru: "" } }, approver2: { key: approver ? "yes" : "no" } }));
 
-/** The filing package: one PDF to attach in the customs system, its checks, and each document on its own. */
-export const filingPackageWords = (st: Pick<State, "orgs" | "docs">, s: Shipment, { attached, passed, toNote }: { attached: number; passed: number; toNote: number }) => ({
-  sub: renderBi(msg("broker.filingPackageWords.4", { attached: { key: (attached === 1) ? "yes" : "no" }, attached2: { code: `${attached}` } })),
-  passed: toNote ? fragment(msg("goods.checksCountWords.3", { passed: { code: `${passed}` } })) : renderBi(msg("broker.filingPackageWords.2", { passed: { code: `${passed}` } })),
-  each: renderBi(msg("broker.filingPackageWords.3", { attached: { code: `${attached}` } })),
-  // (the document by its id, named as the file names it, in its place in the sentence: "Save the commercial invoice",
-  // never "Save Commercial invoice"; manual run 6, M97)
-  save: (d: { id: string }) => renderBi(msg("sheet.saveDoc", { doc: { doc: d.id } }), { s, st }),
-  // a record Sila made (the broker's appointment), with no file of its own: the filing package prints it (M35)
-  inPackage: b("Printed in the filing package", "Включено в пакет документов для подачи") });
-
 /** The broker signs the declaration it approves. */
 export const approveTitle = (s: Pick<Shipment, "id">): Bi => renderBi(msg("broker.approveTitle.1", { id: { code: `${s.id}` } }));
 
@@ -82,10 +71,6 @@ export const dutyEstWords = (): Bi => b(`Duty, est. (${HOME.currency.code})`, `�
 /** A tariff code the brokerage used on earlier files. */
 export const usedBeforeWords = (n: number): Bi => b(`used on ${countOf("earlierFile", n).en}`, `использовался в ${ruOf(countOf("earlierFile", n))}`);
 
-/** The filing package: one PDF with the check report, the values and the signed documents. */
-export const packageIntroWords = (n: number): Bi => b(`The check report, the declaration values and the ${n === 1 ? "signed document" : `${countOf("signedDocument", n).en}`}, as one PDF to attach to the declaration in the customs system.`, `Отчет о проверках, сведения декларации и ${n === 1 ? "подписанный документ" : ruOf(countOf("signedDocument", n))} одним PDF-файлом для приложения к декларации в таможенной системе.`);
-export const packageVerifyWords = (host: string): Bi => renderBi(msg("broker.packageVerifyWords.1", { host: { code: `${host}` } }));
-export const attachmentOfWords = (i: number, n: number): Bi => renderBi(msg("broker.attachmentOfWords.1", { i: { code: `${i}` }, n: { code: `${n}` } }));
 /** Who owes what was asked; what a client owes the brokerage; what its declarations stand at. */
 export const waitingOnWords = (org: string): Bi => renderBi(msg("broker.waitingOnWords.1", { same: { code: `${org}` } }));
 export const youOweWords = (n: number): Bi => renderBi(msg("label.youOwe", { n: { n } }));

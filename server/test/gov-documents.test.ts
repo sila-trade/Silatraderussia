@@ -3,14 +3,13 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { stage } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
-import { attachOnItsOwn, filingDocs } from "@core/filing";
+import { filingDocs, originalsOf } from "@core/filing";
 import { govNeeds } from "@core/gov";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { CUSTOMS, docsOn, seesDoc, toRelease, viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
-import { filingPackageWords } from "@core/broker-words";
 import { withProducts } from "./products";
 
 // Customs and each agency get the documents they use under Russia's import procedure, and nothing else: not the credit
@@ -148,7 +147,7 @@ describe("what customs and the agencies get from a file", () => {
     expect(stage(file(id))).toBe("ready");
   });
 
-  it("the filing package for the customs system carries customs' documents only", () => {
+  it("the documents to attach in the customs system are customs' only", () => {
     const { id } = opened();
     const types = filingDocs(st, file(id)).map((d) => d.type);
     expect(types).toEqual(expect.arrayContaining(["INV", "PL"]));
@@ -156,13 +155,13 @@ describe("what customs and the agencies get from a file", () => {
   });
 });
 
-describe("each document to attach on its own (M35)", () => {
-  it("has its file to save, or is a record Sila made that the filing package prints", () => {
+describe("each document to attach on its own (M35, the owner's «Скачать документы»)", () => {
+  it("is given as the file it came in; a record Sila made with no file of its own has none to give", () => {
     const all = scenarioState("demo");
-    const rows = all.shipments.flatMap((s) => attachOnItsOwn(all, s));
-    expect(rows.some((r) => r.doc.type === "MANDATE" && !r.save)).toBe(true);
-    for (const r of rows) if (r.doc.type === "MANDATE") expect(r.save).toBeUndefined();
-    for (const r of rows) if (r.doc.file?.sha256) expect(r.save?.sha256).toBe(r.doc.file.sha256);
-    expect(filingPackageWords(all, all.shipments[0], { attached: 1, passed: 1, toNote: 0 }).inPackage.en).toBe("Printed in the filing package");
+    const rows = all.shipments.flatMap((s) => originalsOf(all, s));
+    for (const r of rows) expect(r.sha256).toBe(r.doc.file!.sha256);
+    const without = all.shipments.flatMap((s) => filingDocs(all, s)).filter((d) => !d.file?.sha256);
+    expect(without.some((d) => d.type === "MANDATE")).toBe(true);
+    for (const d of without) expect(rows.some((r) => r.doc.id === d.id)).toBe(false);
   });
 });

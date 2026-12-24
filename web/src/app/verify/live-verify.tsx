@@ -24,10 +24,9 @@ type Found = {
   chain?: { deliveries: number; tx: string; at: string; title?: { moves: number; tx: string; at: string } };
 };
 type Resp = {
-  by: "file" | "number" | "set" | "package" | "brief"; docs?: Found[];
+  by: "file" | "number" | "set" | "brief"; docs?: Found[];
   set?: { id: string; at: string; maker: { name: Bi; verified: boolean }; pdf?: { sha256: string; pages: number }; docs: Found[] };
-  /** a PDF Sila made: a broker's filing package, or a post's integrity brief */
-  package?: { report: string; pages: number; at: string };
+  /** a PDF Sila made: a post's integrity brief */
   brief?: { id: string; post: string; month: string; pages: number; at: string };
 };
 
@@ -112,8 +111,8 @@ export function LiveVerifyBox({ initial = "" }: { initial?: string }) {
           </div>
         )}
         {phase === "done" && res?.set && <LiveSet set={res.set} asked={asked} />}
-        {phase === "done" && (res?.package || res?.brief) && <LiveMade res={res} />}
-        {phase === "done" && res && !res.set && !res.package && !res.brief && !hit && (
+        {phase === "done" && res?.brief && <LiveMade res={res} />}
+        {phase === "done" && res && !res.set && !res.brief && !hit && (
           <div className="flex h-full flex-col items-center justify-center gap-3 py-10 text-center">
             <CircleAlert className="size-10 text-warn" strokeWidth={1.4} />
             <div className="text-[15px] font-semibold">{tx("Not found on Sila", "В Sila не найдено")}</div>
@@ -197,28 +196,24 @@ function LedgerProof({ proof, name }: { proof: Proven; name: string }) {
   );
 }
 
-/** A PDF Sila made itself (a filing package, a post's brief): which it is, and when Sila made it. */
+/** A PDF Sila made itself (a post's brief): which it is, and when Sila made it. */
 function LiveMade({ res }: { res: Resp }) {
   const { L, lang } = useT();
   const { tx } = useSite();
-  const p = res.package, br = res.brief;
-  const made = p ?? br!;
+  const br = res.brief!, made = br;
   return (
     <div className="rise">
       <div className="flex items-center gap-2 text-[13px] font-semibold text-ok"><ShieldCheck className="size-5" />{tx("Genuine and unchanged", "Подлинный и не изменен")}</div>
-      <div className="title mt-3 text-[20px] text-fg">{p ? tx("Filing package", "Пакет для подачи") : tx("Integrity brief", "Аналитическая справка")}</div>
+      <div className="title mt-3 text-[20px] text-fg">{tx("Integrity brief", "Аналитическая справка")}</div>
       <div className="mt-1 text-[12px] text-muted">
-        <span className="ltr font-mono">{p ? p.report : br!.id}</span>
-        {br && <> · {L(POSTS[br.post]?.name ?? { en: br.post })} · {monthName(br.month, lang)}</>}
+        <span className="ltr font-mono">{br.id}</span> · {L(POSTS[br.post]?.name ?? { en: br.post })} · {monthName(br.month, lang)}
       </div>
       <dl className="mt-5 divide-y divide-line rounded-xl border border-line bg-white text-[12.5px]">
         <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Made by", "Создан")}</dt><dd className="font-medium">{tx("Sila", "Sila")}</dd></div>
         <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("When", "Когда")}</dt><dd>{fmtDate(made.at, lang, true)}</dd></div>
         <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Pages", "Страниц")}</dt><dd>{made.pages}</dd></div>
       </dl>
-      <p className="mt-4 text-[12px] text-faint">{p
-        ? tx("Your file is exactly the PDF Sila made for this check report, from the documents on the file.", "Ваш файл в точности совпадает с PDF, который Sila сформировала для этого отчета о проверке из документов досье.")
-        : tx("Your file is exactly the brief Sila made for this post and month.", "Ваш файл в точности совпадает с аналитической справкой, которую Sila сформировала для этого поста за этот месяц.")}</p>
+      <p className="mt-4 text-[12px] text-faint">{tx("Your file is exactly the brief Sila made for this post and month.", "Ваш файл в точности совпадает с аналитической справкой, которую Sila сформировала для этого поста за этот месяц.")}</p>
     </div>
   );
 }

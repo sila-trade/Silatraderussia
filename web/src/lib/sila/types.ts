@@ -850,8 +850,6 @@ export type Declaration = {
    * decision: registration refused (it counts as never filed, ТК ЕАЭС ст. 111 п. 5–7), withdrawn with customs' permission
    * (ст. 113 п. 1, 2, 7) or release refused (ст. 125 п. 1). A new declaration is filed after it (QA WL-03). */
   undone?: { how: FilingUndone; no?: string; ref: string; on: string; by: string; org: string; at: string }[];
-  /** the filing package Sila made on the server for this check report (a later report makes a new one) */
-  package?: { report: string; sha256: string; size: number; pages: number; at: string };
 };
 
 /**

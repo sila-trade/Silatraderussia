@@ -3,7 +3,6 @@ import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { filingPackageWords } from "@core/broker-words";
 import { checklistRowWords } from "@core/checklist-words";
 import { entryMissing, entryProblem, voyagePlaces } from "@core/entry-rules";
 import { dutyCard } from "@core/goods-card";
@@ -239,12 +238,6 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
     expect(file(id).customs.questions.find((q) => q.id === asked.question)!.state).not.toBe("open");
   });
 
-  it("the filing package of one signed document says it in the singular (R20 on Test, the broker's sheet)", () => {
-    const s = st.shipments[0];
-    expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).sub.en).toBe("One PDF to attach in the customs system: the check report, the values and the signed document.");
-    expect(filingPackageWords(st, s, { attached: 3, passed: 3, toNote: 0 }).sub.en).toBe("One PDF to attach in the customs system: the check report, the values and the 3 signed documents.");
-  });
-
   it("the history of a file sent to customs before arrival says it goes starting with the supplier's invoice, not as if it were in (R20 on Test)", () => {
     const id = open();
     const ev = file(id).events.find((e) => /^To customs before arrival/.test(e.action.en))!;
@@ -364,12 +357,10 @@ describe("a check the broker's sheet notes says what it found (W4)", () => {
     const s = file(id);
     s.checks = [...s.checks.filter((c) => c.key !== "references"), { key: "references", state: "warn", label: b("Transport references are well formed"),
       detail: b("Container ASLU2611612 on the bill of lading: its check digit should be 4"), docs: [] }];
-    // (said once on the sheet: under the signing step, where the authorised signatory decides whether to sign past it, and
-    // not again among the filing package's notes; to a colleague without the licence, in the notes. D807)
+    // (said once on the sheet: under the signing step, where the authorised signatory decides whether to sign past it, D807)
     const c = declarationCard(st, s, actor(s.broker!));
-    const said = [...c.notes.filter((x) => x.key === "references").map((x) => x.found.en), ...(c.sign?.flagged ?? []).map((x) => x.en)];
+    const said = (c.sign?.flagged ?? []).map((x) => x.en);
     expect(said.filter((x) => x.includes("ASLU2611612"))).toEqual(["Container ASLU2611612 on the bill of lading: its check digit should be 4"]);
-    expect(c.notes.every((x) => x.state !== "pass")).toBe(true);
   });
 });
 

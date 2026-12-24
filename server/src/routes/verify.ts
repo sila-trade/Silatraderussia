@@ -81,9 +81,6 @@ export function verifyRoutes(app: FastifyInstance, pool: Pool) {
       if (docs.length) return { by: "file", docs: await describe(docs, true) };
       const made = (await pool.query<{ data: BankSet }>("select data from bank_sets where data->'pdf'->>'sha256' = $1", [k])).rows[0]?.data;
       if (made) return await bySet(made);
-      // a filing package Sila made: which check report it is, and when (the file itself stays with its parties)
-      const pkg = (await pool.query<{ p: { report: string; pages: number; at: string } }>("select data->'declaration'->'package' as p from shipments where data->'declaration'->'package'->>'sha256' = $1", [k])).rows[0]?.p;
-      if (pkg) return { by: "package", package: { report: pkg.report, pages: pkg.pages, at: pkg.at } };
       // a post's integrity brief: which post and month it is (its figures stay with customs)
       const brief = (await pool.query<{ data: Brief }>("select data from briefs where data->'pdf'->>'sha256' = $1", [k])).rows[0]?.data;
       if (brief) return { by: "brief", brief: { id: brief.id, post: brief.post, month: brief.month, pages: brief.pdf.pages, at: brief.at } };

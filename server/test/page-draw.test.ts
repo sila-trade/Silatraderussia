@@ -326,7 +326,6 @@ describe("each working page draws from its model", () => {
   const PAGES: [string, RegExp][] = [
     ["app/account/page.tsx", /accountPage\(\{ seat,/],
     ["app/broker/clients/page.tsx", /clientPage\(/],
-    ["app/broker/package/page.tsx", /packagePage\(/],
     ["app/broker/team/page.tsx", /brokerTeamPage\(/],
     ["app/customs/brief/page.tsx", /briefPage\(/],
     ["app/customs/officers/page.tsx", /officersPage\(/],

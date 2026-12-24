@@ -6,16 +6,15 @@ import { currencies, hasRate, ratesAsOf, ratesByDay, setRates, setRatesByDay, to
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../core/env";
 import { bankSetPdf } from "./bank-set";
-import { filingPdf } from "./filing";
 import { type Bytes, sheetPdf } from "./kit";
 import { type Seal, sealFrom } from "./seal";
 
-// The PDFs Sila makes from a file's documents (a filing package, a bank set) are drawn on a thread of their own (DR-09):
+// The PDFs Sila makes from a file's documents (a bank set) are drawn on a thread of their own (DR-09):
 // a long one never holds up the requests the server is answering meanwhile. The thread asks for each document's bytes
 // as it reaches it, and the server reads them from the database.
 
 /** (and a workbook's print form, В-43: drawn from its cells, never kept) */
-export type PdfJob = { kind: "filing"; st: State; file: string } | { kind: "set"; st: State; set: string } | { kind: "sheet"; sha: string };
+export type PdfJob = { kind: "set"; st: State; set: string } | { kind: "sheet"; sha: string };
 type SealSettings = { SEAL_KEY?: string; SEAL_CERT?: string; SEAL_PASSPHRASE?: string; SEAL_NAME: string; TARIFF_FILE?: string };
 type Made = { bytes: Uint8Array; pages: number };
 
@@ -89,10 +88,7 @@ async function serve(settings: SealSettings) {
       const st = (m as { st: State }).st;
       let made: Made;
       if (m.kind === "sheet") made = await sheetPdf(bytes, (m as { sha: string }).sha);
-      else if (m.kind === "filing") {
-        const s = st.shipments.find((x) => x.id === (m as { file: string }).file)!;
-        made = await filingPdf(st, s, st.orgs[s.broker!], bytes, m.publicUrl, seal);
-      } else made = await bankSetPdf(st, st.bankSets!.find((x) => x.id === (m as { set: string }).set)!, bytes, m.publicUrl, seal);
+      else made = await bankSetPdf(st, st.bankSets!.find((x) => x.id === (m as { set: string }).set)!, bytes, m.publicUrl, seal);
       port.postMessage({ job: m.job, made });
     } catch (e) { port.postMessage({ job: m.job, error: (e as Error).message }); }
   });

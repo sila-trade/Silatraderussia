@@ -324,7 +324,6 @@ export const TYPED = {
   declineAmendment: spec(t(id, id, text(80), text(1000)), onFile),
   releaseGoods: spec(t(id, text(80), text(200).optional()), onFile),
   instructBankOnGoods: spec(t(id, z.enum(["release", "keep"]), text(200).optional()), onFile),
-  recordPackagePdf: spec(t(id, z.string().regex(/^SCR-[A-Z0-9-]{1,40}$/), pdfMade), onFile, { system: true }),
   recordSetPdf: spec(t(id, id, pdfMade), onFile, { system: true }),
   opsAlert: spec(t(z.string().regex(/^[a-z][a-z0-9:-]{0,79}$/), z.boolean(), bi), () => ({}), { system: true }),
   recordBrief: spec(t(z.string().regex(/^[a-z]{2,20}$/), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/), briefFigures, pdfMade), (a) => ({ briefsOf: a[0] as string }), { system: true }),

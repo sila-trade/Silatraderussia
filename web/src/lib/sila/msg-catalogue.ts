@@ -493,7 +493,6 @@ export const MESSAGES = {
     en: "{how, select, sentOn {You get them as {org} sends them on to you.} other {You get them once you accept.}}", ru: "{how, select, sentOn {Документы поступают к вам по мере того, как компания {org} их пересылает.} other {Вы получите документы после того, как примете запрос.}}",
     p: { how: "key", org: "org" },
   },
-  // the broker's sheet: each signed document saved on its own, beside the filing package
   // a deadline passed: said as passed, never "submit it by" a day gone (manual run 7, M107)
   "sheet.yourStepDue": { en: "Your step: {act}. It was due on {dueAt}.", ru: "Ваш шаг: {act}. Срок истек {dueAt}.", p: { act: "text", dueAt: "date" } },
   "sheet.wasDue": { en: "was due on {dueAt}", ru: "срок истек {dueAt}", p: { dueAt: "date" } },
@@ -504,7 +503,6 @@ export const MESSAGES = {
   // the importer waiting on a document of the carrier's agent that its broker collects, no agent on the file: the broker
   // collects it from the agent, never "sends" it (manual run 7, M116)
 "lead.collectWait": { en: "Waiting for {name} to collect the {doc} from the {agent}", ru: "Ожидается, что компания {name} получит документ «{doc}» (выдает {agent})", p: { name: "org", doc: "docType", agent: "text" } },
-  "sheet.saveDoc": { en: "Save the {doc}", ru: "Сохранить: {doc}", p: { doc: "doc" } },
   // the broker: the documents that made the file ready, in the one notice that says it is
   "notice.readyWith": {
     en: "{org} sent you {n, plural, one {the last document} other {# documents}}: {names}. Every document is in and checked.", ru: "Компания {org} направила вам {n, plural, one {последний документ} few {# документа} many {# документов} other {# документа}}: {names}. Все документы получены и проверены.",
@@ -3094,16 +3092,12 @@ export const MESSAGES = {
   "broker.declarationStatusWords.1": { en: "Waiting for {n} to approve and sign", ru: "Ожидается, что {n} проверит и подпишет декларацию", p: { n: "text" }, moved: true },
   "broker.declarationStatusWords.2": { en: "Ready to sign now; {toPrepare2} more {toPrepare, select, yes {is} other {are}} still to come", ru: "Можно подписать сейчас; еще ожидается: {toPrepare2}", p: { toPrepare: "key", toPrepare2: "code" }, moved: true },
   "broker.onlyLicensedWords.1": { en: "Only an authorised signatory approves and signs it{approver2, select, yes {: {approver} has been told} other {}}.", ru: "Подписывает декларацию только уполномоченное лицо{approver2, select, yes {; уведомление направлено: {approver}} other {}}.", p: { approver: "text", approver2: "key" }, moved: true },
-  "broker.filingPackageWords.2": { en: "All {passed} passed", ru: "Пройдены все: {passed}", p: { passed: "code" }, moved: true },
-  "broker.filingPackageWords.3": { en: "Or attach each document on its own ({attached})", ru: "Или прикрепите каждый документ отдельно ({attached})", p: { attached: "code" }, moved: true },
   "broker.approveTitle.1": { en: "Approve the declaration for {id}", ru: "Подписать декларацию по досье {id}", p: { id: "code" } },
   "broker.askedOfYouWords.1": { en: "Shipment {id} waits for your answer", ru: "Поставка {id} ждет вашего ответа", p: { id: "code" } },
   "broker.pastFilesWords.1": { en: "Past files · {n}", ru: "Архивные досье · {n}", p: { n: "code" } },
   "broker.issuedByWords.1": { en: "issued by {v}", ru: "выдан: {v}", p: { v: "text" }, moved: true },
   "broker.dueWords.1": { en: "due {when}", ru: "срок — {when}", p: { when: "text" }, moved: true },
   "broker.printoutWords.1": { en: "Printout: {same}", ru: "Распечатка: {same}", p: { same: "code" }, moved: true },
-  "broker.packageVerifyWords.1": { en: "Each document is signed by the company that sent it and can be verified at {host} by its number or verification code. The cross-checks compare the documents with each other. They do not certify compliance.", ru: "Каждый документ подписан направившей его компанией и может быть проверен на {host} по номеру или коду проверки. Перекрестные проверки сравнивают документы между собой. Они не удостоверяют соответствие требованиям.", p: { host: "code" }, moved: true },
-  "broker.attachmentOfWords.1": { en: "Attachment {i} of {n}", ru: "Приложение {i} из {n}", p: { i: "code", n: "code" }, moved: true },
   "broker.waitingOnWords.1": { en: "Waiting on {same}", ru: "Ожидается: {same}", p: { same: "code" }, moved: true },
   "broker.stillNeededDocsWords.1": { en: "{count} still needed", ru: "Еще требуется: {count}", p: { count: "msg" } },
   "broker.preparedApprovedWords.1": { en: "{prepared} prepared · {approved} approved", ru: "Подготовлено: {prepared} · подписано: {approved}", p: { prepared: "code", approved: "code" }, moved: true },
@@ -3451,7 +3445,6 @@ export const MESSAGES = {
   // ---------------------------------------------------------------- signals.ts, more as it says each
 
   // ---------------------------------------------------------------- broker-words.ts, more as it says each
-  "broker.filingPackageWords.4": { en: "One PDF to attach in the customs system: the check report, the values and the {attached, select, yes {signed document} other {{attached2} signed documents}}.", ru: "Один PDF-файл для прикрепления в таможенной системе: отчет о проверке, сведения для декларации и {attached, select, yes {подписанный документ} other {подписанные документы ({attached2})}}.", p: { attached: "key", attached2: "code" }, moved: true },
 
   // ---------------------------------------------------------------- chain-words.ts, more as it says each
   "chain.stepsStampedWords.1": { en: "{count} · {stamped} time-stamped{waiting, select, yes { · {waiting2} waiting} other {}}", ru: "{count} · с меткой времени: {stamped}{waiting, select, yes { · ожидают: {waiting2}} other {}}", p: { waiting: "key", count: "msg", stamped: "code", waiting2: "code" }, moved: true },
@@ -3547,8 +3540,6 @@ export const MESSAGES = {
 
 
   // ---------------------------------------------------------------- package-page.ts, more as it says each
-  "packagePage.packagePage.1": { en: "· {cr}", ru: "· {cr}", p: { cr: "code" }, moved: true },
-  "packagePage.ogrn": { en: "· OGRN {no}", ru: "· ОГРН {no}", p: { no: "code" } },
 
   // ---------------------------------------------------------------- regulation/words.ts, more as it says each
 
@@ -3841,12 +3832,6 @@ export const MESSAGES = {
   // ---------------------------------------------------------------- the PDFs Sila makes (server/src/pdf, pdf-ui.ts)
   "pdf.pageOf": { en: "{ref} · page {n} of {total}", ru: "{ref} · стр. {n} из {total}", p: { ref: "code", n: "code", total: "code" },
     note: "Every page's foot: what it belongs to, and where it is in it." },
-  "pdf.filingFoot": {
-    en: "Each document is signed by the company that sent it and follows here as it was uploaded; any of them can be verified at {url} by its number or its file. The cross-checks compare the documents with each other; they do not certify compliance.",
-    ru: "Каждый документ подписан направившей его компанией и приложен в том виде, в каком был загружен; любой из них можно проверить на {url} по номеру или по файлу. Перекрестные проверки сравнивают документы между собой и не подтверждают соответствие требованиям.",
-    p: { url: "code" } },
-  "pdf.valueIn": { en: "Value ({currency})", ru: "Стоимость ({currency})", p: { currency: "code" }, note: "The items' value column, in the invoice's currency." },
-  "pdf.dutyIn": { en: "Duty {currency}", ru: "Пошлина, {currency}", p: { currency: "code" }, note: "The items' duty column, in the home currency." },
   "pdf.presentedThrough": { en: "{to}, through {via}", ru: "{to} через {via}", p: { to: "text", via: "text" },
     note: "The bank a set was presented to, and its own bank it went through." },
   "pdf.goodsRoute": { en: "{goods} · {country} to {post}", ru: "{goods} · {country} — {post}", p: { goods: "text", country: "text", post: "text" } },

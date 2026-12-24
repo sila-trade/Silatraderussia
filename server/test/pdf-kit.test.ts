@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
 import { addPages, documentPages, fontsOf, plainPdf, say, splitPdf } from "../src/pdf/kit";
 import { PAGES_PIXELS, pngPixels } from "../src/lib/image";
-import { ITEM_COLUMNS } from "../src/pdf/filing";
 import { XLS_MIME } from "../src/lib/xls";
 import { pdfText } from "../src/reader/text";
 import { PDF_UI } from "@core/pdf-ui";
@@ -100,16 +99,5 @@ describe("a document's file in Sila's PDFs", () => {
     // (ranges that overlap, run backwards or leave the file: no split)
     expect(await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 2 }, { from: 2, to: 4 }])).toBeNull();
     expect(await splitPdf(Buffer.from(await p.save()), [{ from: 3, to: 9 }])).toBeNull();
-  });
-});
-
-describe("the filing package's goods table", () => {
-  it("prints an item's three-digit number and the packages' total on one line, never cut across two (DR-10)", async () => {
-    const f = await fontsOf(await PDFDocument.create());
-    const [no, , , , packages] = ITEM_COLUMNS;
-    expect(f.r.widthOfTextAtSize("999", 8)).toBeLessThanOrEqual(no.w);
-    expect(f.b.widthOfTextAtSize("299 700", 8)).toBeLessThanOrEqual(packages.w);
-    // (the columns don't overlap, and the last ends at the margin)
-    ITEM_COLUMNS.slice(1).forEach((c, i) => expect(c.x).toBeGreaterThanOrEqual(ITEM_COLUMNS[i].x + ITEM_COLUMNS[i].w));
   });
 });

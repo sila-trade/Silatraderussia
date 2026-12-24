@@ -27,6 +27,8 @@ export const LOCKED = [
     /customs\/post\b|setPostConfig|postNotice|POST_UI|PostConfig|headsPost|noticeAskedWords|postSettings|morningMailWords|eMailMeEachMorning|"signals\.signalsOf\.(?:9|10)"|"file\.customsSeesBefore"|State\["posts"\]|posts\?\.\[/],
   ["«Поиск и проверка» at customs: the look-up page and the number box on the customs desk", "c109: customs works with the files and documents it has",
     /customs\/lookup|CUSTOMS_DESK_UI\.(?:lookUp|lookUpANumber|lookUpAFileContainer|fileContainerOrBillNumber)\b/],
+  ["«Пакет для подачи»: the package screen, its PDF and its check report on the declaration sheet", "m-package, c0, c97, c65: the broker attaches each document as the file it came in; the checks stay in the file's history",
+    /broker\/package|\/api\/files\/[^/"`]+\/package|recordPackagePdf|filingPdf|packagePage|BROKER_PACKAGE_UI|filingPackageWords|filingLeftOut|"filingPackage"|openTheFilingPackage|reviewTheFilingPackage|by: "package"|kind: "filing"/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

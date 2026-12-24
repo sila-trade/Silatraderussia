@@ -914,20 +914,6 @@ export const tariffUnitWord = (qty: number, unit: Bi): Bi => {
   return code ? fragment(msg("filing.unitCoded", { unit: { text: said }, code: { code } })) : said;
 };
 
-/** The cross-checks the filing package reports: those that read only documents customs uses (not the credit's terms). */
-export const filingChecks = (st: State, s: Shipment) => s.checks.filter((c) => !BANK_CHECKS.includes(c.key) && !SALE_CHECKS.includes(c.key) && c.docs.every((id) => govNeeds(st, s, CUSTOMS, id)));
-/**
- * What the package's report leaves out, said under it (the owner, 31 October): a check not passed on a document the
- * package doesn't carry (a certificate of origin the invoice stands for, returned as used on another file), with the
- * documents it read. A passed one left out misleads no one.
- */
-export function filingLeftOut(st: State, s: Shipment): { label: Bi; state: Shipment["checks"][number]["state"]; docs: Bi }[] {
-  const shown = new Set(filingChecks(st, s).map((c) => c.key));
-  return govChecks(s).filter((c) => c.state !== "pass" && !shown.has(c.key)).map((c) => {
-    const out = [...new Set(c.docs.filter((id) => !govNeeds(st, s, CUSTOMS, id)).map((id) => st.docs[id]?.type).filter((t): t is NonNullable<typeof t> => !!t))].map((t) => docOn(s, t));
-    return { label: c.label, state: c.state, docs: { en: listIn(out.map((x, i) => (i ? x.en.charAt(0).toLowerCase() + x.en.slice(1) : x.en)), "en", { and: false }), ru: listIn(out.map((x, i) => (i ? ruOf(x).charAt(0).toLowerCase() + ruOf(x).slice(1) : ruOf(x))), "ru", { and: false }) } };
-  });
-}
 /** Checks that are the parties' and their banks' business, not customs': Sila's comparison with the credit. */
 export const BANK_CHECKS = ["credit", "transfer"];
 
@@ -939,9 +925,9 @@ export const govChecks = (s: Shipment) => s.checks.filter((c) => !BANK_CHECKS.in
  * credit, the bank's papers or the agent's charges; a certificate sent again in answer to a question in place of the one
  * it replaces.
  */
-/** Each document the broker may attach on its own in the customs system, with its file to save; a record Sila made
- * with no file of its own (the broker's appointment) has none: the filing package prints it (M35). */
-export const attachOnItsOwn = (st: State, s: Shipment) => filingDocs(st, s).map((doc) => ({ doc, save: doc.file?.sha256 ? doc.file : undefined }));
+/** Each document the broker attaches in the customs system, as the file it came in (the owner's «Скачать документы»,
+ * m-package): a record Sila made with no file of its own (the broker's appointment) has none to give. */
+export const originalsOf = (st: State, s: Shipment) => filingDocs(st, s).flatMap((doc) => doc.file?.sha256 ? [{ doc, sha256: doc.file.sha256 }] : []);
 
 export function filingDocs(st: State, s: Shipment): Doc[] {
   const seen = new Set<string>();

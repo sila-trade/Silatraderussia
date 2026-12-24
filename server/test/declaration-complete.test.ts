@@ -14,9 +14,6 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { VALUATION_METHODS } from "@core/classifiers";
 import { dts1 } from "@core/dts";
 import { customsValue } from "@core/value";
-import { fmtNum } from "../../web/src/lib/format";
-import { filingPdf } from "../src/pdf/filing";
-import { pdfText } from "../src/reader/text";
 import fs from "node:fs";
 import path from "node:path";
 import { withProducts } from "./products";
@@ -212,13 +209,6 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(p["A1-32"]).toMatch(/^Графа 20 [\s\S]*графах 13 – 19/);
     expect(p["A1-36"]).toMatch(/^Графа 24 [\s\S]*графах 21 – 23/);
     expect(p["A1-37"]).toMatch(/^Графа 25 [\s\S]*таможенная стоимость/);
-    // (the PDF the broker downloads carries it too, each item's customs value in its row: DT-09)
-    const text = (await pdfText(Buffer.from((await filingPdf(st, file(ID), st.orgs.tpartner, async () => null, "https://sila.test")).bytes)))!.text.replace(/\s+/g, " ");
-    expect(text).toContain("Декларация таможенной стоимости (ДТС-1)");
-    // (and the items' own boxes: DT-06)
-    expect(text).toContain("Графы товаров");
-    expect(text).toContain("ОООО-ОО");
-    for (const x of items) expect(text).toContain(fmtNum(x.box25.rub, "ru").replace(/\s/g, " "));
     // (goods with no sale aren't valued by the first method: no ДТС-1)
     file(ID).payment = "ncv";
     expect(dts1(st, file(ID))).toBeUndefined();

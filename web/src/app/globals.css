@@ -343,7 +343,7 @@ html[lang="ar"] main p {
   }
 }
 
-/* The filing package prints as one PDF: an A4 page per section, without the app around it */
+/* A document set prints as one PDF: an A4 page per section, without the app around it */
 @media print {
   body[data-print="docs"] > *:not(.print-root) {
     display: none !important;

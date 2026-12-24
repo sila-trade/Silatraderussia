@@ -394,16 +394,6 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
   });
 });
 
-describe("the sheet's save buttons name the document in its place in the sentence (D692, manual run 6 M97)", () => {
-  it("\"Save the commercial invoice\", never \"Save Commercial invoice\"", async () => {
-    const { filingPackageWords } = await import("@core/broker-words");
-    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
-    send(id, "PROFORMA", {}); send(id, "INV", {});
-    const s = file(id), inv = s.checklist.find((i) => i.type === "INV")!.doc!;
-    expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).save({ id: inv }).en).toBe("Save the commercial invoice");
-  });
-});
-
 describe("the documents that make a file ready reach the broker in one notice, the one that says it is ready (D694, manual run 6 M99)", () => {
   it("the last document in: \"Ready to declare\" alone, no \"sent you\" notice beside it", async () => {
     const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });

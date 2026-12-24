@@ -21,7 +21,7 @@
   }
  },
  "composed": {
-  "total": 442,
+  "total": 441,
   "files": {
    "web/src/lib/sila/actions.ts": 55,
    "web/src/lib/sila/engine.ts": 23,
@@ -92,7 +92,6 @@
    "web/src/lib/sila/guide.ts": 1,
    "web/src/lib/sila/kyb.ts": 1,
    "web/src/lib/sila/originals.ts": 1,
-   "web/src/lib/sila/package-page.ts": 1,
    "web/src/lib/sila/page.ts": 1,
    "web/src/lib/sila/papers-page.ts": 1,
    "web/src/lib/sila/periods.ts": 1,
@@ -103,5 +102,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 1572
+ "moved": 1566
 }
