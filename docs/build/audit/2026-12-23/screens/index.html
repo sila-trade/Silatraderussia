@@ -12,6 +12,10 @@
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 .bar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .bar b{font-weight:600}
+.rounds{display:flex;gap:4px}.rounds button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ans{margin-top:6px;font-weight:500}
+.btns.opts{flex-direction:column}.btns.opts button{text-align:left;padding:10px 14px;min-height:48px}
+.btns.opts button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 .track{flex:1 1 160px;height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
 .track i{display:block;height:100%;background:var(--yes);width:0}
 .bar button{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
@@ -53,7 +57,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline
 </style>
 </head>
 <body>
-<div class="bar"><b id="pos">Загрузка…</b><div class="track"><i id="prog"></i></div><span id="cnt"></span><button id="skip">К первому без ответа</button></div>
+<div class="bar"><span class="rounds"><button data-r="2" aria-pressed="true">Уточнения</button><button data-r="1" aria-pressed="false">Все 127</button></span><b id="pos">Загрузка…</b><div class="track"><i id="prog"></i></div><span id="cnt"></span><button id="skip">К первому без ответа</button></div>
 <div class="note" id="dbnote"></div>
 <main id="main"><p>Загрузка экранов и кадров (около 12 МБ)…</p></main>
 <div id="zoom"><img alt=""></div>
@@ -61,7 +65,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let IMG={},steps=[],i=0,ans={},db=null,pic=null;
+let IMG={},steps=[],i=0,ans={},db=null,pic=null,R1=[],R2=[],round=2,pos={1:0,2:0};
 const src=f=>IMG[f]||'';
 const done=s=>!!(ans[s.id]&&ans[s.id].v);
 
@@ -75,8 +79,18 @@ function build(items){
   }
   return out;
 }
+function build2(list){return list.map(r=>({id:r.id,r2:r,it:{name:r.name,section:''},kind:'r2',q:r.q,shots:r.imgs.map(f=>({f,c:r.name}))}))}
+function setRound(n){flush();pos[round]=i;round=n;steps=n===2?R2:R1;i=Math.min(pos[n],steps.length-1);document.querySelectorAll('.rounds button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===n));progress();pic=null;show()}
 function progress(){const k=steps.filter(done).length;$('cnt').textContent=k+' отвечено из '+steps.length;$('prog').style.width=(100*k/steps.length)+'%'}
 
+function r2body(s,a){const r=s.r2;
+  const opts=r.opts?`<div class="btns opts">${r.opts.map((o,k)=>`<button data-v="o${k}" aria-pressed="${a.v==='o'+k}">${esc(o)}</button>`).join('')}<button class="oth" data-v="other" aria-pressed="${a.v==='other'}">Другое</button></div>`:
+   `<div class="btns"><button class="yes" data-v="yes" aria-pressed="${a.v==='yes'}">Да</button><button class="no" data-v="no" aria-pressed="${a.v==='no'}">Нет</button><button class="oth" data-v="other" aria-pressed="${a.v==='other'}">Иначе</button></div>`;
+  return `<h1>${esc(r.name)}</h1>
+    <div class="box you"><div class="l">Вы</div>${esc(r.you||'')}${r.ans?`<div class="ans">Ваш ответ: «${esc(r.ans)}»</div>`:''}</div>
+    <div class="box"><div class="l">Что сейчас</div>${esc(r.now)}</div>
+    <div class="box we"><div class="l">Что сделаем</div>${esc(r.we)}</div>
+    <p class="q">${esc(r.q)}</p>${opts}`}
 function show(){
   const s=steps[i],it=s.it,a=ans[s.id]||{};
   pic=pic&&s.shots.some(x=>x.f===pic.f)?pic:s.shots[0]||null;
@@ -85,7 +99,7 @@ function show(){
   const strip=s.shots.length>1?`<div class="strip">${s.shots.map((x,k)=>`<button data-k="${k}" aria-pressed="${pic&&x.f===pic.f}"><img src="${src(x.f)}" alt=""><span>${esc(x.c)}</span></button>`).join('')}</div>`:'';
   $('main').innerHTML=`<div class="pic">${pic?`<img id="big" src="${src(pic.f)}" alt=""><div class="cap">${esc(pic.c)}</div>`:'<div class="cap">Кадра нет</div>'}${strip}</div>
   <div>
-    <p class="where">${esc(it.section)}${sameScreen.length>1?` · вопрос ${n} из ${sameScreen.length} по этому экрану`:''}</p>
+    ${s.kind==='r2'?r2body(s,a):`<p class="where">${esc(it.section)}${sameScreen.length>1?` · вопрос ${n} из ${sameScreen.length} по этому экрану`:''}</p>
     <h1>${esc(it.name)}</h1>
     <p class="what">${esc(it.purpose)}</p>
     ${s.kind==='merge'?`<div class="box you"><div class="l">Сейчас</div>Этот экран есть в ${it.variants.length} вариантах: ${esc(it.variants.map(v=>v.who+' — «'+v.page+'»').join('; '))}. Кадры каждого варианта под картинкой.</div>`:
@@ -93,13 +107,13 @@ function show(){
     <div class="box we"><div class="l">Что сделаем</div>${esc(s.we)}</div>
     ${s.why?`<details><summary>Почему так</summary>${esc(s.why)}</details>`:''}
     <p class="q">${esc(s.q)}</p>
-    <div class="btns"><button class="yes" data-v="yes" aria-pressed="${a.v==='yes'}">Да</button><button class="no" data-v="no" aria-pressed="${a.v==='no'}">Нет</button><button class="oth" data-v="other" aria-pressed="${a.v==='other'}">Иначе</button></div>
+    <div class="btns"><button class="yes" data-v="yes" aria-pressed="${a.v==='yes'}">Да</button><button class="no" data-v="no" aria-pressed="${a.v==='no'}">Нет</button><button class="oth" data-v="other" aria-pressed="${a.v==='other'}">Иначе</button></div>`}
     <textarea id="note" placeholder="Комментарий, если нужно">${esc(a.note||'')}</textarea>
     <div class="saved" id="saved">${a.at?'Сохранено':''}</div>
     <div class="nav"><button id="prev" ${i?'':'disabled'}>Назад</button><button class="next" id="next">${i<steps.length-1?'Дальше':'Готово'}</button></div>
     <p class="keys">Клавиши: ← → листать, 1 — да, 2 — нет, 3 — иначе.</p>
   </div>`;
-  try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
+  
   window.scrollTo(0,0);
 }
 async function saveFor(id,patch){
@@ -113,7 +127,7 @@ let pending=null,tm;
 function flush(){clearTimeout(tm);if(!pending)return;const p=pending;pending=null;saveFor(p.id,{note:p.note})}
 function go(k){flush();i=Math.max(0,Math.min(steps.length-1,k));pic=null;show()}
 function pick(v){const s=steps[i];const cur=ans[s.id]?.v;const nv=cur===v?'':v;document.querySelectorAll('.btns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===nv));const p=pending&&pending.id===s.id?pending:null;if(p){clearTimeout(tm);pending=null}saveFor(s.id,p?{v:nv,note:p.note}:{v:nv});
-  if(nv==='yes')setTimeout(()=>{if(steps[i]===s&&!$('note').value)go(i+1)},350);else if(nv)$('note').focus()}
+  if(nv==='yes'||/^o\d/.test(nv))setTimeout(()=>{if(steps[i]===s&&!$('note').value)go(i+1)},350);else if(nv)$('note').focus()}
 $('main').addEventListener('click',e=>{
   const b=e.target.closest('.btns button');if(b)return pick(b.dataset.v);
   if(e.target.id==='next')return go(i+1);
@@ -133,9 +147,9 @@ addEventListener('keydown',e=>{
   if(e.key==='1')pick('yes');if(e.key==='2')pick('no');if(e.key==='3')pick('other');
 });
 
-Promise.all([fetch('screens.json').then(r=>r.json()),fetch('imgs.json').then(r=>r.json()).catch(()=>({}))]).then(([d,im])=>{
-  IMG=im;steps=build(d.items);
-  const h=/^#s(\d+)$/.exec(location.hash);i=h?Math.min(steps.length,+h[1])-1:0;
+Promise.all([fetch('screens.json').then(r=>r.json()),fetch('imgs.json').then(r=>r.json()).catch(()=>({})),fetch('round2.json').then(r=>r.json()).catch(()=>[])]).then(([d,im,r2])=>{
+  IMG=im;R1=build(d.items);R2=build2(r2);if(!R2.length)round=1;steps=round===2?R2:R1;document.querySelectorAll('.rounds button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.r===round);b.onclick=()=>setRound(+b.dataset.r)});
+  const h=/^#s(\d+)$/.exec(location.hash);i=0;
   progress();show();
 }).catch(()=>{$('main').textContent='Не удалось загрузить экраны.'});
 
