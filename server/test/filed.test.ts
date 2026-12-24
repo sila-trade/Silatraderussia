@@ -171,12 +171,11 @@ describe("marking the goods released", () => {
     COMMANDS.recordRelease(st, owner, OPEN, { on: day(now) });
   });
 
-  it("marked released straight after the approval, it is marked on the declaration's number, which records the filing (ТК ЕАЭС ст. 118; QA WL-05)", () => {
+  it("marked released straight after the approval, it records the declaration filed, without a number (ТК ЕАЭС ст. 118; c57)", () => {
     approved();
-    expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_filed" }));
-    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { no: "DT-1" })).toThrow(expect.objectContaining({ code: "bad_number" }));
-    COMMANDS.recordRelease(st, owner, OPEN, { no: no() });
-    expect(file().declaration).toMatchObject({ state: "filed", tempNo: no(), release: { org: "dalprodukt" } });
+    COMMANDS.recordRelease(st, owner, OPEN);
+    expect(file().declaration).toMatchObject({ state: "filed", release: { org: "dalprodukt" } });
+    expect(file().declaration.tempNo).toBeUndefined();
     expect(awaitingRelease(file())).toBe(false);
     expect(isDone(file())).toBe(true);
   });

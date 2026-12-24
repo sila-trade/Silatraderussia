@@ -291,7 +291,7 @@ export const TYPED = {
   confirmPayment: spec(t(id), onFile),
   markPaid: spec(t(id), onFile),
   confirmPriceChange: spec(t(id), onFile),
-  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile),
+  recordRelease: spec(t(id, z.object({ on: iso.optional() }).strict().optional()), onFile),
   recordEarlyRelease: spec(t(id, z.object({ ref: z.string().trim().min(3).max(40), basis: z.enum(["aeo", "priority", "investment", "listed"]), on: iso.optional() }).strict()), onFile),
   openAsked: spec(t(id, z.string().min(1).max(60)), onFile),
   receiveBills: spec(t(id), onFile),

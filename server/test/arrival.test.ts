@@ -32,8 +32,6 @@ beforeEach(() => { resetEnv(); now = Date.parse(AT); setEnv({ now: () => now });
 
 describe("marking the goods released", () => {
   const OPEN = "SF-26-0398", owner = { org: "dalprodukt", person: "p-slebedev" }, broker = { org: "tpartner", person: "p-orlov" };
-  /** the declaration's number, which marks the release where its filing isn't recorded (ТК ЕАЭС ст. 118; QA WL-05) */
-  const dt = () => dtNo(file(OPEN), "3118204");
   const ahead = () => { file(OPEN).eta = new Date(now + 7 * DAY).toISOString(); };
 
   it("waits for the goods to arrive: the importer's step says when they arrive, and the mark is refused until then", () => {
@@ -68,19 +66,18 @@ describe("marking the goods released", () => {
     expect(actsNow(st, file(OPEN), now).find((x) => x.act.id === "release.record")?.state).toBe("open");
   });
 
-  it("is marked with the day customs released them and its reference, where the importer has it", () => {
+  it("is marked with the day customs released them, and nothing else (the owner, 24 December 2026, c57)", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     const today = new Date(now).toISOString().slice(0, 10), tomorrow = new Date(now + DAY).toISOString().slice(0, 10);
-    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: tomorrow, no: dt() })).toThrow(expect.objectContaining({ code: "future" }));
-    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: "2026-09-01", no: dt() })).toThrow(expect.objectContaining({ code: "before_approval" }));
-    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { ref: "a b", no: dt() })).toThrow(expect.objectContaining({ code: "bad_ref" }));
-    COMMANDS.recordRelease(st, owner, OPEN, { on: today, ref: " rel-2026-5531 ", no: dt() });
-    expect(file(OPEN).declaration.release).toMatchObject({ on: today, ref: "REL-2026-5531", org: "dalprodukt", by: "p-slebedev" });
-    expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs, reference REL-2026-5531");
-    // its finished line names the reference, for the importer and its broker alike
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: tomorrow })).toThrow(expect.objectContaining({ code: "future" }));
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: "2026-09-01" })).toThrow(expect.objectContaining({ code: "before_approval" }));
+    COMMANDS.recordRelease(st, owner, OPEN, { on: today });
+    expect(file(OPEN).declaration.release).toEqual(expect.objectContaining({ on: today, org: "dalprodukt", by: "p-slebedev" }));
+    expect(file(OPEN).declaration.release?.ref).toBeUndefined();
+    expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs");
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "done", title: "Released by customs" });
-    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^You marked it released on .+, customs reference REL-2026-5531\.$/);
-    expect(String(step(OPEN, "tpartner").body)).toMatch(/ marked it released on .+, customs reference REL-2026-5531\.$/);
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^You marked it released on [^,]+\.$/);
+    expect(String(step(OPEN, "tpartner").body)).toMatch(/ marked it released on [^,]+\.$/);
   });
 
   it("ends the file's work at customs: the delivery order still to come is asked of no one once the goods are released", () => {
@@ -90,20 +87,11 @@ describe("marking the goods released", () => {
     order.state = "to_submit"; delete order.doc;
     const doOpen = () => actsNow(st, file(id), now).some((x) => x.act.doc === "DO" && x.state !== "done");
     expect(doOpen()).toBe(true);
-    COMMANDS.recordRelease(st, imp, id, { no: dtNo(file(id), "3118205") });
+    COMMANDS.recordRelease(st, imp, id);
     expect(doOpen()).toBe(false);
     // (nor listed as not due yet, "once the goods are loaded": it is not asked at all; release run of 21 December)
     const left = file(id).checklist.find((i) => i.type === "DO")!;
     expect([isActionable(left, file(id), now), isLater(left, file(id), now)]).toEqual([false, false]);
-  });
-
-  it("without a reference it reads as before: nothing waits on the customs system's number", () => {
-    COMMANDS.approveDeclaration(st, broker, OPEN);
-    COMMANDS.recordFiled(st, broker, OPEN, dt());
-    COMMANDS.recordRelease(st, owner, OPEN);
-    expect(file(OPEN).declaration.release?.ref).toBeUndefined();
-    expect(file(OPEN).events.at(-1)?.action.en).toBe("Released by customs");
-    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^You marked it released on [^,]+\.$/);
   });
 });
 

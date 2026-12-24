@@ -97,7 +97,7 @@ beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(
 
 describe("a command on a file, from a company with no part in it", () => {
   it("taking a further invoice off", () => {
-    COMMANDS.addInvoice(st, imp, "SF-26-0412");
+    COMMANDS.addInvoice(st, imp, "SF-26-0412", "jebel");
     const part = Math.max(...file("SF-26-0412").checklist.map((i) => i.part ?? 1));
     onlyItsParty("dropInvoice", imp, ["SF-26-0412", part]);
   });

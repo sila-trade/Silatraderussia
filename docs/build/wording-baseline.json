@@ -21,9 +21,9 @@
   }
  },
  "composed": {
-  "total": 445,
+  "total": 443,
   "files": {
-   "web/src/lib/sila/actions.ts": 58,
+   "web/src/lib/sila/actions.ts": 56,
    "web/src/lib/sila/engine.ts": 23,
    "web/src/lib/sila/bank-words.ts": 22,
    "web/src/lib/sila/file-words.ts": 19,
@@ -103,5 +103,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 1579
+ "moved": 1576
 }

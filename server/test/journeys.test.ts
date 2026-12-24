@@ -180,8 +180,7 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * sandbox. The importer's choices as the file runs: sent to customs after all, or withdrawn; its documents switched to
  * go automatically, or held for it to send. Sila's monitoring:
  * a possible sanctions match and a news report on the supplier, cleared, or confirmed (a flag on the supplier, the sale
- * called off); a supplier's application refused once and given again; the bank's people changed by Sila's team. The
- * transport document covering two invoices, the importer adding the second as the file opens. The goods in before the
+ * called off); a supplier's application refused once and given again; the bank's people changed by Sila's team. The goods in before the
  * original bills, still with the importer's bank: the importer records the bank's shipping guarantee, the delivery order
  * is issued and the declaration filed against it, and an original goes to the agent once the bank releases them. The
  * importer brings in process equipment: it gives Minpromtorg's conclusion on its account and records the VAT exemption for
@@ -197,7 +196,7 @@ const MORE_TURNS: Pace[] = ["line-declines", "agent-declines", "appointment-decl
   "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "transfer-currency", "transfer-account", "invoice-differs", "unappointed-waiting", "insurance-late", "invoice-other-buyer",
   "unpaid-held", "unpaid-lapsed", "unpaid-delivered", "refused-returning", "returning-named", "refused-instructions", "maturity-differs", "flawed",
   "waiver-declined", "not-waived-returned", "instructions-honoured", "refused-twice", "waived-holding",
-  "unpaid-returned", "unpaid-protested", "unpaid-delivered-free", "held-returned", "unpaid-again-refused", "dishonoured-held", "named-bill", "two-invoices", "shipping-guarantee", "industry-exemption", "duty-exempt", "drawn-under-credit", "bulk", "multimodal", "parts-several", "seller-forwarder", "carriage-stated", "mode-moved", "telex-agreed", "telex-released", "draws-later", "corrects-origin", "arranges-later", "asks-extra", "origin-uncertified", "invoice-undetailed", "asks-around", "hands-some", "forwarder-hands", "shared-container", "two-suppliers", "trust-receipt", "opened-arrived", "opened-shipped", "presents-late", "broker-after-docs", "broker-at-arrival", "broker-after-release", "broker-ended-prepared",
+  "unpaid-returned", "unpaid-protested", "unpaid-delivered-free", "held-returned", "unpaid-again-refused", "dishonoured-held", "named-bill", "shipping-guarantee", "industry-exemption", "duty-exempt", "drawn-under-credit", "bulk", "multimodal", "parts-several", "seller-forwarder", "carriage-stated", "mode-moved", "telex-agreed", "telex-released", "draws-later", "corrects-origin", "arranges-later", "asks-extra", "origin-uncertified", "invoice-undetailed", "asks-around", "hands-some", "forwarder-hands", "shared-container", "two-suppliers", "trust-receipt", "opened-arrived", "opened-shipped", "presents-late", "broker-after-docs", "broker-at-arrival", "broker-after-release", "broker-ended-prepared",
   // (docs/build/FACTS-PLAN.md step 5: the exceptions manual run E1 met by hand, each now met by every payment and carriage)
   "origin-differs", "price-differs", "code-differs", "wrong-slot", "returned-late"];
 /**
@@ -256,7 +255,7 @@ const pacesOf = (pay: string): Pace[] => ([...timingsOf(pay), "returns-invoice",
   "ebl-away-refused", "ebl-from-carrier", "ebl-carrier-paper", "adds-document", "codes-confirmed", "broker-ended", "broker-quits", "sharing-off",
   "supplier-suspended", "broker-suspended", "forwarder-removed", "supplier-removed", "person-leaves", "licence-lapsed", "details-changed", "account-changed", "files-cleared",
   "shared-later", "withdrawn", "auto-later", "auto-off", "monitoring-cleared", "monitoring-confirmed", "verification-refused", "tariff-changed",
-  "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "invoice-differs", "unappointed-waiting", "flawed", "two-invoices", "industry-exemption", "duty-exempt",
+  "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "invoice-differs", "unappointed-waiting", "flawed", "industry-exemption", "duty-exempt",
   // (title passes from the seller to the buyer itself only where no bank holds it; a bank takes no eBL from another platform)
   ...(pay === "open" || pay === "advance" || pay === "ncv" ? ["ebl-away-back", "ebl-from-platform", "ebl-attached"] as Pace[] : []),
   // (a further shipment under a credit already on another file)
@@ -753,7 +752,7 @@ type Pace = "as-told" | "bank-late" | "takes-late" | "pays-late" | "returns-invo
   | "originals-short" | "corrects-codes" | "broker-removed" | "line-removed" | "agent-removed" | "importer-removed" | "release-adds-rule" | "tariff-adds" | "unshared-early" | "resent" | "prepares-early" | "transfer-currency" | "transfer-account" | "invoice-differs" | "unappointed-waiting" | "insurance-late" | "invoice-other-buyer"
   | "unpaid-held" | "unpaid-lapsed" | "unpaid-delivered" | "refused-returning" | "returning-named" | "refused-instructions" | "maturity-differs" | "flawed"
   | "waiver-declined" | "not-waived-returned" | "instructions-honoured" | "refused-twice" | "waived-holding"
-  | "unpaid-returned" | "unpaid-protested" | "unpaid-delivered-free" | "held-returned" | "unpaid-again-refused" | "dishonoured-held" | "named-bill" | "two-invoices" | "shipping-guarantee" | "industry-exemption" | "duty-exempt" | "drawn-under-credit" | "bulk" | "multimodal" | "parts-several" | "seller-forwarder"
+  | "unpaid-returned" | "unpaid-protested" | "unpaid-delivered-free" | "held-returned" | "unpaid-again-refused" | "dishonoured-held" | "named-bill" | "shipping-guarantee" | "industry-exemption" | "duty-exempt" | "drawn-under-credit" | "bulk" | "multimodal" | "parts-several" | "seller-forwarder"
   | "carriage-stated" | "mode-moved" | "telex-agreed" | "telex-released" | "draws-later" | "corrects-origin" | "arranges-later" | "broker-after-docs" | "broker-at-arrival" | "broker-after-release" | "broker-ended-prepared" | "asks-extra"
   | "origin-uncertified" | "invoice-undetailed" | "asks-around"
   | "origin-differs" | "price-differs" | "code-differs" | "wrong-slot" | "returned-late"
@@ -1047,7 +1046,6 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     // (from the banks licensed in Russia, as the picker lists them)
     if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "АО «Альфа-Банк»", email: "tf@alfabank.ru", country: "RU" }));
     if (rules.canSetDistribution(st, a, s)) add(`"Send documents automatically" ${s.autoRelease ? "off" : "on"}`, (c, x) => ACTS.setDistribution(c, x, id, !s.autoRelease));
-    if (rules.canAddInvoice(st, a, s)) add('"Add an invoice"', (c, x) => ACTS.addInvoice(c, x, id));
     if (rules.canReleaseByTelex(st, s, a)) add('"Released by telex"', (c, x) => ACTS.releaseByTelex(c, x, id, "TLX-OFFERED"));
     if (rules.canChooseSender(st, a, s)) for (const it of s.checklist.filter((i) => rules.senderChoosable(s, i)))
       for (const o of [s.exporter, ...(s.suppliers ?? [])].filter((x) => x !== it.owner)) add(`"Who sends it": ${nm(o)} (${it.label.en})`, (c, x) => ACTS.chooseSender(c, x, id, it.key, o));
@@ -1064,7 +1062,7 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     // the buyer's own word that it has paid, with no document (advance-payment.tsx, the importer's side)
     if (rules.canMarkPaid(st, s, a)) add('"I have paid"', (c, x) => ACTS.markPaid(c, x, id));
     // once filed, the importer or its broker marks the goods released by customs
-    if (rules.canRecordRelease(st, a, s)) add('"Mark as released"', (c, x) => ACTS.recordRelease(c, x, id, s.declaration.state === "filed" ? undefined : { no: dtNo(s, "0000009") }));
+    if (rules.canRecordRelease(st, a, s)) add('"Mark as released"', (c, x) => ACTS.recordRelease(c, x, id));
     // a document it asked for, in: it opens it from its step or its "Requested by you" row
     for (const it of s.checklist.filter((i) => rules.canOpenAsked(st, s, a, i.key))) add(`"Open it" (${it.label.en})`, (c, x) => ACTS.openAsked(c, x, id, it.key));
     // the file's messages (messages.tsx, as fileContacts lists whom it writes to), on a live file
@@ -1923,16 +1921,13 @@ function entered(type: string, part?: number): Entered {
   // on a file opened after they arrived, or where the seller presents late, whenever they are sent)
   const s = file(), shippedOn = (s.shippedAtOpening || pace === "presents-late") && s.etd ? s.etd : undefined;
   const day = (shippedOn && (TRANSPORT.includes(type) || (type === "HEALTH" && Date.parse(shippedOn) <= now)) ? shippedOn : iso(now)).slice(0, 10), base = { number: type === "AWB" ? awbNumber(n) : `${type}-${n}`, date: day } as Entered;
-  // (the turn: two invoices, each with half of every line the file opened with, as are their packing lists and
-  // certificates of origin; the transport document carries all of it)
-  const two = pace === "two-invoices" && s.checklist.some((i) => i.type === "INV" && !!i.part), half = two && ["INV", "PL", "COO"].includes(type) ? 2 : 1;
-  // (or two suppliers in one shipment: each invoices its own goods, as do its packing list and certificate of origin, the
+  // (two suppliers in one shipment: each invoices its own goods, as do its packing list and certificate of origin, the
   // first the lines the file opened with, the second one of its own (food where the file has any: its certificates travel
   // as originals, sent by it); the transport document carries both, whichever of their documents comes first)
   const both = pace === "two-suppliers" && !!s.suppliers?.length, opening = s.opened ?? s.lines;
   const second = opening.find((l) => /^(0[1-9]|1\d|2[0-4])/.test(l.hs ?? "")) ?? opening[0];
   const own = both && ["INV", "PL", "COO"].includes(type) ? (part ? [second] : opening) : undefined;
-  const lines = (two ? opening : own ?? s.lines).map((l) => ({ ...l, desc: l.desc ?? { en: "Goods" }, qty: 100 / half, unit: "pcs", unitPrice: 10, value: 1000 / half, netKg: 100 / half, grossKg: 110 / half, packages: 10 / half, origin: lineOrigin ?? s.origin.country,
+  const lines = (own ?? s.lines).map((l) => ({ ...l, desc: l.desc ?? { en: "Goods" }, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 100, grossKg: 110, packages: 10, origin: lineOrigin ?? s.origin.country,
     // (a vehicle's year of manufacture, which the law asks on its invoice: made last year)
     year: new Date(now).getUTCFullYear() - 1 }));
   const total = lines.reduce((x, l) => x + l.value, 0);
@@ -2134,8 +2129,7 @@ const BL_FORM = (s: ReturnType<typeof file>, k: number) => ({ number: `EBL-${k}`
   onBoard: (s.shippedAtOpening || pace === "presents-late") && s.etd ? s.etd : iso(ETD), eta: s.eta ?? iso(ETA),
   // (opened with its full details: the port picked from UN/LOCODE's list, and the originals it is issued in)
   ...(how.details ? { polCode: "CNNBO" } : {}),
-  // (under two invoices, the goods the file opened with: each invoice has half of them)
-  goods: (pace === "two-invoices" ? s.opened ?? s.lines : s.lines).map((l) => ({ desc: l.desc?.en ?? "Goods", packages: 10, kind: "cartons", grossKg: 110, cbm: 2, hs: (l.hs ?? "940542").slice(0, 6) })),
+  goods: s.lines.map((l) => ({ desc: l.desc?.en ?? "Goods", packages: 10, kind: "cartons", grossKg: 110, cbm: 2, hs: (l.hs ?? "940542").slice(0, 6) })),
   // (consolidated in a shared container: none of their own)
   ...(pace === "shared-container" ? { containers: [], shared: true } : { containers: [{ no: "TCLU1234568", seal: "SL0042" }] }) });
 
@@ -2400,12 +2394,6 @@ function moveOnce(): boolean {
   if (pace === "corrects-goods" && !turned && (!before || s.payment === "ncv") && !s.checklist.some((i) => i.type === "INV" && !!i.doc)) {
     const extra = s.lines.some((l) => l.hs === "0201300004") ? "9405420039" : "0201300004";
     taking(imp, "adds a line to the goods", () => COMMANDS.correctDetails(st, actor(imp), id, { codes: [...s.lines.map((l) => l.hs!), extra] })); return true;
-  }
-  // the transport document covers two invoices: the importer adds the second, with its packing list, once the supplier is
-  // asked for the first and before it sends it (the second goes on the same request, and the supplier is told)
-  const inv1 = s.checklist.find((i) => i.type === "INV" && !i.part && !i.question);
-  if (pace === "two-invoices" && !turned && inv1 && !inv1.doc && st.requests.some((r) => r.shipment === id && r.to === inv1.owner && r.state === "open" && r.keys.includes(inv1.key)) && s.declaration.state === "not_ready") {
-    taking(imp, "adds a second invoice", () => COMMANDS.addInvoice(st, actor(imp), id)); return true;
   }
   // the goods' lines reclassified once the supplier's invoice lists them, before the declaration is prepared: each keeps
   // its line on the invoice, with its new code
@@ -3097,7 +3085,7 @@ function moveOnce(): boolean {
     if (p?.tone === "do" && p.primary?.kind === "payment" && p.primary.act === "arrived") { doing(org, "confirms the payment reached it", () => COMMANDS.confirmPayment(st, actor(org), id)); return true; }
     // approved or filed: customs releases the goods in its system, and the importer marks it (the owner, 6 November);
     // as in practice, after its broker filed the declaration where the broker still has that to do
-    if (p?.primary?.kind === "released" && org === importerSide(st, file()) && (file().declaration.state === "filed" || !file().broker || org === file().broker || planOf(file().broker!)?.tone !== "do")) { doing(org, "marks the goods released by customs", () => COMMANDS.recordRelease(st, actor(org), id, file().declaration.state === "filed" ? undefined : { no: dtNo(file(), "0000009") })); return true; }
+    if (p?.primary?.kind === "released" && org === importerSide(st, file()) && (file().declaration.state === "filed" || !file().broker || org === file().broker || planOf(file().broker!)?.tone !== "do")) { doing(org, "marks the goods released by customs", () => COMMANDS.recordRelease(st, actor(org), id)); return true; }
     // the arrival date the transport document didn't give: the importer adds it from the carrier's notice
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#dates" && org === importerSide(st, file())) { doing(org, "adds when the goods arrive", () => COMMANDS.updateDates(st, actor(org), id, undefined, field(Math.max(ETA, Date.parse(file().etd ?? iso(ETD)) + 20 * DAY)))); return true; }
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#originals") {
@@ -3546,11 +3534,6 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if ((pace === "wrong-slot" || pace === "returned-late") && !s.cancelled && turned) for (const i of s.checklist.filter((x) => x.state === "needs_correction" && !x.question))
     problems.push(`the ${i.label.en} sent back is still to be corrected at the end`);
   if (pace === "invoice-differs" && s.checks.find((x) => x.key === "declared")?.state !== "pass") problems.push(`the documents still differ from what the file declares: ${s.checks.find((x) => x.key === "declared")?.detail.en}`);
-  // (two invoices: both in by the end, and the documents read together agree)
-  if (pace === "two-invoices" && turned && !s.cancelled) {
-    if (!s.checklist.some((i) => i.type === "INV" && i.part === 2 && !!i.doc)) problems.push("the second invoice never came in");
-    for (const k of ["weights", "declared", "math"]) if (s.checks.find((x) => x.key === k)?.state === "fail") problems.push(`with two invoices, the "${k}" check fails: ${s.checks.find((x) => x.key === k)?.detail.en}`);
-  }
   // (each defect planted in a document's first version failed its check once, and was put right by the end)
   // (the mistyped container or air waybill number warned, and the corrected document's hold)
   if (pace === "flawed" && !s.cancelled && once.has("refs-bad")) {

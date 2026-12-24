@@ -16,7 +16,6 @@ export const CHECKLIST_UI = {
   partsSeveral: b("Yes, in several consignments, on customs' classification decision", "Да, разными партиями, по решению таможни о классификации"),
   partsLast: b("Yes, and this is the last component", "Да, и это последний компонент"),
   aNewSupplier: b("A new supplier", "Новый поставщик"),
-  addAnInvoice: b("Add an invoice", "Добавить инвойс"),
   addItToTheList: b("Add it to the list", "Добавить в список"),
   addItsInvoice: b("Add its invoice", "Добавить инвойс этого поставщика"),
   addMoreOfItsGoods: b("Add more of its goods", "Добавить еще товары этого поставщика"),

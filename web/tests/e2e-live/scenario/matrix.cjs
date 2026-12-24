@@ -411,7 +411,6 @@ function matrix(k) {
       const relBtn = dlg.getByRole("button", { name: T(/^Mark as released$/) });
       if (await relBtn.count()) {
         R.view(who, `release dialog: ${dt.split("\n").filter(Boolean).join(" / ").slice(0, 500)}`);
-        if (await dlg.locator("#rel-ref").count()) await dlg.locator("#rel-ref").fill(`REL-${R.declNo ?? R.id}`);
         await relBtn.first().click(); await p.waitForTimeout(1200); await signIfAsked(p, who);
         R.log(who, "marks the goods released by customs, under customs' reference");
         return true;
@@ -1038,7 +1037,6 @@ function matrix(k) {
         await rel.first().click(); await p.waitForTimeout(600);
         const dlg = p.getByRole("dialog");
         R.view(who, `release dialog: ${(await dlg.innerText().catch(() => "")).split("\n").filter(Boolean).join(" / ").slice(0, 500)}`);
-        if (await dlg.locator("#rel-ref").count()) await dlg.locator("#rel-ref").fill(`REL-${R.declNo ?? R.id}`);
         await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await p.waitForTimeout(1200);
         await signIfAsked(p, who);
         const st = await until(p, (s) => !!F.fileOf(s, R.id)?.declaration.release);

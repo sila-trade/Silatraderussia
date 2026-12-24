@@ -173,7 +173,6 @@ stage("dairy", async (k) => {
     await rel.first().click(); await col.waitForTimeout(600);
     const dlg = col.getByRole("dialog");
     ok(T(/Only once customs has released the goods/).test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
-    await dlg.locator("#rel-ref").fill("REL-10228020-0001188");
     await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await col.waitForTimeout(1200);
   }
   const done = await until(col, (st) => !!F.fileOf(st, id)?.declaration.release);

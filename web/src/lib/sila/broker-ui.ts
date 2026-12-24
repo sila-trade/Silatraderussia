@@ -226,7 +226,6 @@ export const RELEASE_UI = {
 
 export const RELEASED_MARK_UI = {
   asTheCustomsSystemShows: b("As the customs system shows it", "Как показывает таможенная система"),
-  customsReferenceOptional: b("Customs reference (optional)", "Номер в таможенной системе (необязательно)"),
   markAsReleased: b("Mark as released", "Отметить выпуск"),
   markTheGoodsReleased: b("Mark the goods released?", "Отметить товары выпущенными?"),
   notYet: b("Not yet", "Пока нет"),
@@ -235,8 +234,6 @@ export const RELEASED_MARK_UI = {
   // released before the declaration was filed (ТК ЕАЭС ст. 120; QA WL-05)
   onTheDeclaration: b("On the declaration", "По декларации на товары"),
   beforeTheDeclaration: b("Before the declaration was filed (ТК ЕАЭС ст. 120)", "До подачи ДТ (ТК ЕАЭС ст. 120)"),
-  declarationNumber: b("Declaration's registration number", "Регистрационный номер ДТ"),
-  declarationNumberForm: b("As customs registered it: office code/DDMMYY/number", "Как зарегистрировала таможня: код поста/ДДММГГ/номер"),
   applicationNumber: b("Number of the application for release before the declaration", "Номер заявления о выпуске товаров до подачи ДТ"),
   filedOn: b("Filed as", "Основание"),
   basis: {

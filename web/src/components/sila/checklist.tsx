@@ -203,9 +203,8 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
 }
 
 /**
- * A transport document covering several invoices: the next one, with a packing list unless its invoice stands for one
- * (ТК ЕАЭС ст. 108); one added and not sent yet can go. Or another supplier's invoice, where the goods were
- * bought from several suppliers: it gets its own link.
+ * Another supplier's invoice, where the goods were bought from several suppliers: one invoice per supplier (the owner,
+ * 24 December 2026, c64), and it gets its own link; one added and not sent yet can go.
  */
 export function MoreInvoices({ s, me }: { s: Shipment; me: Me }) {
   const { L } = useT();
@@ -226,10 +225,11 @@ export function MoreInvoices({ s, me }: { s: Shipment; me: Me }) {
   const home = sup === "__new" ? f.country : me.st.orgs[sup]?.country ?? "";
   const ok = codes.length > 0 && (!!origin || originGroup(home) === "other") && (sup === "__new" ? newCompanyOk(f) : !!sup);
   const add = () => { addInvoice(me.actor, s.id, sup === "__new" ? { name: f.name.trim(), email: f.email.trim(), country: f.country } : sup, codes, origin || undefined); setOther(false); setSup(""); setCodes([]); setOrigin(""); };
+  // (nothing to offer, nothing shown: c11)
+  if (!others && !unsent.length) return null;
   return (
     <div className="border-t border-line px-5 py-3">
       <div className="flex flex-wrap items-center gap-2">
-        <button onClick={() => addInvoice(me.actor, s.id)} className={cx(btn.secondary, "px-3 py-1.5")}><Plus className="size-4" />{say(CHECKLIST_UI.addAnInvoice)}</button>
         {others && <button onClick={() => setOther(!other)} aria-expanded={other} className={cx(btn.secondary, "px-3 py-1.5")}><Plus className="size-4" />{say(CHECKLIST_UI.anotherSupplierSInvoice)}</button>}
         {unsent.map((n) => <button key={n} onClick={() => dropInvoice(me.actor, s.id, n)} className={cx(btn.ghost, "px-3 py-1.5")}>{say(dropInvoiceWords(n))}</button>)}
       </div>

@@ -271,8 +271,6 @@ describe("several suppliers in one shipment", () => {
     second(id);
     expect(code(() => COMMANDS.dropInvoice(st, sup, id, 2))).toBe("not_yours");
     expect(file(id).suppliers?.length).toBe(1);
-    COMMANDS.addInvoice(st, sup, id);
-    expect(code(() => COMMANDS.dropInvoice(st, sup, id, 3))).toBe("none");
     expect(code(() => COMMANDS.dropInvoice(st, imp, id, 2))).toBe("none");
   });
 

@@ -3,7 +3,7 @@ import { guaranteeOf, billAmending, billDraftOpen, eblActive, eblLive } from "./
 import { versionChanges } from "./doc-words";
 import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
-import { issuesOriginals, multimodalTo, postBy, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
+import { issuesOriginals, multimodalTo, postBy, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES, carriageBooker } from "./incoterms";
 import { partsAsked, partsSeveral } from "./road";
 import { deliveredAgainst, endorsedKey, paperBills, addDays, amendmentChanges, amendmentsWaiting, choicesAnswered, choicesSaid, codeChoices, creditVersions, deviceQuestions, validPicks, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion, releasedAbroad, viaThird } from "./engine";
@@ -33,7 +33,7 @@ import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { hasJoined, isAdmin, isLicensed } from "./roles";
 import { partyNames, shortNameOf } from "./legal-forms";
-import { lapseWords, placementDue, preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
+import { lapseWords, placementDue, preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
@@ -402,22 +402,18 @@ function requestsFollow(st: State, s: Shipment, from: string, moved: { added: Ch
 }
 
 /**
- * A transport document covering several invoices (decided 26 October, docs/build/MVP-PLAN.md §5): the next invoice, with
- * its packing list and, where the file asks one, its certificate of origin, each owed by whoever owes the file's first
- * and added to its one request once the first is asked (before that, asked with it: after the proforma, the credit or
- * the payment, askSupplier). The checks read them together (engine.ts docOf). An added invoice nobody has sent
- * anything for yet can be taken off again.
+ * Another supplier's invoice, where the goods were bought from several suppliers and loaded together (types.ts
+ * Shipment.suppliers): one invoice per supplier (the owner, 24 December 2026, c64: no second invoice of the same
+ * supplier), with its packing list and, where the file asks one, its certificate of origin, asked of it at once. The
+ * checks read them together (engine.ts docOf). An added invoice nobody has sent anything for yet can be taken off again.
  */
-export function addInvoice(st: State, a: Actor, shipId: string, from?: string | NewParty, codes?: string[], origin?: string) {
+export function addInvoice(st: State, a: Actor, shipId: string, from: string | NewParty, codes?: string[], origin?: string) {
   const s = ship(st, shipId);
-  // another supplier's invoice: goods bought from several suppliers, loaded together (types.ts Shipment.suppliers)
-  const other = from !== undefined && from !== s.exporter;
-  if (other) need(canAddSupplier(st, a, s), "not_now", "The importer or its broker adds another supplier's invoice, on a file paid on open account, in advance or of no commercial value, before the declaration is approved", "Инвойс другого поставщика добавляет импортер или его таможенный представитель — в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности, до подписания декларации");
-  else need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier adds an invoice, before the declaration is approved", "Инвойс добавляет импортер, его таможенный представитель или поставщик — до подписания декларации");
-  const sup = !other ? undefined : typeof from === "string" ? (nameable(st, from, "exporter") || s.suppliers?.includes(from) ? from : undefined)
-    : from!.name.trim() && from!.email.trim() ? inviteOrg(st, a, from!.name.trim(), from!.country || s.origin.country, from!.email.trim(), "exporter") : undefined;
-  // (its goods, picked from the ТН ВЭД as the first supplier's were: the owner, 6 November)
-  need(!codes?.length || other, "not_now", "The goods are picked for another supplier's invoice", "Эти товары выбраны для инвойса другого поставщика");
+  need(canAddSupplier(st, a, s), "not_now", "The importer or its broker adds another supplier's invoice, on a file paid on open account, in advance or of no commercial value, before the declaration is approved", "Инвойс другого поставщика добавляет импортер или его таможенный представитель — в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности, до подписания декларации");
+  // (one invoice per supplier: the file's own supplier, or one already on it, has its invoice)
+  need(from !== s.exporter && !(typeof from === "string" && s.suppliers?.includes(from)), "one_per_supplier", "Each supplier has one invoice on the file", "У каждого поставщика в досье один инвойс");
+  const sup = typeof from === "string" ? (nameable(st, from, "exporter") ? from : undefined)
+    : from.name.trim() && from.email.trim() ? inviteOrg(st, a, from.name.trim(), from.country || s.origin.country, from.email.trim(), "exporter") : undefined;
   const kw = codes?.length ? tariffLines(codes.map((hs) => ({ hs }))) : undefined;
   need(!codes?.length || !!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from the ТН ВЭД ЕАЭС, line by line", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
   notProhibited(kw);
@@ -427,7 +423,8 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   need(!codes?.length || !!origin || originGroup(home) === "other", "origin_needed", "Say where its goods are made: an origin in a country using the EAEU's tariff preferences is a claim to them", "Укажите, где произведены его товары: происхождение из страны — пользователя тарифных преференций ЕАЭС означает заявление о преференции");
   const barredOther = origin ? barredOrigin(origin) : undefined;
   need(!barredOther, "prohibited", `${barredOther?.what.en} (${barredOther ? citeText(barredOther.cite).en : ""})`);
-  need(!other || (sup && sup !== s.exporter && !partiesOf({ ...s, suppliers: [] }).includes(sup)), "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "Выберите поставщика из своего списка или пригласите его по электронной почте");
+  need(!!sup && sup !== s.exporter && !partiesOf({ ...s, suppliers: [] }).includes(sup), "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "Выберите поставщика из своего списка или пригласите его по электронной почте");
+  const who = sup!;
   const first = (type: DocType) => s.checklist.find((i) => i.type === type && !i.part && !i.question);
   // (the first invoice's packing list, or, where that invoice stood for it, ТК ЕАЭС ст. 108, the rule's: the
   // next invoice's is owed until that invoice is in, repack)
@@ -437,8 +434,8 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   const inv = first("INV"), pl = first("PL") ?? (r && ruleApplies(r, s) && wanted(r, s) ? itemFor(r, s) : undefined), coo = first("COO")?.rule === "O-COO-INV" ? undefined : first("COO");
   need(!!inv && !!pl, "no_invoice", "This file has no invoice and packing list to add to", "В этом досье нет инвойса и упаковочного листа, к которым можно добавить");
   const n = Math.max(1, ...s.checklist.map((i) => i.part ?? 1)) + 1;
-  const next = (base: ChecklistItem): ChecklistItem => ({ key: `${base.key}-${n}`, type: base.type, label: sup && sup !== s.exporter ? ruleName(base) : nthOf(ruleName(base), n),
-    owner: sup ?? base.owner, due: base.due, ...(base.dueAt ? { dueAt: base.dueAt } : {}), state: "to_submit", ...(base.rule ? { rule: base.rule } : {}), ...(base.layer ? { layer: base.layer } : {}),
+  const next = (base: ChecklistItem): ChecklistItem => ({ key: `${base.key}-${n}`, type: base.type, label: ruleName(base),
+    owner: who, due: base.due, ...(base.dueAt ? { dueAt: base.dueAt } : {}), state: "to_submit", ...(base.rule ? { rule: base.rule } : {}), ...(base.layer ? { layer: base.layer } : {}),
     addedBy: base.addedBy, part: n });
   // (with its own certificate of origin, where the file asks one: a chamber certifies each invoice)
   // (its packing list with it, as the first invoice's: it comes off once that invoice gives each line's packages and
@@ -446,54 +443,35 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   const added = [next(inv!), next(pl!), ...(coo ? [next(coo)] : [])];
   const before = new Map(s.checklist.map((i) => [i.key, i.owner]));
   s.checklist.push(...added);
-  if (sup) {
-    if (sup !== s.exporter && !s.suppliers?.includes(sup)) s.suppliers = [...(s.suppliers ?? []), sup];
-    // its goods, as the importer picked them, stand in for its invoice until it sends it: what they call for is asked
-    // now (lines the file opened with for it are there already: createShipment)
-    if (codes?.length) {
-      const est = standInLines(s.id, s.goods, origin || home, codes).map((l) => ({ ...l, part: n }));
-      s.lines = [...s.lines, ...est];
-      if (s.opened) s.opened = [...s.opened, ...est];
-      applyTariff(st, s, sup);
-    }
-    // the certificates its goods call for are its own to send (goodsSender), with its invoice
-    const certs = goodsSender(st, s, s.checklist);
-    const mine = [...added, ...s.checklist.filter((i) => i.owner === sup && !added.includes(i) && isOpen(i) && !i.doc)];
-    // (asked of it now: nothing of it was due before, though the first supplier's may be late)
-    for (const i of mine) if (before.get(i.key) !== sup) owedFrom(i, now());
-    // the other supplier is asked at once: its own deal with the importer is outside the file's terms
-    requestOf(st, s, sup, s.importer, mine.map((i) => i.key));
-    // (another further supplier whose goods call for one too, where the file has three or more: told it is also needed)
-    for (const o of new Set(certs.map((i) => i.owner).filter((x) => x !== sup && x !== s.exporter))) {
-      const its = certs.filter((i) => i.owner === o);
-      requestOf(st, s, o, s.importer, its.map((i) => i.key));
-      for (const it of its) notify(st, wsOf(st, o), o, msg("notice.applyInvoice.1", { label: { text: it.label }, file: { code: s.id } }), msg("notice.applyGoods.1"), fileHref(wsOf(st, o), s.id), { mail: "documents_asked", asks: [it.key] });
-    }
-    notify(st, wsOf(st, sup), sup, mine.length === 1 ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "INV" } })
-      : msg("notice.nameForwarder.1", { org: { org: s.importer, role: true }, count: counted("document", mine.length, "obj") }),
-      fileLine(s), fileHref(wsOf(st, sup), s.id), { mail: "documents_asked", asks: mine.map((i) => i.key) });
-    const what = renderBi(msg("act.addInvoice.1", { n: { code: `${n}` }, sup: { org: sup } }), { st });
-    addEvent(s, now(), what, nameOf(st, a));
-    audit(st, a, a.org === s.broker ? "broker" : "trade", fileTitle(s, what));
-    recheck(st, s);
-    return;
+  s.suppliers = [...(s.suppliers ?? []), who];
+  // its goods, as the importer picked them, stand in for its invoice until it sends it: what they call for is asked
+  // now (lines the file opened with for it are there already: createShipment)
+  if (codes?.length) {
+    const est = standInLines(s.id, s.goods, origin || home, codes).map((l) => ({ ...l, part: n }));
+    s.lines = [...s.lines, ...est];
+    if (s.opened) s.opened = [...s.opened, ...est];
+    applyTariff(st, s, who);
   }
-  const asked = (i: ChecklistItem) => st.requests.some((r) => r.shipment === s.id && r.to === i.owner && r.keys.includes(i.key));
-  // (each asked as the first of its kind was; the packing list the first invoice stood for, as that invoice was)
-  const askedNow = added.filter((i) => asked(first(i.type) ?? inv!));
-  for (const owner of [...new Set(askedNow.map((i) => i.owner))]) requestOf(st, s, owner, s.importer, askedNow.filter((i) => i.owner === owner).map((i) => i.key));
-  const withPl = added.some((i) => i.type === "PL");
-  // (the certificate by the name the file's rules ask it by: "its EAEU certificate of origin", the walks of 14 November)
-  const cooName = coo && coo.label.en !== DOC.COO.name.en ? { en: lowerFirst(coo.label.en), ru: lowerFirstRu(ruOf(coo.label)) } : { en: "certificate of origin", ru: "сертификат о происхождении товара" };
-  const what = coo && withPl ? b(`Invoice ${n} added, with its packing list and ${cooName.en}`, `Добавлен инвойс ${n} с упаковочным листом и ${ruOf(cooName)}`)
-    : coo ? renderBi(msg("act.addInvoice.3", { n: { code: `${n}` }, cooName: { text: cooName } }))
-    : withPl ? b(`Invoice ${n} added, with its packing list`, `Добавлен инвойс ${n} с упаковочным листом`) : renderBi(msg("act.addInvoice.5", { n: { code: `${n}` } }));
+  // the certificates its goods call for are its own to send (goodsSender), with its invoice
+  const certs = goodsSender(st, s, s.checklist);
+  const mine = [...added, ...s.checklist.filter((i) => i.owner === who && !added.includes(i) && isOpen(i) && !i.doc)];
+  // (asked of it now: nothing of it was due before, though the first supplier's may be late)
+  for (const i of mine) if (before.get(i.key) !== who) owedFrom(i, now());
+  // the other supplier is asked at once: its own deal with the importer is outside the file's terms
+  requestOf(st, s, who, s.importer, mine.map((i) => i.key));
+  // (another further supplier whose goods call for one too, where the file has three or more: told it is also needed)
+  for (const o of new Set(certs.map((i) => i.owner).filter((x) => x !== who && x !== s.exporter))) {
+    const its = certs.filter((i) => i.owner === o);
+    requestOf(st, s, o, s.importer, its.map((i) => i.key));
+    for (const it of its) notify(st, wsOf(st, o), o, msg("notice.applyInvoice.1", { label: { text: it.label }, file: { code: s.id } }), msg("notice.applyGoods.1"), fileHref(wsOf(st, o), s.id), { mail: "documents_asked", asks: [it.key] });
+  }
+  notify(st, wsOf(st, who), who, mine.length === 1 ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "INV" } })
+    : msg("notice.nameForwarder.1", { org: { org: s.importer, role: true }, count: counted("document", mine.length, "obj") }),
+    fileLine(s), fileHref(wsOf(st, who), s.id), { mail: "documents_asked", asks: mine.map((i) => i.key) });
+  const what = renderBi(msg("act.addInvoice.1", { n: { code: `${n}` }, sup: { org: who } }), { st });
   addEvent(s, now(), what, nameOf(st, a));
-  if (a.org !== inv!.owner && askedNow.some((i) => i.type === "INV")) notify(st, wsOf(st, inv!.owner), inv!.owner, msg("notice.addInvoice.1", { n: { code: `${n}` }, with: { key: coo && withPl ? "both" : coo ? "coo" : withPl ? "pl" : "none" }, pl: { docType: "PL" }, coo: { text: cooName }, file: { code: s.id } }),
-    msg("notice.addInvoice.2"), fileHref(wsOf(st, inv!.owner), s.id));
   audit(st, a, a.org === s.broker ? "broker" : "trade", fileTitle(s, what));
   recheck(st, s);
-  reviewMoved(st, s);
 }
 
 /**
@@ -7401,36 +7379,27 @@ export function recordFilingUndone(st: State, a: Actor, shipId: string, how: Fil
 /**
  * Customs released the goods: the importer marks it, once its broker has approved the declaration (the owner, 1
  * November) and the goods have arrived (the owner, 6 November: customs releases goods that are here), confirming the
- * day and, where it has it, the customs system's reference (nothing waits on that number). The file stays on both
- * desks until then, and its story ends on it. The release is customs' decision, in the customs system; Sila records who
+ * day only: no number is asked (the owner, 24 December, c57: «Выпущено» and the day). The file stays on both desks
+ * until then, and its story ends on it. The release is customs' decision, in the customs system; Sila records who
  * marked it and when.
  */
-export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string; no?: string } = {}) {
+export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string } = {}) {
   const s = ship(st, shipId);
   need(releaseDue(st, a, s), "not_now", "Only the importer or its broker marks the goods released, once the declaration is approved, once", "Выпуск товаров отмечает импортер или его таможенный представитель — после подписания декларации, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
-  const t = now(), ref = d.ref?.trim().toUpperCase();
+  const t = now();
   need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
   need(!d.on || !s.declaration.approvedAt || homeDay(d.on) >= homeDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "Таможня выпускает товары после подачи декларации: укажите дату не ранее этого");
-  // customs releases goods on a declaration it registered (ТК ЕАЭС ст. 118 п. 1): where the broker hasn't recorded the
-  // filing, the release is marked with the declaration's number, which records it; goods released before a declaration
+  // customs releases goods on a declaration it registered (ТК ЕАЭС ст. 118 п. 1): a release marked where the broker
+  // hasn't recorded the filing records the declaration as filed, without its number; goods released before a declaration
   // was filed are recorded as that (recordEarlyRelease, ст. 120; QA WL-05)
-  const filed = filedInCustoms(s), no = filed ? s.declaration.tempNo : d.no?.trim().toUpperCase();
-  const noDt = renderBi(msg("release.declarationNumber")), each = renderBi(msg("release.eachFiled"));
+  const filed = filedInCustoms(s), each = renderBi(msg("release.eachFiled"));
   need(filed || consignments(st, s).length < 2, "not_filed", each.en, ruOf(each));
-  needNone(filed ? [] : !no ? [{ code: "not_filed", reason: noDt }] : numberBlockers(s, no));
-  releasedOnceRegistered(no, d.on);
-  need(!ref || /^[A-Z0-9][A-Z0-9/.-]{2,39}$/.test(ref), "bad_ref", "The customs reference is letters and numbers as the customs system shows it", "Таможенный номер — буквы и цифры, как в таможенной системе");
-  if (!filed) {
-    s.declaration = { ...s.declaration, state: "filed", tempNo: no, filedAt: t };
-    addEvent(s, t, renderBi(msg("history.recordFiled.1", { no: { code: no! } })), nameOf(st, a), "gov");
-  }
-  s.declaration.release = { ...(ref ? { ref } : {}), on: d.on ?? t, by: a.person, org: a.org, at: t };
-  const what = ref ? renderBi(msg("act.recordRelease.1", { ref: { code: `${ref}` } })) : b("Released by customs", "Выпущено таможней");
-  addEvent(s, t, what, nameOf(st, a), "gov");
-  // (the act whole in the title, the line customs' reference or the file: the line said the title again)
-  tellDeclarant(st, s, a.org, msg("notice.recordRelease.1", { org: { org: a.org, role: true }, file: { code: s.id } }),
-    ref ? renderBi(msg("act.recordRelease.2", { ref: { code: `${ref}` } })) : fileLine(s), "goods_released", "release.record");
+  releasedOnceRegistered(filed ? s.declaration.tempNo : undefined, d.on);
+  if (!filed) s.declaration = { ...s.declaration, state: "filed", filedAt: t };
+  s.declaration.release = { on: d.on ?? t, by: a.person, org: a.org, at: t };
+  addEvent(s, t, b("Released by customs", "Выпущено таможней"), nameOf(st, a), "gov");
+  tellDeclarant(st, s, a.org, msg("notice.recordRelease.1", { org: { org: a.org, role: true }, file: { code: s.id } }), fileLine(s), "goods_released", "release.record");
   if (a.org !== CUSTOMS && atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.recordRelease.2", { file: { code: s.id } }), msg("notice.recordRelease.3", { org: { org: a.org, role: true } }), `/customs/pack/?id=${s.id}`, { post: s.post, act: "release.record" });
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.recordRelease.1", { id: { code: `${s.id}` } })));
 }

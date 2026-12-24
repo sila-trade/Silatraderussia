@@ -19,6 +19,10 @@ export const LOCKED = [
     /comtrade|\bbenchmarks?\b|\bvaluationOf\b|\bpriceStand\b|\bLOOK_CLOSELY\b|\bFAR_ABOVE\b|ref_benchmarks|refBenchmarks|ops\.bench\.|"overvalue-|`overvalue-|"valuation-|`valuation-/i],
   ["The export declaration's card and line on customs' goods tab", "c26: «экспортная декларация какое отношение имеет к нам?»; removed from «Товары и стоимость»",
     /\bexportCard\b|\bExportCard\b|customs\.exportCard\.|"the export"|exportDeclWords|exportAskWords/],
+  ["A number asked when the goods are marked released", "c57: «зачем запрашивать номер декларации при фиксации выпуска», «если он необязательный нахуй его ставить»; the day only",
+    /customsReferenceOptional|declarationNumberForm|RELEASED_MARK_UI\.declarationNumber\b|"release\.declarationNumber"|"act\.recordRelease\.1"|rel-no\b|recordRelease\([^)]*\b(?:no|ref):/],
+  ["A second invoice of the same supplier («Добавить инвойс»)", "c64: one invoice per supplier; another supplier's invoice stays a step of its own (addInvoice takes the supplier)",
+    /addAnInvoice|"two-invoices"|"act\.addInvoice\.[35]"|"notice\.addInvoice\.|addInvoice\((?:me\.actor|st, \w+), [^,()]+\)/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

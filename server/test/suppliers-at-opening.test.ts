@@ -82,8 +82,9 @@ describe("a supplier added later", () => {
     expect(item(id, "INV", 2).owner).toBe("jebel");
     expect(file(id).lines.map((l) => [l.hs, l.part])).toEqual([[LAMPS, undefined], [TRIKES, 2]]);
     expect(viewFor(st, "jebel").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([TRIKES]);
-    // the goods are another supplier's: a further invoice of the same supplier takes none
-    expect(code(() => COMMANDS.addInvoice(st, imp, id, undefined, [TRIKES]))).toBe("not_now");
+    // one invoice per supplier (the owner, 24 December 2026, c64): neither the file's own supplier nor one on it gets another
+    expect(code(() => COMMANDS.addInvoice(st, imp, id, "jebel", [TRIKES], "CN"))).toBe("one_per_supplier");
+    expect(code(() => COMMANDS.addInvoice(st, imp, id, file(id).exporter!, [TRIKES], "CN"))).toBe("one_per_supplier");
   });
 });
 

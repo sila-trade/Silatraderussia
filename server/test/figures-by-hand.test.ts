@@ -86,9 +86,10 @@ describe("the customs value and the duty, worked out by hand", () => {
   it("two invoices in two currencies (finding 68): each converted at its own rate, USD 10,000 × 80 + EUR 5,000 × 92 = RUB 1,260,000.00; duty RUB 126,000.00", () => {
     setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: "Bank of Russia" });
     const id = open("CIF Saint Petersburg"); invoice(id, "CIF Saint Petersburg");
-    COMMANDS.addInvoice(st, imp, id);
+    // (a second supplier's: one invoice per supplier, the owner, 24 December 2026)
+    COMMANDS.addInvoice(st, imp, id, "jebel");
     const second = file(id).checklist.find((i) => i.type === "INV" && i.part === 2)!;
-    FORM.submitDocument(st, seller, id, second.key, pdf(), "link", undefined,
+    FORM.submitDocument(st, as("jebel"), id, second.key, pdf(), "link", undefined,
       { number: `INV-${n}`, currency: "EUR", incoterm: "CIF Saint Petersburg", total: 5000,
         lines: [{ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, qty: 500, unit: "PCE", unitPrice: 10, value: 5000, origin: "CN", packages: 50, grossKg: 1000, netKg: 900 }] } as Entered);
     expect(sheet(id)["Invoice value"]).toMatch(/^USD\s10,000(\.00)? \+ EUR\s5,000/);

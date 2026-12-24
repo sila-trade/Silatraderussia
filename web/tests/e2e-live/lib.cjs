@@ -631,10 +631,10 @@ async function start() {
     ok(await rel.count() > 0, "the importer's step: mark the goods released once customs releases them");
     if (await rel.count()) {
       await rel.first().click(); await imp.waitForTimeout(600);
-      // (confirmed: the day customs released them, and its reference where the importer has it; the owner, 6 November)
+      // (confirmed: the day customs released them, and nothing else; the owner, 6 November and 24 December, c57)
       const dlg = imp.getByRole("dialog");
       ok(T(/Only once customs has released the goods/).test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
-      await dlg.locator("#rel-ref").fill(`REL-${no}`);
+      ok(await dlg.locator("input:not([data-day])").count() === 0, "marking it released asks for the day only, no number");
       await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await imp.waitForTimeout(1200);
     }
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);

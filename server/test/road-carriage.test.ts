@@ -204,9 +204,10 @@ describe("several invoices in one carriage (TR-04)", () => {
     const inv = file(id).checklist.find((i) => i.type === "INV")!.key;
     FORM.submitDocument(st, sup, id, inv, pdf(), "link", undefined, { number: "INV-A", currency: "USD", incoterm: "DAP", total: 1000, lines: [line("8414510000", "Press frame", "Рама пресса", 1000)] } as Entered);
     expect(summarySpec(st, file(id))).toBeUndefined();
-    COMMANDS.addInvoice(st, imp, id);
+    // (a second supplier's, loaded in the same truck: one invoice per supplier, the owner, 24 December 2026)
+    COMMANDS.addInvoice(st, imp, id, "jebel");
     const second = file(id).checklist.find((i) => i.type === "INV" && i.part === 2)!.key;
-    FORM.submitDocument(st, sup, id, second, pdf(), "link", undefined, { number: "INV-B", currency: "EUR", incoterm: "DAP", total: 500, lines: [line("8414510000", "Hydraulic unit", "Гидроагрегат", 500)] } as Entered);
+    FORM.submitDocument(st, { org: "jebel", person: "p-rashid" }, id, second, pdf(), "link", undefined, { number: "INV-B", currency: "EUR", incoterm: "DAP", total: 500, lines: [line("8414510000", "Hydraulic unit", "Гидроагрегат", 500)] } as Entered);
     const spec = summarySpec(st, file(id))!;
     expect(spec.rows.map((r) => [r.invoice, r.desc, r.origin, r.netKg, r.item, r.currency, r.value])).toEqual([["INV-A", "Рама пресса", "TR", 1400, 1, "USD", 1000], ["INV-B", "Гидроагрегат", "TR", 1400, 1, "EUR", 500]]);
     expect(spec).toMatchObject({ invoices: 2, packages: 6, grossKg: 3000, netKg: 2800, values: [{ currency: "USD", value: 1000 }, { currency: "EUR", value: 500 }] });
