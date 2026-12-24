@@ -14,3 +14,10 @@
 9. Collection instruction: the seller gives it to its bank; the step stays where it is and who acts stays the same;
    the seller uploads the copy instead of Sila filling it in. Workflow otherwise unchanged.
 10. «Настройки поста»: asked again in plain words.
+
+## Follow-up (same day)
+8. «Пакет для подачи»: removed. In the file, «Скачать документы» gives each document as its original upload.
+10. «Настройки поста»: no law sets how many days before arrival a file reaches a post, and the setting is optional, so
+    the screen goes, and with it the «sent on or after arrival» signal. Preliminary information is the carrier's duty,
+    filed in the customs system, not in Sila.
+6. Value comparison: owner asked whether Western past data would do (answer in chat); decision pending.
