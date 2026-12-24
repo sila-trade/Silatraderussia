@@ -100,7 +100,6 @@ export const CUSTOMS_DESK_UI = {
   arrived: b("Arrived / awaiting release", "Прибывшие / ждут выпуска"),
   arriving: b("Arriving", "Прибытие"),
   nothingArrivedHere: b("No file here has its goods in and still awaits release", "Прибывших досье, ожидающих выпуска, нет"),
-  eMailMeEachMorning: b("E-mail me each morning how many files arrive soon, post by post", "Каждое утро присылать мне по электронной почте число досье, по которым скоро прибывают товары, с разбивкой по постам"),
   fileContainerOrBillNumber: b("File, container or bill number", "Номер досье, контейнера или коносамента"),
   files: b("Files", "Досье"),
   inTheNext3Days: b("In the next 3 days", "В ближайшие 3 дня"),
@@ -124,16 +123,6 @@ export const OFFICERS_UI = {
   nothingLoggedYet: b("Nothing logged yet", "Записей пока нет"),
   officers: b("Officers", "Должностные лица"),
   officersAndAccess: b("Officers and access", "Должностные лица и доступ"),
-} as const;
-
-export const POST_UI = {
-  daysBeforeArrivalAFile: b("Days before arrival a file should be sent, if you set them", "За сколько дней до прибытия должно поступать досье (если задано)"),
-  forTheHeadOfThe: b("For the head of the post.", "Только для начальника поста."),
-  none: b("None", "Нет"),
-  notice: b("Notice", "Уведомление"),
-  overview: b("Overview", "Обзор"),
-  postSettings: b("Post settings", "Настройки поста"),
-  rulesAtThisPost: b("Rules at this post", "Правила на этом посту"),
 } as const;
 
 export const CUSTOMS_QUESTIONS_UI = {

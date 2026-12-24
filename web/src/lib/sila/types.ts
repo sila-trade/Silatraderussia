@@ -190,8 +190,6 @@ export type Person = { id: string; org: string; name: Bi; role: Bi; email: strin
   /** the account they work under, where the platform keeps its accounts apart (Org.world): at customs, an agency or
    * Sila, a body every account shares, they read their own account's files only */
   world?: string;
-  /** customs: the post's arrivals in the day's e-mail (counts and a link only) */
-  digest?: boolean;
   /** the day's e-mail of what is new in their workspace: on unless false */
   daily?: false;
   /** when the last day's e-mail went */
@@ -219,14 +217,6 @@ export type JoinLink = { id: string; post?: string; by: string; at: string; unti
  * language they asked in, which Sila writes to them in. */
 export type JoinAsk = { id: string; link: string; post?: string; name: string; email: string; title?: string; lang?: "en" | "ru"; at: string;
   decided?: { ok: boolean; by: string; at: string; person?: string } };
-
-/**
- * A post's own way of working, set by its head. `notice`: the days before arrival the head asks a file to be sent, once
- * a head sets them (`noticeBy`): no rule sets a pre-arrival notice, each administration sets its own (WTO Trade
- * Facilitation Agreement Art. 7.1), so there is none until then. What a file needs is not a post's: the documents a
- * declaration needs are the law's and the Director General's (ТК ЕАЭС ст. 108), the same at every post.
- */
-export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string } };
 
 /**
  * The most characters each field a sender states about a document takes, and each of its lines: the server refuses a
@@ -1643,7 +1633,6 @@ export type State = {
   notices: Notice[];
   messages: Message[];
   mails: Mail[];
-  posts: Record<string, PostConfig>;
   audit: AuditEntry[];
   /** each importer's journal of Sila's fee: invoices it asked for, payments recorded against them, and the fees charged (billing.ts) */
   billing?: BillingEntry[];

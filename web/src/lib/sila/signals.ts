@@ -2,9 +2,8 @@ import { countOf, msg, renderBi, fragment } from "./msg";
 import { type Bi, listBi, noStop, ruOf } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
 import { HOME } from "./home";
-import { atCustoms } from "./policy";
 import { clock } from "./env";
-import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, originClaim, postNotice, shipped, CHECK, meant } from "./engine";
+import { docOf, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, originClaim, shipped, CHECK, meant } from "./engine";
 import { isApproval } from "./process";
 import { dutyLine, hasRate } from "./tariff";
 import type { Shipment, State } from "./types";
@@ -147,10 +146,6 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     out.push({ key: `approval-${it.type}`, level: "medium", why: b("Because the approval is still missing within 7 days of arrival", "До прибытия 7 дней, а разрешения все еще нет"),
       text: fragment(msg("signals.signalsOf.8", { label: { text: it.label }, when: { text: when } })) });
   }
-  // less notice than the post's head asks for
-  const want = postNotice(st, s.post);
-  const notice = noticeDays(s) ?? Infinity;
-  if (want && atCustoms(s) && notice < want) out.push({ key: "notice", level: "low", why: b("Because it is about notice only, not the goods or their documents", "Речь только о сроке уведомления, а не о товарах или документах"), text: notice > 0 ? renderBi(msg("signals.signalsOf.9", { notice: { text: count(notice) }, want: { text: count(want) } })) : renderBi(msg("signals.signalsOf.10", { want: { text: count(want) } })) });
   return out.sort((a, c) => RANK[a.level] - RANK[c.level]);
 }
 

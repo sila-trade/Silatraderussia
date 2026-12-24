@@ -4,7 +4,7 @@ import { fmtHome, relDays } from "../format";
 import { agencyWhen, forAgency } from "./agency";
 import { answersCall, bankCalls, creditConfirmed, creditOf, lastToPresent } from "./bank";
 import { customsAt, DECL_STATE, incotermOf, itemsNamed, POSTS, overland } from "./catalog";
-import { agentOf, customsSide, declarationOf, declStage, hasArrived, isOpen, orderOf, postNotice, preparable, releaseOf, rowSender, sharedWithCustoms, sharesOnAccept } from "./engine";
+import { agentOf, customsSide, declarationOf, declStage, hasArrived, isOpen, orderOf, preparable, releaseOf, rowSender, sharedWithCustoms, sharesOnAccept } from "./engine";
 import { eblHolderOf, eblLive, originalsRecord, originalsToReturn, originalsTracking, originalsWhere } from "./bills";
 import { govName } from "./law";
 import { atCustoms, bankCredit, bankHolds, bankKeepsGoods, canAskImporter, closeDeletes, creditStands, payKey, releaseTargets, type Actor } from "./policy";
@@ -64,9 +64,8 @@ export function customsCardWords(st: Pick<State, "orgs" | "docs">, s: Shipment, 
  * stands, and what stopping means, said before it does. */
 /** How many days before the goods arrive the post's customs asks to see a file, as its head set it (none set: nothing).
  * Customs reads a file sent later as sent late (signals.ts). */
-export const noticeAskedWords = (customs: Bi, n: number): Bi => renderBi(msg("file.customsSeesBefore", { customs: { text: customs }, n: { n } }));
 
-export function customsSwitchWords(st: Pick<State, "orgs" | "docs" | "posts">, s: Shipment, org: string) {
+export function customsSwitchWords(st: Pick<State, "orgs" | "docs">, s: Shipment, org: string) {
   // consented as the file opened, with its broker still to accept: it goes to customs as they do
   const pending = !sharedWithCustoms(s) && !!sharesOnAccept(s), arrived = hasArrived(s);
   const agencies = agenciesFor(st, s).map(govName);
@@ -77,11 +76,8 @@ export function customsSwitchWords(st: Pick<State, "orgs" | "docs" | "posts">, s
   // (customs alone is one body: it sees the file and the documents it uses; with the agencies, they see it: manual runs
   // M1 F4 and M5 F46 read "Customs at the Big Port of Saint Petersburg see it")
   const one = all.length === 1, see = one ? "sees" : "see", they = one ? "it uses" : "they use", them = one ? "it" : "them";
-  // the notice the post asks, while the goods are still to come and the file goes to customs
-  const days = postNotice(st, s.post);
   return {
     pending,
-    notice: days && !arrived && (sharedWithCustoms(s) || pending) ? noticeAskedWords(customsAt(s.post), days) : undefined,
     state: sharedWithCustoms(s) && !atCustoms(s)
       // (documents the importer sends itself reach them when it sends them, not as they come in)
       ? s.autoRelease ? b(`${who.en} ${see} it from the supplier's invoice, with the documents ${they}. Turn off to stop.`, `${ruOf(who)} ${one ? "видит" : "видят"} досье с момента поступления инвойса поставщика, вместе с документами, нужными для проверки. Чтобы закрыть доступ, выключите переключатель.`)

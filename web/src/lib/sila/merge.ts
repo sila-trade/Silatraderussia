@@ -28,9 +28,8 @@ export function mergeFiles(before: State, part: State, only: string[], caps?: Ca
   const onFile = <T extends { shipment?: string }>(xs: T[] | undefined, ys: T[] | undefined) => [...(xs ?? []).filter((x) => !x.shipment || !ids.has(x.shipment)), ...(ys ?? [])];
   return {
     ...part,
-    // (Sila's rules and the posts aren't sent: a change of them is read again whole)
+    // (Sila's rules aren't sent: a change of them is read again whole)
     rules: before.rules,
-    posts: before.posts,
     shipments,
     docs: { ...docs, ...part.docs },
     requests: onFile(before.requests, part.requests),

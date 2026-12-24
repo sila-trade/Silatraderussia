@@ -14,7 +14,7 @@ import { withProducts } from "./products";
 // file's history says so, and the importer and its broker hear it.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const imp = { org: "gorizont", person: "p-sokolova" }, editor = { org: OPERATOR, person: "p-tarasov" }, head = { org: "fts", person: "p-petrov" };
+const imp = { org: "gorizont", person: "p-sokolova" }, editor = { org: OPERATOR, person: "p-tarasov" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const item = (id: string, t: string) => file(id).checklist.find((i) => i.type === t);
@@ -103,12 +103,9 @@ describe("a change to the document rules on running files", () => {
     expect(told("tpartner", id)).toHaveLength(0);
   });
 
-  it("a rule Sila adds reaches the files at every post at once: a post's head sets only its notice", () => {
+  it("a rule Sila adds reaches the files at every post at once", () => {
     const id = open();
     COMMANDS.addRule(st, editor, sds("mode"));
-    expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit" });
-    COMMANDS.setPostConfig(st, head, "spb", { notice: 3 });
-    expect(st.posts.spb).toEqual({ notice: 3, noticeBy: expect.objectContaining({ by: "p-petrov" }) });
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit" });
   });
 });

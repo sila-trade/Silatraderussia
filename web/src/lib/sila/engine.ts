@@ -545,7 +545,7 @@ export const certRegs = (st: Pick<State, "docs">, s: Pick<Shipment, "checklist">
  * asked again (a corrected certificate naming fewer). Its rule's own trigger reads the goods' rows alone, so the rows
  * put it back on a change of the goods and this takes it off again, as repack does the packing list.
  */
-export function recert(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+export function recert(st: Pick<State, "docs" | "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const owed = regsOnFile(st, s, "DOCONF").length > 0, it = s.checklist.find((i) => i.type === "DOCONF" && !i.question && !isAsk(i));
@@ -736,7 +736,7 @@ export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemp
  * goods names the provision that lets its body lift it (`waivable`). None of Russia's requirements does today: the
  * lifting would be the body's decision, and the file would record it.
  */
-export function exemptible(st: Pick<State, "rules" | "posts">, s: Shipment, it: ChecklistItem): Requirement | undefined {
+export function exemptible(st: Pick<State, "rules">, s: Shipment, it: ChecklistItem): Requirement | undefined {
   const r = it.rule ? rulesAt(st).find((x) => x.id === it.rule) : undefined;
   const reqs = r ? askedHere(r, s) : [];
   return reqs.length && reqs.every((q) => q.waivable?.length) ? reqs[0] : undefined;
@@ -744,7 +744,7 @@ export function exemptible(st: Pick<State, "rules" | "posts">, s: Shipment, it: 
 
 /** The optional documents that would help this file's goods through, not asked for yet and not sent by everyone who
  * would send one (goodToAddFrom): shown as good to add. One that is part of the route is chosen as the file opens only. */
-export function goodToAdd(st: Pick<State, "rules" | "posts" | "docs">, s: Shipment): Rule[] {
+export function goodToAdd(st: Pick<State, "rules" | "docs">, s: Shipment): Rule[] {
   const kw = tariffLines(s.lines, s.unlisted);
   return rulesAt(st).filter((r) => r.optional && !r.atOpening && ruleApplies(r, s, kw) && !wanted(r, s) && goodToAddFrom(st, s, r).length > 0);
 }
@@ -865,7 +865,7 @@ export function nameGoods(st: Pick<State, "docs">, s: Shipment) {
  * Each rule's document on a file named as Sila names it now, so a name changed to the one practice uses reaches files
  * opened before the change (an agency's release keeps the agencies it names; a sea waybill its own name).
  */
-export function nameItems(st: Pick<State, "rules" | "posts">, s: Shipment) {
+export function nameItems(st: Pick<State, "rules">, s: Shipment) {
   const rules = rulesAt(st);
   for (const it of s.checklist) {
     if (it.addedBy !== "rules" || it.type === "AGENCY" || it.type === "BL") continue;
@@ -877,7 +877,7 @@ export function nameItems(st: Pick<State, "rules" | "posts">, s: Shipment) {
   }
 }
 
-export function retariff(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+export function retariff(st: Pick<State, "docs" | "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const inv = docOf(st, s, "INV");
@@ -983,7 +983,7 @@ const foodOnFile = (st: Pick<State, "docs">, s: Shipment) => { const goods = goo
  * the invoice stands for it, and comes back where it is owed again (a corrected invoice without the detail, food, a
  * credit calling for it), owed by whoever owes the invoice. Before the declaration only. Returns what changed.
  */
-export function repack(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+export function repack(st: Pick<State, "docs" | "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const r = rules.find((x) => x.type === "PL" && x.layer === "baseline");
@@ -1069,7 +1069,7 @@ export const uncertifiedInvoices = (st: Pick<State, "docs">, s: Shipment) =>
 
 /** The file's rows asked for the tariff preference or an agreement's rate (a certificate on form A, an agreement's
  * certificate, the documents of direct delivery): what declaring without them sets aside (RA-163). */
-export function preferenceRows(st: Pick<State, "rules" | "posts">, s: Shipment): ChecklistItem[] {
+export function preferenceRows(st: Pick<State, "rules">, s: Shipment): ChecklistItem[] {
   const rules = rulesAt(st);
   return s.checklist.filter((i) => { const t = rules.find((r) => r.id === i.rule)?.when.trigger; return !!t && forLowerRate(t); });
 }
@@ -1081,7 +1081,7 @@ export function preferenceRows(st: Pick<State, "rules" | "posts">, s: Shipment):
  * invoice does. Another certificate for that invoice (one for the tariff preference, Rosselkhoznadzor's, the credit's, one a party asked for)
  * answers it already. Before the declaration only. Returns what changed.
  */
-export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+export function reorigin(st: Pick<State, "docs" | "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[], under: [] as ChecklistItem[], over: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const unsaid = uncertifiedInvoices(st, s);
@@ -1121,18 +1121,18 @@ export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
  * The documents the delivery terms call for (the freight invoice under E and F terms): added when the terms come to call
  * for one, and dropped while still unsent when they no longer do. Before the declaration only.
  */
-export function reterms(st: Pick<State, "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+export function reterms(st: Pick<State, "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) {
   return relayer(s, "terms", rules);
 }
 /** The payment's rules again, once the importer changes how the goods are paid (the credit's or the collection's papers). */
-export const repay = (st: Pick<State, "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) => relayer(s, "payment", rules);
+export const repay = (st: Pick<State, "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) => relayer(s, "payment", rules);
 /**
  * The rules of how the goods travel and where they come from again, once that changed (the mode, bulk on a chartered
  * vessel, one multimodal bill by road, the country of origin): what now applies is added, one document per kind as when
  * the file was opened; what no longer does and nobody has sent leaves; what stays takes the name the carriage gives it
  * now (a charter party bill of lading, in bulk). Before the declaration only.
  */
-export function recarry(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+export function recarry(st: Pick<State, "docs" | "rules">, s: Shipment, rules: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const layers: Rule["layer"][] = ["baseline", "mode", "origin"];
@@ -1174,7 +1174,7 @@ export const canonRule = (r: Omit<Rule, "active">) =>
  * declaration is approved; one they no longer ask for leaves while nothing was sent for it; one whose rule changed
  * takes its new name, owner and due while its document isn't in. `before` is the rules as the file's post had them.
  */
-export function rerule(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, before: Rule[], after: Rule[] = rulesAt(st)) {
+export function rerule(st: Pick<State, "docs" | "rules">, s: Shipment, before: Rule[], after: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[], changed: [] as { it: ChecklistItem; was: ChecklistItem }[] };
   if (isClosed(s)) return out;
   const kw = tariffLines(goodsLines(st, s), s.unlisted);
@@ -1265,8 +1265,6 @@ export const shippedBy = (s: Shipment, now = clock()) => {
 };
 export const progress = (s: Shipment) => ({ done: s.checklist.filter((i) => i.state === "checked").length, total: s.checklist.length });
 
-/** The notice a post's head set, in days before arrival; none until a head sets one. */
-export const postNotice = (st: Pick<State, "posts">, post: string) => { const c = st.posts?.[post]; return c?.noticeBy && c.notice ? c.notice : undefined; };
 
 /**
  * When an item can first exist: the delivery order on the day the goods arrive, as Sila takes it (isActionable,

@@ -100,8 +100,6 @@ describe("when a file reaches customs and the agencies", () => {
     // (agencies on Sila: a later stage, off in the MVP)
     setEnv({ agencies: true, afterFiling: true });
     const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...SALMON, share: true, broker: "tpartner", eta: new Date(Date.parse(nowIso()) + 2 * 864e5).toISOString().slice(0, 10) })) as string);
-    for (const p of ["p-ivanova", "p-vasiliev", "p-petrov", "p-belova", "p-pkuznetsov"]) COMMANDS.setDigest(st, { org: st.people[p].org, person: p }, true);
-    COMMANDS.setPostConfig(st, { org: "fts", person: "p-petrov" }, "spb", { notice: 5 });
     const mails = st.mails.length;
     send(id, "INV", { currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", total: 20000, lines: [line] });
     send(id, "PL", { lines: [{ ...line, batch: "ES-VGO-2609-041", produced: "2026-09-18", expires: "2028-09-17" }] });
@@ -111,10 +109,9 @@ describe("when a file reaches customs and the agencies", () => {
     const gov = () => st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === "fts" || m.to === "rsn");
     expect(gov()).toHaveLength(0);
     expect(st.notices.filter((n) => (n.org === "fts" || n.org === "rsn") && n.href.includes(id)).every((n) => n.desk)).toBe(true);
-    // the day's e-mail: the head's count of files arriving within the post's notice, never the file itself
+    // the day's e-mail never carries the file itself
     COMMANDS.sendDigests(st, { org: "sila", person: "p-grigorieva" });
     expect(gov().flatMap((m) => [m.subject.en, ...(m.lines ?? []).map((l) => l.en)]).join(" | ")).not.toContain(id);
-    expect(gov().some((m) => m.person === "p-petrov" && (m.lines ?? []).some((l) => /arriving at Big Port of Saint Petersburg/.test(l.en)))).toBe(true);
     // the question's answer goes to the one officer who asked, at customs and at the food authority
     const before = st.mails.length;
     COMMANDS.askQuestion(st, { org: "fts", person: "p-vasiliev" }, id, { en: "Which vessel carries it?" });

@@ -15,11 +15,11 @@ const KEEP_MS = 60_000, KEPT_MAX = 16, SWEEP_MS = 10_000;
 const PERSONAL = new Set(["notices", "briefs", "messages"]);
 /**
  * What every desk may show of other companies: the directory (a company's name, whether it is registered or verified,
- * its people), their papers, the agencies' measures, Sila's rules and the posts. A change to them is told only to the
+ * its people), their papers, the agencies' measures, Sila's rules. A change to them is told only to the
  * company it is, so it reads every desk's kept state again; so does a document of no file (a paper, an eBL not on a
  * file yet), and a change that doesn't say what it wrote.
  */
-const SHARED = ["orgs", "people", "papers", "measures", "rules", "posts"];
+const SHARED = ["orgs", "people", "papers", "measures", "rules"];
 const everyone = (e: Change) => !e.tables || e.tables.some((t) => SHARED.includes(t)) || (e.tables.includes("docs") && !e.shipments.length);
 type Read = { st: State; cursor: string; snap: string };
 type Seat = Extract<Viewer, { kind: "seat" }>;

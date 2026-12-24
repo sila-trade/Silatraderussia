@@ -209,7 +209,6 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   st.v = VERSION;
   st.rules = inReleaseOrder(await rows<State["rules"][number]>(q, "rules", "true", []));
   st.measures = await rows(q, "measures", "true", []);
-  for (const r of (await q.query<Row>("select id, data from posts")).rows) st.posts[r.id] = r.data as State["posts"][string];
   // whether Sila's fee is on and its details for invoices (finance.ts): the wizard's fee line and the balance read them
   for (const r of (await q.query<Row>("select id, data from finance")).rows) st.finance![r.id] = r.data as NonNullable<State["finance"]>[string];
 
@@ -345,7 +344,7 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   const govSide = admin || shared(st.orgs[v.org]) || (light ? light.some((r) => r.importer === v.org || r.broker === v.org) : files.some((s) => seesGovSide(st, s, v.org)));
   for (const p of people) {
     if (!govSide && shared(st.orgs[p.org]) && st.orgs[p.org]?.kind !== "operator") continue;
-    st.people[p.id] = admin || p.org === v.org ? p : { ...p, email: partners.has(p.org) ? p.email : "", digest: undefined, checking: undefined, invited: undefined };
+    st.people[p.id] = admin || p.org === v.org ? p : { ...p, email: partners.has(p.org) ? p.email : "", checking: undefined, invited: undefined };
   }
 
   // who asked to join customs is for its heads to decide: an officer reads only the links it made
@@ -386,9 +385,9 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   const seen = viewFor(st, v.org);
   seen.mandates = own;
   seen.bankSets = (seen.bankSets ?? []).filter((x) => { const s = byId.get(x.shipment); return admin || x.org === v.org || x.to === v.org || x.via === v.org || (s && onImporterSide(s, v.org)); });
-  // (Sila's rules and the posts change for everyone, and a screen then reads everything again: a change's files go
-  // without them, refresh.ts)
-  return asked.only ? { ...seen, rules: [], posts: {} } : seen;
+  // (Sila's rules change for everyone, and a screen then reads everything again: a change's files go without them,
+  // refresh.ts)
+  return asked.only ? { ...seen, rules: [] } : seen;
 }
 
 /**

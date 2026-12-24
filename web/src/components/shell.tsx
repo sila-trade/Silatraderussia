@@ -109,7 +109,6 @@ const NAV: Record<Ws, Group[]> = {
       { href: "/customs/brief", label: SHELL_NAV_UI.integrityBrief, icon: BarChart3, show: (me) => me.admin },
       // (an officer invites colleagues from it: the heads see access, activity and the log too)
       { href: "/customs/officers", label: SHELL_NAV_UI.officersAndAccess, icon: UserCog },
-      { href: "/customs/post", label: SHELL_NAV_UI.postSettings, icon: SlidersHorizontal, show: (me) => me.admin && !!me.person.post },
     ] },
   ],
   agency: [

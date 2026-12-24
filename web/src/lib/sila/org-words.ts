@@ -102,8 +102,6 @@ export const orgEmailWords = (org: string): Bi => b(`${owns(org)} e-mail`, `Ад
 export const accountBackWords = (email: string): Bi => renderBi(msg("orgWords.top.39", { email: { code: `${email}` } }));
 export const emailNowWords = (email: string): Bi => renderBi(msg("orgWords.top.40", { email: { code: `${email}` } }));
 /** A post's settings, and its morning e-mail. */
-export const postSettingsWords = (post: string): Bi => fragment(msg("orgWords.top.41", { post: { code: `${post}` } }));
-export const morningMailWords = (post: string): Bi => renderBi(msg("orgWords.top.42", { post: { code: `${post}` } }));
 /** Papers turned down with a note: the note, then what to do. */
 export const papersTurnedWords = (note?: string): Bi => {
   const n = note ? `${note.replace(/[.\s]+$/, "")}. ` : "";

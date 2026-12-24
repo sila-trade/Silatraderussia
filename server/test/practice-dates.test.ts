@@ -1,13 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { dueAt, isActionable, postNotice } from "@core/engine";
+import { dueAt, isActionable } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import { signalsOf } from "@core/signals";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
-import { scenarioState } from "../src/core/fixtures";
 import { withProducts } from "./products";
 
 // The owner's decisions on the practice review: where a rule or the parties set a day
@@ -106,16 +105,6 @@ describe("days no rule sets", () => {
     expect(() => COMMANDS.askDocuments(st, officer, id, [{ type: "COO", text: { en: "x" } }], new Date(now - 2 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "bad_day" }));
   });
 
-  it("a post has no notice until its head sets one, and a new database carries none", () => {
-    expect(postNotice(st, "spb")).toBe(5);
-    const base = scenarioState("base", AT);
-    for (const post of Object.keys(base.posts)) expect(postNotice(base, post)).toBeUndefined();
-    const head = { org: "fts", person: "p-petrov" };
-    COMMANDS.setPostConfig(st, head, "spb", { notice: 0 });
-    expect(postNotice(st, "spb")).toBeUndefined();
-    COMMANDS.setPostConfig(st, head, "spb", { notice: 4 });
-    expect(postNotice(st, "spb")).toBe(4);
-  });
 });
 
 describe("the value checked against one published level", () => {

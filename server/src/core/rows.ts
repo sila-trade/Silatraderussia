@@ -63,7 +63,6 @@ export const COLLS: Coll[] = [
   c<State["verifications"][number]>("verifications", "verifications", "array", (v) => v.id, (v) => ({ org: v.org, state: v.state })),
   c<State["reviews"][number]>("reviews", "reviews", "array", (r) => r.id, (r) => ({ shipment: r.shipment, doc: r.doc, state: r.state })),
   c<State["rules"][number]>("rules", "rules", "array", (r) => r.id, (r) => ({ active: !!r.active })),
-  c<State["posts"][string]>("posts", "posts", "record", () => { throw new Error("posts are keyed by their post"); }, () => ({})),
   // (Sila's fee settings and its details for invoices: one record, finance.ts FINANCE_ID)
   c<NonNullable<State["finance"]>[string]>("finance", "finance", "record", () => { throw new Error("finance is keyed by its record"); }, () => ({})),
   c<NonNullable<State["measures"]>[number]>("measures", "measures", "array", (m) => m.id, (m) => ({ org: m.org, hs: m.hs })),
@@ -78,7 +77,7 @@ export const COLLS: Coll[] = [
 ];
 export const COLL = Object.fromEntries(COLLS.map((x) => [x.key, x])) as Record<keyof State, Coll>;
 
-/** The rows of one part of a State, by id (posts by their post). */
+/** The rows of one part of a State, by id. */
 export function rowsOf(st: State, coll: Coll): Map<string, unknown> {
   const v = st[coll.key] as unknown;
   if (!v) return new Map();
@@ -89,5 +88,5 @@ export function rowsOf(st: State, coll: Coll): Map<string, unknown> {
 /** A State with nothing in it: the shape a slice is loaded into. */
 export const emptyState = (seededAt = new Date().toISOString()): State => ({
   v: 0, seededAt, orgs: {}, people: {}, docs: {}, shipments: [], papers: [], mandates: [], requests: [], verifications: [], reviews: [], rules: [],
-  notices: [], messages: [], mails: [], posts: {}, audit: [], measures: [], bankSets: [], briefs: [], regChanges: [], finance: {},
+  notices: [], messages: [], mails: [], audit: [], measures: [], bankSets: [], briefs: [], regChanges: [], finance: {},
 });

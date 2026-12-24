@@ -398,9 +398,8 @@ export const TYPED = {
   undoReview: spec(t(id), onFile),
   askQuestion: spec(t(id, bi, docType.optional()), onFile),
   askDocuments: spec(t(id, z.array(z.object({ type: docType, text: bi }).strict()).min(1).max(30), iso.optional()), onFile),
-  setDigest: spec(t(z.boolean(), z.enum(["arrivals", "daily"]).optional()), () => ({})),
+  setDigest: spec(t(z.boolean(), z.literal("daily").optional()), () => ({})),
   // the post's own way of working: its notice (the documents a file needs are the law's, the same at every post)
-  setPostConfig: spec(t(id, z.object({ notice: z.number().int().min(0).max(30) }).strict()), () => ({})),
 
   // ---- agencies
   // the desk's own way of working: how many days before arrival it gets a file at the latest (0: the default)

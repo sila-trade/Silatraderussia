@@ -31,18 +31,8 @@ stage("parties", async (k) => {
   const desk = await accept(C.CUSTOMS.desk.email, /\/customs\//);
   await shot(adm, "sila-admin-organisations");
 
-  // each head sets how much notice the post asks for; the document rules are the law's, the same at every post, with
-  // nothing for a head to sign or switch
-  for (const [key, p] of Object.entries(heads)) {
-    if (!p) continue;
-    await go(p, "/customs/post/");
-    await p.fill("#notice", "3"); await p.waitForTimeout(300);
-    const set = await until(p, (st) => st.posts?.[key]?.notice === 3);
-    const page = await main(p);
-    ok(!!set.posts?.[key]?.noticeBy && !T(/Sign the rules|Not signed/).test(page) && T(/the same at every post/).test(page), `the head of ${key} sets the post's notice; its document rules show as the law sets them`);
-  }
+  // (no post settings: the document rules are the law's, the same at every post, in the library; the owner, 24 December 2026)
   const sh = heads.spb;
-  if (sh) await shot(sh, "customs-post-settings");
 
   // Saint Petersburg's head adds three officers; one moves to another post the same week and is removed
   const addOfficer = async (head, who) => {

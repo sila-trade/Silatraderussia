@@ -130,7 +130,6 @@ export class Slice {
     await this.rows("rules", "true", []);
     // (in the release's order, as the screens have them: the first rule that asks a document names it)
     this.st.rules = inReleaseOrder(this.st.rules);
-    await this.rows("posts", "true", []);
     await this.rows("measures", "true", []);
     // (whether Sila's fee is on, and its details for invoices: the opening and the invoice read them)
     await this.rows("finance", "true", []);

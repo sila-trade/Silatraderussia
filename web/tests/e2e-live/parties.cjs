@@ -31,13 +31,6 @@ async function parties(t) {
   await addPerson("Federal Customs Service", "Наталья Морозова", "ivanova.desk@customs.example", "Предварительный контроль", "");
   const desk = await accept("ivanova.desk@customs.example", PW.desk, /\/customs\//);
   ok(/\/customs\//.test(desk.url()), "and an officer at the pre-arrival desk, for every post");
-  // the head sets the post's notice; the document rules are the law's, shown as they stand, the same at every post
-  await head.goto(`${B}/customs/post/`); await head.waitForTimeout(1500);
-  await head.fill("#notice", "3"); await head.waitForTimeout(300);
-  const set = await until(head, (st) => st.posts?.spb?.notice === 3);
-  const shown = await main(head);
-  ok(set.posts?.spb?.noticeBy && !T(/Sign the rules|Not signed/).test(shown) && T(/the same at every post/).test(shown) && (await head.locator('input[type="checkbox"]').count()) === 0,
-    "the head of Saint Petersburg sets the post's notice (3 days); the document rules show as the law sets them, with nothing to sign or switch");
   // the head adds an officer at the post
   await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
   await head.getByRole("button", { name: T(/Add an officer/) }).click(); await head.waitForTimeout(300);

@@ -29,8 +29,6 @@ export function scenarioState(scenario: Scenario, at?: string): State {
   const st = emptyState(full.seededAt);
   st.v = full.v;
   for (const id of keep) st.orgs[id] = full.orgs[id];
-  // each post, but nothing a head set: a post's notice is its own head's, once on Sila
-  st.posts = Object.fromEntries(Object.keys(full.posts).map((id) => [id, {}]));
   st.rules = full.rules;
   return st;
 }

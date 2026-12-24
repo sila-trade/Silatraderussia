@@ -93,7 +93,6 @@ export const SHELL_NAV_UI = {
   platform: b("Platform", "Платформа"),
   platformHealth: b("Platform health", "Состояние платформы"),
   post: b("Post", "Пост"),
-  postSettings: b("Post settings", "Настройки поста"),
   preArrival: b("Pre-arrival", "До прибытия"),
   questions: b("Questions", "Вопросы"),
   requests: b("Requests", "Запросы"),

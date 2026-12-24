@@ -39,7 +39,7 @@ const EVT = "sila-state";
 
 let state: State | null = null;
 /** Live mode, before the server's slice arrives: nothing (never the demo's scenario). */
-const EMPTY: State = { v: VERSION, seededAt: "", orgs: {}, people: {}, docs: {}, shipments: [], papers: [], mandates: [], requests: [], verifications: [], reviews: [], rules: [], notices: [], messages: [], mails: [], posts: {}, audit: [], measures: [], bankSets: [] };
+const EMPTY: State = { v: VERSION, seededAt: "", orgs: {}, people: {}, docs: {}, shipments: [], papers: [], mandates: [], requests: [], verifications: [], reviews: [], rules: [], notices: [], messages: [], mails: [], audit: [], measures: [], bankSets: [] };
 const listeners = new Set<() => void>();
 
 /**
@@ -415,7 +415,6 @@ export const recordAfterFiling = (a: Actor, ...args: Args<"recordAfterFiling">) 
 export const answerQuestion = (a: Actor, ...args: Args<"answerQuestion">) => { command("answerQuestion", a, ...args); };
 export const viewPack = (a: Actor, ...args: Args<"viewPack">) => { command("viewPack", a, ...args); };
 export const setDigest = (a: Actor, ...args: Args<"setDigest">) => { command("setDigest", a, ...args); };
-export const setPostConfig = (a: Actor, ...args: Args<"setPostConfig">) => { command("setPostConfig", a, ...args); };
 export const setBackstop = (a: Actor, ...args: Args<"setBackstop">) => { command("setBackstop", a, ...args); };
 export const recordStep = (a: Actor, ...args: Args<"recordStep">) => { command("recordStep", a, ...args); };
 export const markReviewed = (a: Actor, ...args: Args<"markReviewed">) => { command("markReviewed", a, ...args); };

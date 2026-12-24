@@ -330,7 +330,6 @@ describe("each working page draws from its model", () => {
     ["app/broker/team/page.tsx", /brokerTeamPage\(/],
     ["app/customs/brief/page.tsx", /briefPage\(/],
     ["app/customs/officers/page.tsx", /officersPage\(/],
-    ["app/customs/post/page.tsx", /postPage\(/],
     ["app/trade/documents/page.tsx", /documentsPage\(/],
     ["app/trade/papers/page.tsx", /papersPage\(/],
     ["app/trade/partners/page.tsx", /partnersPage\(/],

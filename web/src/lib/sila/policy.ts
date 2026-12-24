@@ -108,7 +108,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
     "declineAppointment", "acceptShipment", "declineShipment"),
   // Customs
   ...sentFrom(AT_CUSTOMS,
-    "viewPack", "markReviewed", "undoReview", "setPostConfig", "openJoinLink", "closeJoinLink", "decideJoin"),
+    "viewPack", "markReviewed", "undoReview", "openJoinLink", "closeJoinLink", "decideJoin"),
   // Customs or an agency, asking on the declaration
   ...sentFrom(AT_GOV,
     "askQuestion", "askDocuments"),
@@ -284,7 +284,6 @@ export const onTeam = (st: St, a: Actor, personId: string) => { const p = st.peo
 /** Changes a colleague's access or removes them: an admin, for someone else on the team (never its own access). */
 export const changesAccess = (st: St, a: Actor, personId: string) => isTeamAdmin(st, a) && onTeam(st, a, personId) && personId !== a.person;
 /** Sets a customs post's notice: the head of that post. */
-export const headsPost = (st: St, a: Actor, post: string) => { const p = person(st, a); return isAdmin(p) && p?.post === post; };
 /** Confirms or corrects what Sila read on a document: its sender. */
 export const confirmsReading = (d: Pick<Doc, "submittedBy">, a: Actor) => d.submittedBy === a.org;
 /** Keeps its accounts and gives what verifies it on Sila: a foreign supplier, which Sila verifies this way. */
@@ -1277,14 +1276,14 @@ export const canSetDevice = (st: St, s: Shipment, a: Actor) => canAnswerListed(s
 /** declaring the goods without the tariff preference or an agreement's rate, at the full rate (actions.ts
  * declareWithoutPreference): the declarant's word, while the file asks a document for it and none of them is in; and
  * claiming it again, while the declaration isn't approved (the owner, 21 December 2026, RA-163) */
-export const canForgoPreference = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor) => {
+export const canForgoPreference = (st: St & Pick<State, "rules">, s: Shipment, a: Actor) => {
   const rows = preferenceRows(st, s);
   return canAnswerListed(st, s, a) && !s.withoutPreference && rows.length > 0 && rows.every((i) => !docIn(i));
 };
 export const canClaimPreference = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a) && !!s.withoutPreference;
 /** What the goods under a code are, where the code doesn't settle their documents (actions.ts chooseProducts): the declarant's. */
 export const canChooseProducts = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
-export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>
+export const canRecordExemption = (st: St & Pick<State, "rules">, s: Shipment, a: Actor, it: ChecklistItem) =>
   amends(st, s, a) && isOpen(it) && !docIn(it) && !isClosed(s) && !!exemptible(st, s, it);
 /** clearing every shipment file at once: Sila's staff, in a sandbox only (files elsewhere are records others keep) */
 export const canClearFiles = (st: St, a: Actor) => isSila(st, a) && inSandbox();

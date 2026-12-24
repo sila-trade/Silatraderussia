@@ -314,7 +314,7 @@ function seedWorld(nowIso: string): State {
   };
   const st: State = {
     v: VERSION, seededAt: nowIso, orgs: {}, people: {}, docs: {}, shipments: [], papers: [], mandates: [], requests: [],
-    verifications: [], reviews: [], rules: JSON.parse(JSON.stringify(RULES)), notices: [], messages: [], mails: [], posts: {}, audit: [],
+    verifications: [], reviews: [], rules: JSON.parse(JSON.stringify(RULES)), notices: [], messages: [], mails: [], audit: [],
   };
   for (const o of ORGS) st.orgs[o.id] = { ...o };
   for (const p of PEOPLE) st.people[p.id] = { ...p };
@@ -460,12 +460,7 @@ function seedWorld(nowIso: string): State {
       { at: when, who, what: b(`Opened the pack for ${x.id}`, `Открыт пакет для ${x.id}`), ws: "customs", post: x.post });
   }
   st.audit.sort((p, q) => q.at.localeCompare(p.at));
-  // each customs post's own way of working, as its head set it: the notice it asks before arrival
-  const set = (by: string) => ({ at: at(-20, 9), by });
-  st.posts = {
-    spb: { notice: 5, noticeBy: set("p-petrov") },
-    novorossiysk: { notice: 3, noticeBy: set("p-novorossiysk") }, airport: { notice: 2, noticeBy: set("p-airport") }, pogranichny: { notice: 2, noticeBy: set("p-pogranichny") },
-  };
+
   // what the bodies check, on the documents: Dalprodukt has brought in dates, molasses and turmeric before (not dried
   // chillies); the molasses is short-dated; the tiles of the two shipments are the same model
   st.orgs.dalprodukt.imported = ["080410", "200989", "091030"];

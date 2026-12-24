@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, customType, doublePrecision, index, integer, jsonb, numeric, pgSequence, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { Finance } from "@core/finance";
-import type { AuditEntry, BankSet, BillingEntry, Brief, Doc, Mail, Mandate, Measure, Message, Notice, Org, Paper, Person, PostConfig, RegChange, Request, Review, Rule, Shipment, Verification } from "@core/types";
+import type { AuditEntry, BankSet, BillingEntry, Brief, Doc, Mail, Mandate, Measure, Message, Notice, Org, Paper, Person, RegChange, Request, Review, Rule, Shipment, Verification } from "@core/types";
 
 // The database (docs/architecture/ARCHITECTURE.md §4). Objects the rules use are rows with their key, the object as
 // JSONB, a version for optimistic writes, and real columns for everything a query filters on, written from the object
@@ -117,7 +117,6 @@ export const reviews = pgTable("reviews", { ...aggregate<Review>(), shipment: te
   (t) => [index("reviews_shipment").on(t.shipment)]);
 
 export const rules = pgTable("rules", { ...aggregate<Rule>(), active: boolean("active").notNull() });
-export const posts = pgTable("posts", { ...aggregate<PostConfig>() });
 export const measures = pgTable("measures", { ...aggregate<Measure>(), org: text("org").notNull(), hs: text("hs").notNull() },
   (t) => [index("measures_org").on(t.org)]);
 export const bankSets = pgTable("bank_sets", { ...aggregate<BankSet>(), shipment: text("shipment").notNull(), org: text("org").notNull() },

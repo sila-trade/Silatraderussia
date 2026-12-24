@@ -23,6 +23,8 @@ export const LOCKED = [
     /customsReferenceOptional|declarationNumberForm|RELEASED_MARK_UI\.declarationNumber\b|"release\.declarationNumber"|"act\.recordRelease\.1"|rel-no\b|recordRelease\([^)]*\b(?:no|ref):/],
   ["A second invoice of the same supplier («Добавить инвойс»)", "c64: one invoice per supplier; another supplier's invoice stays a step of its own (addInvoice takes the supplier)",
     /addAnInvoice|"two-invoices"|"act\.addInvoice\.[35]"|"notice\.addInvoice\.|addInvoice\((?:me\.actor|st, \w+), [^,()]+\)/],
+  ["«Настройки поста»: a post's notice before arrival, its signal and the morning count of arrivals", "m-c-post, c4: no law sets the notice; the rules stay in the library, one for every post",
+    /customs\/post\b|setPostConfig|postNotice|POST_UI|PostConfig|headsPost|noticeAskedWords|postSettings|morningMailWords|eMailMeEachMorning|"signals\.signalsOf\.(?:9|10)"|"file\.customsSeesBefore"|State\["posts"\]|posts\?\.\[/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

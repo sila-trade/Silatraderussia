@@ -193,7 +193,6 @@ export function CustomsSwitch({ s, me }: { s: Shipment; me: Me }) {
       <div className="min-w-0">
         <div className="font-medium text-fg">{hasArrived(s) ? say(FILE_UI.customsSeesThisFile) : say(FILE_UI.customsSeesThisFileBefore2)}</div>
         <div className="text-muted">{say(w.state)}</div>
-        {w.notice && <div className="mt-1 text-muted">{say(w.notice)}</div>}
       </div>
       <Switch checked={sharedWithCustoms(s) || pending} onChange={(on) => (on ? turnOn() : setAsking(true))} label={hasArrived(s) ? say(FILE_UI.customsSeesThisFile) : say(FILE_UI.customsSeesThisFileBefore2)} />
       <Modal open={asking} onClose={() => setAsking(false)} title={say(FILE_UI.stopCustomsSeeingThisFile)}
