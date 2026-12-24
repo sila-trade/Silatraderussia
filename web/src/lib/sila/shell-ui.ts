@@ -61,7 +61,6 @@ export const BITS_UI = {
 } as const;
 
 export const SHELL_NAV_UI = {
-  allFiles: b("All files", "Все досье"),
   auditLog: b("Audit log", "Журнал аудита"),
   autofill: b("Autofill", "Автозаполнение"),
   companyAndTeam: b("Company and team", "Компания и команда"),
@@ -70,14 +69,11 @@ export const SHELL_NAV_UI = {
   customsAndAgencies: b("Customs and agencies", "Таможня и контролирующие органы"),
   customsDesks: b("Customs desks", "Рабочие места таможни"),
   customsQuestions: b("Customs questions", "Вопросы таможни"),
-  desk: b("Desk", "Рабочее место"),
   deskSettings: b("Desk settings", "Настройки рабочего места"),
   documentRules: b("Document rules", "Требования к документам"),
   documents: b("Documents", "Документы"),
-  files: b("Files", "Досье"),
   governmentQuestions: b("Government questions", "Вопросы государственных органов"),
   help: b("Help", "Помощь"),
-  home: b("Home", "Главная"),
   integrityBrief: b("Integrity brief", "Аналитическая справка"),
   library: b("Library", "Библиотека"),
   lookUpAndVerify: b("Look up and verify", "Поиск и проверка"),
@@ -93,7 +89,6 @@ export const SHELL_NAV_UI = {
   platform: b("Platform", "Платформа"),
   platformHealth: b("Platform health", "Состояние платформы"),
   post: b("Post", "Пост"),
-  preArrival: b("Pre-arrival", "До прибытия"),
   questions: b("Questions", "Вопросы"),
   requests: b("Requests", "Запросы"),
   screening: b("Screening", "Санкционная проверка"),

@@ -16,6 +16,7 @@ import { useMe, type Me } from "@/lib/sila/me";
 import { useGroupPages } from "@/components/sila/pages";
 import type { Shipment } from "@/lib/sila/types";
 import { AG_AGENCY_UI } from "@/lib/sila/agency-ui";
+import { SHELL_NAV_UI } from "@/lib/sila/shell-ui";
 
 /** Look up any number. */
 function QuickLookup() {
@@ -92,7 +93,7 @@ function Desk({ me }: { me: Me }) {
 
   return (
     <>
-      <PageHeader title={say(AG_AGENCY_UI.files)} sub={acts ? undefined : L(agencyWhen(me.org))} actions={
+      <PageHeader title={say(SHELL_NAV_UI.shipments)} sub={acts ? undefined : L(agencyWhen(me.org))} actions={
         <div className="flex flex-wrap items-center gap-2">
           {views && (
             <Select value={view} onChange={(e) => setView(e.target.value)} aria-label={say(AG_AGENCY_UI.view)} className={cx(field, "w-auto min-w-0 py-2 text-fg")}>
@@ -112,7 +113,7 @@ function Desk({ me }: { me: Me }) {
         </div>} />
       <div className="mb-5"><QuickLookup /></div>
 
-      <TabBar barRef={bar} label={say(AG_AGENCY_UI.files)} value={tab} onChange={go} items={[
+      <TabBar barRef={bar} label={say(SHELL_NAV_UI.shipments)} value={tab} onChange={go} items={[
         { value: "todo", label: !acts ? say(AG_AGENCY_UI.arriving2) : plans ? say(AG_AGENCY_UI.toCheckAndPlan) : say(AG_AGENCY_UI.toCheck), count: lists.todo.length, tone: acts && lists.todo.length ? "warn" : undefined },
         { value: "planned", label: !acts ? say(AG_AGENCY_UI.arrived) : plans ? say(AG_AGENCY_UI.planned) : say(AG_AGENCY_UI.checked), count: lists.planned.length },
         { value: "finished", label: say(AG_AGENCY_UI.decided), count: lists.finished.length },

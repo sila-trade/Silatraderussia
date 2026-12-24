@@ -8,10 +8,10 @@ import { useGroupPages } from "@/components/sila/pages";
 import { OlderFiles } from "@/components/sila/table";
 import { customsDesk } from "@/lib/sila/desk-groups";
 import { Card, cx, Empty, field, PageHeader, Select, TabBar, useHashTab } from "@/components/ui";
-import { POSTS } from "@/lib/sila/catalog";
 import { useMe } from "@/lib/sila/me";
 import type { Shipment } from "@/lib/sila/types";
 import { CUSTOMS_DESK_UI } from "@/lib/sila/customs-ui";
+import { SHELL_NAV_UI } from "@/lib/sila/shell-ui";
 import { arrivalAhead, arrivesWithin } from "@/lib/sila/arrival";
 
 /** The day in Russia, as a number of days from today: 0 today, 1 tomorrow. */
@@ -61,7 +61,7 @@ export default function CustomsDesk() {
 
   return (
     <>
-      <PageHeader title={say(CUSTOMS_DESK_UI.preArrival)} actions={
+      <PageHeader title={say(SHELL_NAV_UI.shipments)} actions={
         <div className="flex flex-wrap items-center gap-2">
           <LocationPicker st={st} value={post} onChange={setPost} />
           <label className="flex items-center gap-2 text-[12.5px] text-muted max-sm:w-full">

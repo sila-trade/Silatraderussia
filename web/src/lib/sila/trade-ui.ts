@@ -64,25 +64,16 @@ export const T_PAPERS_UI = {
 export const T_TRADE_UI = {
   addPapers: b("Add papers", "Добавить документы"),
   newShipment: b("New shipment", "Новая поставка"),
-  yourFiles: b("Your files", "Ваши досье"),
-  yourShipments: b("Your shipments", "Ваши поставки"),
-  yourShipmentsToRussia: b("Your shipments to Russia", "Ваши поставки в Россию"),
 } as const;
 
 export const T_SHIPMENT_UI = {
-  allShipments: b("All shipments", "Все поставки"),
+  allShipments: b("Shipments", "Поставки"),
   itMayBelongToAnother: b("It may belong to another company.", "Возможно, поставка относится к другой компании."),
   shipmentNotFound: b("Shipment not found", "Поставка не найдена"),
 } as const;
 
-export const T_SHIPMENTS_UI = {
-  allShipments: b("All shipments", "Все поставки"),
-  everyShipmentFileYouRe: b("Every shipment file you're a party to.", "Все досье поставок, в которых вы участвуете."),
-  newShipment: b("New shipment", "Новая поставка"),
-} as const;
-
 export const T_BL_UI = {
-  allShipments: b("All shipments", "Все поставки"),
+  allShipments: b("Shipments", "Поставки"),
   itMayBelongToAnother: b("It may belong to another company.", "Возможно, поставка относится к другой компании."),
   shipmentNotFound: b("Shipment not found", "Поставка не найдена"),
 } as const;

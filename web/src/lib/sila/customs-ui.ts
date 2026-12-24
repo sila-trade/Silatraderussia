@@ -84,7 +84,6 @@ export const PACK_UI = {
   markReviewedBeforeArrival: b("Record the review", "Записать проверку"),
   notSentToCustoms: b("Not sent to customs", "Не направлено в таможню"),
   noticeGiven: b("Notice given", "Срок уведомления"),
-  preArrival: b("Pre-arrival", "До прибытия"),
   questions: b("Questions", "Вопросы"),
   review: b("Review", "Проверка"),
   signals: b("Signals", "Сигналы"),
@@ -106,7 +105,6 @@ export const CUSTOMS_DESK_UI = {
   lookClosely: b("Look closely", "Требует внимания"),
   nothingHere: b("Nothing here", "Здесь пока ничего нет"),
   nothingReviewedHere: b("Nothing reviewed here", "Проверенных досье нет"),
-  preArrival: b("Pre-arrival", "До прибытия"),
   reviewed: b("Reviewed", "Проверено"),
   worthACheck: b("Worth a check", "Стоит проверить"),
 } as const;

@@ -3,13 +3,15 @@ import Link from "next/link";
 import { Fragment } from "react";
 import { FilePlus2 } from "lucide-react";
 import { useNow, useSay } from "@/components/sila/bits";
-import { Arriving, DueSoon, NeedsYou } from "@/components/sila/overview";
+import { DueSoon, NeedsYou } from "@/components/sila/overview";
+import { FilesList } from "@/components/sila/table";
 import { BankClient, TitlesDesk } from "@/components/sila/titles";
 import { btn, Card, CardHeader, cx, Empty, PageHeader } from "@/components/ui";
 import { useMe } from "@/lib/sila/me";
 import { deskPage } from "@/lib/sila/desk-page";
 import type { PageBlock } from "@/lib/sila/page";
 import { T_TRADE_UI } from "@/lib/sila/trade-ui";
+import { SHELL_NAV_UI } from "@/lib/sila/shell-ui";
 
 /**
  * A trading company's overview: what needs it now (one line per file, with the button), what's on the way by
@@ -31,17 +33,19 @@ export default function TradeHome() {
       case "no files": return <Card>{b.title && <CardHeader title={say(b.title)} />}<Empty icon="archive" title={b.line ? say(b.line) : ""} /></Card>;
       case "needs you": return <NeedsYou me={me} block={b} />;
       case "the eBLs": return <TitlesDesk me={me} />;
-      case "arriving": return <Arriving me={me} block={b} />;
+      // every file it is on, in the one list every party has (the owner, m-files)
+      case "arriving": return <FilesList me={me} />;
       case "documents due": return <DueSoon me={me} block={b} />;
     }
   };
   // (the side column: the documents due)
-  const SIDE = new Set(["documents due"]);
-  const drawn = (side: boolean) => page.filter((b) => b.shown && SIDE.has(b.id) === side).map((b) => <Fragment key={`${b.id} ${b.key ?? ""}`}>{draw(b)}</Fragment>);
+  // (the side column: the documents due; the list of the files under both, the width of the page)
+  const SIDE = new Set(["documents due"]), WIDE = new Set(["arriving"]);
+  const drawn = (side: boolean, wide = false) => page.filter((b) => b.shown && SIDE.has(b.id) === side && WIDE.has(b.id) === wide).map((b) => <Fragment key={`${b.id} ${b.key ?? ""}`}>{draw(b)}</Fragment>);
   return (
     <>
       <PageHeader
-        title={bank || me.org.kind === "carrier" ? say(T_TRADE_UI.yourFiles) : importer ? say(T_TRADE_UI.yourShipments) : say(T_TRADE_UI.yourShipmentsToRussia)}
+        title={say(SHELL_NAV_UI.shipments)}
         actions={importer ? <Link href="/trade/new/" className={btn.primary}><FilePlus2 className="size-4" />{say(T_TRADE_UI.newShipment)}</Link> : undefined} />
       {/* the desk as its model lays it out */}
       {bank ? <div className="space-y-6">{drawn(false)}</div> : (
@@ -50,6 +54,7 @@ export default function TradeHome() {
           <div className="space-y-6">{drawn(true)}</div>
         </div>
       )}
+      <div className="mt-6">{drawn(false, true)}</div>
     </>
   );
 }

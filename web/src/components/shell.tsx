@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useRef, useState, useSyncExternal
 import { createPortal } from "react-dom";
 import {
   Activity,
-  Archive, ArrowLeft, ArrowLeftRight, BarChart3, Bell, BookOpen, Building2, Check, ChevronDown, FilePlus2, Files, FolderOpen, House,
+  Archive, ArrowLeft, ArrowLeftRight, BarChart3, Bell, BookOpen, Building2, Check, ChevronDown, FilePlus2, Files, FolderOpen,
   Eye, Inbox, Landmark, LayoutDashboard, LifeBuoy, Lightbulb, ListChecks, LogOut, type LucideIcon, Menu, MessageSquareText, MessagesSquare, Package, Radar, RotateCcw, ScanSearch, ShieldBan, ShieldCheck,
   SlidersHorizontal, UserCog, Users, UsersRound, Wallet, X,
 } from "lucide-react";
@@ -63,8 +63,8 @@ const importer = (me: Me) => me.org.profile === "importer";
 const NAV: Record<Ws, Group[]> = {
   trade: [
     { items: [
-      { href: "/trade", label: SHELL_NAV_UI.home, icon: House, exact: true, count: needs },
-      { href: "/trade/shipments", label: SHELL_NAV_UI.shipments, icon: Package, show: (me) => me.org.kind !== "bank" },
+      // one list of the files, «Поставки», for every party (the owner, m-files)
+      { href: "/trade", label: SHELL_NAV_UI.shipments, icon: Package, exact: true, also: ["/trade/shipments"], count: needs },
       { href: "/trade/messages", label: SHELL_NAV_UI.messages, icon: MessagesSquare, count: (me) => unreadFor(me.st, me.org.id) },
       { href: "/trade/new", label: SHELL_NAV_UI.newShipment, icon: FilePlus2, show: importer },
     ] },
@@ -83,8 +83,7 @@ const NAV: Record<Ws, Group[]> = {
   ],
   broker: [
     { items: [
-      { href: "/broker", label: SHELL_NAV_UI.desk, icon: LayoutDashboard, exact: true, also: ["/broker/clients"], count: needs },
-      { href: "/broker/files", label: SHELL_NAV_UI.allFiles, icon: Files },
+      { href: "/broker", label: SHELL_NAV_UI.shipments, icon: Package, exact: true, also: ["/broker/clients", "/broker/files"], count: needs },
       { href: "/broker/requests", label: SHELL_NAV_UI.requests, icon: Inbox, count: (me) => requestsOf(me.st, me.org.id).length + shipmentsAskedOf(me.st, me.org.id).length },
       { href: "/broker/messages", label: SHELL_NAV_UI.messages, icon: MessagesSquare, count: (me) => unreadFor(me.st, me.org.id) },
       // (customs only in the MVP: no agency asks on Sila)
@@ -99,7 +98,7 @@ const NAV: Record<Ws, Group[]> = {
   customs: [
     { items: [
       // the files still to review before they arrive at the officer's own post (every post for the pre-arrival desk)
-      { href: "/customs", label: SHELL_NAV_UI.preArrival, icon: LayoutDashboard, exact: true, also: ["/customs/arrivals", "/customs/pack"],
+      { href: "/customs", label: SHELL_NAV_UI.shipments, icon: Package, exact: true, also: ["/customs/arrivals", "/customs/pack"],
         count: (me) => me.st.shipments.filter((s) => atCustoms(s) && ownPosts(me).includes(s.post) && !reviewStands(s) && isOpenForCustoms(s)).length },
       { href: "/customs/questions", label: SHELL_NAV_UI.questions, icon: MessageSquareText },
       { href: "/customs/library", label: SHELL_NAV_UI.library, icon: BookOpen },
@@ -112,13 +111,13 @@ const NAV: Record<Ws, Group[]> = {
   ],
   agency: [
     { items: [
-      { href: "/agency", label: SHELL_NAV_UI.files, icon: LayoutDashboard, exact: true, also: ["/agency/file"], count: (me) => agencyFiles(me.st, me.org).filter((s) => deskTab(s, me.org) === "todo").length },
+      { href: "/agency", label: SHELL_NAV_UI.shipments, icon: Package, exact: true, also: ["/agency/file"], count: (me) => agencyFiles(me.st, me.org).filter((s) => deskTab(s, me.org) === "todo").length },
       { href: "/agency/lookup", label: SHELL_NAV_UI.lookUpAndVerify, icon: ScanSearch },
       // (any body's circulars may carry measures: shown once one is recorded, or for a body whose rules provide them)
       { href: "/agency/measures", label: SHELL_NAV_UI.measures, icon: ShieldBan, show: (me) => takesMeasures(me.org) || (me.st.measures ?? []).some((m) => m.org === me.org.id), count: (me) => (me.st.measures ?? []).filter((m) => m.org === me.org.id && !m.lifted).length },
       { href: "/agency/questions", label: SHELL_NAV_UI.questions, icon: MessageSquareText, show: () => agenciesAct() },
     ] },
-    { title: SHELL_NAV_UI.desk, items: [
+    { title: SHELL_NAV_UI.organisation, items: [
       { href: "/agency/settings", label: SHELL_NAV_UI.deskSettings, icon: SlidersHorizontal, show: (me) => me.admin && agenciesAct() },
     ] },
   ],

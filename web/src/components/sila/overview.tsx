@@ -2,8 +2,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronRight, CircleCheck, FileUp } from "lucide-react";
-import { dateFormat } from "@/lib/format";
-import {  onImporterSide } from "@/lib/sila/policy";
 import type { Me } from "@/lib/sila/me";
 import type {  Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
@@ -11,10 +9,9 @@ import { btn, Card, cx } from "../ui";
 import { BlockHeader } from "./page-block";
 import type { PageBlock } from "@/lib/sila/page";
 import { AppointRow } from "./appoint";
-import { MODE_ICON, PartBadge, PartiesLine, relArrival, StageBadge, useNow, useSay, useTx } from "./bits";
+import { useNow, useSay, useTx } from "./bits";
 import { planFor } from "@/lib/sila/plan";
 import { SubmitModal } from "./submit";
-import { HOME } from "@/lib/sila/home";
 import { usePages } from "./pages";
 
 
@@ -78,49 +75,6 @@ export function NeedsYou({ me, block }: { me: Me; block: PageBlock }) {
   );
 }
 
-/** Every live file by arrival date: where the goods are, and who the file is waiting on. */
-export function Arriving({ me, block }: { me: Me; block: PageBlock }) {
-  const { lang } = useT();
-  const say = useSay();
-  const rows = (block.rows ?? []).map((r) => ({ r, s: me.st.shipments.find((x) => x.id === r.key) })).filter((x): x is { r: (typeof x)["r"]; s: Shipment } => !!x.s);
-  const { shown, top, pager } = usePages(rows, rows.length);
-  return (
-    <Card>
-      <BlockHeader title={block.title} count={rows.length || undefined} />
-      {rows.length === 0 ? <p className="px-5 py-5 text-[13.5px] text-muted">{block.line && say(block.line)}</p> : (
-        <div ref={top}><ul className="@container divide-y divide-line">
-          {shown.map(({ r, s }) => {
-            const Icon = MODE_ICON[s.mode];
-            return (
-              <li key={s.id} data-row>
-                <Link href={fileHref(me.ws, s.id)} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-surface-2">
-                  <span className="w-14 shrink-0 text-center">
-                    <span className="block text-[17px] font-semibold leading-none tabular-nums text-fg">{s.eta ? dateFormat(HOME.locale[lang], { day: "numeric", timeZone: HOME.timeZone }).format(new Date(s.eta)) : "—"}</span>
-                    <span className="mt-1 block text-[12px] text-muted">{s.eta ? dateFormat(HOME.locale[lang], { month: "short", timeZone: HOME.timeZone }).format(new Date(s.eta)) : null}</span>
-                  </span>
-                  <span className="min-w-0 flex-1 basis-0">
-                    <span className="block truncate text-[14px] font-semibold text-fg"><bdi>{say(r.heading)}</bdi></span>
-                    <PartiesLine s={s} st={me.st} self={me.org.id} className="mt-0.5" />
-                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted"><Icon className="size-3.5 shrink-0 text-faint" /><span className="truncate"><span className="ltr font-mono text-[12px]">{r.meta?.ref}</span>{r.meta?.status && <> · {say(r.meta.status)}</>}{r.meta?.extra && <> · {say(r.meta.extra)}</>}</span></span>
-                    {r.more?.map((x, i) => <span key={i} className={cx("mt-0.5 line-clamp-2 text-[12.5px]", r.kind === "to fix" ? "font-medium text-fg" : "text-muted")}>{withRef(say(x), s.id)}</span>)}
-                  </span>
-                  {/* a narrow list (a phone, the desk's side column) puts the stage under the text, so the names keep their room */}
-                  <span className="flex shrink-0 items-center gap-2 @max-md:basis-full @max-md:ps-[4.5rem] @md:flex-col @md:items-end @md:gap-1.5">{onImporterSide(s, me.org.id) ? <StageBadge s={s} /> : <PartBadge s={s} me={me} />}{s.eta && <span className="text-[12px] text-faint">{relArrival(s, lang)}</span>}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul></div>
-      )}
-      {pager}
-    </Card>
-  );
-}
-
-/**
- * Every document still owed with a due date, across every file and from anyone, soonest first (the overdue lead): the
- * deadlines to keep an eye on, one line per file and party, so a supplier owing four documents is one line, not four. A shipping line or agent sees only its own.
- */
 export function DueSoon({ me, block }: { me: Me; block: PageBlock }) {
   const { L } = useT();
   const say = useSay();

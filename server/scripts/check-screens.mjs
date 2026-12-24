@@ -41,6 +41,10 @@ export const LOCKED = [
     /uploadAsReceivedOutsideSila|Загрузить как полученный вне Sila/],
   ["The yellow paragraphs under the signing step (box 31 without Russian words, the DO-1 report)", "c56: one list «Что исправить», a field per row, why under its «?»",
     /sign\??\.flagged\.map\(\(x, i\) => <p/],
+  ["Five lists of the same files («Все поставки», «Все досье», «Рабочее место», «До прибытия», «Ваши поставки»)", "m-files: one «Поставки» for every party, each its own files; one shipment is its «Досье»",
+    /T_SHIPMENTS_UI|BROKER_FILES_UI|yourShipmentsToRussia|b\("Your shipments", |b\("Your files", |b\("All shipments", |b\("Pre-arrival", "До прибытия"\)|b\("Desk", "Рабочее место"\)|label: SHELL_NAV_UI\.(?:home|allFiles|preArrival|files|desk)\b|<Arriving\b/],
+  ["The link page titled «Документы для компании …» above a card of its own", "m-file, m-link: one «Досье» for every party, its head the same; only what it shows is the party's",
+    /title text-\[24px\] text-fg sm:text-\[28px\]">\{say\(head\.title\)\}/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

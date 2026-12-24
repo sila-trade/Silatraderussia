@@ -18,7 +18,7 @@ function Inner() {
   const say = useSay();
   if (!me) return null;
   const req = me.st.requests.filter((r) => r.shipment === id && r.to === me.org.id && r.token).pop();
-  if (!req) return waiting ? null : <Card><Empty icon="queue" title={say(T_BL_UI.shipmentNotFound)} sub={say(T_BL_UI.itMayBelongToAnother)} action={<Link href="/trade/shipments/" className={btn.secondary}>{say(T_BL_UI.allShipments)}</Link>} /></Card>;
+  if (!req) return waiting ? null : <Card><Empty icon="queue" title={say(T_BL_UI.shipmentNotFound)} sub={say(T_BL_UI.itMayBelongToAnother)} action={<Link href="/trade/" className={btn.secondary}>{say(T_BL_UI.allShipments)}</Link>} /></Card>;
   return <BlScreen token={req.token} seat={me} />;
 }
 

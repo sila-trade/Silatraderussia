@@ -23,7 +23,7 @@ function Inner() {
   // the file's parties, and a bank named on it (it opens the sets presented to it or through it from its desk)
   const bank = me.org.kind === "bank";
   const s = me.st.shipments.find((x) => x.id === id && (partiesOf(x).includes(me.org.id) || (bank && [x.bank, x.sellerBank, holdingBank(x)].includes(me.org.id))));
-  if (!s) return waiting ? null : <Card><Empty icon="queue" title={say(TRADE_BANK_SET_UI.shipmentNotFound)} action={<Link href="/trade/shipments/" className={btn.secondary}>{say(TRADE_BANK_SET_UI.allShipments)}</Link>} /></Card>;
+  if (!s) return waiting ? null : <Card><Empty icon="queue" title={say(TRADE_BANK_SET_UI.shipmentNotFound)} action={<Link href="/trade/" className={btn.secondary}>{say(TRADE_BANK_SET_UI.allShipments)}</Link>} /></Card>;
   return <BankSetScreen key={q.get("set") ?? "new"} s={s} me={me} setId={q.get("set") ?? undefined} back={bank ? { href: "/trade/", label: say(TRADE_BANK_SET_UI.backToYourDesk) } : { href: `/trade/shipment/?id=${s.id}#documents`, label: say(TRADE_BANK_SET_UI.backToTheFile) }} />;
 }
 

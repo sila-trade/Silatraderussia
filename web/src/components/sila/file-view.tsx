@@ -11,14 +11,12 @@ import type { PageBlock } from "@/lib/sila/page";
 import { agenciesOn } from "@/lib/sila/env";
 import { agentFieldFor, SEA_BILL_FIELDS, BULK_CARGO, forwarderArrangesWords } from "@/lib/sila/mode-words";
 import { openingWords } from "@/lib/sila/goods-words";
-import { isGov } from "@/lib/sila/gov";
 import { AgenciesCard } from "./agency";
 import { EndingCard } from "./ending";
-import { HasOwnBack } from "../shell";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, BellRing, CalendarClock, Eye, FileSignature, History, Mail, MessagesSquare, PencilLine, Plus, Share2, ShieldCheck, ShieldOff, XCircle } from "lucide-react";
+import { ArrowUpRight, BellRing, CalendarClock, Eye, FileSignature, History, Mail, MessagesSquare, PencilLine, Plus, Share2, ShieldCheck, ShieldOff, XCircle } from "lucide-react";
 import { fmtDate,  homeDay, homeDayOf, homeStart } from "@/lib/format";
 import { billChoices, billRow, BILLS, countriesBy, DOC, docOn, GOODS, hasAgent, incotermOf, INCOTERMS, isBill, MODE, multimodalTo, paymentOf, PAYMENTS, postBy, POSTS, postTakes } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
@@ -37,8 +35,10 @@ import { useT } from "../i18n-provider";
 import { Badge, btn, Card, CardHeader, cx, DayInput, field, label, Modal, Select, Switch, TabBar } from "../ui";
 import { EmailLine } from "./change-email";
 import { PartyModal } from "./party";
-import { DocIcon, Journey, OrgLine, Parties, RouteLine, StageBadge,  useNow, useSay, useTx } from "./bits";
+import { DocIcon, OrgLine, Parties, useNow, useSay, useTx } from "./bits";
 import { WhoSends } from "./party-screen";
+import { FileHeader } from "./file-header";
+export { FileHeader };
 import { WentAheadCard } from "./went-ahead";
 import { addDays, customsDeclined, customsQuestions, DAY, declarationOf, docOf, hasArrived, houseBillExpected, inParts, isOpen, partDocs, partnersOf, sharedWithCustoms, shipped, withinUnion } from "@/lib/sila/engine";
 import { approvalsOf, lineOf, tariffLines, tariffReady, isTariffCode } from "@/lib/sila/tariff";
@@ -81,27 +81,6 @@ import { brokerAwaited, clearanceOf, openedShipped, orderAnswer, turnedDownBy } 
 import { cancelOutcome, creditCancelOf } from "@/lib/sila/money";
 
 /** The file's identity: back link, number, goods, stage and route, then the stage tracker. Kept short so the tabs sit high. */
-export function FileHeader({ s, me, back, actions }: { s: Shipment; me?: Me; back?: { href: string; label: React.ReactNode }; actions?: React.ReactNode }) {
-  const { L } = useT();
-  const say = useSay();
-  return (
-    <div className="rise mb-5">
-      {/* on a phone the tab bar carries the way back: one arrow, not two */}
-      {back && <><HasOwnBack /><Link href={back.href} className="-mt-2 mb-1 hidden items-center gap-1.5 py-2 text-[13px] font-medium text-muted hover:text-fg lg:inline-flex"><ArrowLeft className="size-4" />{back.label}</Link></>}
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-        <div className="min-w-0">
-          <div className="mb-1 text-[13px] text-muted">{say(FILE_UI.shipmentFile)} <span className="ltr font-mono text-[12.5px]">{s.id}</span></div>
-          <h1 className="title text-[22px] text-fg sm:text-[26px]"><bdi>{L(s.goodsWhole ?? s.goods)}</bdi></h1>
-          {/* the trader's stage is the trader's: to an officer it would read as an instruction */}
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">{!(me && isGov(me.st, me.org.id)) && <StageBadge s={s} />}<RouteLine s={s} compact /></div>
-        </div>
-        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-      </div>
-      <div className="mt-5"><Journey s={s} /></div>
-    </div>
-  );
-}
-
 export function DocumentsCard({ s, me, onView, onSubmit, card }: { s: Shipment; me: Me; onView: (id: string) => void; onSubmit?: (key: string) => void; card?: OtherDocsCard }) {
   const { L, lang } = useT();
   const say = useSay();
@@ -802,7 +781,7 @@ function CloseModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
     setBusy(false);
     if (r === undefined && me.st.shipments.some((x) => x.id === s.id)) return;
     onClose();
-    router.push(me.ws === "broker" ? "/broker/" : "/trade/shipments/");
+    router.push(me.ws === "broker" ? "/broker/" : "/trade/");
   };
   return (
     <Modal open onClose={onClose} title={say(cw.title)}

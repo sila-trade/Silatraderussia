@@ -1,4 +1,5 @@
 "use client";
+import { SHELL_NAV_UI } from "@/lib/sila/shell-ui";
 import type { InvoicesCard, OtherDocsCard, QuestionsCard } from "@/lib/sila/own-cards";
 import { customsFilePage } from "@/lib/sila/customs-page";
 import { wordsOf } from "@/components/sila/page-block";
@@ -113,8 +114,8 @@ function Inner() {
   const drawn = (b: PageBlock) => <Fragment key={b.id}>{draw(b)}</Fragment>;
   return (
     <>
-      <FileHeader s={s} me={me} back={{ href: "/customs/", label: say(PACK_UI.preArrival) }} actions={<WcoDownload s={s} st={me.st} />} />
-      <TabBar label={say(PACK_UI.file)} value={tab} onChange={go} barRef={bar} items={tabs} back={{ href: "/customs/", label: say(PACK_UI.preArrival) }} />
+      <FileHeader s={s} me={me} back={{ href: "/customs/", label: say(SHELL_NAV_UI.shipments) }} actions={<WcoDownload s={s} st={me.st} />} />
+      <TabBar label={say(PACK_UI.file)} value={tab} onChange={go} barRef={bar} items={tabs} back={{ href: "/customs/", label: say(SHELL_NAV_UI.shipments) }} />
       <div role="tabpanel" className="min-w-0">
         {/* each tab as its model lays it out, card by card in its order, said once (customs-page.ts customsFilePage); where a
             card sits (the column beside, the narrow column) is the screen's */}

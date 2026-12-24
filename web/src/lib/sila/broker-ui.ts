@@ -249,7 +249,6 @@ export const BROKER_DESK_UI = {
   clients: b("Clients", "Клиенты"),
   clientsAppearHereWhenThey: b("Clients appear here when they appoint you, or once you record one.", "Клиенты появятся здесь после того, как назначат вас, или после того, как вы внесете клиента."),
   companyName: b("Company name", "Наименование компании"),
-  desk: b("Desk", "Рабочее место"),
   done: b("Done", "Готово"),
   due: b("Due", "Срок"),
   // (the desk's first list on a phone: the files, as the importer's desk leads with its shipments; the owner, 1 December)
@@ -336,10 +335,6 @@ export const BROKER_FILE_UI = {
   declarationSheet: b("Declaration sheet", "Проект декларации"),
   fileNotFound: b("File not found", "Досье не найдено"),
   itMayBelongToAnother: b("It may belong to another brokerage.", "Возможно, досье относится к другому таможенному представителю."),
-} as const;
-
-export const BROKER_FILES_UI = {
-  allFiles: b("All files", "Все досье"),
 } as const;
 
 export const BROKER_MESSAGES_UI = {

@@ -932,7 +932,7 @@ function AnswerCollection({ s, me }: { s: Shipment; me: Me }) {
           <button onClick={() => setDeclining(true)} className={btn.secondary}>{say(UI.declineIt)}</button>
         </> : <>
           {/* (declined, the file is no longer its to see: back to its files, its answer kept in its activity; M9 F97) */}
-          <button disabled={!why.trim()} onClick={async () => { await answerCollection(me.actor, s.id, false, ref.trim(), why.trim()); router.push("/trade/shipments/"); }} className={btn.danger}>{say(BANK_ACTS_UI.declineTheCollection)}</button>
+          <button disabled={!why.trim()} onClick={async () => { await answerCollection(me.actor, s.id, false, ref.trim(), why.trim()); router.push("/trade/"); }} className={btn.danger}>{say(BANK_ACTS_UI.declineTheCollection)}</button>
           <button onClick={() => { setDeclining(false); setWhy(""); }} className={btn.ghost}>{say(UI.cancel)}</button>
         </>}
       </div>

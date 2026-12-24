@@ -14,11 +14,27 @@ import { FromTo, Progress, relArrival, ShipSide, useSay } from "./bits";
 import { changedEarlierWords, finishedLongAgoWords } from "@/lib/sila/count-words";
 import { L_TABLE_UI } from "@/lib/sila/library-ui";
 import { found } from "./search";
+import { partiesOf } from "@/lib/sila/engine";
+import { brokerFiles } from "@/lib/sila/broker-words";
 
 /**
  * The viewer's files the state leaves out until asked for: those changed earlier than the page it carries (AR-03), a
  * page more at a time, and those finished more than 90 days ago; this says how many and brings them in.
  */
+/**
+ * «Поставки»: the one list of the files, the same for every party (the owner, m-files): each sees the files it is on, the
+ * same rows (number, goods, route, arrival, where it stands), the open ones first and the rest in the archive.
+ */
+export function FilesList({ me }: { me: Me }) {
+  const rows = useMemo(() => me.ws === "broker" ? brokerFiles(me.st, me.org.id) : me.st.shipments.filter((s) => partiesOf(s).includes(me.org.id)), [me]);
+  return (
+    <section>
+      <ShipmentTable rows={rows} st={me.st} href={(s) => me.ws === "broker" ? `/broker/file/?id=${s.id}` : `/trade/shipment/?id=${s.id}`} me={me.ws === "broker" ? undefined : me} />
+      <OlderFiles className="mt-3 px-1" />
+    </section>
+  );
+}
+
 export function OlderFiles({ className }: { className?: string }) {
   const say = useSay();
   const [n, setN] = useState(() => (LIVE ? olderFiles() : 0));

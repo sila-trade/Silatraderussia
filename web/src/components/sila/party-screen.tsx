@@ -1,4 +1,5 @@
 "use client";
+import { FileHeader } from "./file-header";
 import { OwnChecks } from "@/components/sila/kyb";
 import { SellerBankLine } from "@/components/sila/bank-space";
 import { VerifyCompany } from "@/components/sila/verify-company";
@@ -15,7 +16,7 @@ import { chooseSeat, currentMe, signInUrl } from "@/lib/live/session";
 import { ArrowLeft, BadgeCheck, Check, ChevronDown, CircleCheck, FilePen, FileUp, Inbox, Lock, Mail, Plus, Wrench } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LangToggle } from "@/components/lang-toggle";
-import { FromTo, ItemBadge, relArrival, StillNeeded, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
+import { ItemBadge, StillNeeded, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
 import { releasedCard } from "@/lib/sila/link-card";
 import { cameInWords, claimedWords, datesNowWords, draftCheckWords, forwarderSendsLine, packagesWeight, requestedLine, declineAskedWords, declinedWords, issuerWords, linkClosedWords, linkHeadWords, withdrawnWords, declinedLinkWords, takenBackWords, linkDoneWords } from "@/lib/sila/link-words";
 import { sentForSeller, canOpenAsked, canWithdrawAsk, canAcceptOrder, canAddInvoice, canDeclineOrder, canReleaseByTelex, canReplace, declinableAs, mustRegister } from "@/lib/sila/policy";
@@ -25,7 +26,7 @@ import { Thread } from "@/components/sila/messages";
 import { SubmitModal } from "@/components/sila/submit";
 import { btn, Card, CardHeader, cx, DayInput, Empty, field, label, Select } from "@/components/ui";
 import { fmtDate, homeDay, homeDayOf } from "@/lib/format";
-import { docOn, isBill, travelsBy } from "@/lib/sila/catalog";
+import { docOn, isBill } from "@/lib/sila/catalog";
 import { useTariff } from "@/components/sila/tariff-codes";
 import { NewCompanyFields, newCompany, newCompanyOk } from "@/components/sila/new-company";
 import { isOpen, openedSinceAsked } from "@/lib/sila/engine";
@@ -342,10 +343,14 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
           </Link>
         )}
         {!seat && <div className="mb-1 flex items-center gap-1.5 text-[13px] text-muted"><Lock className="size-3.5" />{say(head.secure)}</div>}
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <h1 className="title text-[24px] text-fg sm:text-[28px]">{say(head.title)}</h1>
-          {!preview && !ordering && <RequestDocument s={s} me={me} />}
-        </div>
+        {/* the file's «Досье», headed as every party's is (the owner, m-link): only what it shows is this party's */}
+        <FileHeader s={further ? { ...s, exporter: org.id, origin: { country: org.country } } : s} me={me} number={sellerRef}
+          actions={!preview && !ordering ? <RequestDocument s={s} me={me} /> : undefined}
+          notes={<div className="mt-2 space-y-0.5 text-[12.5px] text-muted">
+            <div>{say(head.title)}</div>
+            {head.accepted && <div>{say(head.accepted)}</div>}
+            {head.named && <div>{say(head.named)}</div>}
+          </div>} />
         {/* where it stands for this party and the one thing to do now: the step Sila holds for it, as on every screen;
             for the supplier with the order unanswered, the order itself, read before anything is sent */}
         {ordering ? <div id={anchorOf("the order to answer")} className="scroll-mt-20"><OrderAnswer s={s} me={me} /></div>
@@ -361,20 +366,6 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
         {/* a bank's space outlives its part only until the day the importer gave it */}
         {bank && head.openUntil && !bankRole(s, org.id) && <p className="-mt-2 text-[13px] text-muted">{say(head.openUntil)}</p>}
       </div>
-
-      <Card className="mt-6 px-5 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="min-w-0">
-            <div className="ltr text-start font-mono text-[12px] text-faint">{s.id}{sellerRef ? ` · ${sellerRef}` : ""}</div>
-            <div className="text-[15px] font-semibold">{L(s.goods)}</div>
-            {/* (a further supplier: itself, where it is, as the sender; D249) */}
-            <FromTo s={further ? { ...s, exporter: org.id, origin: { country: org.country } } : s} st={st} self={org.id} />
-            {head.accepted && <div className="mt-1 text-[12.5px] text-muted">{say(head.accepted)}</div>}
-            {head.named && <div className="mt-1 text-[12.5px] text-muted">{say(head.named)}</div>}
-          </div>
-          <div className="text-[12.5px] sm:text-end"><div className="font-medium">{say(head.when)}</div><div className="text-muted">{L(travelsBy(s))}{s.eta ? ` · ${relArrival(s, lang)}` : ""}</div></div>
-        </div>
-      </Card>
 
       {/* the page as its model lays it out, block by block in its order, each said once (file-page.ts partyFilePage) */}
       {page.filter((b) => b.shown && !TOP.has(b.id) && !(stepsLed && b.id === "the collection's steps") && !(ordering && b.id === "the order to answer") && b !== change).map((b) => b.anchor

@@ -249,7 +249,7 @@ export const REQUEST_BANK_SET_UI = {
 } as const;
 
 export const TRADE_BANK_SET_UI = {
-  allShipments: b("All shipments", "Все поставки"),
+  allShipments: b("Shipments", "Поставки"),
   backToTheFile: b("Back to the file", "Назад к досье"),
   backToYourDesk: b("Back to your desk", "Назад к вашему рабочему месту"),
   shipmentNotFound: b("Shipment not found", "Поставка не найдена"),

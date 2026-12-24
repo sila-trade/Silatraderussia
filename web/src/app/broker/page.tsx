@@ -8,7 +8,9 @@ import { clientCardWords, countLabel, inviteSentWords, oweLabel, unreadLabel } f
 import { brokerFiles } from "@/lib/sila/broker-words";
 import { type Client, clientsOf } from "@/lib/sila/broker-words";
 import { nowMinute } from "@/components/sila/bits";
-import { Arriving, DueSoon, NeedsYou } from "@/components/sila/overview";
+import { DueSoon, NeedsYou } from "@/components/sila/overview";
+import { FilesList } from "@/components/sila/table";
+import { SHELL_NAV_UI } from "@/lib/sila/shell-ui";
 import { deskPage } from "@/lib/sila/desk-page";
 import { btn, Card, cx, Empty, field, label, Modal, PageHeader, TabBar } from "@/components/ui";
 import { dueOf, isActionable, isOpen, owedNow, stage } from "@/lib/sila/engine";
@@ -65,7 +67,7 @@ export default function Desk() {
 
   return (
     <>
-      <PageHeader title={say(BROKER_DESK_UI.desk)} 
+      <PageHeader title={say(SHELL_NAV_UI.shipments)}
         // the broker invites a client, which opens its own files and names it; or records one it holds a contract with
         // outside Sila and opens that client's files itself (the owner, 15 December; before, 3 November, it opened none)
         actions={<>
@@ -81,13 +83,12 @@ export default function Desk() {
         <div className="min-w-0 space-y-6">
           {needs && <NeedsYou me={me} block={needs} />}
           <div className="xl:hidden">
-            <TabBar label={say(BROKER_DESK_UI.desk)} value={view} onChange={setView} items={[
+            <TabBar label={say(SHELL_NAV_UI.shipments)} value={view} onChange={setView} items={[
               { value: "files", label: say(BROKER_DESK_UI.files), count: live.length || undefined },
               { value: "due", label: say(BROKER_DESK_UI.due), count: dueCount || undefined },
               { value: "clients", label: say(BROKER_DESK_UI.clients), count: clients.length },
             ]} />
           </div>
-          {arriving && <div className={cx(view !== "files" && "max-xl:hidden")}><Arriving me={me} block={arriving} /></div>}
           <section className={cx(view !== "clients" && "max-xl:hidden")}>
             <h2 className="mb-3 text-[15px] font-semibold max-xl:sr-only">{say(BROKER_DESK_UI.clients)}</h2>
             {clients.length === 0 ? <Card><Empty icon="queue" title={say(BROKER_DESK_UI.noClientsYet)} sub={say(BROKER_DESK_UI.clientsAppearHereWhenThey)} /></Card> : (
@@ -99,6 +100,8 @@ export default function Desk() {
           {due && <div className={cx(view !== "due" && "max-xl:hidden")}><DueSoon me={me} block={due} /></div>}
         </div>
       </div>
+      {/* every file of every client, the one list every party has, the width of the page (the owner, m-files) */}
+      {arriving && <div className={cx("mt-6", view !== "files" && "max-xl:hidden")}><FilesList me={me} /></div>}
       <Modal open={adding} onClose={close} title={say(BROKER_DESK_UI.addAClient)}
         footer={sent ? <button onClick={close} className={btn.primary}>{say(BROKER_DESK_UI.done)}</button> : <><button onClick={close} className={btn.ghost}>{say(UI.cancel)}</button>
           <button disabled={!inv.name.trim() || (invite ? !/\S+@\S+\.\S+/.test(inv.email) : !!inv.email.trim() && !/\S+@\S+\.\S+/.test(inv.email))} onClick={async () => {
