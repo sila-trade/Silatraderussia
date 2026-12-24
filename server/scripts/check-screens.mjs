@@ -49,6 +49,12 @@ export const LOCKED = [
     /addACarrierOrAgent|Добавить перевозчика или агента|kind: z\.literal\("carrier"\)/],
   ["Sila's team opening a customs or agency desk as one of its officers", "c22: «ты не таможня, ты администратор… просто добавить сотрудника таможни»; the officers' list and «Добавить сотрудника таможни» only",
     /x-sila-preview|startPreview|previewOf\(|openAsThem|Открыть от имени должностного лица|shell\.viewingAs/],
+  ["The broker's «Записать» for the contract on the client's card", "c38: the contract goes in on the declaration sheet; the card shows it once recorded",
+    /canRecordBrokerContract\(m, me\.actor\)/],
+  ["«Клиент согласен направлять свои досье в таможню до прибытия» in the broker's request", "c82: the consent is the importer's, in its appointment",
+    /Клиент согласен направлять свои досье/],
+  ["«пишет вам по всем компаниям» and «Входите и подписывайте» on the account page", "c94, c93: «Почта для входа и писем Sila»; «Вход по отпечатку или лицу»",
+    /по всем компаниям, в которых вы работаете|Входите и подписывайте/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

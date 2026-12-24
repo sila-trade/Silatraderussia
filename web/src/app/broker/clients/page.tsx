@@ -4,16 +4,16 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, FilePlus2, ShieldCheck, ShieldOff } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
-import { OrgLine, StillNeeded, useNow, useSay } from "@/components/sila/bits";
+import { OrgLine, useNow, useSay } from "@/components/sila/bits";
 import { ClientFiles } from "@/components/sila/client";
 import { nowMinute } from "@/components/sila/bits";
 import { Thread } from "@/components/sila/messages";
 import { InvitationShare } from "@/components/sila/share-link";
 import { SubmitModal } from "@/components/sila/submit";
-import { Badge, btn, Card, CardHeader, cx, DayInput, Empty, field, TabBar } from "@/components/ui";
+import { Badge, btn, Card, CardHeader, cx, Empty, TabBar } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
-import { endMandate, recordBrokerContract } from "@/lib/sila/store";
-import { canRecordBrokerContract, opensFor } from "@/lib/sila/policy";
+import { endMandate } from "@/lib/sila/store";
+import { opensFor } from "@/lib/sila/policy";
 import { declDay } from "@/lib/sila/filing";
 import { clientOffSila } from "@/lib/sila/view";
 import { clientPage } from "@/lib/sila/client-page";
@@ -37,7 +37,6 @@ function Profile() {
   useTariff();
   const [sel, setSel] = useState<{ id: string; key: string } | null>(null);
   const [ending, setEnding] = useState(false);
-  const [contract, setContract] = useState<{ no: string; on: string } | null>(null);
   // on a phone the files, the conversation and the client's details take turns
   const [view, setView] = useState<"files" | "messages" | "details">(() => (typeof window !== "undefined" && window.location.hash === "#messages" ? "messages" : "files"));
   // the clients themselves are on the desk; without a client, go there
@@ -109,14 +108,7 @@ function Profile() {
                     only once recorded: whether the declaration names it is the broker's call, and the sheet asks for it there (c37) */}
                 {m.contract && <div className="border-t border-line pt-2.5">
                   <div className="flex justify-between gap-3"><span className="text-muted">{say(BROKER_CLIENTS_UI.contract)}</span>
-                    {!contract && <span className="text-end">{`№ ${m.contract.no} · ${declDay(m.contract.on)}`}</span>}</div>
-                  {canRecordBrokerContract(m, me.actor) && (contract ? <div className="mt-2 flex flex-wrap gap-2">
-                    <input value={contract.no} onChange={(e) => setContract({ ...contract, no: e.target.value })} aria-label={say(BROKER_CLIENTS_UI.contractNo)} placeholder={say(BROKER_CLIENTS_UI.contractNo)} className={cx(field, "min-w-[140px] flex-1 py-1.5 text-[13px]")} />
-                    <DayInput value={contract.on} onChange={(e) => setContract({ ...contract, on: e.target.value })} aria-label={say(BROKER_CLIENTS_UI.contractOn)} className={cx(field, "w-[150px] py-1.5 text-[13px]")} />
-                    <button type="button" disabled={!contract.no.trim() || !contract.on} onClick={async () => { await recordBrokerContract(me.actor, m.id, contract.no.trim(), contract.on); setContract(null); }} className={cx(btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(BROKER_CLIENTS_UI.record)}</button>
-                    <button type="button" onClick={() => setContract(null)} className={cx(btn.ghost, "px-3 py-1.5 text-[12.5px]")}>{say(UI.cancel)}</button>
-                    <StillNeeded items={[!contract.no.trim() && say(BROKER_CLIENTS_UI.needContractNo), !contract.on && say(BROKER_CLIENTS_UI.needContractOn)]} className="w-full" />
-                  </div> : <button type="button" onClick={() => setContract({ no: m.contract?.no ?? "", on: m.contract?.on ?? "" })} className="mt-1 text-[12.5px] font-medium text-accent-text">{say(BROKER_CLIENTS_UI.change)}</button>)}
+                    <span className="text-end">{`№ ${m.contract.no} · ${declDay(m.contract.on)}`}</span></div>
                 </div>}
                 <div className="flex items-center gap-1.5 border-t border-line pt-2.5 text-muted">
                   {m.shareWithCustoms ? <><ShieldCheck className="size-4 shrink-0 text-sea-500" />{say(BROKER_CLIENTS_UI.consentsToShareFilesWith)}</> : <><ShieldOff className="size-4 shrink-0" />{say(BROKER_CLIENTS_UI.noConsentToShareWith)}</>}

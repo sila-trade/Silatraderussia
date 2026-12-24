@@ -44,7 +44,7 @@ export function accountPage(o: { seat?: Seat; daily?: boolean; creds: AccountCre
   const broker = seat?.ws === "broker";
   return {
     title: b("Account and security", "Учетная запись и безопасность"),
-    email: { title: b("E-mail", "Электронная почта"), sub: b("You sign in with it, and Sila writes to you there at every company you work for.", "С ее помощью вы входите в систему, и на нее Sila пишет вам по всем компаниям, в которых вы работаете.") },
+    email: { title: b("E-mail", "Электронная почта"), sub: b("For signing in and for Sila's letters.", "Почта для входа и писем Sila.") },
     // the company this seat works for: its papers and details are the company's, kept on its account
     papers: seat && (seat.ws === "trade" || broker) ? {
       title: broker ? b("Office papers", "Документы офиса") : b("Company papers", "Документы компании"),
@@ -62,9 +62,9 @@ export function accountPage(o: { seat?: Seat; daily?: boolean; creds: AccountCre
       note: codes.length ? b("Recovery codes sign you in if you lose your phone. Each works once.", "Коды восстановления позволяют войти, если вы потеряли телефон. Каждый действует один раз.") : undefined,
     },
     passkeys: {
-      title: b("Passkeys", "Ключи доступа"),
+      title: b("Sign in with fingerprint or face", "Вход по отпечатку или лицу"),
       count: passkeys.length || undefined,
-      sub: b("Sign in and sign with your fingerprint, face or device PIN. The key stays on your device.", "Входите и подписывайте с помощью отпечатка пальца, лица или PIN-кода устройства. Ключ остается на вашем устройстве."),
+      sub: b("Your phone or computer checks it; Sila never gets your fingerprint.", "Проверяет ваш телефон или компьютер; отпечаток в Sila не передается."),
       rows: passkeys.map((k) => ({ data: { id: k.id, name: k.name }, name: k.name ? b(k.name) : b("Passkey", "Ключ доступа"), when: k.createdAt ? addedOnWords(k.createdAt) : undefined })),
       act: b("Add a passkey", "Добавить ключ доступа"),
     },
