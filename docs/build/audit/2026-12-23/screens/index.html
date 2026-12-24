@@ -102,16 +102,18 @@ function show(){
   try{history.replaceState(null,'','#s'+(i+1))}catch(e){}
   window.scrollTo(0,0);
 }
-async function save(patch){
-  const s=steps[i];ans[s.id]={...(ans[s.id]||{}),...patch,at:Date.now()};progress();
-  const t=x=>{const e=$('saved');if(e)e.textContent=x};
+async function saveFor(id,patch){
+  ans[id]={...(ans[id]||{}),...patch,at:Date.now()};progress();
+  const here=()=>steps[i]&&steps[i].id===id;
+  const t=x=>{const e=$('saved');if(e&&here())e.textContent=x};
   if(!db){t('Не сохранено: нет связи с хранилищем');return}
-  try{await db.doc('answers/'+s.id).set(ans[s.id]);t('Сохранено')}catch(e){t('Не сохранилось')}
+  try{await db.doc('answers/'+id).set(ans[id]);t('Сохранено')}catch(e){t('Не сохранилось')}
 }
-function go(k){i=Math.max(0,Math.min(steps.length-1,k));pic=null;show()}
-function pick(v){const s=steps[i];const cur=ans[s.id]?.v;const nv=cur===v?'':v;document.querySelectorAll('.btns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===nv));save({v:nv});
+let pending=null,tm;
+function flush(){clearTimeout(tm);if(!pending)return;const p=pending;pending=null;saveFor(p.id,{note:p.note})}
+function go(k){flush();i=Math.max(0,Math.min(steps.length-1,k));pic=null;show()}
+function pick(v){const s=steps[i];const cur=ans[s.id]?.v;const nv=cur===v?'':v;document.querySelectorAll('.btns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===nv));const p=pending&&pending.id===s.id?pending:null;if(p){clearTimeout(tm);pending=null}saveFor(s.id,p?{v:nv,note:p.note}:{v:nv});
   if(nv==='yes')setTimeout(()=>{if(steps[i]===s&&!$('note').value)go(i+1)},350);else if(nv)$('note').focus()}
-let tm;
 $('main').addEventListener('click',e=>{
   const b=e.target.closest('.btns button');if(b)return pick(b.dataset.v);
   if(e.target.id==='next')return go(i+1);
@@ -119,7 +121,9 @@ $('main').addEventListener('click',e=>{
   const st=e.target.closest('.strip button');if(st){pic=steps[i].shots[+st.dataset.k];show();return}
   if(e.target.id==='big'){$('zoom').querySelector('img').src=e.target.src;$('zoom').style.display='flex'}
 });
-$('main').addEventListener('input',e=>{if(e.target.id!=='note')return;clearTimeout(tm);$('saved').textContent='…';tm=setTimeout(()=>save({note:e.target.value}),800)});
+$('main').addEventListener('input',e=>{if(e.target.id!=='note')return;clearTimeout(tm);pending={id:steps[i].id,note:e.target.value};$('saved').textContent='…';tm=setTimeout(flush,700)});
+$('main').addEventListener('focusout',e=>{if(e.target.id==='note')flush()});
+addEventListener('pagehide',flush);
 $('zoom').addEventListener('click',()=>$('zoom').style.display='none');
 $('skip').addEventListener('click',()=>{const k=steps.findIndex(s=>!done(s));go(k<0?0:k)});
 addEventListener('keydown',e=>{
@@ -141,7 +145,7 @@ Promise.all([fetch('screens.json').then(r=>r.json()),fetch('imgs.json').then(r=>
   if(!x){$('dbnote').textContent='В этом окне ответы не сохраняются. Откройте страницу в Claude под своей учётной записью.';return}
   db=x;$('dbnote').textContent='';
   db.collection('answers').onSnapshot(snap=>{
-    for(const d of snap.docs){const c=ans[d.id],v=d.data();if(!c||(v.at||0)>=(c.at||0))ans[d.id]={...v}}
+    for(const d of snap.docs){if(pending&&pending.id===d.id)continue;const c=ans[d.id],v=d.data();if(!c||(v.at||0)>=(c.at||0))ans[d.id]={...v}}
     if(steps.length){progress();if(document.activeElement?.id!=='note')show()}
   },()=>{$('dbnote').textContent='Не удалось прочитать сохранённые ответы.'});
 })();
