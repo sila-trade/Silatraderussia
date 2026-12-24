@@ -1051,22 +1051,22 @@ function matrix(k) {
   // ------------------------------------------------------------------ one file, from opening to the release
 
   /**
-   * The broker records a client off Sila from their contract (its desk, "Record a client"): the client's ИНН, КПП, ОГРН
-   * and address as its registry extract gives them, and the contract's number and date. Its id.
+   * The broker adds a client off Sila (its desk, "Add a client", the invitation unticked): its name and e-mail only; the
+   * ИНН and the contract are the broker's to key in its filing software (the owner, c30). Its id.
    */
   async function recordClient(R, imp) {
     const p = R.parties.broker.page;
     await go(p, "/broker/", 1800);
-    await p.getByRole("button", { name: T("Record a client") }).first().click(); await p.waitForTimeout(400);
+    await p.getByRole("button", { name: T("Add a client") }).first().click(); await p.waitForTimeout(400);
     const dlg = p.getByRole("dialog");
-    await p.fill("#rec-name", imp.name); await p.fill("#rec-inn", imp.inn); if (imp.kpp) await p.fill("#rec-kpp", imp.kpp);
-    await p.fill("#rec-ogrn", imp.ogrn); await p.fill("#rec-address", imp.addr.join(", "));
-    await p.fill("#rec-no", imp.contract); await p.fill("#rec-on", day(-60));
+    await p.fill("#inv-name", imp.name);
+    const tick = dlg.getByRole("checkbox", { name: T("Invite to Sila") });
+    if (await tick.count()) await tick.uncheck();
     await shot(p, `${R.f.key}-broker-records-client`);
-    await dlg.getByRole("button", { name: T(/^Record$/) }).click(); await p.waitForTimeout(1500);
+    await dlg.getByRole("button", { name: T(/^Add$/) }).click(); await p.waitForTimeout(1500);
     const st = await until(p, (s) => Object.values(s.orgs).some((o) => [o.name.en, o.name.ru].includes(imp.name) || o.name.ru === imp.name));
     const id = Object.values(st?.orgs ?? {}).find((o) => [o.name.en, o.name.ru].includes(imp.name) || o.name.ru === imp.name)?.id;
-    if (id) R.log(R.parties.broker, `records its client ${imp.name} off Sila, from their contract ${imp.contract}`);
+    if (id) R.log(R.parties.broker, `adds its client ${imp.name} off Sila`);
     else R.gap(`the broker records ${imp.name}, but it isn't among its clients: ${(await main(p)).split("\n").slice(0, 12).join(" / ")}`);
     return id;
   }

@@ -29,6 +29,7 @@ export const T_PARTNERS_UI = {
   signTheAppointment: b("Sign the appointment", "Подписать назначение"),
   theBrokerageSEMail: b("The brokerage's e-mail", "Адрес электронной почты таможенного представителя"),
   tradingPartners: b("Trading partners", "Торговые партнеры"),
+  removeFromTheList: b("Remove from the list", "Убрать из списка"),
   withdraw: b("Withdraw", "Отозвать"),
   yes: b("Yes", "Да"),
   youSignTheBrokerS: b("You sign the broker's appointment now. If the broker is on Sila, the appointment reaches it at once. If not, Sila invites it, and it can accept once it has registered and Sila has verified it.", "Вы подписываете назначение таможенного представителя сейчас. Если он есть в Sila, назначение сразу поступит к нему. Если нет, Sila его пригласит, и он сможет принять назначение после регистрации и проверки Sila."),

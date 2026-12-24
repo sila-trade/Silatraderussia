@@ -16,8 +16,10 @@ const noChange = () => () => {};
  * sheet (mail, messages, any app the person uses), where the device has one. Sila e-mails the link itself as well; this
  * is for reaching the person faster. The documents still come back only through the link.
  */
-export function ShareLink({ url, chat, title, className }: {
+export function ShareLink({ url, chat, title, label, className }: {
   url: string;
+  /** the copy button's words, where it says whose link it is ("Copy the link for the bank") */
+  label?: string;
   /** the short message that goes with the link */
   chat: string;
   /** what the share sheet calls it (an e-mail's subject, where the app it goes to has one) */
@@ -32,7 +34,7 @@ export function ShareLink({ url, chat, title, className }: {
   return (
     <div className={cx("flex flex-wrap items-center gap-2", className)}>
       <button type="button" onClick={() => { navigator.clipboard?.writeText(url).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1500); }} className={item}>
-        {copied ? <Check className="size-3.5 text-ok" /> : <Link2 className="size-3.5" />}{copied ? say(T_SHARE_LINK_UI.linkCopied) : say(T_SHARE_LINK_UI.copyLink)}
+        {copied ? <Check className="size-3.5 text-ok" /> : <Link2 className="size-3.5" />}{copied ? say(T_SHARE_LINK_UI.linkCopied) : label ?? say(T_SHARE_LINK_UI.copyLink)}
       </button>
       {canShare && <button type="button" onClick={() => navigator.share({ ...(title ? { title } : {}), text: chat }).catch(() => {})} className={item}><Share2 className="size-3.5" />{say(T_SHARE_LINK_UI.share)}</button>}
     </div>

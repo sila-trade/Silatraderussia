@@ -139,7 +139,7 @@ stage("desks", async (k) => {
   if (bm?.link) {
     await go(bk, bm.link, 2000);
     const bt = await main(bk);
-    ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bt) && /(Продавец представил|The seller presented) .+(их сканы уже здесь|and their scans are here)/.test(bt) && T(/Presented under the credit/).test(bt), `Банк ВТБ has the documents presented under its credit, on its link (${bt.split("\n").slice(0, 4).join(" / ")})`);
+    ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bt) && /(Ожидаются оригиналы документов|The original documents are awaited)/.test(bt) && T(/Presented under the credit/).test(bt), `Банк ВТБ has the documents presented under its credit, on its link (${bt.split("\n").slice(0, 4).join(" / ")})`);
     ok(!T(/Record the discrepancies|Waive the discrepancies/).test(bt), "the bank's examination stays in its own system: nothing to decide in Sila");
     await shot(bk, "desks-bank-documents");
   }

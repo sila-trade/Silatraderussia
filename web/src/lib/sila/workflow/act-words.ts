@@ -930,8 +930,8 @@ const WAIT_BODY: Record<string, (st: St, s: Shipment, org: string, now: number) 
   // they reach it, examining them within five banking days of receipt under a credit (UCP 600 Art. 14(b)), presenting them
   // to the buyer under a collection (URC 522 Art. 6); as the old lead said it, the live run's check)
   "set.originals": (st, s, org) => { const x = setAtBank(st, s); if (!x || org !== s.bank || eblOnFile(st as never, s)) return undefined;
-    const lc = s.payment === "lc", ref = lc ? creditOf(st as never, s)?.ref : undefined;
-    return msg("plan.originals.awaited", { lc: { key: lc ? "yes" : "no" }, count: counted("document", x.docs.length), hasRef: { key: ref ? "yes" : "no" }, ref: { code: ref ?? "" }, buyer: { org: s.importer } }); },
+    const lc = s.payment === "lc";
+    return msg("plan.originals.awaited", { lc: { key: lc ? "yes" : "no" }, buyer: { org: s.importer } }); },
   // (the importer, its broker collecting the delivery order against an original bill endorsed by it: the bank that
   // released the originals to it, where they came through the banks)
   "do.collect": (st, s, org) => { const collector = s.broker; if (org !== s.importer || !collector || !paperBill(st, s) || guaranteeOf(s)) return undefined;
@@ -1229,7 +1229,8 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   const several = !!on && !!on.row && !!on.act.doc && !!by && by !== org && s.checklist.find((i) => i.key === on.row)?.asker !== org
     && actsNow(st, s, now).filter((a) => a.org === by && a.state === "open" && !!a.row && !a.offline).length > 1;
   // (another company's act it asked for, waiting on nothing it can name: that company, and its act)
-  const title = several ? msg("lead.planOf.793", { owns: { org: by!, owns: true } }) : on && by ? msg("plan.waitingFor", { org: { org: on.org ? payer(s, on) : by }, act: { msg: waited(on) } })
+  // (the bank the seller's documents go to on paper: that the originals are awaited, said once, the owner c55)
+  const title = on?.act.id === "set.originals" && org === s.bank ? msg("plan.originals.awaitedTitle") : several ? msg("lead.planOf.793", { owns: { org: by!, owns: true } }) : on && by ? msg("plan.waitingFor", { org: { org: on.org ? payer(s, on) : by }, act: { msg: waited(on) } })
     : !mine && l.act.org ? msg("plan.waitingFor", { org: { org: payer(s, l.act) }, act: { msg: waited(l.act) } }) : actMsg(s, l.act, "do", st);
   return { tone: "wait", title, ...(mine && on && on.act.id !== l.act.act.id ? { body: msg("plan.next", { act: { msg: actMsg(s, l.act, "other", st) } }) } : {}) };
 }

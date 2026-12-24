@@ -121,15 +121,15 @@ stage("parties", async (k) => {
   await shot(brk, "broker-clients");
 
   // ---------------------------------------------------------------- the broker invites a client, who registers from the invitation
-  await go(brk, "/broker/clients/", 1500);
-  const inviteBtn = brk.getByRole("button", { name: T(/Invite a client|Add a client/) });
+  await go(brk, "/broker/", 1500);
+  const inviteBtn = brk.getByRole("button", { name: T("Add a client") });
   if (await inviteBtn.count()) {
     await inviteBtn.first().click(); await brk.waitForTimeout(300);
     const dlg = brk.getByRole("dialog");
     await dlg.getByLabel(T("Company name")).fill(C.MAYAK.name);
     await dlg.getByLabel(T("Its e-mail")).fill(C.MAYAK.personEmail);
     await shot(brk, "broker-invites-client");
-    await dlg.getByRole("button", { name: T("Send the invitation") }).click(); await brk.waitForTimeout(1500);
+    await dlg.getByRole("button", { name: T(/^Add$/) }).click(); await brk.waitForTimeout(1500);
     // the broker can send the invitation itself too: a one-time link of its own, copied or shared
     const copy = dlg.getByRole("button", { name: T(/^(Copy link|Link copied)$/) });
     await copy.waitFor({ timeout: 8000 }).catch(() => {});

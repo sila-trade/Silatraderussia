@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, FilePlus2, FileSignature, UserPlus } from "lucide-react";
+import { ChevronRight, FilePlus2, UserPlus } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { OrgLine, useNow, useSay } from "@/components/sila/bits";
 import { clientCardWords, countLabel, inviteSentWords, oweLabel, unreadLabel } from "@/lib/sila/requests-words";
@@ -10,7 +10,7 @@ import { type Client, clientsOf } from "@/lib/sila/broker-words";
 import { nowMinute } from "@/components/sila/bits";
 import { Arriving, DueSoon, NeedsYou } from "@/components/sila/overview";
 import { deskPage } from "@/lib/sila/desk-page";
-import { btn, Card, cx, DayInput, Empty, field, label, Modal, PageHeader, TabBar } from "@/components/ui";
+import { btn, Card, cx, Empty, field, label, Modal, PageHeader, TabBar } from "@/components/ui";
 import { dueOf, isActionable, isOpen, owedNow, stage } from "@/lib/sila/engine";
 import { useMe, type Me } from "@/lib/sila/me";
 import { usePages } from "@/components/sila/pages";
@@ -19,7 +19,7 @@ import { inviteClient, recordClient } from "@/lib/sila/store";
 import { invitesClients, openFor, recordsClients } from "@/lib/sila/policy";
 import { InvitationLink } from "@/components/sila/share-link";
 import { heldBack } from "@/lib/sila/bank";
-import { BROKER_CLIENTS_UI, BROKER_DESK_UI } from "@/lib/sila/broker-ui";
+import { BROKER_DESK_UI } from "@/lib/sila/broker-ui";
 import { useRouter } from "next/navigation";
 import { UI } from "@/lib/sila/ui-words";
 
@@ -32,21 +32,16 @@ export default function Desk() {
   const me = useMe();
   const say = useSay();
   const now = useNow();
-  const [inviting, setInviting] = useState(false);
+  // one way to add a client (the owner, c30): its name and e-mail, and whether to invite it to Sila; its ИНН and contract
+  // are the broker's to key in its filing software, never asked or fetched here
+  const [adding, setAdding] = useState(false);
   // on a phone the three lists take turns, the files first (the owner, 1 December: "shipments like we always had", not
   // the clients); on a wide screen the files and the clients stand in the main column, the documents due beside them
   const [view, setView] = useState<"files" | "due" | "clients">("files");
-  const [inv, setInv] = useState({ name: "", email: "" });
+  const [inv, setInv] = useState({ name: "", email: "", invite: true });
   const [sent, setSent] = useState<{ org: string; name: string } | null>(null);
-  const close = () => { setInviting(false); setSent(null); setInv({ name: "", email: "" }); };
-  // a client whose contract with the brokerage was signed outside Sila (ТК ЕАЭС ст. 401, 405): recorded, its files are
-  // the broker's to open
   const router = useRouter();
-  const NO_CLIENT = { name: "", inn: "", kpp: "", ogrn: "", address: "", email: "", no: "", on: "" };
-  const [recording, setRecording] = useState(false);
-  const [rec, setRec] = useState(NO_CLIENT);
-  const closeRec = () => { setRecording(false); setRec(NO_CLIENT); };
-  const recOk = !!rec.name.trim() && !!rec.address.trim() && /^\s*\d{13}(\d{2})?\s*$/.test(rec.ogrn) && /^\s*\d{10}(\d{2})?\s*$/.test(rec.inn) && (!rec.kpp.trim() || /^\d{4}[\dA-Z]{2}\d{3}$/.test(rec.kpp.trim())) && (!rec.email.trim() || /\S+@\S+\.\S+/.test(rec.email)) && !!rec.no.trim() && !!rec.on;
+  const close = () => { setAdding(false); setSent(null); setInv({ name: "", email: "", invite: true }); };
   if (!me) return null;
   // still moving, and an approved declaration until its the customs system number is recorded (filing it is the broker's step)
   const live = brokerFiles(me.st, me.org.id).filter((s) => openFor(me.st, s, me.org.id));
@@ -57,6 +52,8 @@ export default function Desk() {
   const needs = block("needs you"), arriving = block("arriving"), due = block("documents due");
   const count = (k: ReturnType<typeof stage>) => live.filter((s) => stage(s) === k).length;
   const myItems = owedNow(live, me.org.id, now).length;
+  // invited where the brokerage may invite; recorded where it may only record
+  const invite = invitesClients(me.st, me.actor) && (inv.invite || !recordsClients(me.st, me.actor));
   const dueCount = live.flatMap((s) => s.checklist.filter((i) => isActionable(i, s, now) && !heldBack(me.st, s, i) && !!dueOf(i))).length;
   const summary: [number, string, string][] = [
     [count("problems"), say(countLabel("label.filesToFix", count("problems"))), "text-bad"],
@@ -73,8 +70,7 @@ export default function Desk() {
         // outside Sila and opens that client's files itself (the owner, 15 December; before, 3 November, it opened none)
         actions={<>
           {recordsClients(me.st, me.actor) && <Link href="/broker/new/" className={btn.primary}><FilePlus2 className="size-4" />{say(BROKER_DESK_UI.newShipment)}</Link>}
-          {recordsClients(me.st, me.actor) && <button onClick={() => setRecording(true)} className={btn.secondary}><FileSignature className="size-4" />{say(BROKER_DESK_UI.recordAClient)}</button>}
-          {invitesClients(me.st, me.actor) && <button onClick={() => setInviting(true)} className={btn.secondary}><UserPlus className="size-4" />{say(BROKER_DESK_UI.inviteAClient)}</button>}
+          {(recordsClients(me.st, me.actor) || invitesClients(me.st, me.actor)) && <button onClick={() => setAdding(true)} className={btn.secondary}><UserPlus className="size-4" />{say(BROKER_DESK_UI.addAClient)}</button>}
         </>} />
 
       <div className="-mt-1 mb-6 flex flex-wrap gap-x-5 gap-y-1.5 text-[13.5px] text-muted">
@@ -103,43 +99,24 @@ export default function Desk() {
           {due && <div className={cx(view !== "due" && "max-xl:hidden")}><DueSoon me={me} block={due} /></div>}
         </div>
       </div>
-      <Modal open={inviting} onClose={close} title={say(BROKER_DESK_UI.inviteAClient)}
+      <Modal open={adding} onClose={close} title={say(BROKER_DESK_UI.addAClient)}
         footer={sent ? <button onClick={close} className={btn.primary}>{say(BROKER_DESK_UI.done)}</button> : <><button onClick={close} className={btn.ghost}>{say(UI.cancel)}</button>
-          <button disabled={!inv.name.trim() || !/\S+@\S+\.\S+/.test(inv.email)} onClick={async () => { const org = await inviteClient(me.actor, inv.name, inv.email); if (org) setSent({ org, name: inv.name.trim() }); }} className={btn.primary}>{say(BROKER_DESK_UI.sendTheInvitation)}</button></>}>
+          <button disabled={!inv.name.trim() || (invite ? !/\S+@\S+\.\S+/.test(inv.email) : !!inv.email.trim() && !/\S+@\S+\.\S+/.test(inv.email))} onClick={async () => {
+            if (invite) { const org = await inviteClient(me.actor, inv.name, inv.email); if (org) setSent({ org, name: inv.name.trim() }); return; }
+            const org = await recordClient(me.actor, { name: inv.name.trim(), ...(inv.email.trim() ? { email: inv.email.trim() } : {}) });
+            if (org) { close(); router.push(`/broker/clients/?id=${org}`); }
+          }} className={btn.primary}>{say(BROKER_DESK_UI.add)}</button></>}>
         {sent ? (
           <div className="space-y-3">
             <p className="text-[13.5px] text-muted">{say(inviteSentWords(sent.name))}</p>
             <InvitationLink st={me.st} from={me.org.id} org={sent.org} />
           </div>
-        ) : <>
-        <p className="mb-3 text-[13px] text-muted">{say(BROKER_DESK_UI.itGetsALinkTo)}</p>
-        <div className="space-y-3">
+        ) : <div className="space-y-3">
           <div><label className={label} htmlFor="inv-name">{say(BROKER_DESK_UI.companyName)}</label><input id="inv-name" value={inv.name} onChange={(e) => setInv({ ...inv, name: e.target.value })} className={field} /></div>
           <div><label className={label} htmlFor="inv-email">{say(UI.itsEmail)}</label><input id="inv-email" type="email" value={inv.email} onChange={(e) => setInv({ ...inv, email: e.target.value })} className={cx(field, "ltr")} /></div>
-        </div>
-        </>}
-      </Modal>
-      <Modal open={recording} onClose={closeRec} title={say(BROKER_DESK_UI.recordAClient)}
-        footer={<><button onClick={closeRec} className={btn.ghost}>{say(UI.cancel)}</button>
-          <button disabled={!recOk} onClick={async () => {
-            const org = await recordClient(me.actor, { name: rec.name.trim(), inn: rec.inn.trim(), ...(rec.kpp.trim() ? { kpp: rec.kpp.trim() } : {}), ogrn: rec.ogrn.trim(), address: rec.address.trim(), ...(rec.email.trim() ? { email: rec.email.trim() } : {}), contract: { no: rec.no.trim(), on: rec.on } });
-            if (org) { closeRec(); router.push(`/broker/clients/?id=${org}`); }
-          }} className={btn.primary}>{say(BROKER_CLIENTS_UI.record)}</button></>}>
-        <p className="mb-3 text-[13px] text-muted">{say(BROKER_DESK_UI.recordAClientHint)}</p>
-        <div className="space-y-3">
-          <div><label className={label} htmlFor="rec-name">{say(BROKER_DESK_UI.companyName)}</label><input id="rec-name" value={rec.name} onChange={(e) => setRec({ ...rec, name: e.target.value })} className={field} /></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div><label className={label} htmlFor="rec-inn">{say(BROKER_DESK_UI.inn)}</label><input id="rec-inn" inputMode="numeric" value={rec.inn} onChange={(e) => setRec({ ...rec, inn: e.target.value })} className={cx(field, "ltr")} /></div>
-            <div><label className={label} htmlFor="rec-kpp">{say(BROKER_DESK_UI.kpp)}</label><input id="rec-kpp" value={rec.kpp} onChange={(e) => setRec({ ...rec, kpp: e.target.value.toUpperCase() })} className={cx(field, "ltr")} /></div>
-          </div>
-          <div><label className={label} htmlFor="rec-ogrn">{say(BROKER_DESK_UI.ogrn)}</label><input id="rec-ogrn" inputMode="numeric" value={rec.ogrn} onChange={(e) => setRec({ ...rec, ogrn: e.target.value })} className={cx(field, "ltr")} /></div>
-          <div><label className={label} htmlFor="rec-address">{say(BROKER_DESK_UI.registeredAddress)}</label><input id="rec-address" value={rec.address} onChange={(e) => setRec({ ...rec, address: e.target.value })} className={field} /></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div><label className={label} htmlFor="rec-no">{say(BROKER_CLIENTS_UI.contractNo)}</label><input id="rec-no" value={rec.no} onChange={(e) => setRec({ ...rec, no: e.target.value })} className={field} /></div>
-            <div><label className={label} htmlFor="rec-on">{say(BROKER_CLIENTS_UI.contractOn)}</label><DayInput id="rec-on" value={rec.on} onChange={(e) => setRec({ ...rec, on: e.target.value })} className={field} /></div>
-          </div>
-          <div><label className={label} htmlFor="rec-email">{say(BROKER_DESK_UI.emailOptional)}</label><input id="rec-email" type="email" value={rec.email} onChange={(e) => setRec({ ...rec, email: e.target.value })} className={cx(field, "ltr")} /></div>
-        </div>
+          {recordsClients(me.st, me.actor) && invitesClients(me.st, me.actor) && <label className="flex items-center gap-2 text-[13.5px]">
+            <input type="checkbox" checked={inv.invite} onChange={(e) => setInv({ ...inv, invite: e.target.checked })} />{say(BROKER_DESK_UI.inviteToSila)}</label>}
+        </div>}
       </Modal>
     </>
   );

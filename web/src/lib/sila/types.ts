@@ -69,6 +69,8 @@ export type Org = {
   /** The companies it has worked with on files (its suppliers, forwarders, brokers, banks, lines and buyers), kept when
    * a file is deleted or cleared: its own to read. */
   partners?: string[];
+  /** The partners it took off its list (the owner c39), each back on it once a file with it is open again: its own to read. */
+  dropped?: string[];
   /** The account it works under, where the platform keeps its accounts apart (demo-accounts.ts accountsWorld): its seats
    * are offered its own account's companies and the bodies every account shares, never another account's. */
   world?: string;

@@ -233,7 +233,7 @@ describe("payment and title, every combination", () => {
         const r = refused(() => COMMANDS.sendSetOriginals(st, actor("ningbo"), id, set.id, "DHL", "DHL-1"), "not_now");
         if (r) fail("presented", `originals sent by courier with an eBL: ${r}`);
       } else {
-        plan("severny", "presented", /^Waiting for Ningbo Everbright Lighting's originals$|^Waiting for Ningbo Everbright Lighting to send the originals to you$/, "wait");
+        plan("severny", "presented", /^Waiting for Ningbo Everbright Lighting's originals$|^The original documents are awaited$/, "wait");
         plan("ningbo", "presented", /^Send the originals to Severny Kapital Bank$/, "do");
         COMMANDS.sendSetOriginals(st, actor("ningbo"), id, set.id, "DHL", "DHL-1");
         plan("severny", "originals sent", /^Record the originals received$/, "do");
@@ -284,7 +284,7 @@ describe("payment and title, every combination", () => {
       check("corrected");
       // the bank holding the documents holds the eBL too: the corrected set is received as it is presented
       if (form !== "ebl") {
-        plan("severny", "corrected", /^Waiting for Ningbo Everbright Lighting's originals$|^Waiting for Ningbo Everbright Lighting to send the originals to you$/, "wait");
+        plan("severny", "corrected", /^Waiting for Ningbo Everbright Lighting's originals$|^The original documents are awaited$/, "wait");
         COMMANDS.sendSetOriginals(st, actor("ningbo"), id, again.id, "DHL", "DHL-2");
         COMMANDS.receiveOriginals(st, actor("severny"), id, again.id, "QB-IN-2");
       }

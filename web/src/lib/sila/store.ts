@@ -390,6 +390,7 @@ export const inviteBroker = (a: Actor, ...args: Args<"inviteBroker">) => command
 export const changeEmail = (a: Actor, ...args: Args<"changeEmail">) => command("changeEmail", a, ...args);
 export const reissueLink = (a: Actor, ...args: Args<"reissueLink">) => command("reissueLink", a, ...args);
 export const setContact = (a: Actor, ...args: Args<"setContact">) => command("setContact", a, ...args);
+export const dropPartner = (a: Actor, ...args: Args<"dropPartner">) => command("dropPartner", a, ...args);
 // Sila's fee (decision В-41): the importer's invoice for a top-up; Sila's «Финансы»
 export const requestInvoice = (a: Actor, ...args: Args<"requestInvoice">) => command("requestInvoice", a, ...args);
 export const recordTopUp = (a: Actor, ...args: Args<"recordTopUp">) => { command("recordTopUp", a, ...args); };

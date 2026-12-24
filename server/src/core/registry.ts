@@ -429,7 +429,7 @@ export const TYPED = {
   inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string })),
   inviteClient: spec(t(text(200), email), () => ({})),
   // a client the brokerage holds a contract with, signed outside Sila: the companies of its ИНН decide whether it is recorded already
-  recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/), kpp: text(12).optional(), ogrn: z.string().regex(/^\s*\d{13}(\d{2})?\s*$/), address: text(300), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict() }).strict()),
+  recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/).optional(), kpp: text(12).optional(), ogrn: z.string().regex(/^\s*\d{13}(\d{2})?\s*$/).optional(), address: text(300).optional(), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict().optional() }).strict()),
     (a, actor) => ({ orgsByInn: (a[0] as { inn: string }).inn.replace(/\s/g, ""), mandatesOf: [actor.org] })),
   // the brokerage by its e-mail (one already on Sila is appointed, not invited), and the importer's appointments
   inviteBroker: spec(t(text(200), email, id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], partyEmails: [{ email: a[1] as string, kind: "broker" as const }] })),
@@ -439,6 +439,7 @@ export const TYPED = {
   acceptShipment: spec(t(id), (a, actor) => ({ files: [a[0] as string], papersOf: [actor.org] })),
   declineShipment: spec(t(id, text(500).optional()), onFile),
   setContact: spec(t(email), () => ({})),
+  dropPartner: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] })),
   reissueLink: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] })),
   setCustomsCode: spec(t(text(40), text(9).optional()), () => ({})),
   // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none

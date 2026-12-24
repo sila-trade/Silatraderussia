@@ -374,6 +374,11 @@ export const askersOf = (s: Shipment, org: string) => [...new Set(s.checklist.fi
 export const partnersOf = (st: Pick<State, "shipments" | "orgs">, org: string) =>
   new Set([...(st.orgs[org]?.partners ?? []), ...st.shipments.filter((s) => fileParties(s).includes(org)).flatMap((s) => fileParties(s).filter((x) => !strangersOn(s, org).includes(x)))].filter((x) => x !== org));
 
+/** The files `org` and `partner` both stand on that are still moving (neither declared nor cancelled): a partner with one
+ *  stays on `org`'s list of partners (the owner c39). */
+export const openWith = (st: Pick<State, "shipments">, org: string, partner: string) =>
+  st.shipments.filter((s) => partiesOf(s).includes(org) && partiesOf(s).includes(partner) && stage(s) !== "declared" && stage(s) !== "cancelled");
+
 /** The banks a company picks from, naming one on a file: those it has asked or worked with, never one that declined this
  *  file's collection or credit (manual run M9, 13 November: the bank that had just declined was offered again first). */
 /**

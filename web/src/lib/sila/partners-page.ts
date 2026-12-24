@@ -2,11 +2,11 @@ import { msg, renderBi } from "./msg";
 import type { Bi } from "../i18n";
 import { COUNTRY, PROFILE } from "./catalog";
 import { filesWords, openFilesWords, sinceWords } from "./count-words";
-import { partiesOf, stage } from "./engine";
+import { openWith, partiesOf, stage } from "./engine";
 import type { Me } from "./me";
 import { appointmentSignedOnWords, invitedOnWords } from "./org-words";
 import { PARTY } from "./parties";
-import { canEndMandate, canSetMandateSharing } from "./policy";
+import { canDropPartner, canSetContact, canEndMandate, canSetMandateSharing } from "./policy";
 import { partnersName } from "./roles";
 
 // A trading company's partners (trade/partners), as data: its brokers' appointments, each with where it stands and what
@@ -21,7 +21,9 @@ export function partnersPage(me: Me) {
   const files = st.shipments.filter((s) => partiesOf(s).includes(me.org.id));
   // a broker before (ended, or it declined), on Sila and not appointed or asked again since: appointed again from its row
   const again = (broker: string) => !!st.orgs[broker]?.member && !st.orgs[broker].suspended && !mandates.some((m) => m.broker === broker && m.state !== "ended");
-  const others = [...new Set(files.flatMap((s) => partiesOf(s).filter((x) => x !== me.org.id && x !== s.broker)))].map((id) => st.orgs[id]).filter((o) => o && !o.removed);
+  const others = [...new Set(files.flatMap((s) => partiesOf(s).filter((x) => x !== me.org.id && x !== s.broker)))].map((id) => st.orgs[id]).filter((o) => o && !o.removed)
+    // (one the company took off its list stays off until a file with it is open again, the owner c39)
+    .filter((o) => !me.org.dropped?.includes(o.id) || openWith(st, me.org.id, o.id).length > 0);
   return {
     title: partnersName(me.org),
     sub: importer ? b("Appointing a broker sends your company papers to it. You sign its appointment once, and it covers every shipment you give that broker.", "При назначении таможенного представителя ему направляются документы вашей компании. Вы подписываете назначение один раз, и оно охватывает каждую поставку, которую вы ему поручаете.")
@@ -42,6 +44,8 @@ export function partnersPage(me: Me) {
     }) : undefined,
     partners: others.map((o) => ({
       data: { org: o.id, member: !!o.member },
+      // its cross, «Убрать из списка»: shut, with why, while a file with it is still moving
+      drop: canSetContact(st, me.actor) ? { may: canDropPartner(st, me.actor, o.id), why: canDropPartner(st, me.actor, o.id) ? undefined : b("A file with this company is still open", "С этой компанией есть незакрытое досье") } : undefined,
       kind: o.kind === "broker" ? PARTY.broker.name : o.profile ? PROFILE[o.profile] : o.kind === "carrier" ? (files.some((s) => s.agent === o.id) ? PARTY.agent.name : PARTY.line.name) : o.kind === "bank" ? PARTY.bank.name : undefined,
       country: COUNTRY[o.country] ?? b(o.country),
       files: filesWords(files.filter((s) => partiesOf(s).includes(o.id)).length),

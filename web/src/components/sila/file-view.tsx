@@ -437,7 +437,11 @@ function Facts({ s, me, card }: { s: Shipment; me: Me; card?: FactsCard }) {
       </Card>
       <Card id="dates">
         <CardHeader title={say(FILE_UI.keyFacts)}
-          action={canDate && <button onClick={() => setDates(true)} className={cx(btn.ghost, "-my-1 px-2 py-1 text-[12.5px]")}><CalendarClock className="size-4" />{s.etd || s.eta ? say(FILE_UI.changeDates) : say(FILE_UI.addDates)}</button>} />
+          action={canDate && !f.noDates && <button onClick={() => setDates(true)} className={cx(btn.ghost, "-my-1 px-2 py-1 text-[12.5px]")}><CalendarClock className="size-4" />{say(FILE_UI.changeDates)}</button>} />
+        {f.noDates && <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-2.5 text-[12.5px]">
+          <span className="text-muted">{say(f.noDates)}</span>
+          {canDate && <button onClick={() => setDates(true)} className="font-medium text-accent-text hover:underline">{say(FILE_UI.give)}</button>}
+        </div>}
         <dl className="divide-y divide-line text-[12.5px]">
           {rows.map(([k, v], i) => <div key={i} className="flex justify-between gap-4 px-5 py-2.5"><dt className="inline-flex max-w-[45%] items-center text-muted">{k}</dt><dd className="min-w-0 text-end [overflow-wrap:anywhere]">{v}</dd></div>)}
         </dl>
@@ -473,7 +477,7 @@ function DatesModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
   const ok = !!etd && !!eta && eta >= etd;
   const left = shipped(s);
   return (
-    <Modal open onClose={onClose} title={s.etd || s.eta ? say(FILE_UI.changeDates) : say(FILE_UI.addDates)}
+    <Modal open onClose={onClose} title={say(s.etd || s.eta ? FILE_UI.changeDates : FILE_UI.giveDates)}
       footer={<>
         <button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button>
         <button disabled={!ok} onClick={() => { updateDates(me.actor, s.id, shift(s.etd, etd), shift(s.eta, eta)); onClose(); }} className={btn.primary}>{say(FILE_UI.saveTheNewDates)}</button>

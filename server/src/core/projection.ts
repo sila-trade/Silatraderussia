@@ -401,6 +401,7 @@ const CONFIRMED_US = { en: "On a US export-control list, confirmed by Sila's rev
 function withoutMatches(o: Org, viewer: string): Org {
   // who a company works with is its own to read
   if (o.partners && o.id !== viewer) { o = { ...o }; delete o.partners; }
+  if (o.dropped && o.id !== viewer) { o = { ...o }; delete o.dropped; }
   // who asked to join customs, and its heads' links, are customs' own (an officer who isn't a head: below)
   if (o.joins && o.id !== viewer) { o = { ...o }; delete o.joins; }
   // a plant's industrial exemption certificate is its own (each file carries what its shipment's exemption covers)

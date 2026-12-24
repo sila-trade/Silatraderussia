@@ -6,7 +6,7 @@ import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billR
 import { carriageBooker } from "./incoterms";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentsWaiting, preferenceRows, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
+import { openWith, amendmentsWaiting, preferenceRows, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
@@ -438,6 +438,10 @@ export function canSeeBalance(st: Pick<State, "orgs" | "people" | "billing" | "f
 }
 
 /** A company on Sila sets the address it is contacted at: any of its own people. */
+/** Someone at a trading company takes a partner off its list: only one with no file still moving between them (the owner c39). */
+export const canDropPartner = (st: Pick<State, "orgs" | "people" | "shipments">, a: Actor, partner: string) =>
+  canSetContact(st, a) && st.orgs[a.org]?.kind === "trading" && partner !== a.org && openWith(st, a.org, partner).length === 0;
+
 export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {
   const o = st.orgs[a.org], p = st.people[a.person];
   return !!o?.member && !!p && p.org === a.org && !p.left && (o.kind === "trading" || o.kind === "broker" || o.kind === "carrier" || o.kind === "bank");

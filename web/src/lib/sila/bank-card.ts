@@ -112,7 +112,8 @@ export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor)
   const done = (bank: string) => bank === s.bank && !!bankSettledAt(s);
   return {
     unnamed, allDone: banks.length > 0 && banks.every(done),
-    sub: importerBanksSub(st, s, unnamed),
+    // (a short card: the bank, its status, its link; the line under the title only while no bank is named, the owner c47)
+    sub: unnamed ? importerBanksSub(st, s, unnamed) : undefined,
     banks: banks.map((bank) => {
       const space = !!bankSpace(st, s, bank), finished = done(bank);
       const last = st.requests.filter((r) => r.shipment === s.id && r.to === bank).sort((x, y) => y.at.localeCompare(x.at))[0];

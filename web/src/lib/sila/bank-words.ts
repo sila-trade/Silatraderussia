@@ -45,7 +45,9 @@ export function goodsAtBankWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick
   const body = holdReleased(s) ? undefined
     // (a paper bill is endorsed by the bank that holds it: once the originals presented to it are in; a shipping guarantee
     // is the bank's to give, asked of it, never said as given: audit 15 November, N17)
-    : billNotHeld(st, s, org) ? b(`The original bills of lading aren't with you yet: you endorse the bill to ${imp0.en} once you have recorded them received. ${guar ? guar.en : `If the goods arrive first, ${imp0.en} may ask you for a shipping guarantee to take delivery against.`}`, `Оригиналов коносаментов у вас пока нет: когда вы отметите их получение, вы индоссируете коносамент в пользу импортера (${ruOf(imp0)}). ${guar ? ruOf(guar) : `Если товар прибудет раньше, импортер (${ruOf(imp0)}) может обратиться к вам за банковской гарантией на выдачу груза.`}`)
+    // (the bill not yet with the bank: nothing for it to do on the goods; what the importer may ask of it is the importer's
+    // to read, the owner c55)
+    : billNotHeld(st, s, org) ? undefined
     : !can ? undefined
     // (the seller's instruction on the goods, once given: said with its day, the release form set to it; owner, 13 November)
     : ended && holdInstruction(s) ? (holdInstruction(s)!.kind === "release"

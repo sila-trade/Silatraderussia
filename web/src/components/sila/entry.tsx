@@ -263,6 +263,9 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
         <div className="text-[13px] font-semibold">{say(ENTRY_UI.goodsLinesAsOnThe)}</div>
         {kind === "invoice" && <div className="ltr text-[12.5px] text-muted">{fmtMoney(total, currency, lang)}</div>}
       </div>
+      {/* the lines' description is required: said once for the lines, not under each (the owner, c51); its text is never
+          compared between documents, the goods are matched by code, quantity, weight and value */}
+      {missing.some((k) => /^lines\.\d+\.desc$/.test(k)) && <RequiredNote />}
       <ol className="space-y-3">
         {lines.map((l, i) => {
           // the line's goods as the file has them (picked from the ТН ВЭД): its code isn't asked again, only shown
@@ -280,7 +283,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
               </div>
               <div className="grid gap-3 sm:grid-cols-4">
                 <div className={span}><label htmlFor={`l${i}-desc`} className={label}>{say(ENTRY_UI.description)}</label>
-                  <input id={`l${i}-desc`} value={l.desc.en} onChange={(e) => put(i, { desc: { en: e.target.value } })} className={cx(field, mark(`lines.${i}.desc`))} /><Check k={`lines.${i}.desc`} /></div>
+                  <input id={`l${i}-desc`} value={l.desc.en} onChange={(e) => put(i, { desc: { en: e.target.value } })} className={cx(field, mark(`lines.${i}.desc`))} /><Check k={`lines.${i}.desc`} noted /></div>
                 {askCode && <div><label htmlFor={`l${i}-hs`} className={cx(label, "inline-flex items-center gap-1")}>{say(ENTRY_UI.hsCode)}<TermHelp term="hs" /></label>
                   <input id={`l${i}-hs`} inputMode="numeric" value={l.hs} onChange={(e) => put(i, { hs: e.target.value.replace(/\D/g, "").slice(0, TARIFF_DIGITS) })} className={cx(field, "ltr font-mono", mark(`lines.${i}.hs`))} /><Check k={`lines.${i}.hs`} /></div>}
                 {askOrigin && <div><label htmlFor={`l${i}-origin`} className={label}>{say(ENTRY_UI.origin)}</label>

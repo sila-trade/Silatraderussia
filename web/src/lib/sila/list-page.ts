@@ -134,7 +134,9 @@ export function customsQuestions(st: State, files: Shipment[]) {
   const waiting = all.filter(({ q }) => questionOpen(q));
   return {
     data: { all, first: (waiting.length || !all.length ? "open" : "answered") as "open" | "answered" },
-    title: b("Questions", "Вопросы"),
+    // (what they are, and that the decision isn't here: the owner, c2)
+    title: b("Questions to importers and brokers", "Вопросы импортерам и брокерам"),
+    sub: b("Sila carries the question and the answer; customs decides in its own system.", "Sila передает вопрос и ответ; решение таможня принимает в своей системе."),
     tabs: [
       { value: "open" as const, label: b("Awaiting an answer", "Ждут ответа"), count: waiting.length, warn: waiting.length > 0 },
       { value: "answered" as const, label: b("Answered", "Отвечено"), count: all.length - waiting.length, warn: false },

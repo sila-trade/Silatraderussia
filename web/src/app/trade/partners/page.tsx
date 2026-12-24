@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Handshake, Send, ShieldCheck } from "lucide-react";
+import { ArrowRight, Handshake, Send, ShieldCheck, X } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { OrgLine, useSay } from "@/components/sila/bits";
 import { EmailLine } from "@/components/sila/change-email";
@@ -14,7 +14,7 @@ import { useMe, type Me } from "@/lib/sila/me";
 import { usePages } from "@/components/sila/pages";
 import { found, SearchBox } from "@/components/sila/search";
 import type { Org } from "@/lib/sila/types";
-import { endMandate, setMandateSharing, signedAct, runSigned } from "@/lib/sila/store";
+import { dropPartner, endMandate, setMandateSharing, signedAct, runSigned } from "@/lib/sila/store";
 import { brokerageAt } from "@/lib/sila/actions";
 import { hasDraft } from "@/lib/drafts";
 import { invitationEmailedWords, onSilaSignWords } from "@/lib/sila/org-words";
@@ -146,7 +146,7 @@ function TradingPartners({ me, rows }: { me: Me; rows: PartnersPage["partners"] 
       {others.length > 0 && <div className="border-b border-line px-5 py-3"><SearchBox value={q} onChange={setQ} placeholder={say(T_PARTNERS_UI.searchByCompanyEMail)} /></div>}
       {others.length > 0 && listed.length === 0 && <Empty icon="contacts" title={say(T_PARTNERS_UI.nothingFound)} />}
       <div ref={top}><ul className="divide-y divide-line">
-        {shown.map(({ o, kind, country, files }) => (
+        {shown.map(({ o, kind, country, files, drop }) => (
           <li key={o.id} data-row className="flex items-center gap-4 px-5 py-3.5">
             <div className="min-w-0 flex-1">
               <OrgLine org={o} className="text-[13.5px] font-semibold" />
@@ -156,6 +156,8 @@ function TradingPartners({ me, rows }: { me: Me; rows: PartnersPage["partners"] 
             </div>
             <span className="text-[12px] text-muted">{say(files)}</span>
             {!o.member && <Badge tone="warn">{say(T_PARTNERS_UI.notOnSilaYet)}</Badge>}
+            {drop && <button type="button" disabled={!drop.may} onClick={() => dropPartner(me.actor, o.id)} aria-label={say(T_PARTNERS_UI.removeFromTheList)}
+              title={drop.why ? say(drop.why) : say(T_PARTNERS_UI.removeFromTheList)} className="rounded-md p-1 text-muted hover:text-fg disabled:opacity-40 disabled:hover:text-muted"><X className="size-4" /></button>}
           </li>
         ))}
       </ul></div>

@@ -34,7 +34,7 @@ export default function CustomsQuestions() {
   const st = me.st;
   return (
     <>
-      <PageHeader title={say(list.title)} />
+      <PageHeader title={say(list.title)} sub={say(list.sub)} />
       {all.length > 0 && <div className="mb-4"><SearchBox value={find} onChange={setFind} placeholder={say(CUSTOMS_QUESTIONS_UI.searchByFileGoodsDocument)} /></div>}
       <TabBar barRef={bar} label={say(list.title)} value={tab} onChange={go} items={list.tabs.map((t) => ({ value: t.value, label: say(t.label), count: t.count, tone: t.warn ? "warn" as const : undefined }))} />
       <Card>

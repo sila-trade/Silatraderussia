@@ -52,7 +52,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
   return (
     <Card>
       <CardHeader title={say(BANK_SPACE_UI.yourBank)} count={m.banks.length || undefined}
-        sub={say(m.sub)}
+        sub={m.sub && say(m.sub)}
         action={unnamed ? <button onClick={() => setNaming(true)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Landmark className="size-4" />{say(nameBankWords(s, runsForClient(st, s)).title)}</button>
           : allDone ? undefined : <button onClick={() => setSharing("")} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Plus className="size-4" />{say(BANK_SPACE_UI.send)}</button>} />
       {m.banks.length > 0 && (
@@ -78,7 +78,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
                 {collectionMailed && <div className="text-muted">{say(collectionMailed)}</div>}
                 {sendMore && last && (() => {
                   const url = `${location.origin}/request/?t=${last.token}`, m = requestMessage(st, s, last, url);
-                  return <ShareLink url={url} chat={requestChat(st, s, last, url)} title={m.subject} className="pt-1.5" />;
+                  return <ShareLink url={url} chat={requestChat(st, s, last, url)} title={m.subject} label={say(BANK_SPACE_UI.copyTheLinkForTheBank)} className="pt-1.5" />;
                 })()}
                 {row.closed && <div className="text-faint">{say(row.closed)}</div>}
               </li>
