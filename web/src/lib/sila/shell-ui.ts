@@ -99,8 +99,9 @@ export const SHELL_NAV_UI = {
   screening: b("Screening", "Санкционная проверка"),
   sentAndReceived: b("Sent and received", "Направленные и полученные"),
   shipments: b("Shipments", "Поставки"),
-  startOver: b("Start over", "Начать сначала"),
   suggestions: b("Suggestions", "Предложения"),
   team: b("Team", "Команда"),
   trust: b("Trust", "Доверие"),
+  // the sandbox build's link to «Начать сначала» (lib/mode.ts SANDBOX_BUILD)
+  startOver: b("Start over", "Начать сначала"),
 } as const;

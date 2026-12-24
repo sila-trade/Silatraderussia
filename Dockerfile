@@ -6,8 +6,11 @@ WORKDIR /app/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web/ ./
-ENV NEXT_PUBLIC_SILA_MODE=live NEXT_TELEMETRY_DISABLED=1
-RUN npm run build && mv out /app/web-live
+# a sandbox deployment builds the sandbox's own screens too (Render passes the service's SANDBOX as this build argument);
+# the release build has none of them (web/src/lib/mode.ts SANDBOX_BUILD)
+ARG SANDBOX=off
+ENV NEXT_PUBLIC_SILA_MODE=live NEXT_PUBLIC_SILA_SANDBOX=$SANDBOX NEXT_TELEMETRY_DISABLED=1
+RUN npm run build && { [ "$SANDBOX" = on ] || node scripts/check-release-build.mjs out; } && mv out /app/web-live
 
 FROM node:22-bookworm-slim AS server
 WORKDIR /app/server

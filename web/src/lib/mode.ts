@@ -11,3 +11,10 @@ export const SHOWING = typeof window !== "undefined" && window.location.pathname
  * scenario in either build.
  */
 export const LIVE = process.env.NEXT_PUBLIC_SILA_MODE === "live" && !SHOWING;
+
+/**
+ * Whether this build carries the sandbox's own screens («Начать сначала»): the demo, and a live build made for a sandbox
+ * deployment (NEXT_PUBLIC_SILA_SANDBOX=on, the Dockerfile's SANDBOX build argument). The release build has none of them,
+ * neither the route nor its words (the owner, c12; next.config.ts builds `page.sandbox.tsx` only here).
+ */
+export const SANDBOX_BUILD = process.env.NEXT_PUBLIC_SILA_MODE !== "live" || process.env.NEXT_PUBLIC_SILA_SANDBOX === "on";

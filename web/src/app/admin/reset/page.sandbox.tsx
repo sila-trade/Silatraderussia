@@ -9,7 +9,7 @@ import { LIVE } from "@/lib/mode";
 import { useMe } from "@/lib/sila/me";
 import { clearFiles, resetDemo, restoreFile } from "@/lib/sila/store";
 import { clearAllFilesWords } from "@/lib/sila/admin-words";
-import { AD_RESET_UI } from "@/lib/sila/admin-ui";
+import { SANDBOX_UI as AD_RESET_UI } from "@/lib/sila/sandbox-ui";
 
 /** Starting files again: every file at once, or one file, back to where it began. Only Sila's operators can; on the
  * live platform, only in a sandbox, by clearing every file (Clear). */

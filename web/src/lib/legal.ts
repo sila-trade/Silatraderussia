@@ -1,4 +1,5 @@
 import type { Bi } from "./i18n";
+import { SANDBOX_BUILD } from "./mode";
 
 // Sila's privacy policy and general terms and conditions, in the structure trade-document platforms use (numbered
 // sections and clauses, defined terms, retention per kind of data), written from what Sila does. Read by /privacy/ and
@@ -99,6 +100,8 @@ export const PRIVACY: LegalDoc = {
         { p: b("Every check, flag and suggestion in Sila is a fixed rule applied to codes and confirmed fields. Sila makes no decision about a person with legal or similarly significant effect by automated means: decisions on a shipment are made by the customs authority, government agencies, banks and carriers in their own systems.", "Каждая проверка, отметка и подсказка в Sila — это фиксированное правило, применяемое к кодам и подтвержденным полям. Sila не принимает автоматизированными средствами решений о лице, порождающих юридические или иные столь же значимые последствия: решения по поставке принимают таможенный орган, государственные ведомства, банки и перевозчики в своих собственных системах.") },
       ],
     },
+    // only a sandbox sends its e-mail through Gmail (server/src/config.ts): the release build has no such section
+    ...(SANDBOX_BUILD ? [
     {
       title: b("Google API Services", "Сервисы Google API"),
       blocks: [
@@ -106,6 +109,7 @@ export const PRIVACY: LegalDoc = {
         { p: b("Sila's use and transfer of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.", "Использование и передача Sila информации, полученной от Google API, соответствуют [Политике в отношении пользовательских данных сервисов Google API](https://developers.google.com/terms/api-services-user-data-policy), включая требования об ограниченном использовании.") },
       ],
     },
+    ] : []),
     {
       title: b("Data retention", "Хранение данных"),
       blocks: [
@@ -223,7 +227,9 @@ export const TERMS: LegalDoc = {
           b("the public verification page;", "публичную страницу проверки;"),
           b("Sila's application programming interfaces, including those for electronic bills of lading;", "программные интерфейсы Sila, в том числе для электронных коносаментов;"),
           b("the ledger, and the anchoring of its fingerprints to a public blockchain;", "реестр и закрепление его отпечатков в публичном блокчейне;"),
-          b("sandbox, demonstration and workflow simulation environments.", "песочницу, демонстрационные среды и среды моделирования процессов."),
+          SANDBOX_BUILD
+            ? b("sandbox, demonstration and workflow simulation environments.", "песочницу, демонстрационные среды и среды моделирования процессов.")
+            : b("demonstration and workflow simulation environments.", "демонстрационные среды и среды моделирования процессов."),
         ] },
         { p: b("The Services are for organisations: businesses, public bodies and the people who work for them. They are not available to anyone under the age of 18 or anyone who lacks legal capacity to contract.", "Сервисы предназначены для организаций: компаний, государственных органов и их работников. Они недоступны лицам младше 18 лет и лицам, не обладающим правоспособностью для заключения договоров.") },
         { p: b("If you accept these GT&C on behalf of an organisation, you warrant that you have the authority to bind it. You must not use the Services if you do not agree with these GT&C.", "Принимая настоящие ОУ от имени организации, вы гарантируете, что вправе ее обязывать. Если вы не согласны с настоящими ОУ, не пользуйтесь Сервисами.") },

@@ -321,7 +321,7 @@ jobs:
         # a production build: the job's NODE_ENV is the server's, and Next refuses to prerender under "development"
         env:
           NODE_ENV: production
-        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live
+        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && node scripts/check-release-build.mjs out && mv out out-live
       - name: Keycloak (the realm, its sign-in theme and password rules from infra/keycloak; test secrets only)
         working-directory: ${{ github.workspace }}
         run: |

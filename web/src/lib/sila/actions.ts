@@ -3621,7 +3621,7 @@ export function listedAgain(st: State, a: Actor, shipId: string, hs: string, row
  * sandbox, where files are records others keep.
  */
 export function clearFiles(st: State, a: Actor, reason: string) {
-  need(canClearFiles(st, a), "not_sandbox", "Only Sila's staff clear every file, and only in a sandbox", "Очистить все досье могут только сотрудники Sila и только в песочнице");
+  need(canClearFiles(st, a), "not_sandbox", "Only Sila's staff clear every file, and only where that is switched on", "Очистить все досье могут только сотрудники Sila и только там, где это включено");
   const why = reason.trim();
   need(why, "no_reason", "Say why the files are cleared", "Укажите причину очистки досье");
   const told = new Set<string>(), out = { docs: new Set<string>(), files: new Set<string>(), mails: new Set<string>() };

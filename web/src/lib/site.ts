@@ -2,6 +2,7 @@ import {
   Anchor, Banknote, BriefcaseBusiness, Building2, CircleHelp, FileCheck2, FileStack, Info, Landmark, type LucideIcon, Mail, ShieldCheck, Ship, Truck,
 } from "lucide-react";
 import type { Tri } from "./i18n";
+import { SANDBOX_BUILD } from "./mode";
 import { CONTACT } from "./sila/home";
 
 // (the public site's own copy carries Russian too: it shows on the site's pages, never on the platform's)
@@ -41,12 +42,12 @@ export const SITE_NAV: NavMenu[] = [
 
 /**
  * Where Sila keeps data, one text for the FAQ, the security page and the privacy policy (audit 14.12, PS-06): the personal
- * data of participants in Russia on servers in Russia (152-ФЗ, ст. 18 ч. 5); the test sandbox, which takes test
+ * data of participants in Russia on servers in Russia (152-ФЗ, ст. 18 ч. 5); a sandbox build adds the test sandbox, which takes test
  * addresses only and holds no real company's data, on audited hosting abroad (SR-01).
  */
 export const HOSTING = b(
-  "Sila keeps the personal data of participants in Russia on servers in Russia, as Federal Law No. 152-FZ requires, and does not pass it to services abroad. The test sandbox takes test addresses only and holds no real company's data; it runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001 (Render for the application, Neon for the database). Sila's own ISO 27001 certification is in progress; its certificate will be published once held.",
-  "Sila хранит персональные данные участников в России на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передает их сервисам за рубежом. Тестовая песочница принимает только тестовые адреса и не содержит данных реальных компаний; она работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001 (Render для приложения, Neon для базы данных). Собственная сертификация Sila по ISO 27001 в процессе; сертификат будет опубликован после получения.",
+  "Sila keeps the personal data of participants in Russia on servers in Russia, as Federal Law No. 152-FZ requires, and does not pass it to services abroad. Sila's own ISO 27001 certification is in progress; its certificate will be published once held." + (SANDBOX_BUILD ? " The test sandbox takes test addresses only and holds no real company's data; it runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001 (Render for the application, Neon for the database)." : ""),
+  "Sila хранит персональные данные участников в России на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передает их сервисам за рубежом. Собственная сертификация Sila по ISO 27001 в процессе; сертификат будет опубликован после получения." + (SANDBOX_BUILD ? " Тестовая песочница принимает только тестовые адреса и не содержит данных реальных компаний; она работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001 (Render для приложения, Neon для базы данных)." : ""),
 );
 
 /** What the site says about price: nothing is promised; terms are agreed with each business. */

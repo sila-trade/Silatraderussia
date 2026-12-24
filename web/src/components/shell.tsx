@@ -16,7 +16,7 @@ import { unpaidInvoices } from "@/lib/sila/finance";
 import { FINANCE_UI } from "@/lib/sila/finance-ui";
 import { canManageFinances, canSeeBalance } from "@/lib/sila/policy";
 import { chooseWorkspace, enterAs, logout, PERSONAS, useSession } from "@/lib/auth";
-import { LIVE, SHOWING } from "@/lib/mode";
+import { LIVE, SANDBOX_BUILD, SHOWING } from "@/lib/mode";
 import { currentMe, subscribeMe } from "@/lib/live/session";
 import { endPreview, usePreview } from "@/lib/live/preview";
 import { fmtDate } from "@/lib/format";
@@ -143,8 +143,8 @@ const NAV: Record<Ws, Group[]> = {
       // Sila's fee: switching it on, its details for invoices, payments to record (decision В-41)
       { href: "/admin/finances", label: FINANCE_UI.finances, icon: Wallet, show: (me) => canManageFinances(me.st, me.actor), count: (me) => unpaidInvoices(me.st).length },
       { href: "/admin/audit", label: SHELL_NAV_UI.auditLog, icon: Archive },
-      // live, only a sandbox starts over (by clearing its files)
-      { href: "/admin/reset", label: SHELL_NAV_UI.startOver, icon: RotateCcw, show: () => !LIVE || inSandbox() },
+      // only a sandbox build has it; live, only a sandbox deployment starts over (by clearing its files)
+      ...(SANDBOX_BUILD ? [{ href: "/admin/reset", label: SHELL_NAV_UI.startOver, icon: RotateCcw, show: () => !LIVE || inSandbox() }] : []),
     ] },
   ],
 };
