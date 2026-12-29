@@ -77,8 +77,8 @@ Record what holds too, and against what it was checked: a part of Sila that a pr
   party is checked against practice.
 - **Not audited as such:** the platform's history. Past audits, their cards and fixes, the owner's decisions and the
   screen decisions (`docs/build/audit/`, `docs/build/SCREENS-LOCK.md`) are read for context, and the second audit's
-  reproductions run once at the start (8.8). A past defect still there is found like any other, and its card names the
-  old ID. The screen decisions and the removals are the starting point for the screens (8.6).
+  reproductions run once at the start (8.9). A past defect still there is found like any other, and its card names the
+  old ID. The screen decisions and the removals are the starting point for the screens (8.7).
 
 ## 3. Part A, before opening Sila: the practice model
 
@@ -260,6 +260,25 @@ outside Sila, and how long it took.
 | The inspector of a body of control | Rosselkhoznadzor, Rospotrebnadzor, the others | Whether Sila's requests and records match their procedure and their own system |
 | The importer's lawyer | Contracts, sanctions, liability, personal data | Whether Sila's terms, records, signatures and data flows hold up, and what Sila's users take on by using it |
 | Sila's own reviewer and administrator | Run the platform | Whether what Sila's team must do by hand is possible and lawful at scale |
+
+### 5.1 The team: six agents, three at a time
+
+The lead and six agents, never more than three running at once, in three rounds. What a script can do (the crawl of
+every surface, the function count, the trace of every card to its line) the lead does by script, not by agent.
+
+| Round | Agent | Takes | Practitioners it plays (section 5) |
+|---|---|---|---|
+| Lead, first | Lead | `PRACTICE.md`, the cases, the crawl and the counts (8.1, 8.6), the baseline; then the business case (section 7 item 12), assembly and the report | none |
+| 1 | **Law and money** | The law of every case; the deep reads of customs value, classification, the declaration, who declares, payments and currency control, bans and permits, origin, the year's turn (section 7 items 1 to 5, 7, 8, 10) | the importer's currency control officer, the lawyer |
+| 1 | **The trade's flow** | The cases as the importer, supplier, forwarder, line and terminal, and bank live them; documents and the reader; carriage in every mode; banks (section 7 items 6 and 9) | the importer's foreign trade manager, the supplier, the forwarder, the line's agent and terminal, the bank |
+| 1 | **Broker, customs and the bodies** | The cases as the broker, the broker running a client's file, customs and each body live them; whether customs and the bodies could use Sila at all (6.5); the declaration as the broker's software takes it | the declarant, the officers, the inspectors |
+| 2 | **Each user's Sila** | Every user's life from the first visit (8.2), every piece of every surface judged (8.3, 8.4), the screen inspection (8.5), the owner's decisions checked (8.7), the consolidation page | every user, as a newcomer |
+| 2 | **Behind the screens** | Security, data and 152-ФЗ, hosting abroad, reliability, migrations, the release system (6.8, 8.8, section 7 item 11) | Sila's administrator, the lawyer for data |
+| 3 | **Verifier** | Every card, proposal and step of `PRACTICE.md` tried to refute (8.10), on its own stand | none |
+
+Round 2 starts as round 1 frees its places; the verifier starts when the five have handed in. Each agent gets its own
+stand and database (section 9), `PRACTICE.md`, its cases, sections 6, 9 and 10 and the appendices, and writes at the
+top of its findings what it covered and what it didn't, with why.
 
 ## 6. Part D: the critical questions
 
@@ -498,7 +517,37 @@ what it costs the user in clicks, fields or minutes:
 8. Where the user works off Sila (the supplier abroad by a link, the client off Sila, the line), is what Sila asks of
    them the least their job allows?
 
-### 8.5 The whole platform counted
+### 8.5 Screen inspection
+
+Every screenshot of 8.1 and 8.2 is looked at, one by one, as a picture a user sees, beside what it says and does. Each
+screen at desktop (1440 px), a small laptop (1280 px) and a phone (390 px), in Russian and in English, in its states:
+empty, loading, full (a file with forty lines, a broker with twenty clients, a long Russian company name), an error, a
+feed down, a refusal. On each:
+1. **The lead:** where things stand and the one thing to do now, seen first, above the fold; finished work collapsed to
+   one line (who, when, the reference); a job with an order shown as a step list.
+2. **The design rules of `CLAUDE.md`:** one light theme, never a dark screen; one sans family (Inter); headings in
+   sentence case, semibold, no all-caps, no italics for emphasis; badges only for real status; plain line icons; names
+   from practice.
+3. **Layout:** nothing cut off, overlapping or scrolling sideways; long Russian words, names, numbers and amounts
+   fitting their boxes; tables readable on a phone; buttons where the eye goes next; the same element in the same place
+   on every screen.
+4. **Reading:** Russian first, with no English leaking, and English with no Russian leaking; numbers, dates, money and
+   units in the user's format; nothing truncated that the user needs; no reason shown for a feature off («Пока
+   недоступно» only).
+5. **Consistency between screens and users:** the same status, document, party and act drawn the same way everywhere;
+   one file head, one list of files; the same thing never in two looks.
+6. **Access:** contrast, sizes a finger can hit on a phone, labels a screen reader reads, the page used by keyboard
+   alone.
+7. **PDFs and e-mails as pictures:** each one opened as the receiver opens it (an e-mail client on a phone, a printed
+   PDF): Cyrillic whole, nothing cut at a page's break, the same values as the screen, the sender and subject a busy
+   person recognises.
+8. **The public site:** every page at the three widths, the film, the screenshots it shows against the product as it
+   is today.
+
+A defect seen is outlined in red on its screenshot. A screen that looks wrong for its user's job, rather than broken,
+goes to the consolidation page (section 11) as a proposal.
+
+### 8.6 The whole platform counted
 
 By script, every function of the platform (`FUNCTIONS.csv`): every command in `COMMANDS` (`web/src/lib/sila/actions.ts`)
 with its rule in `policy.ts`, every check, customs signal, checklist rule and requirement, every box of the
@@ -514,7 +563,7 @@ surfaces that reach it. Then:
 - every setting that changes what a user sees (`server/src/config.ts`, `env.ts` `switches()`) is walked in the value
   sila-ru runs (`render.yaml`, `docs/NEXT-STEPS.md` §1), the eBL off among them.
 
-### 8.6 The owner's decisions are the starting point
+### 8.7 The owner's decisions are the starting point
 
 What the screen decisions settled stands: each «Делаем» checked built for every user it reaches; each removal of
 `docs/build/SCREENS-LOCK.md` checked gone from every surface (screen, e-mail, PDF, a link that still opens it) and its
@@ -524,7 +573,7 @@ practice shows a need the decisions didn't meet. A proposal is never a defect ca
 review did, a screenshot, the problem in the user's words, the proposal, and the decision left to the owner
 (section 11, `CONSOLIDATION.html`).
 
-### 8.7 What behind the screens the user meets
+### 8.8 What behind the screens the user meets
 
 Code is looked at only where a user meets its effect, and each card says what the user meets:
 - a screen saying one thing and an e-mail or PDF another, or two users shown different statuses of one file (one fact
@@ -542,7 +591,7 @@ Code is looked at only where a user meets its effect, and each card says what th
   whether a commit can reach sila-ru without CI's release run passing (`scripts/deploy.mjs`), since that is what puts
   an untested screen in front of a user.
 
-### 8.8 How every finding is held
+### 8.9 How every finding is held
 
 - Every finding is reproduced on a stand or in the code, and traced to the one function that works out the fact
   (`web/src/lib/sila` for the rules core; the first audit's section 4 map, `AUDIT-PROMPT.md`, says where each fact
@@ -553,7 +602,7 @@ Code is looked at only where a user meets its effect, and each card says what th
   (`docs/build/audit/2026-12-14/REGISTER.csv`) and its reproductions (`repro/`) are run once at the start, so a fix
   that regressed is known before the cases.
 
-### 8.9 Verification
+### 8.10 Verification
 
 Before the report, every card, every proposal and every step of `PRACTICE.md` is tried by a second reading that tries
 to refute it, from its text alone:
@@ -588,11 +637,11 @@ claim nobody could find at a source becomes «под вопросом» or a que
 1. the baseline: `bash scripts/check.sh --all --db`, the reader's gate, the second audit's reproductions, recorded in
    `BASELINE.md` (a failure is a finding, not a reason to stop);
 2. `PRACTICE.md` and the cases written, without reading Sila's code for them;
-3. every user's surface captured (8.1) and every function counted (8.5), by crawl and by script;
+3. every user's surface captured (8.1) and every function counted (8.6), by crawl and by script;
 4. the cases run by the practitioners, and the deep reads, marking on each surface what the cases reached;
 5. every user's life walked from the first visit (8.2), every surface and function no case reached walked by its
-   user, and every piece judged (8.3, 8.4);
-6. verification (8.9);
+   user, and every piece judged (8.3, 8.4) and every screen inspected (8.5);
+6. verification (8.10);
 7. assembly: one cause one card, one proposal per change, every "fails" carrying a card ID in the register (checked by
    script), the report and the consolidation page.
 
@@ -672,7 +721,7 @@ The deliverables are in Russian; code, paths and commands stay as they are.
    practice reason, and the owner's decision buttons and comment saved to the proposal. Proposals that change several
    users' screens show each.
 6. **The tables:** `surface/<user>.csv` for every user (8.1, with each piece's answer of 8.3), `life/<user>.md`
-   (8.2, stage by stage), `FUNCTIONS.csv` (8.5),
+   (8.2, stage by stage), `FUNCTIONS.csv` (8.6),
    `BASELINE.md`.
 7. **`BACKLOG.md`:** everything still open in one ordered list: the cards, the proposals the owner accepts, the open
    items of `docs/NEXT-STEPS.md`; by severity, then the trade's flow before the desks, then what unblocks most.
@@ -693,11 +742,12 @@ The deliverables are in Russian; code, paths and commands stay as they are.
 11. Every user's whole surface captured and every piece of it judged by that user's job; every function mapped to the
     users it reaches; nothing called covered by sample.
 12. Every user judged signed in as itself; a leak inside a company weighs as one between companies.
-13. Every card, proposal and practice claim survived the refuting reading of 8.9.
+13. Every card, proposal and practice claim survived the refuting reading of 8.10.
 14. Every consolidation proposal says what the user meets now, what they would meet, and what it saves them, so the
     owner can decide it from the page alone; nothing the owner removed is proposed again.
 15. Every practice source is dated; nothing older than 2024 stands alone.
-16. Every user's life walked from the first visit to the site to leaving Sila, as a newcomer, stage by stage; no stage
+16. Every screen inspected as a picture at three widths and in its states, not only read for its words.
+17. Every user's life walked from the first visit to the site to leaving Sila, as a newcomer, stage by stage; no stage
     judged from a screen seen in passing.
 
 ---
