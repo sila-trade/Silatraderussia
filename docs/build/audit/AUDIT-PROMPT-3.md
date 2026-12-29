@@ -23,14 +23,14 @@ document, in which system, under whose liability. Where Sila's whole idea of a s
 The audit has two halves, and neither is done without the other:
 1. **Sila against real work** (Parts A to E): the practice model, the cases, the practitioners, the critical questions,
    the deep reads.
-2. **The whole platform, tested for consolidation** (Part F): every function, seat, screen, e-mail, PDF, export,
-   opening, turn, switch, route and job of the platform given a verdict, so the head can become the one line of code
-   that runs, that the developers work on and that the schedules test (`docs/build/CONSOLIDATION.md`). The cases reach
-   only what they touch; Part F reaches the rest, and says what no case touched. Nothing is checked by sample and called
-   covered.
+2. **The whole platform, consolidated through each user's eyes** (Part F): every user's whole surface (every screen,
+   list, button, field, notice, e-mail and PDF they can reach) judged by their real job, as the owner did with the 42
+   walkthrough videos: one place for each thing, only what the job needs, each thing done one way, under the trade's
+   name. The cases reach only what they touch; Part F reaches every user and every function, and says what no case
+   touched. Nothing is checked by sample and called covered.
 
-The audit ends with one verdict the owner can act on: **is this head fit to be consolidated onto, and if not, exactly
-what must be true first.**
+The audit ends with what the owner can act on: **for each user, Sila as it is and Sila as it should be, screen by
+screen, with every merge, removal and addition for the owner to decide.**
 
 ---
 
@@ -58,10 +58,10 @@ through Sila:
    are obliged or used to work in, and can't, or does it in a way those systems don't accept.
 7. **A value claim that doesn't hold:** what the product, its site or the business plan says Sila gives a party,
    checked against what that party actually gains, in minutes, roubles and risk.
-8. **Not consolidated:** one fact worked out in two places that can disagree, two ways of doing one thing, a screen,
-   command or notice that disagrees with the rule it should read, a function no screen, walk or test reaches, something
-   the owner removed that is back, a document or a status page that says other than what runs, a part of the platform
-   that only works on the developers' line or only on this one.
+8. **Not consolidated for its user:** the same list, fact, status or document in two places; one thing done two ways;
+   a screen, button, field or e-mail the user's job has no use for; what the user needs spread over several screens;
+   the same thing named or shown differently on two screens or for two users; something the owner removed that is
+   back.
 
 Record what holds too, and against what it was checked: a part of Sila that a practitioner would use as it is, and why.
 
@@ -78,7 +78,7 @@ Record what holds too, and against what it was checked: a part of Sila that a pr
 - **Not audited as such:** the platform's history. Past audits, their cards and fixes, the owner's decisions and the
   screen decisions (`docs/build/audit/`, `docs/build/SCREENS-LOCK.md`) are read for context, and the second audit's
   reproductions run once at the start (8.5). A past defect still there is found like any other, and its card names the
-  old ID. The screen decisions and the removals are the yardstick for the screens (8.1 item 5).
+  old ID. The screen decisions and the removals are the starting point for the screens (8.5).
 
 ## 3. Part A, before opening Sila: the practice model
 
@@ -381,117 +381,123 @@ can miss their structure. Each ends with a short verdict: what holds, what's wro
     practice model: who pays, why, what the incumbents (declarant software makers, the FCS's own systems, the ports'
     and lines' portals) already do, and where Sila's real opening is.
 
-## 8. Part F: the whole platform, tested for consolidation
+## 8. Part F: the whole platform, consolidated through each user's eyes
 
-Consolidation (`docs/build/CONSOLIDATION.md`) means one platform: every fact worked out in one place, one rule for who
-acts read by the screen, the command and the server alike, every way of running a file walked, nothing the owner
-removed come back, and one line of code that runs, that the developers branch from and that the schedules test. Part F
-tests the whole platform against that, not by sample. It runs beside the cases and ends with the consolidation verdict
-(section 11).
+Consolidation here means what the owner did with the 42 walkthrough videos on 23 and 24 December
+(`docs/build/audit/2026-12-23/Sila-screens-decisions.pdf`): five lists of the same files became one «Поставки» for
+every party, three heads of a file became one, the package screen and the post settings went, a document of another
+party got one «Загрузить». Part F does that for **the whole platform and every user**, judged by the user doing their
+real job, not by the code: each user finds one place for each thing, sees only what their job needs at this moment,
+does each thing one way, reads each thing under the trade's name, and meets nothing that is there for Sila's sake.
 
-### 8.1 The inventories (by script, from today's code, before the cases run)
+### 8.1 Every user's whole surface
 
-Each is a table in the output folder with a `verdict` and `evidence` column for every row, and a `cases` column naming
-the cases (section 4) that reached it. A row no case reached is walked on its own, on a stand, as the party it serves.
-No row is left without a verdict; the report's cover counts them.
+The users are the practitioners of section 5 and every seat Sila has: the importer's administrator and member; the
+supplier and its agent; the forwarder and its agent; each carrier (the line and its agent at the port, the airline, the
+railway, the road carrier, each carrier of a carriage handed on); each bank role (issuing, nominated, remitting,
+collecting, the buyer's bank, the bank the goods are consigned to, one bank in two roles); the broker's administrator,
+member and signatory; the broker running a client's file; the client off Sila as its links show it; the customs
+officer and head of post at each kind of post; each body's inspector and head; Sila's main administrator, «Финансы»,
+staff and the watcher's reviewer; a person reaching Sila by a link, one invited, one who left; and, under c106, the
+file's handler, a colleague who doesn't handle it and the company's administrator.
 
-1. **`FUNCTIONS.csv`:** every command in `COMMANDS` (`web/src/lib/sila/actions.ts`) with its rule in `policy.ts`, its
-   desks in `COMMAND_DESKS` and its schema in `server/src/core/registry.ts`; every check (`engine.ts`, `road.ts`,
-   `summary-spec.ts`) with its law in `check-law.ts`; every customs signal (`signals.ts`); every checklist rule
-   (`catalog.ts`) and requirement (`regulation/`); every box of the declaration sheet (`filing.ts`, `item-boxes.ts`);
-   every page (`web/src/app/**/page.tsx`, the public site and the sandbox build's pages included); every notice and
-   e-mail (`server/test/spec/messages.json`); every PDF and export (the declaration sheet, the summary specification,
-   the bank sets, Sila's invoice); every server route (`server/src/routes/`) and scheduled job; every outside feed
-   (`.env.example`); every function `research/22_FUNCTIONAL_SPEC.md` and `README.md` claim.
-2. **`SEATS.csv`:** every seat as the second audit listed it (`AUDIT-PROMPT-2.md` section 3, item 4), and those since:
-   the broker standing for its client on Sila and off it; the client off Sila as its links show it; each colleague's
-   standing under c106 (the handler, a colleague who doesn't handle the file, the administrator, one who leaves) at
-   every kind of company; Sila's main administrator, «Финансы» and staff; Sila's reviewer of the watcher. Each seat is
-   walked signed in as itself: what it sees and must never see (on screen and by id through the API), every command
-   against it (the rule, the button, the server's answer, all three agreeing), its desk, its notices, its account.
-3. **`CONFIGS.csv`:** every choice a file is opened with (the new-shipment form, the broker's form for a client,
-   `server/test/journeys.test.ts` `DIMS`), every value, every pair of values, and every turn
-   (`server/test/spec/turns.ts`) under every payment and carriage; for each, the walk or live suite behind it, or none.
-4. **`SWITCHES.csv`:** every setting of `server/src/config.ts` and `env.ts` `switches()` that changes what a party
-   sees or Sila does; its default, the value sila-ru runs (`render.yaml`, `docs/NEXT-STEPS.md` §1), the value CI's
-   release run uses, and each value walked. A value sila-ru runs that no walk or suite runs under is a card (the eBL off
-   among them).
-5. **`SCREENS.csv`:** every screen of the owner's decisions (`docs/build/audit/2026-12-23/Sila-screens-decisions.pdf`):
-   what was decided («Делаем», left, removed), the commit, the screen on today's build for each party, the verdict.
-   Every removal of `docs/build/SCREENS-LOCK.md` proved gone at every layer (screen, command, route, e-mail, PDF,
-   setting, test) and its lock in `server/scripts/check-screens.mjs` proved to fail when the thing comes back.
+For each user, signed in as that user on a stand, on files at every step and with no file at all, in Russian, at
+desktop and at phone width: every screen, tab, card, list, filter, button, field, notice, e-mail, PDF and download the
+user can reach, captured by a crawl of everything reachable and by the cases. One table per user
+(`surface/<user>.csv`: where it is, what it shows or does, when it appears) and one screenshot per screen.
 
-### 8.2 One fact, one rule, one way
+### 8.2 Each piece judged by the user's job
 
-1. **Facts worked out twice.** Every fact a screen, e-mail, PDF or check shows is traced to the function that works it
-   out (`docs/build/FACTS-PLAN.md`, `facts-baseline.json`). A fact worked out a second time anywhere (a screen
-   computing it, a notice building it, the server deciding it apart from the rules core) is a card, with the outcome it
-   produces or will produce when the two disagree.
-2. **Who acts, three ways.** For every command, the act table (`workflow/acts.ts`), the rule (`policy.ts`), the desks
-   (`COMMAND_DESKS`) and the button agree, for every seat (8.1 item 2).
-3. **The root causes of `CONSOLIDATION.md` §1 (RC-A to RC-F), each tested again on today's code:** is it still fixed
-   at the root, for every case? The guards that may only fall (`importer-hand`, `hand-asks`, `hand-desks` in
-   `server/scripts/check-facts.mjs`): what is left in each, and does each remaining case produce a wrong outcome?
-4. **Words.** Every sentence a catalogue message (`msg-catalogue.ts`) in Russian and English; every document by its
-   one name; no reason on a client's screen for a feature off («Пока недоступно» only); words that narrow what the law
-   leaves open.
-5. **One table per document type** (`doc-fields.ts`): the form, the reader, the checks and the pages built from it,
-   with nothing hand-made beside it.
-6. **Two ways of doing one thing:** two lists of the same files, two uploads of one document, two notices of one event,
-   two places to enter one value. Each is a card.
+Every item on a user's surface gets one answer, with the practice reason (from `PRACTICE.md`) and, where it matters,
+what it costs the user in clicks, fields or minutes:
+- **keep:** the user needs it here, for this job, at this moment;
+- **merge:** the same list, fact, status, document or act is shown or done somewhere else for this user; name the one
+  place it should live;
+- **remove:** the user has no use for it (Sila's own bookkeeping, an explanation instead of a fact, a repeat, a field
+  nobody can fill at this moment, a feature that is off);
+- **move:** needed, but at another step, on another screen, or by another user;
+- **add:** what the user's job needs here and Sila doesn't give (from the practice model and the cases);
+- **rename:** not the name the user's trade uses.
 
-### 8.3 The platform under real conditions
+### 8.3 The questions for each user
 
-1. **Security:** access between companies and between colleagues (another's file, document, set or person by id;
-   c106 at the SQL); the sandbox sign-in reaching only its accounts and never a real company; the test routes refused
-   in production; uploads (type, size, the virus scan, archives and PDF bombs); injection in every field shown back,
-   in PDFs and e-mails; sessions, cookies, CSRF, rate limits; Keycloak's realm; secrets in logs; the dependencies' known
-   vulnerabilities (`npm audit` in `web/` and `server/`; GitHub reports alerts on the default branch).
-2. **Reliability:** two people on one command at once; a command sent twice; every outside feed down or slow (the
-   rates, screening, registers, the watcher, the reader's model, e-mail) with the file going on and the administrator
-   told; the database lost mid-command; load at the scale of section 4 case 33 and beyond; migrations up and down to
-   `0051` on a database with data (`0050` and `0051` drop tables: what `/verify` says of a document made before them);
-   backups and restore as `infra/stack/` claims; retention and the command log with the clock moved.
-3. **The reader on real documents:** every case's documents as they would arrive (scans, phone photos, seals,
-   handwriting on a CMR, Excel, Chinese and Turkish layouts) through the real reader; what it read wrong as sure, what
-   it left for the sender, what the sender could correct; the reader's gate (`server/scripts/sim/corpus.ts`) against
-   these.
-4. **Money in decimals** end to end; Moscow time and each post's own day; the production calendar.
+1. On every screen: can they tell in five seconds where things stand and the one thing to do now?
+2. Their whole job in Sila, from the first sign-in to the file closed: how many screens, clicks and fields; where they
+   get lost; where they must leave Sila; where they do or read the same thing twice.
+3. Is each thing named, placed and shown the same way on every screen, e-mail and PDF they see?
+4. Does each e-mail lead to the one place to act, and do they get only what they need (counted per file, per day, for
+   the broker with twenty clients of case 33)?
+5. Do they see of the others only what their job needs, and nothing of a colleague's files they don't handle?
+6. A user in several roles (a bank in two roles on one file, a company that is the importer on one file and the
+   supplier on another, a broker with clients on Sila and off it) still meets one coherent Sila.
+7. Between users: two parties doing the same act see it the same way, and a hand-off (the supplier sends, the broker
+   receives) reads as one event on both sides, with the same name, day and status.
+8. Where the user works off Sila (the supplier abroad by a link, the client off Sila, the line), is what Sila asks of
+   them the least their job allows?
 
-### 8.4 One line of code
+### 8.4 The whole platform counted
 
-1. **What runs against what is said to run:** `docs/NEXT-STEPS.md` §1, `README.md`, `render.yaml`, `/api/health`;
-   which branch each service builds from; `main` (`63f140df`, 18 November) against the head; the deploy branch
-   `sila-ru`; the developers' line, as far as this repository records it.
-2. **The release system:** `scripts/check.sh` and its lanes; CI's release run (`.github/workflows/ci.yml`): does every
-   job and suite it claims run, and fail the run when it fails; are the walks' parts a complete partition; do the
-   coverage floors (`server/scripts/coverage-floor.json`, lowered on 24 December) still measure what they claim, and was
-   each floor lowered only where removed screens took tests away; the scheduled runs, which run from `main`;
-   `scripts/deploy.mjs` and whether a commit can reach sila-ru without a passed release run.
-3. **What consolidating onto this head would need:** every step of `CONSOLIDATION.md` §3 still open, what each waits
-   on, and what would break for the developers, the schedules or sila-ru when `main` moves.
+By script, every function of the platform (`FUNCTIONS.csv`): every command in `COMMANDS` (`web/src/lib/sila/actions.ts`)
+with its rule in `policy.ts`, every check, customs signal, checklist rule and requirement, every box of the
+declaration sheet, every page, notice, e-mail, PDF and export, every server route and scheduled job, every outside
+feed, every function `research/22_FUNCTIONAL_SPEC.md` and `README.md` claim. Each is mapped to the users and the
+surfaces that reach it. Then:
+- a function no user's surface reaches is dead or hidden: a card, or a removal to propose;
+- a function no user's job needs is a removal to propose;
+- a job of the practice model that no user's surface serves is an addition to propose;
+- every choice a file is opened with, every pair of them and every turn (`server/test/journeys.test.ts` `DIMS`,
+  `server/test/spec/turns.ts`) is met by the user who makes it, on screen, at least once; one with no walk or suite
+  behind it is walked on a stand;
+- every setting that changes what a user sees (`server/src/config.ts`, `env.ts` `switches()`) is walked in the value
+  sila-ru runs (`render.yaml`, `docs/NEXT-STEPS.md` §1), the eBL off among them.
 
-### 8.5 How every finding is held
+### 8.5 The owner's decisions are the starting point
+
+What the screen decisions settled stands: each «Делаем» checked built for every user it reaches; each removal of
+`docs/build/SCREENS-LOCK.md` checked gone from every surface (screen, e-mail, PDF, a link that still opens it) and its
+lock (`server/scripts/check-screens.mjs`) proved to fail when it comes back; nothing removed is proposed again. New
+proposals come only where the videos didn't reach (users, screens and turns the 42 videos never showed) or where
+practice shows a need the decisions didn't meet. A proposal is never a defect card: it goes to the owner as the video
+review did, a screenshot, the problem in the user's words, the proposal, and the decision left to the owner
+(section 11, `CONSOLIDATION.html`).
+
+### 8.6 What behind the screens the user meets
+
+Code is looked at only where a user meets its effect, and each card says what the user meets:
+- a screen saying one thing and an e-mail or PDF another, or two users shown different statuses of one file (one fact
+  worked out twice; trace it to the functions, `docs/build/FACTS-PLAN.md`);
+- a button shown that the server refuses, or hidden from someone the rule lets act (the rule in `policy.ts`, the desks
+  in `COMMAND_DESKS`, the button);
+- another company's or a colleague's file, document or person reachable by link or by id; the sandbox sign-in or a
+  test route reaching a real company; an upload or a field that breaks a screen, a PDF or an e-mail;
+- two people acting on one file at once, a command sent twice, an outside feed down, the database lost mid-command, the
+  load of case 33, a migration on a file made before it (`0050` and `0051` dropped tables: what `/verify` says of a
+  document made before them);
+- the reader on the cases' real documents (scans, phone photos, seals, a handwritten CMR, Excel, Chinese and Turkish
+  layouts): what the sender is asked to confirm, what was read wrong as sure;
+- what a user is told runs against what runs: the site, `README.md`, `docs/NEXT-STEPS.md` §1 and `/api/health`; and
+  whether a commit can reach sila-ru without CI's release run passing (`scripts/deploy.mjs`), since that is what puts
+  an untested screen in front of a user.
+
+### 8.7 How every finding is held
 
 - Every finding is reproduced on a stand or in the code, and traced to the one function that works out the fact
   (`web/src/lib/sila` for the rules core; the first audit's section 4 map, `AUDIT-PROMPT.md`, says where each fact
   lives).
-- Each screen is read as its practitioner reads it, in Russian first and in English, at desktop and at phone width
-  (390 px).
 - What the owner decided (Appendix A) is not a defect, but practice may show a decision to be costly or wrong: that
   goes to "questions for the owner", argued with its evidence, never into the defect list.
 - A past card still true is named by its old ID in the new card's `Reopens`. The second audit's register
   (`docs/build/audit/2026-12-14/REGISTER.csv`) and its reproductions (`repro/`) are run once at the start, so a fix
   that regressed is known before the cases.
 
-### 8.6 Verification
+### 8.8 Verification
 
-Before the report, every card and every step of `PRACTICE.md` is tried by a second reading that tries to refute it,
-from its text alone:
+Before the report, every card, every proposal and every step of `PRACTICE.md` is tried by a second reading that tries
+to refute it, from its text alone:
 1. its law re-read at the source in the edition in force, and its practice source opened;
-2. its reproduction run again on a clean stand;
+2. its reproduction or screenshot taken again on a clean stand;
 3. its `path:line` opened at the audited commit, the function and line confirmed;
-4. its rule confirmed as the rule, not one symptom of it.
+4. its rule confirmed as the rule, not one symptom of it; a merge confirmed to lose nothing a user needs.
 
 A card is marked confirmed, corrected or refuted; a refuted card is dropped, a corrected one is rewritten. A practice
 claim nobody could find at a source becomes «под вопросом» or a question for practitioners.
@@ -519,12 +525,12 @@ claim nobody could find at a source becomes «под вопросом» or a que
 1. the baseline: `bash scripts/check.sh --all --db`, the reader's gate, the second audit's reproductions, recorded in
    `BASELINE.md` (a failure is a finding, not a reason to stop);
 2. `PRACTICE.md` and the cases written, without reading Sila's code for them;
-3. the inventories of Part F built by script;
-4. the cases run by the practitioners, and the deep reads, filling the inventories' `cases` column as they go;
-5. every inventory row no case reached walked on its own;
-6. verification (8.6);
-7. assembly: one cause one card, every "fails" in every inventory carrying a card ID in the register (checked by
-   script), the report.
+3. every user's surface captured (8.1) and every function counted (8.4), by crawl and by script;
+4. the cases run by the practitioners, and the deep reads, marking on each surface what the cases reached;
+5. every surface and function no case reached walked by its user, and every piece judged (8.2, 8.3);
+6. verification (8.8);
+7. assembly: one cause one card, one proposal per change, every "fails" carrying a card ID in the register (checked by
+   script), the report and the consolidation page.
 
 If the work can't all be done, the stages still finish in this order, and the report says which rows and cases were
 not reached.
@@ -537,7 +543,7 @@ in several places is one card naming every place.
 | Field | What goes in it |
 |---|---|
 | **ID** | `PR-01` and on (one series for the audit) |
-| **Kind** | закон, практика, нет, мешает, риск, системы, заявление, консолидация (section 1, items 1 to 8) |
+| **Kind** | закон, практика, нет, мешает, риск, системы, заявление, консолидация (section 1, items 1 to 8; a consolidation proposal goes to `CONSOLIDATION.html`, a card only where the user meets a defect) |
 | **Area** | The report's section it belongs to (section 11) |
 | **Severity** | критично, высокая, средняя, низкая (below) |
 | **Party** | The practitioner it fails (section 5) |
@@ -586,21 +592,25 @@ The deliverables are in Russian; code, paths and commands stay as they are.
       and what only the owner can decide (scope, money, partners, hosting, the legal entity, agreements with bodies);
    10. **the questions for practitioners:** what only a working declarant, banker, officer or forwarder can settle, put
        so the owner can ask them as they stand;
-   11. **the whole platform:** the inventories' verdicts by kind (works, fails, not built, out of scope), what no case
-       reached and how it was walked, the seats with each one's grid of commands;
-   12. **the consolidation verdict:** is this head fit to be consolidated onto; every condition still open, each with
-       its cards, what it waits on, and its size (S, M, L); what moving `main` would break.
+   11. **each user's Sila:** their job from first sign-in to the file closed, as it is and as proposed: screens, clicks
+       and fields before and after, where they get lost, what they do outside Sila;
+   12. **the whole platform:** every function by the users it reaches, what is dead, what no job needs, what no
+       surface serves.
 
    Its sections: practice and the law (by step of the import), each party, customs and the bodies, money and banks,
-   documents and the reader, carriage, the declaration, the screens and words, the platform's security, data and
-   reliability, the release system and the line of code, the business case.
+   documents and the reader, carriage, the declaration, each user's Sila and its consolidation, the screens and words,
+   the platform's security, data and reliability, the business case.
 4. **`REGISTER.csv`:** one row per card, every field of section 10, with three columns left blank for the developers
    (`status`, `fixed_in`, `note`). **`BY-FILE.csv`:** `path`, `function`, the card IDs.
-5. **The inventories:** `FUNCTIONS.csv`, `SEATS.csv` with `seat-commands.csv`, `CONFIGS.csv`, `SWITCHES.csv`,
-   `SCREENS.csv` (8.1), and `BASELINE.md`.
-6. **`BACKLOG.md`:** everything still open in one ordered list: the cards, the open items of `docs/NEXT-STEPS.md`, the
-   open steps of `CONSOLIDATION.md`; by severity, then the trade's flow before the desks, then what unblocks most.
-7. **`repro/`:** the reproductions, outside every suite.
+5. **`CONSOLIDATION.html`:** the consolidation proposals as the video review page was built: one screen at a time, for
+   each user, the screenshot, what the user meets, the proposal (keep, merge, remove, move, add, rename) with its
+   practice reason, and the owner's decision buttons and comment saved to the proposal. Proposals that change several
+   users' screens show each.
+6. **The tables:** `surface/<user>.csv` for every user (8.1, with each piece's answer of 8.2), `FUNCTIONS.csv` (8.4),
+   `BASELINE.md`.
+7. **`BACKLOG.md`:** everything still open in one ordered list: the cards, the proposals the owner accepts, the open
+   items of `docs/NEXT-STEPS.md`; by severity, then the trade's flow before the desks, then what unblocks most.
+8. **`repro/`:** the reproductions, outside every suite.
 
 ## 12. The quality bar
 
@@ -614,11 +624,12 @@ The deliverables are in Russian; code, paths and commands stay as they are.
 8. Every card names the rule in the code to change, or the model to change, so a developer can act on it.
 9. Plain, short sentences for the owner; no jargon without the glossary; no em dashes.
 10. Nothing touched outside the local stands.
-11. Every row of every inventory has a verdict; what no case reached was walked on its own; nothing is called covered
-    by sample.
-12. Every seat judged signed in as itself; a leak inside a company weighs as one between companies.
-13. Every card and practice claim survived the refuting reading of 8.6.
-14. The consolidation verdict names every condition left, so the owner can decide on it without asking.
+11. Every user's whole surface captured and every piece of it judged by that user's job; every function mapped to the
+    users it reaches; nothing called covered by sample.
+12. Every user judged signed in as itself; a leak inside a company weighs as one between companies.
+13. Every card, proposal and practice claim survived the refuting reading of 8.8.
+14. Every consolidation proposal says what the user meets now, what they would meet, and what it saves them, so the
+    owner can decide it from the page alone; nothing the owner removed is proposed again.
 15. Every practice source is dated; nothing older than 2024 stands alone.
 
 ---
