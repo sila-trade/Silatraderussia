@@ -1,9 +1,7 @@
 # Sila (Russia): the third audit, everything since the second
 
 The prompt for the lead of the third full audit of the Russian platform. Paste everything below the line into a fresh
-Claude Code session on `sila-trade/Silatraderussia`. That session is the lead. It may run agents only once the owner
-says so in that session, in the owner's own words, and only as many as the owner allows there (section 6 proposes
-seven: six auditors at once, then one verifier). A session whose `CLAUDE.local.md` forbids agents can't run it.
+Claude Code session on `sila-trade/Silatraderussia`. That session is the lead.
 
 The frame is the second audit's (`docs/build/audit/AUDIT-PROMPT-2.md`, 14 December 2026): a lead over a small team,
 each agent with a bounded area, one card format, the law read at its source, every function and every seat given a
