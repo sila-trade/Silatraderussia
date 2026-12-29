@@ -1,0 +1,6 @@
+1. admin names herself for SF-26-0412 200
+2. the administrator uploads the contract 201 2553588599d7
+   sent on row CONTRACT 200 {"result":null,"changed":true,"replay":false,"refresh":{"files":["SF-26-0412"]}}
+3. importer's colleague d.volkov: in own list false; by id false; only= false; document bytes 200 (609 B); ledger history 200 (10 events); a message on the file 200 {"result":null,"changed":true,"replay":false,"refresh":{"files":[]}}
+1b. broker admin names m.kozlova for SF-26-0412 200
+3. broker's colleague n.popov: in own list false; by id false; only= false; document bytes 200 (609 B); ledger history 200 (11 events); a message on the file 200 {"result":null,"changed":true,"replay":false,"refresh":{"files":[]}}

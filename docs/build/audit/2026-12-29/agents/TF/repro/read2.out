@@ -1,0 +1,36 @@
+=== pl-cn.xlsx (PL)
+number: "EB-2026-1187" (85%)
+date: "2026-11-03" (95%)
+line 1: desc "LED ceiling lamp 24W LED吸顶灯" (95%), hs "9405420039" (95%), packages 200 (85%), netKg 2900 (85%), grossKg 3400 (60%), kind "CT" (90%)
+line 2: desc "LED panel lamp 36W LED面板灯" (95%), hs "9405420039" (95%), packages 100 (85%), netKg 2100 (85%), grossKg 2500 (60%), kind "CT" (90%)
+marks: "GT/VVO/1-300" (90%)
+=== cmr-hand.photo.jpg (CMR)
+node:fs:560
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open '../../docs/cmr-hand.photo.jpg'
+    at Object.openSync (node:fs:560:18)
+    at Object.readFileSync (node:fs:444:35)
+    at <anonymous> (/tmp/claude-0/s/147744282917/scratchpad/audit3/TF/stand/server/scripts/sim/readone.ts:14:51)
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '../../docs/cmr-hand.photo.jpg'
+}
+
+Node.js v22.24.0
+=== cmr-hand.photo.jpg (CMR)
+issuingBody: "`Того$ Lojistik Ltd" (43%)
+pol: "Mersin" (38%)
+pod: "MoSkva, RoSsiya" (71%)
+consigneeName: "000 Gorizont Trade" (75%)
+=== cmr-hand.photo.jpg (CMR), labels apart
+pol: "Mersin" (38%)
+pod: "MoSkva, RoSsiya" (71%)
+consigneeName: "000 Gorizont Trade" (69%)
+issuingBody: "CMR МЕЖДУНАРОДНАЯ ТОВАРНО-ТРАНСПОРТНАЯ НАКЛАДНАЯ / INTERNATIONAL CONSIGNMENT NOTE" (70%)
+grossKg: 11 (63%)

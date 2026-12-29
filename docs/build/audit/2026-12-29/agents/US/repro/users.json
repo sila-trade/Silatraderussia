@@ -1,0 +1,425 @@
+{
+ "importer-admin": {
+  "user": "e.sokolova@gorizont-trade.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/workspaces/",
+   "/trade/notices/",
+   "/trade/shipments/",
+   "/trade/balance/",
+   "/trade/bank-set/",
+   "/trade/bl/"
+  ]
+ },
+ "importer-member": {
+  "user": "d.volkov@gorizont-trade.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "importer-sole": {
+  "user": "s.lebedev@dalprodukt.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "importer-lc": {
+  "user": "p.morozov@avtodetal-import.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "importer-yug": {
+  "user": "a.kuznetsov@yugstroy-m.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "supplier-admin": {
+  "user": "chen.wei@everbright-light.cn",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "supplier-member": {
+  "user": "li.na@everbright-light.cn",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/"
+  ]
+ },
+ "supplier-agent": {
+  "user": "rashid@jadist.ae",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "supplier-pending": {
+  "user": "export@izmirsteel.com.tr",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/papers/",
+   "/trade/settings/"
+  ]
+ },
+ "supplier-eu": {
+  "user": "j.weber@hansa-antrieb.de",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/"
+  ]
+ },
+ "forwarder": {
+  "user": "i.smirnov@sevput-logistics.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "line": {
+  "user": "ebl@pearleurasia.ae",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "line-agent": {
+  "user": "do@nevsky-agency.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/"
+  ]
+ },
+ "bank": {
+  "user": "s.romanova@sevkapbank.ru",
+  "file": [
+   "/trade/shipment/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/trade/notices/",
+   "/trade/bank-set/"
+  ]
+ },
+ "broker-admin": {
+  "user": "a.orlov@tampartner.ru",
+  "file": [
+   "/broker/file/?id={id}",
+   "/broker/declaration/?id={id}"
+  ],
+  "client": "/broker/clients/?id={id}",
+  "routes": [
+   "/account/",
+   "/broker/files/",
+   "/broker/notices/",
+   "/broker/new/",
+   "/broker/bank-set/"
+  ]
+ },
+ "broker-declarant": {
+  "user": "m.kozlova@tampartner.ru",
+  "file": [
+   "/broker/file/?id={id}",
+   "/broker/declaration/?id={id}"
+  ],
+  "client": "/broker/clients/?id={id}",
+  "routes": [
+   "/account/",
+   "/broker/notices/"
+  ]
+ },
+ "broker-member": {
+  "user": "n.popov@tampartner.ru",
+  "file": [
+   "/broker/file/?id={id}",
+   "/broker/declaration/?id={id}"
+  ],
+  "client": "/broker/clients/?id={id}",
+  "routes": [
+   "/account/",
+   "/broker/notices/"
+  ]
+ },
+ "broker2-admin": {
+  "user": "v.belov@deklarant-servis.ru",
+  "file": [
+   "/broker/file/?id={id}",
+   "/broker/declaration/?id={id}"
+  ],
+  "client": "/broker/clients/?id={id}",
+  "routes": [
+   "/account/",
+   "/broker/notices/"
+  ]
+ },
+ "customs-officer": {
+  "user": "a.vasiliev@customs.gov.ru",
+  "file": [
+   "/customs/pack/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/customs/notices/",
+   "/customs/arrivals/",
+   "/customs/brief/",
+   "/customs/officers/"
+  ]
+ },
+ "customs-desk": {
+  "user": "n.ivanova@customs.gov.ru",
+  "file": [
+   "/customs/pack/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/customs/notices/",
+   "/customs/arrivals/"
+  ]
+ },
+ "customs-head-sea": {
+  "user": "m.petrov@customs.gov.ru",
+  "file": [
+   "/customs/pack/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/customs/notices/",
+   "/customs/arrivals/"
+  ]
+ },
+ "customs-head-air": {
+  "user": "o.nikitina@customs.gov.ru",
+  "file": [
+   "/customs/pack/?id={id}"
+  ],
+  "routes": [
+   "/account/"
+  ]
+ },
+ "customs-head-port-ns": {
+  "user": "r.zaitsev@customs.gov.ru",
+  "file": [
+   "/customs/pack/?id={id}"
+  ],
+  "routes": [
+   "/account/"
+  ]
+ },
+ "customs-head-road": {
+  "user": "y.komarov@customs.gov.ru",
+  "file": [
+   "/customs/pack/?id={id}"
+  ],
+  "routes": [
+   "/account/"
+  ]
+ },
+ "agency-inspector": {
+  "user": "p.kuznetsov@rsn.example",
+  "file": [
+   "/agency/file/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/agency/",
+   "/agency/lookup/",
+   "/agency/measures/",
+   "/agency/questions/",
+   "/agency/settings/"
+  ]
+ },
+ "agency-head": {
+  "user": "n.belova@rsn.example",
+  "file": [
+   "/agency/file/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/agency/",
+   "/agency/lookup/",
+   "/agency/measures/",
+   "/agency/settings/"
+  ]
+ },
+ "agency-rpn-head": {
+  "user": "o.smirnova@rpn.example",
+  "file": [
+   "/agency/file/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/agency/"
+  ]
+ },
+ "agency-rpn-inspector": {
+  "user": "i.lebedev@rpn.example",
+  "file": [
+   "/agency/file/?id={id}"
+  ],
+  "routes": [
+   "/account/",
+   "/agency/"
+  ]
+ },
+ "sila-admin": {
+  "user": "a.grigorieva@sila.ru",
+  "routes": [
+   "/admin/",
+   "/admin/audit/",
+   "/admin/desks/",
+   "/admin/finances/",
+   "/admin/health/",
+   "/admin/help/",
+   "/admin/monitoring/",
+   "/admin/notices/",
+   "/admin/organisations/",
+   "/admin/reviews/",
+   "/admin/rules/",
+   "/admin/suggestions/",
+   "/admin/verifications/",
+   "/account/",
+   "/admin/reset/"
+  ]
+ },
+ "sila-staff": {
+  "user": "i.tarasov@sila.ru",
+  "routes": [
+   "/admin/",
+   "/admin/audit/",
+   "/admin/desks/",
+   "/admin/finances/",
+   "/admin/health/",
+   "/admin/monitoring/",
+   "/admin/notices/",
+   "/admin/organisations/",
+   "/admin/reviews/",
+   "/admin/rules/",
+   "/admin/suggestions/",
+   "/admin/verifications/",
+   "/account/"
+  ]
+ },
+ "sila-finance": {
+  "user": "m.zhukova@sila.ru",
+  "routes": [
+   "/admin/",
+   "/admin/finances/",
+   "/account/"
+  ]
+ },
+ "visitor": {
+  "routes": [
+   "/",
+   "/about/",
+   "/contact/",
+   "/faq/",
+   "/privacy/",
+   "/terms/",
+   "/solutions/importers/",
+   "/solutions/brokers/",
+   "/solutions/exporters/",
+   "/solutions/logistics/",
+   "/solutions/banks/",
+   "/solutions/government/",
+   "/solutions/agencies/",
+   "/platform/how-it-works/",
+   "/platform/security/",
+   "/platform/ebl/",
+   "/ebl-rulebook/",
+   "/show/",
+   "/analytics/",
+   "/login/",
+   "/register/",
+   "/forgot-password/",
+   "/reset-password/",
+   "/verify/",
+   "/verify-email/",
+   "/join/",
+   "/accept/",
+   "/request/",
+   "/request/bank-set/",
+   "/request/bl/",
+   "/workspaces/",
+   "/trade/",
+   "/broker/",
+   "/customs/",
+   "/admin/",
+   "/agency/",
+   "/trade/shipment/?id=SF-26-0412",
+   "/admin/reset/"
+  ]
+ },
+ "link-ningbo-0412": {
+  "link": "<link token: run tokens.cjs on the stand>",
+  "routes": [
+   "/request/?t=t-0412"
+  ]
+ },
+ "link-gma-0412": {
+  "link": "<link token: run tokens.cjs on the stand>",
+  "routes": [
+   "/request/?t=t-0412-a"
+  ]
+ },
+ "link-severny-0415": {
+  "link": "<link token: run tokens.cjs on the stand>",
+  "routes": [
+   "/request/?t=t-0415-bank"
+  ]
+ },
+ "link-severput-0409": {
+  "link": "<link token: run tokens.cjs on the stand>",
+  "routes": [
+   "/request/?t=t-0409"
+  ]
+ },
+ "link-izmir-0405": {
+  "link": "<link token: run tokens.cjs on the stand>",
+  "routes": [
+   "/request/?t=izm-7f3k2"
+  ]
+ }
+}

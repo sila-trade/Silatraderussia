@@ -1,0 +1,23 @@
+
+### 22 one truck, three buyers
+- SF-26-0422 answerOrder: ok
+- SF-26-0422 CMR 1: ok
+- SF-26-0422 one transit declaration: ok
+- SF-26-0423 answerOrder: ok
+- SF-26-0423 CMR 2: ok
+- SF-26-0423 one transit declaration: ok
+- SF-26-0424 answerOrder: ok
+- SF-26-0424 CMR 3: ok
+- SF-26-0424 one transit declaration: ok
+  SF-26-0422 duplicate check: pass TR-CMR-880 встречается только в этом досье
+  SF-26-0423 duplicate check: pass TR-CMR-881 встречается только в этом досье
+  SF-26-0424 duplicate check: pass TR-CMR-882 встречается только в этом досье
+
+### 23 invoice changed after the declaration was prepared
+  file SF-26-0398, declaration draft, invoice  lines 0 undefined, owner mumbai
+  before: tpartner: Дополните документ «декларация на товары»: в нем еще не указано: номер инвойса и номер транспортного документа
+- supplier sends a corrected invoice of its own accord: ok
+  declaration now: draft; last events: Россельхознадзор проверил документы до прибытия / Проект декларации подготовлен / Повторно представлено и подписано: коммерческий инвойс v2
+  dalprodukt: Ожидается, что Mumbai Spice Exports исправит документ «коммерческий инвойс» | Что исправить: Итого по позициям 32 840, а в инвойсе — 0. Работа по досье продолжится после поступления исправленного документа.
+  tpartner: Дополните документ «декларация на товары»: в нем еще не указано: номер транспортного документа
+  mumbai: Исправьте документ «коммерческий инвойс» | Срок истек 29 сент. 2026 г.

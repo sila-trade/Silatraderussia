@@ -1,0 +1,9 @@
+== 8206 fp: {"by":"file","docs":[{"type":"MANDATE","name":{"en":"Broker appointment","ru":"Договор с таможенным представителем"},"number":"MDT-GORIZONT-TPARTNER","version":1,"at":"2026-12-28T07:23:00.000Z","sender":{"name":{"en":"Gorizont T
+== 8206 number: {"by":"number","docs":[{"type":"MANDATE","name":{"en":"Broker appointment","ru":"Договор с таможенным представителем"},"number":"MDT-GORIZONT-TPARTNER","version":1,"at":"2026-12-28T07:23:00.000Z","sender":{"name":{"en":"Gorizont
+== 8205 fp: {"by":"file","docs":[{"type":"MANDATE","name":{"en":"Broker appointment","ru":"Договор с таможенным представителем"},"number":"MDT-GORIZONT-TPARTNER","version":1,"at":"2026-12-28T07:23:00.000Z","sender":{"name":{"en":"Gorizont T
+== 8205 number: {"by":"number","docs":[{"type":"MANDATE","name":{"en":"Broker appointment","ru":"Договор с таможенным представителем"},"number":"MDT-GORIZONT-TPARTNER","version":1,"at":"2026-12-28T07:23:00.000Z","sender":{"name":{"en":"Gorizont
+== new code migrates:
+migrations applied
+== new code, ledger check after 0050/0051:
+35 histories, 35 events, 0 batches, 297 rows checked
+12 files, 85 documents checked against the procedure: nothing out of order

@@ -1,0 +1,114 @@
+id,users,verdict,evidence
+F-0041,life,keep,life leave (диалог)
+F-0106,life,keep,life broker
+F-0112,life,keep,"life register, brokerreg"
+F-0113,life,keep,"life team, multi"
+F-0119,life,keep,life leave (кнопка; не выполнено)
+F-0121,life,keep,life leave (кнопка; не выполнено)
+F-0122,life,keep,life team
+F-0125,life,keep,не предложено при регистрации (US-02)
+F-0280,visitor,keep,Публичный сайт: нет пути «Зарегистрироваться» (US-04). ; снимок visitor/en-1440/about.jpg
+F-0281,life visitor,keep,карточки US-20; снимок visitor/en-1440/accept.jpg
+F-0282,agency-head agency-inspector agency-rpn-head agency-rpn-inspector bank broker-admin broker-declarant broker-member broker2-admin customs-desk customs-head-air customs-head-port-ns customs-head-road customs-head-sea customs-officer forwarder importer-admin importer-lc importer-member importer-sole im,keep,"Учетная запись и безопасность: «Документы компании» и «Компания и команда» здесь — третий путь к тем же экранам (US-13). карточки US-13, US-18; снимок agency-head/en-1440/account.jpg"
+F-0283,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-audit.jpg
+F-0284,sila-admin sila-finance sila-staff,merge,Рабочие места таможни — во «Все организации» (m-a-customs). карточки US-18; снимок sila-admin/en-1440/admin-desks.jpg
+F-0285,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-finances.jpg
+F-0286,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-health.jpg
+F-0287,sila-admin,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-help.jpg
+F-0288,sila-admin sila-finance sila-staff,merge,Проверка компаний и санкционная проверка — один экран (m-a-sanctions); без подзаголовка «Решение по каждой…» (c84). карточки US-18; снимок sila-admin/en-1440/admin-monitoring.jpg
+F-0289,sila-admin sila-staff,move,Уведомления: колокольчик в шапке уже ведет сюда; пункт меню не нужен. ; снимок sila-admin/en-1440/admin-notices.jpg
+F-0290,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-organisations.jpg
+F-0291,sila-admin sila-finance sila-staff visitor,keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19). ; снимок sila-admin/en-1440/admin.jpg"
+F-0292,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-reviews.jpg
+F-0293,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-rules.jpg
+F-0294,sila-admin sila-finance sila-staff,keep,Рабочее место команды Sila. ; снимок sila-admin/en-1440/admin-suggestions.jpg
+F-0295,life sila-admin sila-finance sila-staff,merge,"Проверка компаний и санкционная проверка — один экран (m-a-sanctions); без подзаголовка «Решение по каждой…» (c84). карточки US-01, US-02, US-18; снимок sila-admin/en-1440/admin-verifications.jpg"
+F-0297,agency-head agency-inspector,keep,Рабочее место органа (выключено на стенде). ; снимок agency-head/en-1440/agency-lookup.jpg
+F-0298,agency-head agency-inspector,keep,Рабочее место органа (выключено на стенде). ; снимок agency-head/en-1440/agency-measures.jpg
+F-0299,agency-head agency-inspector agency-rpn-head agency-rpn-inspector visitor,keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19). карточки US-21; снимок agency-head/en-1440/agency.jpg"
+F-0300,agency-inspector,merge,"Вопросы таможни: вкладка досье (m-c-questions), отдельный пункт меню не нужен. ; снимок agency-inspector/en-1440/agency-questions.jpg"
+F-0301,agency-head agency-inspector,keep,«Компания и команда»: одно имя у всех (у брокера «Команда») (m-team); одна кнопка «Пригласить» (c24). ; снимок agency-head/en-1440/agency-settings.jpg
+F-0302,visitor,keep,Публичный сайт: нет пути «Зарегистрироваться» (US-04). ; снимок visitor/en-1440/analytics.jpg
+F-0303,broker-admin,remove,Страница открывается без досье и показывает «Поставка не найдена»: ссылка без адреса досье. 
+F-0304,broker-admin broker-declarant broker-member broker2-admin life,merge,«Партнеры»: одно имя и один экран; у брокера «Клиенты» и «Запросы» в одном экране «Партнеры» (m-partners) (US-13). карточки US-13
+F-0305,broker-admin broker-declarant broker-member broker2-admin,keep,"Проект ДТ брокера: статус один раз (c85), дата ДД.ММ.ГГГГ (c58), без «не формат ФТС» (c25) (US-10). карточки US-10"
+F-0306,broker-admin broker-declarant broker-member broker2-admin life,keep,"Досье: один экран для всех сторон (m-file). Заголовок — описание из инвойса, а не текст ТН ВЭД (US-14); пояснения под «?» (c71, c107). "
+F-0307,broker-admin,keep,; снимок broker-admin/en-1280/broker-files.jpg
+F-0308,broker-admin broker-declarant broker-member broker2-admin,keep,"Библиотека правил: справка, не работа; оставить в меню. "
+F-0309,broker-admin broker-declarant broker-member broker2-admin,keep,Сообщения: по досье; в досье — кнопка «Сообщения». 
+F-0310,broker-admin broker-declarant broker-member broker2-admin life,keep,"Открытие досье: 5 шагов. «Способ перевозки» перенести в шаг «Транспорт», длинные абзацы под «?» (US-17). "
+F-0311,broker-admin broker-declarant broker-member broker2-admin,move,Уведомления: колокольчик в шапке уже ведет сюда; пункт меню не нужен. ; снимок broker-admin/en-1280/broker-notices.jpg
+F-0312,broker-admin broker-declarant broker-member broker2-admin life visitor,keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19). ; снимок broker-admin/en-1280/broker.jpg"
+F-0313,broker-admin broker-declarant broker-member broker2-admin,merge,«Документы компании»/«Документы офиса» — вкладка экрана «Компания и команда» (m-team): одно место для сведений о компании и ее документов; в меню учетной записи не дублировать (US-13). карточки US-13
+F-0314,broker-admin broker-declarant broker-member broker2-admin,merge,"Вопросы таможни: вкладка досье (m-c-questions), отдельный пункт меню не нужен. "
+F-0315,broker-admin broker-declarant broker-member broker2-admin life,merge,«Партнеры»: одно имя и один экран; у брокера «Клиенты» и «Запросы» в одном экране «Партнеры» (m-partners) (US-13). карточки US-13
+F-0316,broker-admin broker-declarant broker-member broker2-admin,keep,«Компания и команда»: одно имя у всех (у брокера «Команда») (m-team); одна кнопка «Пригласить» (c24). карточки US-13
+F-0317,visitor,keep,Публичный сайт: нет пути «Зарегистрироваться» (US-04). ; снимок visitor/en-1440/contact.jpg
+F-0318,customs-desk customs-head-sea customs-officer,keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19). ; снимок customs-desk/en-1440/customs-arrivals.jpg"
+F-0319,customs-head-air customs-head-port-ns customs-head-road customs-head-sea customs-officer,keep,Рабочее место таможни: досье только для чтения (m-customs-file). ; снимок customs-head-air/en-1440/customs-brief.jpg
+F-0320,customs-desk customs-head-air customs-head-port-ns customs-head-road customs-head-sea customs-officer,keep,"Библиотека правил: справка, не работа; оставить в меню. ; снимок customs-desk/en-1440/customs-library.jpg"
+F-0321,customs-desk customs-head-sea customs-officer,move,Уведомления: колокольчик в шапке уже ведет сюда; пункт меню не нужен. ; снимок customs-desk/en-1440/customs-notices.jpg
+F-0322,customs-desk customs-head-air customs-head-port-ns customs-head-road customs-head-sea customs-officer,keep,Рабочее место таможни: досье только для чтения (m-customs-file). карточки US-18; снимок customs-desk/en-1440/customs-officers.jpg
+F-0323,customs-desk customs-head-air customs-head-sea customs-officer,keep,Рабочее место таможни: досье только для чтения (m-customs-file). карточки US-10; снимок customs-desk/en-1440/customs-pack-id-SF-26-0389.jpg
+F-0324,customs-desk customs-head-air customs-head-port-ns customs-head-road customs-head-sea customs-officer visitor,keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19). ; снимок customs-desk/en-1440/customs.jpg"
+F-0325,customs-desk customs-head-air customs-head-port-ns customs-head-road customs-head-sea customs-officer,merge,"Вопросы таможни: вкладка досье (m-c-questions), отдельный пункт меню не нужен. ; снимок customs-desk/en-1440/customs-questions.jpg"
+F-0326,visitor,keep,; снимок visitor/en-1440/ebl-rulebook.jpg
+F-0327,visitor,keep,Публичный сайт: нет пути «Зарегистрироваться» (US-04). ; снимок visitor/en-1440/faq.jpg
+F-0328,life visitor,keep,; снимок visitor/en-1440/forgot-password.jpg
+F-0329,visitor,keep,; снимок visitor/en-1440/join.jpg
+F-0330,agency-head agency-inspector agency-rpn-head agency-rpn-inspector visitor,keep,карточки US-07; снимок agency-head/en-1440/login.jpg
+F-0331,life visitor,keep,; снимок visitor/en-1440/home.jpg
+F-0332,visitor,keep,; снимок visitor/en-1440/platform-ebl.jpg
+F-0333,visitor,keep,; снимок visitor/en-1440/platform-how-it-works.jpg
+F-0334,visitor,keep,; снимок visitor/en-1440/platform-security.jpg
+F-0335,visitor,keep,Публичный сайт: нет пути «Зарегистрироваться» (US-04). ; снимок visitor/en-1440/privacy.jpg
+F-0336,agency-head agency-inspector agency-rpn-head agency-rpn-inspector life visitor,keep,"карточки US-01, US-02, US-04, US-07; снимок agency-head/en-1440/register.jpg"
+F-0337,visitor,keep,"Досье: один экран для всех сторон (m-file). Заголовок — описание из инвойса, а не текст ТН ВЭД (US-14); пояснения под «?» (c71, c107). ; снимок visitor/en-1440/request-bank-set.jpg"
+F-0338,visitor,keep,"Досье: один экран для всех сторон (m-file). Заголовок — описание из инвойса, а не текст ТН ВЭД (US-14); пояснения под «?» (c71, c107). ; снимок visitor/en-1440/request-bl.jpg"
+F-0339,broker-admin broker-declarant broker-member importer-lc importer-yug life link-gma-0412 link-izmir-0405 link-ningbo-0412 link-severny-0415 link-severput-0409 visitor,keep,"Досье: один экран для всех сторон (m-file). Заголовок — описание из инвойса, а не текст ТН ВЭД (US-14); пояснения под «?» (c71, c107). карточки US-08, US-15; снимок broker-admin/en-1440/request-t.jpg"
+F-0340,visitor,keep,; снимок visitor/en-1440/reset-password.jpg
+F-0341,visitor,keep,; снимок visitor/en-1440/show.jpg
+F-0342,visitor,keep,; снимок visitor/en-1440/solutions-agencies.jpg
+F-0343,visitor,keep,; снимок visitor/en-1440/solutions-banks.jpg
+F-0344,visitor,keep,; снимок visitor/en-1440/solutions-brokers.jpg
+F-0345,visitor,keep,; снимок visitor/en-1440/solutions-exporters.jpg
+F-0346,visitor,keep,; снимок visitor/en-1440/solutions-government.jpg
+F-0347,visitor,keep,; снимок visitor/en-1440/solutions-importers.jpg
+F-0348,visitor,keep,; снимок visitor/en-1440/solutions-logistics.jpg
+F-0349,visitor,keep,Публичный сайт: нет пути «Зарегистрироваться» (US-04). ; снимок visitor/en-1440/terms.jpg
+F-0350,importer-admin,keep,Баланс и счета — только при включенной оплате. ; снимок importer-admin/en-1280/trade-balance.jpg
+F-0351,bank importer-admin,remove,Страница открывается без досье и показывает «Поставка не найдена»: ссылка без адреса досье. ; снимок bank/en-1280/trade-bank-set.jpg
+F-0352,importer-admin,keep,; снимок importer-admin/en-1280/trade-bl.jpg
+F-0353,forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending,keep,«Направленные и полученные» остаются (m-sent). ; снимок forwarder/en-1280/trade-documents.jpg
+F-0354,importer-admin importer-lc importer-member importer-sole importer-yug,keep,"Библиотека правил: справка, не работа; оставить в меню. ; снимок importer-admin/en-1280/trade-library.jpg"
+F-0355,bank forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending,keep,Сообщения: по досье; в досье — кнопка «Сообщения». ; снимок bank/en-1280/trade-messages.jpg
+F-0356,importer-admin importer-lc importer-member importer-sole importer-yug life,keep,"Открытие досье: 5 шагов. «Способ перевозки» перенести в шаг «Транспорт», длинные абзацы под «?» (US-17). карточки US-09, US-16; снимок importer-admin/en-1280/trade-new.jpg"
+F-0357,bank forwarder importer-admin importer-lc importer-member importer-sole importer-yug line line-agent supplier-admin supplier-agent,move,Уведомления: колокольчик в шапке уже ведет сюда; пункт меню не нужен. ; снимок bank/en-1280/trade-notices.jpg
+F-0358,bank forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending visitor,keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19). карточки US-03; снимок bank/en-1280/trade.jpg"
+F-0359,bank forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending,merge,"«Документы компании»/«Документы офиса» — вкладка экрана «Компания и команда» (m-team): одно место для сведений о компании и ее документов; в меню учетной записи не дублировать (US-13). карточки US-05, US-13; снимок bank/en-1280/trade-papers.jpg"
+F-0360,forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending,merge,"«Партнеры»: одно имя и один экран; у брокера «Клиенты» и «Запросы» в одном экране «Партнеры» (m-partners) (US-13). карточки US-13, US-18; снимок forwarder/en-1280/trade-partners.jpg"
+F-0361,bank forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending,keep,"«Компания и команда»: одно имя у всех (у брокера «Команда») (m-team); одна кнопка «Пригласить» (c24). карточки US-13, US-18; снимок bank/en-1280/trade-settings.jpg"
+F-0362,bank forwarder importer-admin importer-lc importer-member importer-sole importer-yug life line line-agent supplier-admin supplier-agent supplier-eu supplier-member supplier-pending visitor,keep,"Досье: один экран для всех сторон (m-file). Заголовок — описание из инвойса, а не текст ТН ВЭД (US-14); пояснения под «?» (c71, c107). карточки US-09, US-11, US-14, US-17; снимок bank/en-1280/trade-shipment-id-SF-26-0415.jpg"
+F-0363,importer-admin,keep,; снимок importer-admin/en-1280/trade-shipments.jpg
+F-0364,life visitor,keep,карточки US-20; снимок visitor/en-1440/verify-email.jpg
+F-0365,visitor,remove,c88 «Делаем»: удалить; ссылка на входе осталась (US-07) карточки US-07 (c88); снимок visitor/en-1440/verify.jpg
+F-0366,agency-head agency-inspector agency-rpn-head agency-rpn-inspector importer-admin life visitor,keep,Выбор компании — только для человека в нескольких компаниях (m-a-ws). карточки —; снимок agency-head/en-1440/workspaces.jpg
+F-0367,life,keep,вызван в шагах новичка
+F-0372,life,keep,вызван в шагах новичка
+F-0392,life,keep,вызван в шагах новичка
+F-0397,life,keep,вызван в шагах новичка
+F-0483,"broker,importer",keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0484,"broker,importer",keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0485,importer,keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0644,supplier,keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0794,forwarder,keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0823,"customs,importer",keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0829,importer,keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-0830,importer,keep,текст встречен в письмах или уведомлениях шагов и обхода
+F-1181,life,keep,"письма заказа, проформы, назначения, допуска в журнале почты (life-log)"
+F-1182,life,keep,"письма заказа, проформы, назначения, допуска в журнале почты (life-log)"
+F-1183,life,keep,"письма заказа, проформы, назначения, допуска в журнале почты (life-log)"
+F-1210,все,keep,на стенде включено; слова песочницы на экранах не найдены (c12)
+F-1211,все,keep,«Электронный коносамент (eBL) — Пока недоступно» в мастере
+F-1212,все,keep,выключено на стенде
+F-1213,все,keep,выключено на стенде; вход органа ведет на «Зарегистрируйте компанию» (US-21)

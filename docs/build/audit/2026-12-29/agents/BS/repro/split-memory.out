@@ -1,0 +1,4 @@
+upload 21888401 bytes; server RSS before 66 MB
+upload answer 201 {"sha256":"baff37676328e65fb14cf6321263856f0d3aff1dbae1fc040999bdbb6fe5e618","size":21888401,"mime":
+split 30 parts: 413 {"error":"too_large","message":"The parts come to more than Sila takes at once. Split the file into fewer pages per part 1109 ms, peak RSS 66 MB
+3 at once: 413 503 503 2195 ms, peak RSS 66 MB, now 66

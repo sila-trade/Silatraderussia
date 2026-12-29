@@ -1,0 +1,5 @@
+30 messages while the database's connections were cut 9 times: 200×30
+stored after the first round: 30
+sent again with the same key: none needed
+stored now: 30 | stored twice: 0
+the server still answers: 200

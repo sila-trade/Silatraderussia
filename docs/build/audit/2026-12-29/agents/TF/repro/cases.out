@@ -1,0 +1,155 @@
+
+### C1 CN sea Vladivostok, on by rail to Moscow, advance, FOB -> SF-26-0422 post=moscow_rail payment=advance bill=paper
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+BL           M-BL                   severput                      2026-11-18  
+ENTRYDECL    M-TRANSIT              severput                                  
+DO           M-DO                   severput                                  
+FREIGHT      T-FREIGHT              severput                                  
+PROFORMA     P-PROFORMA             ningbo                                    
+SETTLE       P-SETTLE               gorizont                                  
+COC          G-COC                  gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C1b CN sea Vladivostok port, CFR, open -> SF-26-0422 post=vladivostok payment=open bill=paper
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+BL           M-BL                   ningbo                        2026-11-18  
+DO           M-DO                   gorizont                                  
+PROFORMA     P-PROFORMA             ningbo                                    
+COC          G-COC                  gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C5 TR road Lars, DAP, open -> SF-26-0422 post=verkhny_lars payment=open bill=
+INV          B-INV                  toros                         2026-10-10  
+PL           B-PL                   toros                         2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+COO          O-COO-2240             toros                         2026-10-10  
+CMR          M-CMR                  toros                         2026-11-19  
+PROFORMA     P-PROFORMA             toros                                     
+
+### C5b TR road to Moscow inland, DAP, open -> SF-26-0422 post=lvovsky payment=open bill=
+INV          B-INV                  toros                         2026-10-10  
+PL           B-PL                   toros                         2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+COO          O-COO-2240             toros                         2026-10-10  
+CMR          M-CMR                  toros                         2026-11-19  
+VEHDOC       M-VEHDOC-TRANSIT       toros                         2026-11-19  
+ENTRYDECL    M-TRANSIT-ROAD         toros                                     
+PROFORMA     P-PROFORMA             toros                                     
+
+### C6 DE road via Belarus to Lvovsky, FCA, advance -> SF-26-0422 post=lvovsky payment=advance bill=
+INV          B-INV                  hansa                         2026-10-10  
+PL           B-PL                   hansa                         2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+CMR          M-CMR                  severput                      2026-11-19  
+VEHDOC       M-VEHDOC-TRANSIT       severput                      2026-11-19  
+ENTRYDECL    M-TRANSIT-ROAD         severput                                  
+FREIGHT      T-FREIGHT              severput                                  
+PROFORMA     P-PROFORMA             hansa                                     
+SETTLE       P-SETTLE               gorizont                                  
+
+### C7 CN rail Zabaikalsk, FCA, open -> SF-26-0422 post=zabaikalsk payment=open bill=
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+CIM          M-CIM                  severput                      2026-11-18  
+FREIGHT      T-FREIGHT              severput                                  
+PROFORMA     P-PROFORMA             ningbo                                    
+COC          G-COC                  gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C7b CN rail to Moscow via Kazakhstan, CPT, open -> SF-26-0422 post=moscow_rail payment=open bill=
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+CIM          M-CIM                  ningbo                        2026-11-18  
+PROFORMA     P-PROFORMA             ningbo                                    
+COC          G-COC                  gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C8 CN air Sheremetyevo, EXW, advance -> SF-26-0422 post=airport payment=advance bill=
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+AWB          M-AWB                  severput                      2026-11-18  
+FREIGHT      T-FREIGHT              severput                                  
+PROFORMA     P-PROFORMA             ningbo                                    
+SETTLE       P-SETTLE               gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C14 CN sea SPb, LC in CNY
+REFUSED: Pick a letter of credit on one of your files to this supplier that allows partial shipments and hasn't expired
+
+### C15 CN rail D/P collection -> SF-26-0422 post=zabaikalsk payment=cad bill=
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+CIM          M-CIM                  ningbo                        2026-11-18  
+PROFORMA     P-PROFORMA             ningbo                                    
+COC          G-COC                  gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C15b TR road D/P collection -> SF-26-0422 post=verkhny_lars payment=cad bill=
+INV          B-INV                  toros                         2026-10-10  
+PL           B-PL                   toros                         2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+COO          O-COO-2240             toros                         2026-10-10  
+CMR          M-CMR                  toros                         2026-11-19  
+PROFORMA     P-PROFORMA             toros                                     
+
+### C2 AE parallel import, routers, trader seller, sea Novorossiysk, advance -> SF-26-0422 post=novorossiysk payment=advance bill=paper
+INV          B-INV                  jebel                         2026-10-10  
+PL           B-PL                   jebel                         2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+BL           M-BL                   jebel                         2026-11-18  
+DO           M-DO                   gorizont                                  
+PROFORMA     P-PROFORMA             jebel                                     
+SETTLE       P-SETTLE               gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C3 BR chilled beef, sea SPb, open -> SF-26-0422 post=spb payment=open bill=swb
+INV          B-INV                  levante                       2026-10-10  
+PL           B-PL                   levante                       2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+COO          O-COO-778              levante                       2026-10-10  
+BL           M-BL                   levante                       2026-11-18  
+DO           M-DO                   gorizont                                  
+INSCERT      T-INSCERT              levante                       2026-10-10  
+PROFORMA     P-PROFORMA             levante                                   
+VET          G-VET                  levante                       2026-10-10  
+IMPPERMIT    G-IMPPERMIT            gorizont                      2026-10-10  
+DOCONF       G-DOCONF               gorizont                                  
+
+### C4 EG tomatoes, sea Novorossiysk, CAD -> SF-26-0422 post=novorossiysk payment=cad bill=paper
+INV          B-INV                  jebel                         2026-10-10  
+PL           B-PL                   jebel                         2026-10-10  
+CONTRACT     B-CONTRACT             gorizont                                  
+MANDATE      B-MANDATE              gorizont                                  
+COO          O-COO-778              jebel                         2026-10-10  
+BL           M-BL                   jebel                         2026-11-18  
+DO           M-DO                   gorizont                                  
+PROFORMA     P-PROFORMA             jebel                                     
+PHYTO        G-PHYTO                jebel                         2026-10-10  
+
+### C27 CN air samples 600 EUR, no commercial value -> SF-26-0422 post=airport payment=ncv bill=
+INV          B-INV                  ningbo                        2026-10-10  
+PL           B-PL                   ningbo                        2026-10-10  
+MANDATE      B-MANDATE              gorizont                                  
+AWB          M-AWB                  ningbo                        2026-11-18  
+COC          G-COC                  gorizont                                  
+DOCONF       G-DOCONF               gorizont                                  

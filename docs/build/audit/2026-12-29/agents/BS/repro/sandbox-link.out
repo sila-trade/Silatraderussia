@@ -1,0 +1,10 @@
+the importer's state carries the supplier's link: true (REQ-0412, token 6 chars)
+state through the link, signed in as the importer: 200 viewer {"kind":"link","org":"ningbo","shipment":"SF-26-0412","request":"REQ-0412"}
+upload as the supplier's link: 201
+signing begins: 200 methods ["code"]
+signed with the supplier's name typed by the importer: 422 {"error":"code_needed","message":"type the code Sila e-mailed"}
+the supplier's packing list sent by the importer: 428 {"error":"signature_required","message":"sign the act first"}
+what the supplier then sees on its own file: nothing
+the record of who did it: (no audit line in the supplier's state)
+a message as the supplier, typed by the importer: 200 {"result":null,"changed":true,"replay":false,"refresh":{"files":[]}}
+the importer's messages now show it from: ningbo / "p-chen"

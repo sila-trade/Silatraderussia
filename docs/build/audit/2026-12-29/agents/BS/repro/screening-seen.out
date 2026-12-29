@@ -1,0 +1,6 @@
+a.grigorieva@sila.ru: 2 screening records in state; on persons: 0
+e.sokolova@gorizont-trade.ru: 2 screening records in state; on persons: 0
+a.orlov@tampartner.ru: 2 screening records in state; on persons: 0
+a.kuznetsov@yugstroy-m.ru: 2 screening records in state; on persons: 0
+chen.wei@everbright-light.cn: 2 screening records in state; on persons: 0
+GET /api/screening (Sila): 200 {"on":true,"lists":[{"id":"rfm","published":"2026-12-29","sha256":"ee930c8f4171b70315fa3b92f333d2ef76fb2da4a16c75fc12963c04ab608f70","entries":25113,"fetched_at":"2026-12-29T17:48:42.062Z","checked_at":"2026-12-29T17:48:42.062Z","error":null,"name":{"en":"Rosfinmonitoring's list of organisations and individuals involved in extremist activity or terrorism","ru":"Перечень организаций и физических лиц, в отношении которых имеются сведения об их причастности к экстремистской деятельности или терроризму"}},{"id":"un","published":"2026-12-29T00:00:05.147Z","sha256":"49e80c7d7242ea8b9145f6706d2dc4323489622f125826289678ae1157c58fb0","entries":1008,"fetched_at":"2026-12-29T17:48:43.217Z","checked_at":"2026-12-29T17:48:43.217Z","error":null,"name":{"en":"UN Security Council consolidated list","ru":"Сводный санкционный перечень Совета Безопасности ООН"}},{"id":"pp851","published":"2025-10-06","sha2

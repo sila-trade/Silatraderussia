@@ -1,0 +1,189 @@
+
+# 1 смартфоны CN 8517130000 CN sea
+ tariff: смартфоны | 0%   | agencies [5,11] prohibited [] listed 037/2016:declaration,037/2016:declaration
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 73860 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rsa:conformity-declaration→DOCONF(document)  ru-crpt:marking(registration)  ru-fsb:encryption(licence)  ru-rkn:radio(approval)
+
+# 2 ноутбуки бренд через AE 8471300000 US air
+ tariff: машины вычислительные портативные массой не более 10 кг, состоящие, по крайней м | 0%   | agencies [5,11] prohibited [] listed 004/2011:certificate,020/2011:certificate,037/2016:declaration,037/2016:declaration,037/2016:declaration,037/2016:declaration,048/2019:certificate
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 73860 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-fts:trademark(approval)  ru-rsa:conformity-certificate→COC(document)  ru-rsa:conformity-declaration→DOCONF(document)  ru-crpt:marking(registration)  ru-fsb:encryption(licence)  ru-rkn:radio(approval)
+
+# 3 говядина охл. AR 0201300004 AR sea
+ tariff: в порядке, указанном в дополнительном примечании Евразийского экономического сою | 15%   | agencies [1] prohibited [] listed 034/2013:declaration
+ duty: {"rub":1846822.5,"estimated":true,"rate":15}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 73860 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rsn:vet-control(inspection)  ru-rsn:vet-certificate→VET(document)  ru-rsn:vet-permit→IMPPERMIT(approval)  ru-rsn:vet-register(registration)  ru-rsn:vet-mercury(document)  ru-rsa:conformity-declaration→DOCONF(document)
+
+# 4 апельсины EG 0805102000 EG sea
+ tariff: апельсины сладкие, свежие | 5% но не менее 0,017 евро за 1 кг  | agencies [2] prohibited [] listed 
+ duty: {"rub":61560.75,"estimated":true,"rate":3.75,"pref":"developing"}
+ national: -
+ excise: undefined undefined | VAT 0.1 | fee 13541 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rsn:phyto-control(inspection)  ru-rsn:phyto-certificate→PHYTO(document)
+
+# 5 листогиб ЧПУ TR 8462230001 TR road
+ tariff: для прецизионной гибки кронштейнов из листового материала с усилием гибки не бол | 0%   | agencies [] prohibited [] listed 010/2011:declaration,010/2011:declaration
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 73860 | recycling 
+ requirements: 
+
+# 7 рубашки хлопок UZ 6205200000 UZ road
+ tariff: из хлопчатобумажной пряжи | null% 1,75 евро за 1 кг  | agencies [] prohibited [] listed 007/2011:certificate,017/2011:declaration
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 21344 | recycling 
+ requirements: ru-fts:origin-fta-cis93→COO(document)  ru-crpt:marking(registration)
+
+# 9 косметика FR 3304990000 FR air
+ tariff: прочие | 6.5%   | agencies [] prohibited [] listed 009/2011:declaration,009/2011:declaration,019/2011:certificate,019/2011:certificate,019/2011:certificate,019/2011:certificate,019/2011:certificate
+ duty: {"rub":861850.5,"estimated":true,"rate":35,"national":true}
+ national: 35%  until 2027-12-31 covered=true
+ excise: undefined undefined | VAT 0.22 | fee 13541 | recycling 
+ requirements: ru-crpt:marking(registration)
+
+# 9 мед. изделие DE 9018190000 DE air
+ tariff: NOT IN TARIFF
+ duty: {"rub":0,"estimated":false,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 18465 | recycling 
+ requirements: 
+
+# 10 вино FR 0,75 2204219300 FR road
+ tariff: белые | 12.5%   | agencies [] prohibited [] listed 
+ duty: {"rub":820810,"estimated":true,"rate":25,"minimumOpen":"qty","national":true}
+ national: 25% но не менее 2 долларов США за 1 л until 2027-12-31 covered=true
+ excise: due {"need":"kind"} | VAT 0.22 | fee 18465 | recycling 
+ requirements: ru-rsa:alcohol-conformity(document)  ru-ratk:alcohol-licence(licence)  ru-ratk:alcohol-marks(registration)
+
+# 10 коньяк FR 40% 2208201200 FR road
+ tariff: коньяк (Cognac) | null% 1,5 евро за 1 л  | agencies [] prohibited [] listed 
+ duty: {"rub":1723701,"estimated":true,"rate":35,"minimumOpen":"qty","national":true}
+ national: 35% но не менее 5 евро за 1 л until 2027-12-31 covered=true
+ excise: due {"kind":{"sub":"11","name":{"en":"Alcoholic drinks over 18 %","ru":"Алкогольная продукция свыше 18 %"},"per":"l100","rates":[824,857,891]},"rub":1439760} | VAT 0.22 | fee 21344 | recycling 
+ requirements: ru-rsa:alcohol-conformity(document)  ru-ratk:alcohol-licence(licence)  ru-ratk:alcohol-marks(registration)
+
+# 11 легковой DE 250 л.с. 8703239010 DE road
+ tariff: NOT IN TARIFF
+ duty: {"rub":0,"estimated":false,"rate":0}
+ national: -
+ excise: due {"kind":{"sub":"30","name":{"en":"Passenger cars over 200 and up to 300 hp","ru":"Легковые автомобили свыше 200 до 300 л. с."},"per":"hp","rates":[1004,1044,1086]},"rub":261000} | VAT 0.22 | fee 21344 | recycling ru-pp-1291-2013
+ requirements: 
+
+# 11 грузовик CN 8704231010 CN road
+ tariff: NOT IN TARIFF
+ duty: {"rub":0,"estimated":false,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 49240 | recycling ru-pp-1291-2013,ru-pp-81-2016
+ requirements: 
+
+# 12 уксусная к-та CN 2915211000 CN sea
+ tariff: NOT IN TARIFF
+ duty: {"rub":0,"estimated":false,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 13541 | recycling 
+ requirements: 
+
+# 12 пестицид CN 3808931500 CN sea
+ tariff: на основе амидов | 5%   | agencies [6,13,15] prohibited [] listed 019/2011:certificate
+ duty: {"rub":205202.5,"estimated":true,"rate":5}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 18465 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rsn:vet-control(inspection)  ru-rpn:sgr-part→SGR(registration)  ru-minpromtorg:licence-minpromtorg(licence)
+
+# 13 радиостанции CN 8517620009 CN air
+ tariff: прочие | 0%   | agencies [5,11] prohibited [] listed 037/2016:declaration,037/2016:declaration,037/2016:declaration,037/2016:declaration,043/2017:certificate,043/2017:certificate,048/2019:declaration,050/2021:certificate,050/2021:certificate
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 73860 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rsa:conformity-declaration→DOCONF(document)  ru-fsb:encryption(licence)  ru-rkn:radio(approval)
+
+# 25 сыр FR 0406908800 FR road
+ tariff: NOT IN TARIFF
+ duty: {"rub":0,"estimated":false,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 13541 | recycling 
+ requirements: 
+
+# 27 мелкая партия CN 6109100000 CN air
+ tariff: из хлопчатобумажной пряжи | null% 1,75 евро за 1 кг  | agencies [] prohibited [] listed 007/2011:declaration,007/2011:certificate,017/2011:certificate
+ duty: {"rub":504,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 1231 | recycling 
+ requirements: ru-crpt:marking(registration)
+
+# 9 мед. изделие DE 9018199000 DE air
+ tariff: прочая | 0%   | agencies [11] prohibited [] listed 032/2013:declaration
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 18465 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rkn:radio(approval)
+
+# 10 вино FR 0,75 2204219300 FR road
+ tariff: белые | 12.5%   | agencies [] prohibited [] listed 
+ duty: {"rub":820810,"estimated":true,"rate":25,"minimumOpen":"qty","national":true}
+ national: 25% но не менее 2 долларов США за 1 л until 2027-12-31 covered=true
+ excise: due {"kind":{"sub":"13","name":{"en":"Wine (not fortified), fruit wine","ru":"Вина (кроме крепленых), фруктовые вина"},"per":"l","rates":[148,154,160]},"rub":1386000} | VAT 0.22 | fee 18465 | recycling 
+ requirements: ru-rsa:alcohol-conformity(document)  ru-ratk:alcohol-licence(licence)  ru-ratk:alcohol-marks(registration)
+
+# 10 вино FR в литрах 2204219300 FR road
+ tariff: белые | 12.5%   | agencies [] prohibited [] listed 
+ duty: {"rub":1477458,"estimated":true,"rate":25,"national":true}
+ national: 25% но не менее 2 долларов США за 1 л until 2027-12-31 covered=true
+ excise: due {"kind":{"sub":"13","name":{"en":"Wine (not fortified), fruit wine","ru":"Вина (кроме крепленых), фруктовые вина"},"per":"l","rates":[148,154,160]},"rub":1386000} | VAT 0.22 | fee 18465 | recycling 
+ requirements: ru-rsa:alcohol-conformity(document)  ru-ratk:alcohol-licence(licence)  ru-ratk:alcohol-marks(registration)
+
+# 11 легковой DE 250 л.с. 8703239030 DE road
+ tariff: автомобили, специально предназначенные для медицинских целей | 0%   | agencies [] prohibited [] listed 010/2011:certificate
+ duty: {"rub":0,"estimated":true,"rate":0}
+ national: -
+ excise: due {"kind":{"sub":"30","name":{"en":"Passenger cars over 200 and up to 300 hp","ru":"Легковые автомобили свыше 200 до 300 л. с."},"per":"hp","rates":[1004,1044,1086]},"rub":261000} | VAT 0.22 | fee 21344 | recycling ru-pp-1291-2013
+ requirements: ru-fts:recycling-passport(document)  ru-rst:vehicle-type→TYPE(document)
+
+# 11 грузовик CN 8704232000 CN road
+ tariff: специально предназначенные для перевозки высокорадиоактивных материалов | 10%   | agencies [] prohibited [] listed 010/2011:certificate,010/2011:certificate,010/2011:declaration
+ duty: {"rub":738729,"estimated":true,"rate":10}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 49240 | recycling ru-pp-1291-2013,ru-pp-81-2016
+ requirements: ru-fts:recycling-passport(document)  ru-rst:vehicle-type→TYPE(document)
+
+# 11 грузовик б/у CN 8704239801 CN road
+ tariff: с момента выпуска которых прошло более 7 лет | null% 1 евро за 1 см объема двигателя  | agencies [] prohibited [] listed 010/2011:certificate,010/2011:certificate,010/2011:declaration
+ duty: {"rub":0,"estimated":false,"rate":0,"open":"engine"}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 13541 | recycling ru-pp-1291-2013,ru-pp-81-2016
+ requirements: ru-fts:recycling-passport(document)  ru-rst:vehicle-type→TYPE(document)
+
+# 12 уксусная к-та CN 2915210000 CN sea
+ tariff: уксусная кислота | 5%   | agencies [6,8,15] prohibited [] listed 029/2012:declaration,029/2012:declaration,029/2012:declaration,029/2012:declaration
+ duty: {"rub":123121.5,"estimated":true,"rate":5}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 13541 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rpn:sgr-part→SGR(registration)  ru-rsa:conformity-declaration→DOCONF(document)  ru-minpromtorg:licence-minpromtorg(licence)
+
+# 25 сыр FR 0406103000 FR road
+ tariff: моцарелла в жидкости или нет | 15% но не менее 0,19 евро за 1 кг  | agencies [1] prohibited [] listed 027/2012:sgr,027/2012:sgr,027/2012:sgr,033/2013:declaration,033/2013:declaration
+ duty: {"rub":246243,"estimated":true,"rate":15}
+ national: -
+ excise: undefined undefined | VAT 0.1 | fee 13541 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-gov:embargo(prohibition)  ru-rsn:vet-control(inspection)  ru-rsn:vet-certificate→VET(document)  ru-rsn:vet-permit→IMPPERMIT(approval)  ru-rsn:vet-register(registration)  ru-rsn:vet-mercury(document)  ru-rsn:rsn-unfriendly(prohibition)  ru-rsa:conformity-declaration→DOCONF(document)  ru-crpt:marking(registration)
+
+# 25 сыр CH 0406103000 CH road
+ tariff: моцарелла в жидкости или нет | 15% но не менее 0,19 евро за 1 кг  | agencies [1] prohibited [] listed 027/2012:sgr,027/2012:sgr,027/2012:sgr,033/2013:declaration,033/2013:declaration
+ duty: {"rub":246243,"estimated":true,"rate":15}
+ national: -
+ excise: undefined undefined | VAT 0.1 | fee 13541 | recycling 
+ requirements: ru-fts:restricted(approval)  ru-rsn:vet-control(inspection)  ru-rsn:vet-certificate→VET(document)  ru-rsn:vet-permit→IMPPERMIT(approval)  ru-rsn:vet-register(registration)  ru-rsn:vet-mercury(document)  ru-rsn:rsn-unfriendly(prohibition)  ru-rsa:conformity-declaration→DOCONF(document)  ru-crpt:marking(registration)
+
+# 8 товар BY 6205200000 BY road
+ tariff: из хлопчатобумажной пряжи | null% 1,75 евро за 1 кг  | agencies [] prohibited [] listed 007/2011:certificate,017/2011:declaration
+ duty: {"rub":420000,"estimated":true,"rate":0}
+ national: -
+ excise: undefined undefined | VAT 0.22 | fee 21344 | recycling 
+ requirements: ru-crpt:marking(registration)

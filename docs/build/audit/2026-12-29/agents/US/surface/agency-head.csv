@@ -1,0 +1,11 @@
+where,what_it_shows_or_does,when_it_appears,verdict_8_3,why,issues_seen,screenshot
+/workspaces/,"Выберите, где работать | первое действие: «Русский»","виды: en-1440, ru-1440, ru-390",keep,Выбор компании — только для человека в нескольких компаниях (m-a-ws).,unnamed-control 1; tap-target<24 1,shots/surface/agency/workspaces.jpg
+/account/,Учетная запись и безопасность — Электронная почта; Двухэтапный вход; Вход по отпечатку или лицу; Часовой пояс | первое действие: «Русский»,"виды: en-1440, ru-1440, ru-390",keep,Учетная запись и безопасность: «Документы компании» и «Компания и команда» здесь — третий путь к тем же экранам (US-13).,,shots/surface/agency/account.jpg
+/agency/,"Выберите, где работать | первое действие: «Русский»","виды: en-1440, ru-1440, ru-390",keep,"Список «Поставки»: с него начинается день, первым идет «Ждет вас». Предоплату по отгруженному в «Ждет вас» не ставить (US-03); строка таблицы — ссылка (US-19).",unnamed-control 1; tap-target<24 1,shots/surface/agency/agency.jpg
+/agency/lookup/,"Выберите, где работать | первое действие: «Русский»","виды: en-1440, ru-1440, ru-390",keep,Рабочее место органа (выключено на стенде).,unnamed-control 1; tap-target<24 1,shots/surface/agency/agency-lookup.jpg
+/agency/measures/,"Выберите, где работать | первое действие: «Русский»","виды: en-1440, ru-1440, ru-390",keep,Рабочее место органа (выключено на стенде).,unnamed-control 1; tap-target<24 1,shots/surface/agency/agency-measures.jpg
+/agency/settings/,"Выберите, где работать | первое действие: «Русский»","виды: en-1440, ru-1440, ru-390",keep,«Компания и команда»: одно имя у всех (у брокера «Команда») (m-team); одна кнопка «Пригласить» (c24).,unnamed-control 1; tap-target<24 1,shots/surface/agency/agency-settings.jpg
+/register/,Зарегистрируйте компанию — Вид компании | первое действие: «Русский»,"виды: en-1440, ru-1440, ru-390",keep,,,shots/surface/agency/register.jpg
+/api/auth/oidc/action/,,"виды: en-1440, ru-1440, ru-390",keep,,,
+/api/auth/my-data/,,"виды: en-1440, ru-1440, ru-390",keep,,,
+/login/,"Выберите, где работать | первое действие: «Русский»","виды: en-1440, ru-1440, ru-390",keep,,unnamed-control 1; tap-target<24 1,shots/surface/agency/login.jpg

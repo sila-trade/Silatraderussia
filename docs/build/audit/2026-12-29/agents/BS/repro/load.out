@@ -1,0 +1,27 @@
+== 20 people at once, 30 s, whole state
+state 403 {"error":"seat_gone","message":"seat_gone"}
+state 403 {"error":"seat_gone","message":"seat_gone"}
+state 403 {"error":"seat_gone","message":"seat_gone"}
+20 at once for 30 s: 5187 requests, 172.3/s, 583 errors
+  state    3836  p50 119 ms  p95 244 ms  p99 361 ms
+  me        851  p50 47 ms  p95 91 ms  p99 123 ms
+  write     500  p50 130 ms  p95 241 ms  p99 314 ms
+not met: 583 errors
+== 20 at once, 30 s, changed only
+state 403 {"error":"seat_gone","message":"seat_gone"}
+state 403 {"error":"seat_gone","message":"seat_gone"}
+state 403 {"error":"seat_gone","message":"seat_gone"}
+20 at once for 30 s: 5350 requests, 178.0/s, 800 errors
+  state    3996  p50 125 ms  p95 242 ms  p99 315 ms
+  me        809  p50 40 ms  p95 81 ms  p99 114 ms
+  write     545  p50 103 ms  p95 175 ms  p99 228 ms
+not met: 800 errors
+== burst 100 x5 changed
+state 403 {"error":"seat_gone","message":"seat_gone"}
+state 403 {"error":"seat_gone","message":"seat_gone"}
+state 403 {"error":"seat_gone","message":"seat_gone"}
+5 bursts of 100 at once: 500 requests, 51.2/s, 83 errors
+  state     377  p50 213 ms  p95 380 ms  p99 448 ms
+  me         68  p50 84 ms  p95 133 ms  p99 137 ms
+  write      55  p50 282 ms  p95 466 ms  p99 491 ms
+not met: 83 errors

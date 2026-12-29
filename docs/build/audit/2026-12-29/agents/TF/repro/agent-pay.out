@@ -1,0 +1,4 @@
+transfer warn
+  en: Transfer went to the proforma's account :: The transfer is in RUB, but the proforma asks CNY; it went to account 40702810900000012345, not the proforma's 6222 0212 3456 7890
+  ru: Платеж отправлен на счет, указанный в проформе-инвойсе :: Перевод выполнен в RUB, а по проформе — в CNY; по подтверждению перевода платеж отправлен на счет 40702810900000012345, а не на указанный в проформе 6222 0212 3456 7890
+SETTLE item: {"owner":"gorizont","doc":true}

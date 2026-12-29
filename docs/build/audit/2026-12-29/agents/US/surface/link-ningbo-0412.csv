@@ -1,0 +1,3 @@
+where,what_it_shows_or_does,when_it_appears,verdict_8_3,why,issues_seen,screenshot
+/request/?t=t-0412, | первое действие: «Русский»,"виды: en-1440, ru-1440, ru-390",keep,"Досье: один экран для всех сторон (m-file). Заголовок — описание из инвойса, а не текст ТН ВЭД (US-14); пояснения под «?» (c71, c107).",contrast 3,shots/surface/link/request-t-t-0412.jpg
+/api/auth/oidc/start/,,"виды: en-1440, ru-1440, ru-390",keep,,,

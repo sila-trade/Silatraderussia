@@ -1,0 +1,8 @@
+1. ten adds of one colleague at once: added 409:already_on_team 409:already_on_team 409:already_on_team 409:already_on_team 409:already_on_team 409:already_on_team 409:already_on_team 409:already_on_team 409:already_on_team
+   people with that address: 1
+2. one message sent twice at once and once more, one key: 200 replay 200 | 200 replay
+   messages stored: 1
+3. importer's dates and broker's message on one file, 10 pairs at once: 200/200 200/200 200/200 200/200 200/200 200/200 200/200 200/200 200/200 200/200
+   broker's messages stored: 10 | the file's ETA now: 2027-01-19
+4. the contract row sent from two browsers at once: 200 changed | 200 changed
+   contracts on the file before/after: 1 / 3 | the row points at: DOC-G6FK8QGDY1F82JJT

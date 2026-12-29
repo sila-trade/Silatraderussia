@@ -1,0 +1,10 @@
+SF-26-0412 link to ningbo:
+  updateDates (ETA moved a week): 200 {"result":null,"changed":true,"replay":false,"refresh":{"files":["SF-26-0412"]}}
+  confirmPayment (the seller: the money reached it): 409 {"error":"refused","message":"Only the seller confirms the payment reached it, once, while
+  releaseByTelex: 409 {"error":"refused","message":"Only whoever holds the original bills of lading has them rel
+  declineRequest: 422 {"error":"invalid_arguments","message":"1: Invalid input: expected string, received object
+SF-26-0412 link to gma:
+  updateDates (ETA moved a week): 200 {"result":null,"changed":false,"replay":false,"refresh":{"none":true}}
+  confirmPayment (the seller: the money reached it): 409 {"error":"refused","message":"Only the seller confirms the payment reached it, once, while
+  releaseByTelex: 409 {"error":"refused","message":"Only whoever holds the original bills of lading has them rel
+  declineRequest: 422 {"error":"invalid_arguments","message":"1: Invalid input: expected string, received object
