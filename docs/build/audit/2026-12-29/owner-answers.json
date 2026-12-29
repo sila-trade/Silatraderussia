@@ -1,0 +1,106 @@
+{
+ "BC-01": {
+  "choice": "Discuss",
+  "comment": "Such things have to be exclusively backed by relevant legislation. We don't come up with things on our own, so check the legal corpus."
+ },
+ "BC-02": {
+  "choice": "",
+  "comment": "Can we make a format selection?"
+ },
+ "BC-03": {
+  "choice": "",
+  "comment": "I want them to have access if they want it; we need flexibility in this regard."
+ },
+ "BC-04": {
+  "choice": "Fix it",
+  "comment": ""
+ },
+ "BC-05": {
+  "choice": "",
+  "comment": "That's ok, we will work on them later. For import prices, since there is no single database, we need actual shipment volume, no?"
+ },
+ "BC-06": {
+  "choice": "",
+  "comment": "Delete it. There is a new front end done for the Russian site: find it and use it."
+ },
+ "BC-07": {
+  "choice": "",
+  "comment": "Explain"
+ },
+ "BC-08": {
+  "choice": "",
+  "comment": "Explain"
+ },
+ "BS-01": {
+  "choice": "",
+  "comment": "We will fix it before we do the industrial rollout."
+ },
+ "BS-02": {
+  "choice": "Later",
+  "comment": "Later, again."
+ },
+ "BS-03": {
+  "choice": "",
+  "comment": "We will move this to Russia."
+ },
+ "BS-04": {
+  "choice": "Discuss",
+  "comment": "People should see and access their own cases, assigned to them by e-mail naming, I think, no?"
+ },
+ "BS-05": {
+  "choice": "Later",
+  "comment": ""
+ },
+ "BS-06": {
+  "choice": "",
+  "comment": "What?"
+ },
+ "BS-07": {
+  "choice": "",
+  "comment": "Explain"
+ },
+ "BS-08": {
+  "choice": "",
+  "comment": "How to solve, best practice?"
+ },
+ "BS-09": {
+  "choice": "",
+  "comment": "Best practice fix?"
+ },
+ "LM-01": {
+  "choice": "Fix it",
+  "comment": ""
+ },
+ "LM-02": {
+  "choice": "",
+  "comment": "Explain"
+ },
+ "LM-04": {
+  "choice": "",
+  "comment": "What?"
+ },
+ "LM-05": {
+  "choice": "",
+  "comment": "What are you talking about?"
+ },
+ "TF-01": {
+  "choice": "",
+  "comment": "Explain"
+ },
+ "TF-02": {
+  "choice": "Fix it",
+  "comment": ""
+ },
+ "TF-03": {
+  "choice": "Fix it",
+  "comment": ""
+ },
+ "TF-04": {
+  "choice": "",
+  "comment": "Explain"
+ },
+ "TF-07": {
+  "choice": "",
+  "comment": "Explain"
+ }
+}
