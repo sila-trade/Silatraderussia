@@ -77,8 +77,8 @@ Record what holds too, and against what it was checked: a part of Sila that a pr
   party is checked against practice.
 - **Not audited as such:** the platform's history. Past audits, their cards and fixes, the owner's decisions and the
   screen decisions (`docs/build/audit/`, `docs/build/SCREENS-LOCK.md`) are read for context, and the second audit's
-  reproductions run once at the start (8.5). A past defect still there is found like any other, and its card names the
-  old ID. The screen decisions and the removals are the starting point for the screens (8.5).
+  reproductions run once at the start (8.8). A past defect still there is found like any other, and its card names the
+  old ID. The screen decisions and the removals are the starting point for the screens (8.6).
 
 ## 3. Part A, before opening Sila: the practice model
 
@@ -406,7 +406,70 @@ desktop and at phone width: every screen, tab, card, list, filter, button, field
 user can reach, captured by a crawl of everything reachable and by the cases. One table per user
 (`surface/<user>.csv`: where it is, what it shows or does, when it appears) and one screenshot per screen.
 
-### 8.2 Each piece judged by the user's job
+### 8.2 Each user's whole life on Sila, from the first visit
+
+The surface of 8.1 is walked as a life, in the order a real user lives it, from the moment they first hear of Sila to
+the day they leave. Every stage is walked for every kind of user it applies to, as a newcomer who has never seen Sila,
+with nobody to explain it, on desktop and on a phone, in Russian and in English. At every stage: what the user is
+asked and whether their job or the law needs it; how long it takes; what they know they must do next; where they get
+stuck or give up; every e-mail it sends them; every error and how it reads; what happens if they stop halfway and come
+back a week later.
+
+1. **Before signing up.** The public site (`web/src/app/` public pages, each party's page, the FAQ, contact, terms,
+   privacy): does a broker, an importer, a forwarder, a bank or a customs officer understand in a minute what Sila
+   does for them, what it costs, what they need to start, and what Sila is not (it doesn't file the declaration, decide
+   release or examine a credit)? Does what the site promises match what they will find inside? Can they try it before
+   they commit?
+2. **Registration** (`/register`, `/verify-email`). Who registers: a person or a company, and which kind (importer,
+   broker, forwarder, supplier abroad, and those who can't register themselves: banks, lines and agents, customs, the
+   bodies). Every field asked, against what that user has to hand and what Sila needs it for. The consents: personal
+   data (152-ФЗ ст. 9, the consent's form and content as in force), the terms, the simple electronic signature
+   agreement (63-ФЗ ст. 9), each read at its source. The cases real registration meets: an e-mail mistyped, the
+   verification e-mail late or in spam, a company already on Sila (the same ИНН: join it or a second copy?), an ИП, a
+   branch with its own КПП, a foreign supplier with no ИНН, a broker whose register entry Sila can't read yet, a
+   colleague registering the company a second time, a bot.
+3. **Waiting to be let in.** The company's papers (`papers` pages) checked by hand by Sila's reviewer (c14): which
+   papers each kind is asked for and why; what the user can do meanwhile; how they learn the answer; a paper refused,
+   corrected and resubmitted; how long a real company would wait, and whether a broker with a file due tomorrow can
+   start.
+4. **Signing in, every day after.** `/login`, `/forgot-password`, `/reset-password` on Keycloak: the password rules, a
+   locked account, a reset link expired, several devices, the language remembered, what a user who expects ЕСИА or a
+   qualified signature finds, how long a session lasts on a shared office computer.
+5. **Setting up the company.** Settings, partners, the team (`team`, `/join`, `/accept`): inviting a colleague,
+   their invitation, the roles (administrator, member, signatory) and what each may do, who answers for a file (c106),
+   a colleague who leaves, the only administrator who leaves, handing the administrator on, a signatory whose authority
+   ends. For the broker: its clients (`broker/clients`), recording a client on Sila and off it, the contract with the
+   client.
+6. **Arriving without an account.** By a link (`/request`, `/request/bank-set`, `/request/bl`, an invitation): the
+   supplier abroad, the line's agent, a bank off Sila, the client off Sila. What they see first, whether they
+   understand who asks and why, whether they must register, the link forwarded to a colleague, the link expired, the
+   wrong person opening it, the same supplier on its fifth file.
+7. **One person, several companies** (`/workspaces`): a person in two companies, or a company in two roles; switching;
+   which notices and e-mails come from which.
+8. **The first file.** Opening it (`trade/new`, `broker/new`): every question against what the user knows at that
+   moment; the empty states before anything exists; what Sila asks of whom straight after; the first e-mail each party
+   gets.
+9. **Every file after.** The lists, the file, its documents, messages, notices, questions, the declaration, the bank
+   sets, the library, the balance and Sila's fee (`trade/*`, `broker/*`): the user's day with ten or twenty files at
+   once; search; what needs them today; the notices bell and the digest e-mails.
+10. **Ending a file.** Release recorded, the file leaving every desk, a file cancelled, a file closed with a question
+    open; finding an old file a year later, when customs or the bank asks for its documents; taking a file out of Sila
+    whole (its documents and its record) in a form other systems read; what is kept, for how long, and when it goes
+    (the retention Sila promises against what the law obliges each party to keep).
+11. **Leaving Sila.** A user deleting their account, a company leaving, a person's right to have their data stopped or
+    deleted (152-ФЗ ст. 21) against what other parties' files still need; what each other party then sees.
+12. **Sila's own team's life** (`admin/*`: organisations, reviews, verifications, finances, monitoring, health,
+    notices, rules, suggestions, desks, help): adding a bank, adding customs officers (c22), checking papers, answering
+    a user, the watcher's reviewer, «Финансы» with the fee on; what one person can do in a day, and what breaks at a
+    hundred companies.
+13. **Customs' and the bodies' life** (`customs/*`, `agency/*`): being added by Sila, the first sign-in, the desk with
+    nothing on it, the arrivals, the questions, the officers, the look-up, the measures; what an officer does on Sila in
+    a working day, and what makes them come back.
+
+Each stage ends with a line per user in the report: **how long it took, what stopped them, what to merge, remove, move
+or add.**
+
+### 8.3 Each piece judged by the user's job
 
 Every item on a user's surface gets one answer, with the practice reason (from `PRACTICE.md`) and, where it matters,
 what it costs the user in clicks, fields or minutes:
@@ -419,10 +482,11 @@ what it costs the user in clicks, fields or minutes:
 - **add:** what the user's job needs here and Sila doesn't give (from the practice model and the cases);
 - **rename:** not the name the user's trade uses.
 
-### 8.3 The questions for each user
+### 8.4 The questions for each user
 
 1. On every screen: can they tell in five seconds where things stand and the one thing to do now?
-2. Their whole job in Sila, from the first sign-in to the file closed: how many screens, clicks and fields; where they
+2. Their whole life in Sila, from the first visit and registration to the file closed (8.2): how many screens,
+   clicks and fields; where they
    get lost; where they must leave Sila; where they do or read the same thing twice.
 3. Is each thing named, placed and shown the same way on every screen, e-mail and PDF they see?
 4. Does each e-mail lead to the one place to act, and do they get only what they need (counted per file, per day, for
@@ -435,7 +499,7 @@ what it costs the user in clicks, fields or minutes:
 8. Where the user works off Sila (the supplier abroad by a link, the client off Sila, the line), is what Sila asks of
    them the least their job allows?
 
-### 8.4 The whole platform counted
+### 8.5 The whole platform counted
 
 By script, every function of the platform (`FUNCTIONS.csv`): every command in `COMMANDS` (`web/src/lib/sila/actions.ts`)
 with its rule in `policy.ts`, every check, customs signal, checklist rule and requirement, every box of the
@@ -451,7 +515,7 @@ surfaces that reach it. Then:
 - every setting that changes what a user sees (`server/src/config.ts`, `env.ts` `switches()`) is walked in the value
   sila-ru runs (`render.yaml`, `docs/NEXT-STEPS.md` §1), the eBL off among them.
 
-### 8.5 The owner's decisions are the starting point
+### 8.6 The owner's decisions are the starting point
 
 What the screen decisions settled stands: each «Делаем» checked built for every user it reaches; each removal of
 `docs/build/SCREENS-LOCK.md` checked gone from every surface (screen, e-mail, PDF, a link that still opens it) and its
@@ -461,7 +525,7 @@ practice shows a need the decisions didn't meet. A proposal is never a defect ca
 review did, a screenshot, the problem in the user's words, the proposal, and the decision left to the owner
 (section 11, `CONSOLIDATION.html`).
 
-### 8.6 What behind the screens the user meets
+### 8.7 What behind the screens the user meets
 
 Code is looked at only where a user meets its effect, and each card says what the user meets:
 - a screen saying one thing and an e-mail or PDF another, or two users shown different statuses of one file (one fact
@@ -479,7 +543,7 @@ Code is looked at only where a user meets its effect, and each card says what th
   whether a commit can reach sila-ru without CI's release run passing (`scripts/deploy.mjs`), since that is what puts
   an untested screen in front of a user.
 
-### 8.7 How every finding is held
+### 8.8 How every finding is held
 
 - Every finding is reproduced on a stand or in the code, and traced to the one function that works out the fact
   (`web/src/lib/sila` for the rules core; the first audit's section 4 map, `AUDIT-PROMPT.md`, says where each fact
@@ -490,7 +554,7 @@ Code is looked at only where a user meets its effect, and each card says what th
   (`docs/build/audit/2026-12-14/REGISTER.csv`) and its reproductions (`repro/`) are run once at the start, so a fix
   that regressed is known before the cases.
 
-### 8.8 Verification
+### 8.9 Verification
 
 Before the report, every card, every proposal and every step of `PRACTICE.md` is tried by a second reading that tries
 to refute it, from its text alone:
@@ -525,10 +589,11 @@ claim nobody could find at a source becomes «под вопросом» or a que
 1. the baseline: `bash scripts/check.sh --all --db`, the reader's gate, the second audit's reproductions, recorded in
    `BASELINE.md` (a failure is a finding, not a reason to stop);
 2. `PRACTICE.md` and the cases written, without reading Sila's code for them;
-3. every user's surface captured (8.1) and every function counted (8.4), by crawl and by script;
+3. every user's surface captured (8.1) and every function counted (8.5), by crawl and by script;
 4. the cases run by the practitioners, and the deep reads, marking on each surface what the cases reached;
-5. every surface and function no case reached walked by its user, and every piece judged (8.2, 8.3);
-6. verification (8.8);
+5. every user's life walked from the first visit (8.2), every surface and function no case reached walked by its
+   user, and every piece judged (8.3, 8.4);
+6. verification (8.9);
 7. assembly: one cause one card, one proposal per change, every "fails" carrying a card ID in the register (checked by
    script), the report and the consolidation page.
 
@@ -592,8 +657,9 @@ The deliverables are in Russian; code, paths and commands stay as they are.
       and what only the owner can decide (scope, money, partners, hosting, the legal entity, agreements with bodies);
    10. **the questions for practitioners:** what only a working declarant, banker, officer or forwarder can settle, put
        so the owner can ask them as they stand;
-   11. **each user's Sila:** their job from first sign-in to the file closed, as it is and as proposed: screens, clicks
-       and fields before and after, where they get lost, what they do outside Sila;
+   11. **each user's Sila:** their life on it from the first visit to the site, through registration, waiting to be
+       let in, setting up the company, every file, to leaving (8.2), as it is and as proposed: screens, clicks, fields
+       and days before and after, where they get lost or give up, what they do outside Sila;
    12. **the whole platform:** every function by the users it reaches, what is dead, what no job needs, what no
        surface serves.
 
@@ -606,7 +672,8 @@ The deliverables are in Russian; code, paths and commands stay as they are.
    each user, the screenshot, what the user meets, the proposal (keep, merge, remove, move, add, rename) with its
    practice reason, and the owner's decision buttons and comment saved to the proposal. Proposals that change several
    users' screens show each.
-6. **The tables:** `surface/<user>.csv` for every user (8.1, with each piece's answer of 8.2), `FUNCTIONS.csv` (8.4),
+6. **The tables:** `surface/<user>.csv` for every user (8.1, with each piece's answer of 8.3), `life/<user>.md`
+   (8.2, stage by stage), `FUNCTIONS.csv` (8.5),
    `BASELINE.md`.
 7. **`BACKLOG.md`:** everything still open in one ordered list: the cards, the proposals the owner accepts, the open
    items of `docs/NEXT-STEPS.md`; by severity, then the trade's flow before the desks, then what unblocks most.
@@ -627,10 +694,12 @@ The deliverables are in Russian; code, paths and commands stay as they are.
 11. Every user's whole surface captured and every piece of it judged by that user's job; every function mapped to the
     users it reaches; nothing called covered by sample.
 12. Every user judged signed in as itself; a leak inside a company weighs as one between companies.
-13. Every card, proposal and practice claim survived the refuting reading of 8.8.
+13. Every card, proposal and practice claim survived the refuting reading of 8.9.
 14. Every consolidation proposal says what the user meets now, what they would meet, and what it saves them, so the
     owner can decide it from the page alone; nothing the owner removed is proposed again.
 15. Every practice source is dated; nothing older than 2024 stands alone.
+16. Every user's life walked from the first visit to the site to leaving Sila, as a newcomer, stage by stage; no stage
+    judged from a screen seen in passing.
 
 ---
 
