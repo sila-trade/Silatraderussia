@@ -486,8 +486,7 @@ what it costs the user in clicks, fields or minutes:
 
 1. On every screen: can they tell in five seconds where things stand and the one thing to do now?
 2. Their whole life in Sila, from the first visit and registration to the file closed (8.2): how many screens,
-   clicks and fields; where they
-   get lost; where they must leave Sila; where they do or read the same thing twice.
+   clicks and fields; where they get lost; where they must leave Sila; where they do or read the same thing twice.
 3. Is each thing named, placed and shown the same way on every screen, e-mail and PDF they see?
 4. Does each e-mail lead to the one place to act, and do they get only what they need (counted per file, per day, for
    the broker with twenty clients of case 33)?
