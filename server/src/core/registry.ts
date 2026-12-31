@@ -399,12 +399,12 @@ export const TYPED = {
   approveDeclaration: spec(t(id, id.nullish()), onFile),
   chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile),
   // what the declaration states that no document gives: the office of entry (графа 29) and the preliminary information's number (графа 44)
-  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional(), litres: z.record(z.string().regex(/^\d{1,3}$/), z.number().positive().max(1e9).nullable()).optional(), desc31: z.record(z.string().regex(/^\d{1,3}$/), z.string().max(1000).nullable()).optional() }).strict(), id.nullish()), onFile),
+  stateDeclarationBoxes: spec(t(id, z.object({ entryPost: z.string().trim().max(8).optional(), preNo: z.string().trim().max(20).optional(), wagons: z.string().trim().max(200).optional(), litres: z.record(z.string().regex(/^\d{1,3}$/), z.number().positive().max(1e9).nullable()).optional(), desc31: z.record(z.string().regex(/^\d{1,3}$/), z.string().max(1000).nullable()).optional() }).strict(), id.nullish()), onFile),
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile),
   recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict(), id.nullish()), onFile),
-  recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy", "amendment"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile),
+  recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy", "amendment"]), z.object({ note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile),
 
   // ---- customs
   viewPack: spec(t(id), onFile),

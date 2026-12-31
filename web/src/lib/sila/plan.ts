@@ -319,14 +319,11 @@ function asksOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Ask[]
     const sent = advanceSentOf(s), transfer = s.checklist.find((i) => i.type === "SETTLE" && i.rule === "P-SETTLE" && docIn(i)), mt = transfer ? rowDoc(st, transfer) : undefined;
     // (the title names the supplier: the body doesn't again, D499)
     const paidWait = inLang(tx, msg("lead.asksOf.30", { name: { code: `${name(s.exporter)}` } })), seenPaid = (t: string) => /payment|paid|money|оплат|платеж|деньг/i.test(t);
-    // (a transfer that differs from the proforma, in another account or currency, said here as the seller reads it: the
-    // importer's money may have gone where a forged e-mail sent it, B4 by hand on Test, 8 Nov)
-    const off = s.checks.find((c) => c.key === "transfer" && c.state !== "pass"), differs = off ? `${L(off.detail).replace(/[.\s]+$/, "")}. ` : "";
     if (sent && !advanceReceivedOf(s)) add(sent.at, paidWait,
         inLang(tx, msg("lead.asksOf.31", { on: { date: sent.on } })),
         on(sent.at, "marked paid"), s.exporter, seenPaid);
     else if (mt && s.payment === "advance" && !advanceReceivedOf(s)) add(mt.at, paidWait,
-        `${differs}${inLang(tx, msg("lead.asksOf.32", { part2: { code: `${mt.number ? ` ${mt.number}` : ""}` }, client: { key: mine === s.importer ? "no" : "yes" } }))}`,
+        inLang(tx, msg("lead.asksOf.32", { settle: { docType: "SETTLE" }, part2: { code: `${mt.number ? ` ${mt.number}` : ""}` } })),
         on(mt.at, "sent"), s.exporter, seenPaid);
   }
   // a change to the order, made after the supplier accepted it, until the supplier answers it

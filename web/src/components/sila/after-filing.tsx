@@ -24,7 +24,7 @@ export function AfterFiling({ s, me }: { s: Shipment; me: Me }) {
   const say = useSay();
   const who = (p: string, org: string) => `${L(me.st.people[p]?.name ?? me.st.orgs[org]?.short ?? { en: "" })}`;
   const rows: [string, string][] = [];
-  if (examinationOf(s)) rows.push([say(AFTER_FILING_UI.physicalExamination), `${examinationOf(s)!.result === "matches" ? say(AFTER_FILING_UI.matchesTheDeclaration) : examinationOf(s)!.note ?? ""} · ${fmtDate(examinationOf(s)!.on, lang)} · ${who(examinationOf(s)!.by, examinationOf(s)!.org)}`]);
+  if (examinationOf(s)) rows.push([say(AFTER_FILING_UI.physicalExamination), `${fmtDate(examinationOf(s)!.on, lang)} · ${who(examinationOf(s)!.by, examinationOf(s)!.org)}`]);
   if (releaseOf(s)) rows.push([say(AFTER_FILING_UI.released), `${releaseOf(s)!.ref ? `${releaseOf(s)!.ref} · ` : ""}${fmtDate(releaseOf(s)!.on, lang)} · ${who(releaseOf(s)!.by, releaseOf(s)!.org)}`]);
   if (disposalOf(s)) rows.push([disposalOf(s)!.how === "reexport" ? say(AFTER_FILING_UI.reExportDeclared) : say(AFTER_FILING_UI.destructionUnderCustomsSupervision), `${disposalOf(s)!.ref} · ${fmtDate(disposalOf(s)!.on, lang)} · ${who(disposalOf(s)!.by, disposalOf(s)!.org)}`]);
   const can = canRecordAfterFiling(me.st, me.actor, s);
@@ -41,14 +41,13 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
   const tx = useTx(), say = useSay();
   // goods an agency refused are re-exported or destroyed, not released: what the broker filed for them is recorded instead
   const refused = Object.values(s.agencies ?? {}).some((x) => !!x.outcome && isRefusal(x.outcome.kind));
-  const kinds = refused ? (["examination", "reexport", "destroy"] as const) : (["examination", "release"] as const);
-  const [kind, setKind] = useState<(typeof kinds)[number]>(examinationOf(s) ? kinds[1] : "examination");
-  const [result, setResult] = useState<"matches" | "differs">("matches");
-  const [note, setNote] = useState("");
+  // (the examination is marked once, before the release: only that customs called it, BC-09)
+  const kinds = (refused ? (["examination", "reexport", "destroy"] as const) : (["examination", "release"] as const)).filter((k) => k !== "examination" || !examinationOf(s));
+  const [kind, setKind] = useState<(typeof kinds)[number] | "">("");
   const [ref, setRef] = useState("");
   const [on, setOn] = useState(homeDayOf(new Date().toISOString()));
-  const ready = kind === "examination" ? result === "matches" || !!note.trim() : /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref.trim());
-  const go = () => recordAfterFiling(me.actor, s.id, kind, kind === "examination" ? { result, ...(note.trim() ? { note: note.trim() } : {}), on } : { ref: ref.trim(), on });
+  const ready = kind === "examination" || (!!kind && /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref.trim()));
+  const go = () => { if (kind) recordAfterFiling(me.actor, s.id, kind, kind === "examination" ? { on } : { ref: ref.trim(), on }); };
   return (
     <div className="mt-2 space-y-2.5">
       <fieldset className="flex flex-wrap gap-2">
@@ -60,15 +59,7 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
           </label>
         ))}
       </fieldset>
-      {kind === "examination" ? <>
-        <fieldset className="flex flex-wrap gap-2">
-          <legend className="sr-only">{say(AFTER_FILING_UI.result)}</legend>
-          {(["matches", "differs"] as const).map((r) => (
-            <label key={r} className="flex cursor-pointer items-center gap-2"><input type="radio" name="exam" checked={result === r} onChange={() => setResult(r)} className="size-4" />{r === "matches" ? say(AFTER_FILING_UI.matchesTheDeclaration) : say(AFTER_FILING_UI.differsFromTheDeclaration)}</label>
-          ))}
-        </fieldset>
-        {result === "differs" && <div><label htmlFor="exam-note" className={label}>{say(AFTER_FILING_UI.whatDiffered)}</label><input id="exam-note" value={note} onChange={(e) => setNote(e.target.value)} className={cx(field, "py-2")} /></div>}
-      </> : <div><label htmlFor="rel-ref" className={label}>{kind === "release" ? say(AFTER_FILING_UI.releaseReferenceInTheCustoms) : say(AFTER_FILING_UI.referenceInTheCustomsSystem)}</label><input id="rel-ref" value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" spellCheck={false} className={cx(field, "ltr py-2 font-mono")} /></div>}
+      {!!kind && kind !== "examination" && <div><label htmlFor="rel-ref" className={label}>{kind === "release" ? say(AFTER_FILING_UI.releaseReferenceInTheCustoms) : say(AFTER_FILING_UI.referenceInTheCustomsSystem)}</label><input id="rel-ref" value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" spellCheck={false} className={cx(field, "ltr py-2 font-mono")} /></div>}
       <div><label htmlFor="after-on" className={label}>{say(AFTER_FILING_UI.on)}</label><DayInput id="after-on" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
       <button disabled={!ready} onClick={go} className={cx(btn.primary, "w-full sm:w-auto")}>{say(AFTER_FILING_UI.recordIt)}</button>
     </div>

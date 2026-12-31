@@ -829,6 +829,9 @@ export type Declaration = {
    * Union at (графа 29, at a post inland) and the preliminary information's number by road (графа 44) */
   entryPost?: string;
   preNo?: string;
+  /** by rail across a break of gauge, the wagons the goods arrive in after the transfer, as the corrected СМГС note names
+   * them (графа 18): the broker states them (audit 3 TF-04) */
+  wagons?: string;
   /** the quantity in litres of a goods line excise is due on by the litre, where no confirmed line gives it (the
    * declaration's additional unit «л», box 41; НК РФ ст. 193), by the line's number: the broker states it (the owner, 21
    * December 2026; audit Obs-18j) */
@@ -839,7 +842,7 @@ export type Declaration = {
   /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */
-  examination?: { result: "matches" | "differs"; note?: string; on: string; by: string; org: string; at: string };
+  examination?: { on: string; by: string; org: string; at: string };
   /** amendments to its particulars the broker recorded, by the number the customs system gave each (КДТ, ТК ЕАЭС ст. 112) */
   amendments?: { ref: string; note?: string; on: string; by: string; org: string; at: string }[];
   /**

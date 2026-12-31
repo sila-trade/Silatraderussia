@@ -3265,7 +3265,7 @@ function moveOnce(): boolean {
     // (what no document gives, the broker preparing the declaration fills in: the office of entry and, by road, the
     // preliminary information's number; the owner, 21 December 2026)
     const fill = boxesToFill(st, s).filter((b) => !d[b]);
-    if (go && fill.length && /^Complete the/i.test(p!.title)) { doing(s.broker, "fills in the declaration what no document gives", () => COMMANDS.stateDeclarationBoxes(st, actor(s.broker!), id, { ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}), ...(fill.includes("preNo") ? { preNo: `RU/${iso(now).slice(8, 10)}${iso(now).slice(5, 7)}${iso(now).slice(2, 4)}/${String(step).padStart(9, "0")}` } : {}) })); return true; }
+    if (go && fill.length && /^Complete the/i.test(p!.title)) { doing(s.broker, "fills in the declaration what no document gives", () => COMMANDS.stateDeclarationBoxes(st, actor(s.broker!), id, { ...(fill.includes("wagons") ? { wagons: "52012345" } : {}), ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}), ...(fill.includes("preNo") ? { preNo: `RU/${iso(now).slice(8, 10)}${iso(now).slice(5, 7)}${iso(now).slice(2, 4)}/${String(step).padStart(9, "0")}` } : {}) })); return true; }
     if (go && d.state === "draft" && /approve/i.test(p!.title) && !holdForArrival && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
     const printout = pace === "after-filing" ? { name: "dt-printout.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
@@ -3275,9 +3275,9 @@ function moveOnce(): boolean {
       if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: the customs system's printout isn't on the file for ${nm(imp)}`);
       return true;
     }
-    // what the customs system shows after filing, recorded on the file: the broker the examination (the goods differed), and
+    // what the customs system shows after filing, recorded on the file: the broker that customs called the examination, and
     // customs (or the broker, on a file customs doesn't see) the release
-    if (pace === "after-filing" && d.state === "filed" && !d.examination) { const k = s.broker; taking(k, "records the examination: the goods differed", () => COMMANDS.recordAfterFiling(st, actor(k), id, "examination", { result: "differs", note: "Two cartons more than declared", on: iso(now) })); return true; }
+    if (pace === "after-filing" && d.state === "filed" && !d.examination) { const k = s.broker; taking(k, "records that customs called the examination", () => COMMANDS.recordAfterFiling(st, actor(k), id, "examination", { on: iso(now) })); return true; }
     if (pace === "after-filing" && d.state === "filed" && d.examination && !d.release) {
       const by = rules.customsSees(st, actor(CUSTOMS), s) ? CUSTOMS : s.broker;
       ofItsOwn(by, "records the release the customs system shows", () => COMMANDS.recordAfterFiling(st, actor(by), id, "release", { ref: "RL-26-0001", on: iso(now) })); return true;
@@ -3552,11 +3552,10 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
       if (s.checks.find((c) => c.key === k)?.state === "fail") problems.push(`"${k}" still fails at the end: ${s.checks.find((c) => c.key === k)?.detail.en}`);
     }
   }
-  // (the transfer that differs from the proforma: flagged to both parties, never a hold, and the goods still went)
+  // (the advance paid from another account or in another currency: who paid and how is between the buyer and the seller,
+  // and Sila calls nothing on it; the file runs on as any other, audit 3 TF-01)
   if (pace === "transfer-currency" || pace === "transfer-account") {
-    const c = s.checks.find((x) => x.key === "transfer"), want = pace === "transfer-currency" ? /^The transfer is in EUR, but the proforma asks USD$/ : /^It went to account .+, not the proforma's .+$/;
-    if (c?.state !== "warn" || !want.test(c.detail.en)) problems.push(`the transfer check reads ${c?.state ?? "nothing"}: ${c?.detail.en ?? ""}`);
-    for (const o of [importerSide(st, s), s.exporter]) if (!viewFor(st, o).shipments.find((x) => x.id === s.id)?.checks.some((x) => x.key === "transfer" && x.state === "warn")) problems.push(`${nm(o)} isn't shown the transfer that differs from the proforma`);
+    if (s.checks.some((x) => x.key === "transfer")) problems.push("Sila still checks the transfer against the proforma");
   }
   // (filed, the file downloads on the WCO Data Model as a clearance system would take it: government page, wco.ts)
   if (!s.cancelled && ["filed", "audited", "released"].includes(s.declaration.state)) for (const x of wcoProblems(s)) problems.push(`the WCO dataset: ${x}`);

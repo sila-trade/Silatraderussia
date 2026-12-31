@@ -216,8 +216,10 @@ export const ACTS: Act[] = [
   { id: "credit.issue", fromRow: true, openByCommand: true, name: b("Issue the letter of credit", "Открыть аккредитив"), source: "UCP 600 Art. 2, 7 (issuing bank); TRADE-FLOWS P4.4",
     by: "bank", asks: "importer", doc: "LC", stage: "credit", done: "credit:in", when: { payment: ["lc"], drawn: false } },
   // (done once the seller confirms the money too: it may say so before the buyer does; matrix run, sheep, 17 December)
+  // (and once the goods have shipped, their transport document in: the advance is past, never the importer's first thing
+  // to do on a file whose goods are on their way; audit 3, US-03)
   { id: "advance.pay", name: b("Pay the advance against the proforma invoice", "Оплатить аванс по проформе-инвойсу"), source: "TRADE-FLOWS P1.1",
-    by: "importer", asks: "supplier", stage: "advance", doc: "SETTLE", done: "advance:said|in:SETTLE|advance:received", entry: ["advance:said", "in:SETTLE"], when: { payment: ["advance"], late: false }, fromRow: true, quietOpen: true },
+    by: "importer", asks: "supplier", stage: "advance", doc: "SETTLE", done: "advance:said|in:SETTLE|advance:received|in:transport", entry: ["advance:said", "in:SETTLE"], when: { payment: ["advance"], late: false }, fromRow: true, quietOpen: true },
   { id: "advance.confirm", name: b("Confirm the payment reached your account", "Подтвердить поступление платежа на счет"), source: "TRADE-FLOWS P1.2–P1.3", fromRow: true, mail: "paid",
     by: "supplier", asks: "importer", stage: "advance", done: "advance:received", when: { payment: ["advance"], late: false } },
   { id: "collection.bank", fromRow: true, openByCommand: true, tells: ["supplier", "bank"], name: b("Name your bank for the collection", "Указать свой банк по инкассо"), source: "URC 522 Art. 3 (collecting bank)",

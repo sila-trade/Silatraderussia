@@ -1993,7 +1993,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", carriers: "carriers", vehicle: "vehicle", parts: "parts", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", hs: "hs", insurance: "insurance", listed: "conformity-lists", invoiceMaker: "invoice-maker", issuer: "issuer", math: "math", measures: "measures", origin: "origin", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", transfer: "transfer", typeApproval: "type-approval", validity: "validity", weights: "weights" } as const;
+export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", carriers: "carriers", vehicle: "vehicle", parts: "parts", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", hs: "hs", insurance: "insurance", listed: "conformity-lists", invoiceMaker: "invoice-maker", issuer: "issuer", math: "math", measures: "measures", origin: "origin", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -2448,28 +2448,9 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         docs: coas.map((d) => d.id) });
     }
   }
-  // 5f. paid in advance: the importer's transfer went in the proforma's currency, into the account it names. A
-  //     different account is the mark of a payment diverted by a forged e-mail; a flag for the two parties, never a
-  //     hold. How much is owed, and when, are the sale's terms: Sila holds no figure for them and checks none (the
-  //     owner, 1 November). The seller's word that the money reached its account is what the file waits on
-  {
-    const pf = docOf(st, s, "PROFORMA");
-    const transferOf = (it?: ChecklistItem) => (it?.doc ? st.docs[it.doc] : undefined);
-    const deposit = transferOf(s.checklist.find((i) => i.type === "SETTLE" && !i.question && !!i.doc));
-    const acct = (x?: string) => (x ?? "").replace(/[\s-]/g, "").toUpperCase();
-    const check = (key: CheckKey, tf: Doc, label: Bi) => {
-      if (!pf || (tf.total === undefined && !tf.payAccount)) return;
-      const cur = (pf.currency ?? "").toUpperCase(), sent = (tf.currency ?? cur).toUpperCase();
-      const bad: Bi[] = [];
-      if (cur && sent && cur !== sent) bad.push(fragment(msg("engine.runChecks.8", { sent: { code: `${sent}` }, cur: { code: `${cur}` } })));
-      if (acct(tf.payAccount) && acct(pf.payAccount) && acct(tf.payAccount) !== acct(pf.payAccount)) bad.push(fragment(msg("engine.runChecks.9", { payAccount: { code: `${tf.payAccount}` }, payAccount2: { code: `${pf.payAccount}` } })));
-      checks.push({ key, label, state: bad.length ? "warn" : "pass",
-        detail: bad.length ? renderBi(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x })), join: "semi" } }))
-          : fragment(msg("engine.transfer.sent", { total: { money: tf.total ?? 0, currency: sent }, account: { code: tf.payAccount ?? "" } })),
-        docs: [tf.id, pf.id] });
-    };
-    if (s.payment === "advance" && deposit) check(CHECK.transfer, deposit, b("Transfer went to the proforma's account", "Платеж отправлен на счет, указанный в проформе-инвойсе"));
-  }
+  // 5f. (paid in advance: who paid, from which account and in which currency is between the buyer, its bank or agent and
+  //     the seller, who traces the money by its reference; Sila checks none of it and calls nothing a fraud. The seller's
+  //     word that the money reached its account is what the file waits on: the owner, audit 3 TF-01, 29 December)
   // (whether a payment goes to the seller's own account is the importer's and its bank's to check, never Sila's: the
   // owner, 6 November. The seller's verified accounts stay on its company and on its collection instruction)
   // 5e. medicines come in on an invoice naming their maker (the finished product's manufacturer, the marketing

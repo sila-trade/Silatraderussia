@@ -26,7 +26,7 @@ import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } 
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary, twinOn } from "./review";
 import { PERIODS } from "./periods";
-import { consignments, declDay, declItems, dutyOnFiling, litresToState, reviewRecord } from "./filing";
+import { changesGauge, consignments, declDay, declItems, dutyOnFiling, litresToState, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
 import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
@@ -1822,7 +1822,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // and confirms here once the money is in its account
   if (type === "SETTLE" && s.payment === "advance" && a.org === importerSide(st, s) && advancePending(s) && st.orgs[s.exporter])
     notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.submitDocument.4", { proforma: { docType: "PROFORMA" }, org: { org: a.org, role: true } }),
-      s.checks.some((c) => c.key === "transfer" && c.state !== "pass") ? msg("notice.submitDocument.5off", { part2: { code: `${doc.number ? ` ${doc.number}` : ""}` }, proforma: { docType: "PROFORMA" } }) : msg("notice.submitDocument.5", { part2: { code: `${doc.number ? ` ${doc.number}` : ""}` } }),
+      msg("notice.submitDocument.5", { settle: { docType: "SETTLE" }, part2: { code: `${doc.number ? ` ${doc.number}` : ""}` } }),
       fileHref(wsOf(st, s.exporter), s.id), { act: "advance.confirm", mail: "paid" });
   // the owner's request closes once everything on it is in, whoever added the last of it
   const req = st.requests.find((r) => r.shipment === s.id && r.to === it.owner && r.state === "open");
@@ -4943,6 +4943,10 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
       b(`${note.trim()}.${also.en}.${ask.en}${holderAsks.en}`.replace(/\.\./g, "."), `${note.trim()}.${ruOf(also)}.${ruOf(ask)}${ruOf(holderAsks)}`.replace(/\.\./g, ".")), fileHref(wsOf(st, s.exporter), s.id), { mail: "correction" });
   }
   if (returned.length) addEvent(s, t, renderBi(msg("history.bankAct.2", { bank: { text: bank }, returned: { list: returned.map((i) => ({ text: i.label, noun: true as const })), join: "bare" as const } })), bank, "banks");
+  // complying after its refusal (the applicant waived the discrepancies, UCP 600 Art. 16(b)): the documents it returned
+  // stand as they were sent, and the seller is no longer asked to correct them; Sila's own checks on them stay as they
+  // read, for whoever decides next (customs among them; the owner, audit 3 TF-08, R5)
+  if (kind === "complying") for (const it of s.checklist) if (it.bankReturn === a.org && it.state === "needs_correction" && it.doc) { it.state = "checked"; it.reason = undefined; endCorrection(it); }
   // released: the documents it refused and took as they are stand again as they were sent; goods consigned to the bank
   // are released with them
   if (kind === "released" || kind === "accepted") {
@@ -7366,14 +7370,17 @@ export function chooseValuationMethod(st: State, a: Actor, shipId: string, metho
  * value takes the box back off. And a goods line's quantity in litres where excise is due on it by the litre and no
  * confirmed line gives it (box 41's additional unit «л»; filing.ts litresToState; Obs-18j); none takes it back off.
  */
-export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string; litres?: Record<string, number | null>; desc31?: Record<string, string | null> }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
+export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string; wagons?: string; litres?: Record<string, number | null>; desc31?: Record<string, string | null> }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   stillOpen(s);
   need(canEditDeclaration(s, a), "not_now", "Only the file's broker fills in the declaration, before it is signed", "Декларацию заполняет таможенный представитель по досье до ее подписания");
   const entry = boxes.entryPost?.trim(), pre = boxes.preNo?.trim().toUpperCase();
   need(!entry || /^\d{8}$/.test(entry), "bad_office", "Box 29 takes the customs office's 8-digit code", "В графе 29 указывается 8-значный код таможенного органа");
   need(!pre || /^[A-Z]{2}\/\d{6}\/\d{9}$/.test(pre), "bad_pre", "The preliminary information's number reads like RU/211226/000000123", "Номер предварительной информации имеет вид RU/211226/000000123");
   need(pre === undefined || s.mode === "land", "not_road", "The declaration states the preliminary information's number for goods carried by road", "Номер предварительной информации в декларации указывается при перевозке автомобильным транспортом");
+  const wagons = boxes.wagons?.trim().replace(/\s+/g, " ");
+  need(wagons === undefined || changesGauge(s), "not_now", "Box 18 names other wagons only where the goods changed gauge on their way in", "Другие вагоны в графе 18 указываются, только если груз перегружен на станции смены колеи");
   const d = { ...s.declaration };
+  if (wagons !== undefined) { if (wagons) d.wagons = wagons; else delete d.wagons; }
   if (boxes.entryPost !== undefined) { if (entry) d.entryPost = entry; else delete d.entryPost; }
   if (boxes.preNo !== undefined) { if (pre) d.preNo = pre; else delete d.preNo; }
   if (boxes.litres) {
@@ -7396,7 +7403,7 @@ export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes
     if (Object.keys(desc31).length) d.desc31 = desc31; else delete d.desc31;
   }
   s.declaration = d;
-  audit(st, a, "broker", renderBi(msg("audit.stateDeclarationBoxes", { id: { code: s.id }, boxes: { text: { en: [entry && `29: ${entry}`, pre && `44: ${pre}`, ...Object.entries(boxes.litres ?? {}).map(([n, v]) => `41 (${n}): ${v ?? "—"} l`)].filter(Boolean).join("; ") || "—" } } })));
+  audit(st, a, "broker", renderBi(msg("audit.stateDeclarationBoxes", { id: { code: s.id }, boxes: { text: { en: [entry && `29: ${entry}`, pre && `44: ${pre}`, wagons && `18: ${wagons}`, ...Object.entries(boxes.litres ?? {}).map(([n, v]) => `41 (${n}): ${v ?? "—"} l`)].filter(Boolean).join("; ") || "—" } } })));
 }); }
 
 /**
@@ -7520,11 +7527,12 @@ export function recordEarlyRelease(st: State, a: Actor, shipId: string, d: { ref
 export const EARLY_RELEASE_BASES: readonly EarlyReleaseBasis[] = ["aeo", "priority", "investment", "listed"];
 
 /**
- * After the filing, what customs decided as the customs system shows it, recorded on Sila by choice: the goods' physical
- * examination and its result, or their release with the customs system's reference. An officer or the file's broker records
+ * After the filing, what customs decided as the customs system shows it, recorded on Sila by choice: that customs called
+ * the goods' physical examination (only that: what it found is customs' act in its own system, after the filing and before
+ * the release; the owner, audit 3 BC-09), or their release with the customs system's reference. An officer or the file's broker records
  * it, and the importer's side and customs read it on the file; the decision stays customs', in the customs system (docs/adr/0028).
  */
-export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy" | "amendment", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
+export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy" | "amendment", d: { note?: string; ref?: string; on?: string }) {
   const s = ship(st, shipId);
   need(canRecordAfterFiling(st, a, s), "not_yours", "Customs or the file's broker records what the customs system shows, once the declaration is filed", "Данные таможенной системы записывает таможня или таможенный представитель досье — после подачи декларации");
   need(!d.on || homeDay(d.on) <= postToday(s.post), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
@@ -7534,11 +7542,9 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
   const wasFree = endingOf(st, s).find((x) => x.id === "free")?.state === "done";
   let what: Bi;
   if (kind === "examination") {
-    need(d.result === "matches" || d.result === "differs", "no_result", "Say whether the goods matched the declaration", "Укажите, соответствовали ли товары декларации");
-    need(d.result === "matches" || !!note, "no_note", "Say what differed from the declaration", "Укажите, что отличалось от декларации");
-    s.declaration.examination = { result: d.result!, ...(note ? { note } : {}), on, ...who };
-    what = d.result === "matches" ? b("Physical examination: the goods match the declaration", "Таможенный досмотр: товары соответствуют декларации")
-      : renderBi(msg("act.recordAfterFiling.1", { note: { code: `${note}` } }));
+    need(!s.declaration.examination && !s.declaration.release, "not_now", "The examination is marked already", "Досмотр уже отмечен");
+    s.declaration.examination = { on, ...who };
+    what = renderBi(msg("act.recordAfterFiling.1"));
   } else if (kind === "release") {
     need(!s.declaration.release, "not_now", "The goods are marked released already", "Товары уже отмечены как выпущенные");
     need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the release reference the customs system shows", "Укажите номер выпуска из таможенной системы");
@@ -7560,7 +7566,7 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
       : renderBi(msg("act.recordAfterFiling.4", { ref: { code: `${ref}` } }));
   }
   addEvent(s, t, what, nameOf(st, a), "gov");
-  tellDeclarant(st, s, a.org, msg("notice.toldTaken.1", { what: { text: b(what.en.split(/[:·]/)[0].trim(), ruOf(what).split(/[:·]/)[0].trim()) }, file: { code: s.id } }), what, kind === "examination" && d.result === "differs" ? "decision" : "update");
+  tellDeclarant(st, s, a.org, msg("notice.toldTaken.1", { what: { text: b(what.en.split(/[:·]/)[0].trim(), ruOf(what).split(/[:·]/)[0].trim()) }, file: { code: s.id } }), what, kind === "examination" ? "decision" : "update");
   // recorded by the broker: the post reads it on its desk, without an e-mail (the release in its own words: its own act)
   const toPost = kind === "release" ? renderBi(msg("notice.recordRelease.2", { file: { code: `${ref}` } })) : what;
   if (a.org === s.broker && atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.toldTaken.1", { what: { text: b(toPost.en.split(/[:·]/)[0].trim(), ruOf(toPost).split(/[:·]/)[0].trim()) }, file: { code: s.id } }), toPost, `/customs/pack/?id=${s.id}`, { post: s.post });

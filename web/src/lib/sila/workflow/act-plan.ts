@@ -6,7 +6,7 @@ import type { Me, Shipment, State } from "../types";
 import { stepsOf, type Step } from "../process";
 import { creditPending, requestName, unpaidInstructionKind } from "../bank";
 import type { Action, Plan, Words } from "../plan";
-import { bankSetHref, correctable, partyLabel, reachable } from "../plan";
+import { bankSetHref, partyLabel, reachable } from "../plan";
 import { bankSpace, importerSide } from "../view";
 import { docIn, requestOpen, sentBack, toAskOf } from "../rows";
 import { DOC, TRANSPORT_ITEMS } from "../catalog";
@@ -14,7 +14,7 @@ import { bankJoined, canRecordCollectionAnswer, canCancelGuarantee, canConfirmPa
 import { eblHeldDoc, eblOf, guaranteeBank, handOverBy, lastEblStep } from "../bills";
 import { UNNAMED_BROKER } from "../engine";
 import { brokerAwaited } from "../stage";
-import { advanceReceivedOf, advanceSentOf, holdInstruction, holdingBank } from "../money";
+import { advanceSentOf, holdInstruction, holdingBank } from "../money";
 import { setAtBank } from "./act-rules";
 import { bankToLink, leadAct, orgIn, stepsNow, type ActNow } from "./acts";
 import { leadWords } from "./act-words";
@@ -126,16 +126,10 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // importer that said it paid may still send its bank's transfer confirmation: the owner, 1 November)
   const settle = s.checklist.find((i) => i.type === "SETTLE" && !docIn(i));
   const sendProof: Action | undefined = org === s.importer && !!settle && !!advanceSentOf(s) ? { kind: "submit", key: settle.key, label: label(msg("lead.planOf.678")) } : undefined;
-  // (its transfer to another account than the proforma's: the new transfer's confirmation, one click away; manual run 9,
-  // M132)
-  const sent = s.checklist.find((i) => i.type === "SETTLE" && docIn(i));
-  // (never once the seller has confirmed the money reached it: nothing to recall; matrix run, medicine, 17 December)
-  const resend: Action | undefined = org === s.importer && !!sent && !advanceReceivedOf(s) && s.checks.some((c) => c.key === "transfer" && c.state !== "pass") && correctable(st, s, me.actor, sent)
-    ? { kind: "submit", key: sent.key, label: label(msg("lead.transferOff.send")) } : undefined;
   // (its documents handed to another company to send for it: it may take them back)
   const hand = w.title.id === "lead.planOf.638" ? handOverBy(s, org) : undefined;
   if (hand) return { ...base, primary: { kind: "takeBack", label: label(msg("lead.planOf.639")) }, ...(message(hand.to) ? { secondary: message(hand.to) } : {}) };
-  const primary = own ?? message(by), secondary = aside ?? sendProof ?? resend ?? (own ? message(by) : link(by));
+  const primary = own ?? message(by), secondary = aside ?? sendProof ?? (own ? message(by) : link(by));
   return { ...base, ...(primary ? { primary } : {}), ...(secondary ? { secondary } : {}) };
 }
 

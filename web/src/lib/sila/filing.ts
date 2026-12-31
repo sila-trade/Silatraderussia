@@ -470,7 +470,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
   const atBorder = s.mode;
   const vessel = atBorder === "sea" ? arrivalVessel(st, s) : undefined;
   const means = s.mode === "sea" && vessel ? [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ")
-    : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
+    : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? railMeansOf(st, s) : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
   const td = transitDeclaration(st, s);
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
   const signer = st.people[declarationOf(s).approvedBy ?? ""];
@@ -770,7 +770,7 @@ export function tnvedHint(l: Pick<Line, "hs">): Bi | undefined {
  * the declaration instead. Signing waits for it (procedure.ts approveBlockers), and every walk holds every sheet that
  * can be signed to it (manual runs M1 and M10, 12-13 November: sheets ready to sign at 0 kg, with no packages).
  */
-export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost" | "preNo"; line?: number };
+export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost" | "preNo" | "wagons"; line?: number };
 const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
   hs: { en: "10-digit TN VED code", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ru: "описание" }, origin: { en: "origin", ru: "происхождение" },
   qty: { en: "quantity", ru: "количество" }, value: { en: "value", ru: "стоимость" }, packages: { en: "number of packages", ru: "количество мест" },
@@ -778,6 +778,7 @@ const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
   invoiceNo: { en: "the invoice number", ru: "номер инвойса" }, transportNo: { en: "the transport document's number", ru: "номер транспортного документа" },
   entryPost: { en: "the customs office of entry (box 29)", ru: "орган въезда (гр. 29)" },
   preNo: { en: "the preliminary information's number (box 44)", ru: "номер предварительной информации (гр. 44)" },
+  wagons: { en: "the wagons after the transfer at the break of gauge (box 18)", ru: "вагоны после перегруза на станции смены колеи (гр. 18)" },
 };
 export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): DeclarationGap[] {
   const inv = docOf(st, s, "INV");
@@ -811,8 +812,20 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   // (by road, the preliminary information the carrier gave customs before the border, by its registration number: the
   // declaration states it, filled in by whoever prepares it; the owner, 21 December 2026; audit Obs-8d)
   if (s.mode === "land" && tr && !preNoOf(st, s)) out.push({ field: "preNo" });
+  // (by rail from a country of the standard gauge, the goods are moved into the 1520 mm wagons at the border station and
+  // the СМГС note is corrected with the new wagons: box 18 names those, as the broker states them from the corrected
+  // note; audit 3 TF-04)
+  if (changesGauge(s) && tr && !statedBoxes(s).wagons) out.push({ field: "wagons" });
   return out;
 }
+/** The railways of the 1520 mm gauge (and Finland's 1524 mm, which runs through to them): a train from anywhere else
+ * changes gauge at the border station, its goods moved into other wagons (СМГС, ст. 15 § 1; the 1520 network's members). */
+const BROAD_GAUGE = new Set(["RU", "BY", "KZ", "UZ", "KG", "TJ", "TM", "AM", "AZ", "GE", "UA", "MD", "MN", "LV", "LT", "EE", "FI"]);
+/** A rail file whose goods change wagons at a break of gauge on their way in: the wagons the СМГС first named aren't those
+ * they arrive in. */
+export const changesGauge = (s: Pick<Shipment, "mode" | "origin">) => s.mode === "rail" && !BROAD_GAUGE.has(s.origin.country);
+/** The wagons or containers box 18 states by rail: those the broker stated after a break of gauge, else the СМГС's. */
+export const railMeansOf = (st: Pick<State, "docs">, s: Shipment) => statedBoxes(s).wagons ?? TRANSPORT_ITEMS.map((t) => docOf(st, s, t)).find(Boolean)?.container ?? "";
 /** The customs office of entry the declaration states (графа 29): the transit declaration's (or the rail note's), else the
  * one the broker preparing the declaration stated (actions.ts stateDeclarationBoxes; audit R2-104). */
 export function entryPostOf(st: Pick<State, "docs">, s: Shipment): string | undefined {
@@ -836,12 +849,13 @@ export function descToState(st: Pick<State, "docs"> & Partial<Pick<State, "paper
   return declItems(st, s).flatMap((it, i) => !stated[String(i + 1)] && /[А-Яа-яЁё]/.test(ruOf(it.desc)) ? []
     : [{ item: i + 1, label: renderBi(msg("declaration.box31Ru", { item: { n: i + 1 } })) }]);
 }
-export function boxesToFill(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): ("entryPost" | "preNo")[] {
+export function boxesToFill(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): ("entryPost" | "preNo" | "wagons")[] {
   const gaps = new Set(declarationGaps(st, s).map((g) => g.field)), td = transitDeclaration(st, s);
   const pre = (docOf(st, s, "PRE") ?? addedDocOf(st, s, "PRE"))?.number?.trim(), stated = statedBoxes(s);
   return [
     ...(gaps.has("entryPost") || (!!stated.entryPost && !td?.entryPost?.trim()) ? ["entryPost" as const] : []),
     ...(gaps.has("preNo") || (!!stated.preNo && !pre) ? ["preNo" as const] : []),
+    ...(gaps.has("wagons") || (!!stated.wagons && changesGauge(s)) ? ["wagons" as const] : []),
   ];
 }
 /** The preliminary information's registration number the declaration states by road: the document a party added, else the
@@ -924,7 +938,7 @@ export const tariffUnitWord = (qty: number, unit: Bi): Bi => {
 };
 
 /** Checks that are the parties' and their banks' business, not customs': Sila's comparison with the credit. */
-export const BANK_CHECKS = ["credit", "transfer"];
+export const BANK_CHECKS = ["credit"];
 
 /** The checks a customs post or an agency sees on a file. */
 export const govChecks = (s: Shipment) => s.checks.filter((c) => !BANK_CHECKS.includes(c.key) && !SALE_CHECKS.includes(c.key));

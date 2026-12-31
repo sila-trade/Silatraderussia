@@ -256,15 +256,12 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (its bank's transfer confirmation in: the seller checks the money against it)
   "advance.confirm": (st, s) => { const mt = s.checklist.find((i) => i.type === "SETTLE" && docIn(i)), doc = rowDoc(st, mt);
     const said = advanceSentOf(s);
-    // (a transfer confirmation that differs from the proforma says how, the account or the currency it went in, before the
-    // seller confirms what reached it; CI release run 399, defects-money)
     // (and how much it says went: the seller checks that against what reached its account; manual run 08)
-    const part2 = { code: doc?.number ? ` ${doc.number}` : "" }, total = { money: doc?.total, currency: doc?.currency ?? "" }, off = s.checks.find((c) => c.key === "transfer" && c.state !== "pass");
-    const how = off ? msg("notice.applyRules.2", { note: { text: { en: upperFirst(off.detail.en.replace(/[.\s]+$/, "")), ru: ruOf(off.detail).replace(/[.\s]+$/, "") } } }) : undefined;
-    return mt ? (how ? [msg("lead.planOf.608", { part2, total }), how] : msg("lead.planOf.608", { part2, total })) : said ? msg("lead.planOf.606", { day: { date: said.on } }) : undefined; },
+    const part2 = { code: doc?.number ? ` ${doc.number}` : "" }, total = { money: doc?.total, currency: doc?.currency ?? "" };
+    return mt ? msg("lead.planOf.608", { settle: { docType: "SETTLE" }, part2, total }) : said ? msg("lead.planOf.606", { day: { date: said.on } }) : undefined; },
   // (what the proforma asks before shipment, and by when where it states its validity: Sila names no figure)
   "advance.pay": (st, s, now) => { const pf = rowDoc(st, s.checklist.find((x) => x.type === "PROFORMA" && docIn(x)));
-    return msg("lead.planOf.680", { valid: { key: pf?.validUntil ? "yes" : "no" }, validUntil: { date: pf?.validUntil ?? new Date(now).toISOString() }, client: { key: forClient(st, s) } }); },
+    return msg("lead.planOf.680", { settle: { docType: "SETTLE" }, valid: { key: pf?.validUntil ? "yes" : "no" }, validUntil: { date: pf?.validUntil ?? new Date(now).toISOString() }, client: { key: forClient(st, s) } }); },
   // (the goods taken against the bank's shipping guarantee: the original bills, once in, go one to the agent for it)
   // (only once the agent has delivered against it, as the line says: before then the guarantee is only recorded)
   "originals.receive": (st, s) => { const g = guaranteeOf(s);
@@ -911,13 +908,8 @@ const WAIT_BODY: Record<string, (st: St, s: Shipment, org: string, now: number) 
   // (the importer's payment with the seller: its transfer confirmation in, or its word that it paid)
   "advance.confirm": (st, s, org) => { if (org !== s.importer && org !== importerSide({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s)) return undefined;
     const mt = s.checklist.find((i) => i.type === "SETTLE" && docIn(i)), doc = rowDoc(st, mt), said = advanceSentOf(s);
-    // (a transfer that differs from the proforma, into another account or currency: said first, as the money may have gone
-    // where a forged e-mail sent it; B4 by hand on Test, 8 November)
-    const off = s.checks.find((c) => c.key === "transfer" && c.state !== "pass"), differs = off ? msg("notice.applyRules.2", { note: { text: { en: off.detail.en.replace(/[.\s]+$/, ""), ru: ruOf(off.detail).replace(/[.\s]+$/, "") } } }) : undefined;
-    const line = mt ? msg("lead.asksOf.32", { part2: { code: doc?.number ? ` ${doc.number}` : "" }, client: { key: org === s.importer ? "no" : "yes" } }) : said ? msg("lead.planOf.677", { day: { text: { en: fmtDate(said.on, "en"), ru: fmtDate(said.on, "ru") } } }) : undefined;
-    // (then what to do if the money went astray, and who has the confirmation, as before)
-    const astray = differs ? msg("plan.two", { a: { msg: differs }, b: { msg: msg("lead.transferOff.do", { proforma: { docType: "PROFORMA" } }) } }) : undefined;
-    return astray && line ? msg("plan.two", { a: { msg: astray }, b: { msg: line } }) : astray ?? line; },
+    const line = mt ? msg("lead.asksOf.32", { settle: { docType: "SETTLE" }, part2: { code: doc?.number ? ` ${doc.number}` : "" } }) : said ? msg("lead.planOf.677", { settle: { docType: "SETTLE" }, day: { text: { en: fmtDate(said.on, "en"), ru: fmtDate(said.on, "ru") } } }) : undefined;
+    return line; },
   // (the importer said it paid: the bank releases the documents once it has the funds; URC 522 Art. 7)
   "documents.release": (st, s, org) => { const x = org === s.importer ? setAtBank(st, s) : undefined, said = x?.drawee; if (!x || !said?.pay) return undefined;
     return msg("plan.release.paid", { day: { date: said.on ?? said.at }, hasRef: { key: said.ref ? "yes" : "no" }, ref: { code: said.ref ?? "" }, da: { key: s.collection === "da" ? "yes" : "no" } }); },
@@ -1245,11 +1237,9 @@ const NOTICE: Record<string, (s: Shipment, st: St) => Form | undefined | null> =
   "carriage.book": (s) => orgIn(s, "booking") === s.importer ? null : undefined,
   // (paid in advance: the transfer confirmation in, its line the page's; or the buyer's word it paid, its line its own,
   // the page's saying it again)
-  "advance.confirm": (s, st) => { const mt = s.checklist.find((i) => i.type === "SETTLE" && docIn(i)), doc = mt ? rowDoc(st, mt) : undefined;
-    // (a transfer that differs from the proforma: the e-mail says so and sends the seller to Sila, its page saying how;
-    // never the account itself in an e-mail; manual run 9, M133)
-    const off = s.checks.some((c) => c.key === "transfer" && c.state !== "pass"), title = msg("notice.submitDocument.4", { proforma: { docType: "PROFORMA" }, org: { org: s.importer, role: true } });
-    return mt ? (off ? { title, body: msg("plan.advance.sentOff", { part2: { code: doc?.number ? ` ${doc.number}` : "" }, proforma: { docType: "PROFORMA" } }) } : title)
+  "advance.confirm": (s, st) => { const mt = s.checklist.find((i) => i.type === "SETTLE" && docIn(i));
+    const title = msg("notice.submitDocument.4", { proforma: { docType: "PROFORMA" }, org: { org: s.importer, role: true } });
+    return mt ? title
     // (as news: the "paid" e-mail's ask would say its line again)
     : { title: msg("notice.markPaid.1", { imp: { text: st.orgs?.[s.importer]?.short ?? { en: s.importer, ru: s.importer } }, file: { code: s.id } }), body: msg("notice.markPaid.2"), mail: "update" }; },
   // (the brokerage asked to clear the shipment: on its requests, with what the shipment is)

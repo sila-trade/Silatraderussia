@@ -25,6 +25,7 @@ export const DECLARATION_UI = {
   boxesYouFillSub: b("You fill these in as the one preparing the declaration; it is signed once they are in.", "Их вносит тот, кто готовит декларацию; подписать ее можно, когда они указаны."),
   entryPost: b("Customs office of entry (box 29), its 8-digit code", "Таможенный орган въезда (гр. 29), 8-значный код"),
   preNo: b("Preliminary information number (box 44)", "Номер предварительной информации (гр. 44)"),
+  wagons: b("Wagons after the transfer at the break of gauge (box 18), as the corrected СМГС names them", "Вагоны после перегруза на станции смены колеи (гр. 18), как в исправленной накладной СМГС"),
   contractNo: b("Contract with the declarant (box 54): number, if you want it on the sheet", "Договор с декларантом (гр. 54): номер, если нужен на листе"),
   contractOn: b("Contract date", "Дата договора"),
   whatToFix: b("What to fix", "Что исправить"),
@@ -166,19 +167,15 @@ export const TARIFF_CODES_UI = {
 export const AFTER_FILING_UI = {
   destruction: b("Destruction", "Уничтожение"),
   destructionUnderCustomsSupervision: b("Destruction under customs' supervision", "Уничтожение под таможенным контролем"),
-  differsFromTheDeclaration: b("Differs from the declaration", "Расходится с декларацией"),
   hide: b("Hide", "Скрыть"),
-  matchesTheDeclaration: b("Matches the declaration", "Соответствует декларации"),
   on: b("On", "Дата"),
-  physicalExamination: b("Physical examination", "Таможенный досмотр"),
+  physicalExamination: b("Customs called an examination", "Таможня назначила досмотр"),
   reExportDeclared: b("Re-export declared", "Заявлен реэкспорт"),
   recordIt: b("Record it", "Сохранить"),
   recordWhatTheCustomsSystem: b("Record what the customs system shows (optional)", "Зафиксировать данные таможенной системы (необязательно)"),
   referenceInTheCustomsSystem: b("Reference in the customs system", "Номер в таможенной системе"),
   releaseReferenceInTheCustoms: b("Release reference in the customs system", "Номер выпуска в таможенной системе"),
   released: b("Released", "Выпуск разрешен"),
-  result: b("Result", "Результат"),
-  whatDiffered: b("What differed", "В чем расхождение"),
   whatToRecord: b("What to record", "Что записать"),
 } as const;
 

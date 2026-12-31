@@ -225,13 +225,5 @@ export const CHECKS: CheckCard[] = [
     ],
     cite: [r("icc-ucp600", "14")],
   },
-  {
-    key: "transfer", rule: "The importer's transfer matches the proforma: the amount and currency it asks before shipment, to the account it names.",
-    fails: "advice", corrects: "importer",
-    cases: [
-      { given: "the amount, currency and account of the proforma", then: "passes" },
-      { given: "a lower amount, or another account", then: "advice" },
-    ],
-    cite: [],
-  },
+
 ];

@@ -246,12 +246,14 @@ async function start() {
    * declarationGaps): the customs office of entry (box 29) at a post inland, and by road the preliminary information's
    * number (box 44). Signing waits for them; a sheet that asks neither is left as it is.
    */
-  const fillDeclarationBoxes = async (p, { entryPost = "10716060", preNo = "RU/221226/000000123" } = {}) => {
-    const post = p.locator("#decl-entry-post"), pre = p.locator("#decl-pre-no");
-    if (!(await post.count()) && !(await pre.count())) return false;
+  const fillDeclarationBoxes = async (p, { entryPost = "10716060", preNo = "RU/221226/000000123", wagons = "52012345" } = {}) => {
+    const post = p.locator("#decl-entry-post"), pre = p.locator("#decl-pre-no"), wg = p.locator("#decl-wagons");
+    if (!(await post.count()) && !(await pre.count()) && !(await wg.count())) return false;
     if (await post.count() && !(await post.inputValue())) await post.fill(entryPost);
     if (await pre.count() && !(await pre.inputValue())) await pre.fill(preNo);
-    const save = p.locator("form").filter({ has: p.locator("#decl-entry-post, #decl-pre-no") }).getByRole("button");
+    // (by rail across a break of gauge, the wagons after the transfer, box 18: audit 3 TF-04)
+    if (await wg.count() && !(await wg.inputValue())) await wg.fill(wagons);
+    const save = p.locator("form").filter({ has: p.locator("#decl-entry-post, #decl-pre-no, #decl-wagons") }).getByRole("button");
     if (await save.count() && await save.first().isEnabled()) { await save.first().click(); await p.waitForTimeout(1500); }
     return true;
   };

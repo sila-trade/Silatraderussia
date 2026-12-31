@@ -393,7 +393,7 @@ describe("payment and title, every combination", () => {
     const fill = boxesToFill(st, file());
     if (fill.length) {
       plan("tpartner", "to complete", /^Complete the customs declaration: /, "do");
-      COMMANDS.stateDeclarationBoxes(st, actor("tpartner"), id, { ...(fill.includes("preNo") ? { preNo: "RU/150126/000000001" } : {}), ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}) });
+      COMMANDS.stateDeclarationBoxes(st, actor("tpartner"), id, { ...(fill.includes("preNo") ? { preNo: "RU/150126/000000001" } : {}), ...(fill.includes("wagons") ? { wagons: "52012345" } : {}), ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}) });
     }
     plan("tpartner", "to approve", /^Approve and sign the (customs )?declaration$/, "do");
     COMMANDS.approveDeclaration(st, actor("tpartner"), id);

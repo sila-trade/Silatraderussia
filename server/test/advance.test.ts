@@ -60,13 +60,12 @@ describe("advance payment, in the order practice runs it", () => {
     send(id, "SETTLE", imp, { number: "STB-MT103-26-1160" });
     const p = planOf("gorizont", id);
     expect(p.title).toBe("Waiting for Ningbo Everbright Lighting to confirm your payment arrived");
-    expect(p.body).toMatch(/has your bank's transfer confirmation STB-MT103-26-1160/);
+    expect(p.body).toMatch(/has the bank transfer confirmation STB-MT103-26-1160/);
     expect(p.also?.join(" ")).toMatch(/Waiting for Tamozhenny Partner to accept/);
     // confirmed, the payment leaves the importer's screen; the broker's acceptance is still awaited
     COMMANDS.confirmPayment(st, seller, id);
     expect(`${planOf("gorizont", id).title} ${planOf("gorizont", id).also?.join(" ") ?? ""}`).not.toMatch(/confirm your payment/);
   });
-
 
   it("opens asking the seller for its proforma only; the importer's transfer confirmation waits for the proforma", () => {
     const id = open();
@@ -163,7 +162,6 @@ describe("advance payment, in the order practice runs it", () => {
     expect(steps.find((x) => x.key === "supplier")?.state).not.toBe("upcoming");
   });
 
-
   it("the order and the payment, open on a file just opened, show no date: the day it opened is no deadline (D376)", () => {
     const id = open();
     const steps = stepsOf(file(id), now, true);
@@ -193,16 +191,6 @@ describe("advance payment, in the order practice runs it", () => {
     expect(planOf("gorizont", id).primary?.kind).not.toBe("payment");
   });
 
-  it("a transfer to another account than the proforma's: the new transfer is asked for until the seller confirms the money (matrix run, medicine, 17 December)", () => {
-    const id = open();
-    send(id, "PROFORMA", seller, { payAccount: "6222 0210 0998 7654" });
-    send(id, "SETTLE", imp, { number: "MT103-2", payAccount: "7182 5560 3301 4497" });
-    const label = (p: ReturnType<typeof planOf>) => [p.primary, p.secondary].map((x) => String((x as { label?: string } | undefined)?.label ?? ""));
-    expect(label(planOf("gorizont", id))).toContain("Send the new transfer's confirmation");
-    COMMANDS.confirmPayment(st, seller, id);
-    expect(label(planOf("gorizont", id))).not.toContain("Send the new transfer's confirmation");
-  });
-
   it("the broker, while the advance is unpaid, never reads that one document is all its declaration waits for (matrix run, sheep and fish, 17 December)", () => {
     const id = open();
     send(id, "PROFORMA");
@@ -214,16 +202,7 @@ describe("advance payment, in the order practice runs it", () => {
     expect(planOf("tpartner", lc).title).toBe("Waiting for the letter of credit");
   });
 
-  it("the broker that sent its client's transfer confirmation reads it came from its client's bank, not its own (matrix run, drones, 17 December)", () => {
-    const broker = { org: "tpartner", person: "p-orlov" };
-    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Балтика Фудс Трейдинг»", inn: "7801234564", kpp: "780101001", ogrn: "1027800000018", address: "Санкт-Петербург, Невский пр., д. 1", contract: { no: "ТП-17/26", on: "2026-08-01" } });
-    const id = COMMANDS.createShipment(st, broker, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
-      codes: ["6907211000"], importer: client, broker: "tpartner", payment: "advance", billKind: "swb", share: true })) as string;
-    COMMANDS.answerOrder(st, seller, id, true);
-    send(id, "PROFORMA");
-    send(id, "SETTLE", broker, { number: "STB-MT103-26-2001" });
-    expect(planOf("tpartner", id).body).toMatch(/has your client's bank's transfer confirmation STB-MT103-26-2001/);
-  });
+
 
   it("FOB with the importer's forwarder: the forwarder waits for the payment, then is asked for its transport document", () => {
     const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });

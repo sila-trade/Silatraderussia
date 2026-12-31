@@ -106,16 +106,14 @@ describe("the broker account's pack through Sila's rules", () => {
     expect(failing(id)).toEqual([]);
   });
 
-  it("3: LED bulbs FOB, paid in advance: the transfer went to another account", () => {
+  it("3: LED bulbs FOB, paid in advance: whoever paid and from wherever, Sila calls nothing a fraud (audit 3, TF-01)", () => {
     const f = P.S3;
     const id = open(f, "ningbo", { payment: "advance", billKind: "paper", forwarder: "severput" });
     COMMANDS.answerOrder(st, ningbo, id, true);
     send(id, ningbo, "PROFORMA", "pf", { number: f.proformaNo, date: day(f.dates.pi), currency: f.currency, incoterm: terms(f), total: total(f), lines: goods(f), ...sup(f) });
     const paid = (account: string, tag: string) => send(id, imp, "SETTLE", tag, { number: f.payRef, date: day(f.dates.pay), currency: f.currency, total: total(f), payAccount: account });
     paid("6012 0448 1937 5520", "mt103-v1");
-    expect(check(id, "transfer")?.state).toBe("warn");
-    paid(f.supplier.account, "mt103-v2");
-    expect(check(id, "transfer")?.state).toBe("pass");
+    expect(check(id, "transfer")).toBeUndefined();
     COMMANDS.confirmPayment(st, ningbo, id);
     send(id, ningbo, "INV", "inv", { number: f.invoiceNo, date: day(f.dates.inv), currency: f.currency, incoterm: terms(f), total: total(f), marks: f.marks, lines: goods(f), ...sup(f) });
     send(id, ningbo, "PL", "pl", { number: f.plNo, date: day(f.dates.inv), marks: f.marks, lines: packed(f) });

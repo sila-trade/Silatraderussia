@@ -108,6 +108,8 @@ export const chosenMethod = (s: Pick<Shipment, "declaration">) => s.declaration.
 /** What the broker preparing the declaration stated itself where no document gives it (actions.ts stateDeclarationBoxes):
  * the customs office of entry (графа 29), the preliminary information's number by road (графа 44), and a line's litres. */
 export const statedBoxes = (s: Pick<Shipment, "declaration">) => ({ entryPost: s.declaration?.entryPost?.trim() || undefined, preNo: s.declaration?.preNo?.trim() || undefined,
+  // (and by rail across a break of gauge, the wagons the goods arrive in, box 18: filing.ts changesGauge)
+  wagons: s.declaration?.wagons?.trim() || undefined,
   // (and a goods line's litres, where excise is due by the litre and no confirmed line gives them: by the line's number)
   litres: s.declaration?.litres ?? {},
   // (and an item's Russian description for box 31, where its documents give none: by the item's number)
@@ -130,7 +132,7 @@ export const releaseOf = (s: Pick<Shipment, "declaration">) => s.declaration.rel
 export const disposalOf = (s: Pick<Shipment, "declaration">) => s.declaration.disposal;
 /** The filings that came to nothing before this one (refused, withdrawn, release refused), as recorded (QA WL-03). */
 export const undoneFilings = (s: Pick<Shipment, "declaration">) => s.declaration.undone ?? [];
-/** The goods' physical examination and its result, as recorded. */
+/** That customs called the goods' physical examination, as recorded (only that: its result is customs', audit 3 BC-09). */
 export const examinationOf = (s: Pick<Shipment, "declaration">) => s.declaration.examination;
 /** The duty customs asked, and whether it is paid. */
 export const dutyOf = (s: Pick<Shipment, "declaration">) => s.declaration.duty;

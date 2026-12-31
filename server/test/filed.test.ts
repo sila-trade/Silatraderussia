@@ -68,11 +68,12 @@ describe("recording the filing in the customs system", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     COMMANDS.recordFiled(st, broker, OPEN, no());
     expect(() => COMMANDS.recordAfterFiling(st, imp, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/can't take this step/);
-    expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs" })).toThrow(/what differed/);
-    COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs", note: "12 cartons more than declared" });
+    // (the examination only as customs called it, once and before the release: its result is customs', BC-09)
+    COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", {});
+    expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", {})).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.recordAfterFiling(st, broker, OPEN, "release", { ref: "rel-2026-1" });
     const d = file().declaration;
-    expect(d.examination).toMatchObject({ result: "differs", note: "12 cartons more than declared", org: "tpartner" });
+    expect(d.examination).toMatchObject({ org: "tpartner" });
     expect(d.release).toMatchObject({ ref: "REL-2026-1", org: "tpartner" });
     // the decision stays customs': the file stays filed, and the history says who recorded what
     expect(d.state).toBe("filed");

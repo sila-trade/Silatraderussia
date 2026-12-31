@@ -163,20 +163,6 @@ describe("vehicles and radio-electronic means: the type approval (ТР ТС 018/
   });
 });
 
-describe("paid in advance", () => {
-  it("the transfer went in the proforma's currency into its account; another account is flagged for both parties", () => {
-    const s = file();
-    s.payment = "advance";
-    attach(s, "PROFORMA", { date: "2026-09-01", currency: "USD", total: 12000, payAccount: "CN12 3456 7890" });
-    const tf = attach(s, "SETTLE", { date: "2026-09-05", currency: "USD", total: 12000, payAccount: "CN12 3456 7890" });
-    expect(checkOf(s, "transfer")?.state).toBe("pass");
-    tf.payAccount = "HK99 0000 1111";
-    const c = checkOf(s, "transfer")!;
-    expect(c.state).toBe("warn");
-    expect(c.detail.en).toMatch(/HK99 0000 1111/);
-  });
-});
-
 describe("live animals (Решение КТС № 317)", () => {
   it("enter only through a post Rosselkhoznadzor's list gives veterinary control, whoever carries it out; a post inland is flagged, goods of the Union come to no post", () => {
     // (the list's border posts Sila serves: its own service's, and the free port of Vladivostok's and Order 1255-р's, customs' officials')

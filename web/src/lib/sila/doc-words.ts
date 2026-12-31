@@ -179,7 +179,7 @@ export const proformaDiffWords = (c: Check, fix = true): Bi => renderBi(msg("doc
 
 /** Checks that warn of what the sender can't put right with a corrected copy: who signed the documents, and the credit's
  * and the transfer's (the presentation shows a credit's own). */
-const NOT_THE_SENDERS = ["issuer", "credit", "transfer"];
+const NOT_THE_SENDERS = ["issuer", "credit"];
 /**
  * The warnings on a document `org` sent itself, said to it on the document's row (the owner, 7 November: a supplier sees
  * the warnings on its own documents, so it can send a corrected one before the importer has to ask). Only where the

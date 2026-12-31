@@ -7,7 +7,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 /**
  * The rule each of Sila's document checks applies, in one line, and the law it rests on (docs/build/MVP-PLAN.md Step 3):
  * shown with the check, so whoever reads it sees where it comes from. A check that applies a decision of practice rather
- * than a text (the transfer against the proforma, decided 20 October) says so in `practice`. A
+ * than a text says so in `practice`. A
  * check whose law varies with the goods (a body's ban, a certificate's own regime) cites the general rule here and each
  * text in its own detail.
  */
@@ -73,8 +73,6 @@ export const CHECK_LAW: Record<CheckKey, { rule: Bi; cite: Cite[]; practice?: Bi
     cite: cite("icc-ucp600", "14") },
   banks: { rule: b("A payment through a seller's bank in a country on the list of unfriendly states carries a sanctions risk: the banks decide whether to make it.", "Платеж через банк продавца в стране из перечня недружественных государств несет санкционный риск: проводить ли его, решают банки."),
     cite: cite("ru-rp-430-2022") },
-  transfer: { rule: b("The importer's transfer matches the proforma: the amount and currency it asks before shipment, to the account it names.", "Перевод импортера соответствует проформе: сумма и валюта, которые она требует до отгрузки, на указанный в ней счет."),
-    cite: [], practice: b("A seller ships on funds received; a changed beneficiary account is the mark of payment fraud.", "Продавец отгружает при поступлении средств; изменение счета получателя — признак платежного мошенничества.") },
   proforma: { rule: b("The invoice bills each line at the unit price, in the currency, of the seller's proforma for it, unless the importer confirms the change was agreed.", "Инвойс выставляет каждую позицию по цене за единицу и в валюте проформы продавца, если импортер не подтвердит, что изменение согласовано."),
     cite: [], practice: b("The commercial invoice bills the goods at the prices of the proforma the buyer accepted; a change of price is agreed between them first.", "Коммерческий инвойс выставляет товары по ценам проформы, принятой покупателем; изменение цены сначала согласуется между ними.") },
   validity: { rule: b("A document of conformity assessment is in force on the day the declaration is registered (the application for release before the declaration, for an advance declaration the day the document that amends it is registered); any other certificate, on the day the goods arrive.", "Документ об оценке соответствия действителен на день регистрации ДТ (заявления о выпуске до подачи ДТ), при предварительном декларировании — на день регистрации документа, изменяющего ДТ; остальные сертификаты — в день прибытия товаров."),
