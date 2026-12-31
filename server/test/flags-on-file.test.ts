@@ -17,6 +17,8 @@ describe("what a file's checks leave open", () => {
     expect(holds([check("dates", "fail", "v")])).toEqual(["dates:ningbo"]);
     expect(holds([check("dates", "fail", "c")])).toEqual(["dates:gorizont"]);
     expect(holds([check("dates", "fail", "i")])).toEqual([]);
+    // (a document this view doesn't hold is no body's document)
+    expect(holds([check("dates", "fail", "gone")])).toEqual([]);
     expect(holds([check("dates", "warn", "v")])).toEqual([]);
     expect(holds([check("dates", "fail", "v", { bars: true })])).toEqual([]);
     // a plain error holds on any document
