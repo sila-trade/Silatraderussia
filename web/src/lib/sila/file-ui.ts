@@ -119,6 +119,12 @@ export const FILE_UI = {
   sentByCourier: b("Sent by courier", "Отправлено курьером"),
   sheet: b("Sheet", "Проект декларации"),
   shipmentFile: b("Shipment file", "Досье поставки"),
+  // the file's own name on the company's screens (titles.ts fileName, actions.ts nameFile)
+  renameFile: b("Rename", "Переименовать"),
+  fileNameLabel: b("Name of the shipment", "Название поставки"),
+  fileNameNote: b("Seen only on your company's screens. Empty: the name of the goods.", "Видно только на экранах вашей компании. Пусто — название товара."),
+  saveName: b("Save", "Сохранить"),
+  cancelName: b("Cancel", "Отмена"),
   signAppointment: b("Sign appointment", "Подписать назначение"),
   signTheAppointment: b("Sign the appointment", "Подписать назначение"),
   stop: b("Stop", "Закрыть доступ"),

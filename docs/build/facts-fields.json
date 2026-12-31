@@ -90,6 +90,7 @@
         "events": "recorded",
         "workers": "recorded",
         "handler": "recorded",
+        "names": "recorded",
         "createdAt": "recorded",
         "createdBy": "recorded",
         "fee": "recorded",

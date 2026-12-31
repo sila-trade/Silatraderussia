@@ -238,6 +238,8 @@ export const TYPED = {
   setProformaServes: spec(t(id, z.boolean()), onFile),
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
   setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile),
+  // a name for the file on the company's own screens (actions.ts nameFile): empty gives the goods' short name back
+  nameFile: spec(t(id, z.string().max(200)), onFile),
   // the goods declared without the tariff preference or an agreement's rate (true), or with it again (false; RA-163)
   declareWithoutPreference: spec(t(id, z.boolean()), onFile),
   // the goods are one item in parts under the complete item's code, in one consignment or several (ТК ЕАЭС ст. 117); "" takes it back

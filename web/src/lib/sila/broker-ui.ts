@@ -55,6 +55,10 @@ export const DECLARATION_UI = {
   importer: b("Importer", "Импортер"),
   invoiceTotal: b("Invoice total", "Итого по инвойсу"),
   items: b("Items", "Позиции"),
+  // the goods as a file for the declarant's program (goods-export.ts; BC-02)
+  downloadGoods: b("Download goods", "Скачать товары"),
+  goodsExcel: b("Excel (.xlsx)", "Excel (.xlsx)"),
+  goodsCsv: b("CSV («;», decimal comma)", "CSV («;», десятичная запятая)"),
   lines: b("Lines", "Позиции"),
   netKg: b("Net kg", "Нетто, кг"),
   orTakeItFromThe: b("Or take it from the customs system's printout", "Или считать с распечатки из таможенной системы"),

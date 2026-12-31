@@ -1214,6 +1214,10 @@ export type Shipment = {
   /** the person who answers for the file at a company, named by its administrator (the owner, c106); until one is
    * named, whoever first worked the file there (policy.ts handlerOf). Each company sees only its own (view.ts) */
   handler?: Record<string, string>;
+  /** the name a company gave the file for its own screens (actions.ts nameFile): never in a declaration, a document, an
+   * e-mail or another party's view; until one is given, the goods' short name (titles.ts fileName). Each company sees
+   * only its own (view.ts) */
+  names?: Record<string, string>;
   createdAt: string;
   createdBy: string;
   /** Sila's fee for opening the file, charged once and never changed or returned (payments.ts setupFee; billing on only): the

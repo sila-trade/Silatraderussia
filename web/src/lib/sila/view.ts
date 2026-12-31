@@ -498,11 +498,12 @@ function withActs(full: State, v: State, org: string): State {
 function ownWorkers(st: State, org: string): State {
   // (and who answers for it there: policy.ts handlerOf)
   const others = (r?: Record<string, unknown>) => !!r && Object.keys(r).some((o) => o !== org);
-  if (!st.shipments.some((s) => others(s.workers) || others(s.handler))) return st;
+  // (and the name it gave the file for its own screens: actions.ts nameFile)
+  if (!st.shipments.some((s) => others(s.workers) || others(s.handler) || others(s.names))) return st;
   return { ...st, shipments: st.shipments.map((s) => {
-    if (!others(s.workers) && !others(s.handler)) return s;
-    const { workers, handler, ...rest } = s;
-    return { ...rest, ...(workers?.[org] ? { workers: { [org]: workers[org] } } : {}), ...(handler?.[org] ? { handler: { [org]: handler[org] } } : {}) };
+    if (!others(s.workers) && !others(s.handler) && !others(s.names)) return s;
+    const { workers, handler, names, ...rest } = s;
+    return { ...rest, ...(workers?.[org] ? { workers: { [org]: workers[org] } } : {}), ...(handler?.[org] ? { handler: { [org]: handler[org] } } : {}), ...(names?.[org] ? { names: { [org]: names[org] } } : {}) };
   }) };
 }
 

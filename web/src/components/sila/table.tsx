@@ -18,6 +18,7 @@ import { L_TABLE_UI } from "@/lib/sila/library-ui";
 import { found } from "./search";
 import { partiesOf } from "@/lib/sila/engine";
 import { brokerFiles } from "@/lib/sila/broker-words";
+import { fileName } from "@/lib/sila/titles";
 
 /**
  * The viewer's files the state leaves out until asked for: those changed earlier than the page it carries (AR-03), a
@@ -76,7 +77,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
   const [tab, setTab] = useState<ListTab>(() => list.first);
   const filtered = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return list.inTab(tab, !!k).filter((s) => found(k, s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.refs.smgs, s.goods, st.orgs[s.exporter]?.short, st.orgs[s.importer]?.short));
+    return list.inTab(tab, !!k).filter((s) => found(k, s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.refs.smgs, s.goods, fileName(s, self), st.orgs[s.exporter]?.short, st.orgs[s.importer]?.short));
   }, [list, q, tab, st]);
   const { shown, top, pager } = usePages(filtered, `${tab}|${q}`);
   return (
@@ -99,7 +100,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
               // (each row a real link: reached and opened from the keyboard too; audit 3 US-19)
               <li key={s.id} data-row><Link href={href(s)} className="block px-4 py-3 transition hover:bg-surface-2">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0"><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="font-medium">{L(s.goods)}</div></div>
+                  <div className="min-w-0"><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="font-medium">{L(fileName(s, self))}</div></div>
                   {badge(s)}
                 </div>
                 <FromTo s={s} st={st} self={self} />
@@ -115,7 +116,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
               <tbody className="divide-y divide-line">
                 {shown.map((s) => (
                   <tr key={s.id} data-row onClick={() => router.push(href(s))} className="cursor-pointer transition hover:bg-surface-2">
-                    <Td><Link href={href(s)} className="block rounded focus-visible:outline-2 focus-visible:outline-sea-500"><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="max-w-[220px] truncate font-medium">{L(s.goods)}</div></Link></Td>
+                    <Td><Link href={href(s)} className="block rounded focus-visible:outline-2 focus-visible:outline-sea-500"><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="max-w-[220px] truncate font-medium">{L(fileName(s, self))}</div></Link></Td>
                     <Td className="max-w-[15rem]"><ShipSide s={s} st={st} side="from" self={self} /></Td>
                     <Td className="max-w-[15rem]"><ShipSide s={s} st={st} side="to" self={self} /></Td>
                     <Td className="w-40"><Progress s={s} /></Td>

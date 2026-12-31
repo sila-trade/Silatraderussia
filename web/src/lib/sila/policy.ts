@@ -95,7 +95,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
   // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
   ...sentFrom(AT_FILE,
     "openedLink", "createShipment", "assignFile", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
-    "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "declareWithoutPreference", "deleteShipment", "setShared",
+    "listedAgain", "setDevice", "nameFile", "chooseProducts", "setProformaServes", "setPurpose", "declareWithoutPreference", "deleteShipment", "setShared",
     "releaseDocuments", "requestItems", "updateDates", "addInvoice", "chooseSender", "dropInvoice", "answerQuestion",
     "passOn", "askOptional", "takeTripDoc", "submitDocument", "addDocument", "resolveReview", "nameSupplier",
     "withdrawOrderChange", "declineRequest", "recordEarlyRelease", "openAsked", "sendOriginals", "returnOriginals",
@@ -306,6 +306,9 @@ export const namesCompany = (st: St, a: Actor) => !!person(st, a) && !["customs"
 /** Sends a document on the file to another company on it: one that sees the document. */
 export const canSendDoc = (st: St, s: Shipment, a: Actor, doc: string) => seesDoc(st, s, a.org, doc);
 
+/** Naming the file for one's own screens (actions.ts nameFile): whoever runs it, the importer or the broker running it
+ * for its client off Sila (the owner, 31 December). */
+export const canNameFile = (st: St, s: Shipment, a: Actor) => !!person(st, a) && !a.link && importerSide(st, s) === a.org;
 export const canNameBroker = (s: Shipment, a: Actor) => clearanceOpen(s) && clearanceParty(s) === a.org;
 /** The buyer's side of the file: the importer and its broker. */
 export const onImporterSide = (s: Shipment, org: string) => org === s.importer || org === s.broker;

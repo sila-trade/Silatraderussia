@@ -969,7 +969,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
 
   return (
     <>
-      <FileHeader s={s} back={back} notes={<Handler s={s} me={me} />} actions={<>
+      <FileHeader s={s} me={me} back={back} notes={<Handler s={s} me={me} />} actions={<>
         {actions}
         <RequestDocument s={s} me={me} />
         <button onClick={() => setShowHistory(true)} className={cx(btn.secondary, "px-3 py-1.5 text-[13px]")}><History className="size-4" />{say(FILE_UI.history)}</button>

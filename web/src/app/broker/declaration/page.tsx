@@ -5,7 +5,7 @@ import { flags, numberBlockers, refusals } from "@/lib/sila/procedure";
 import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Copy, FileCheck2, FileUp, PenLine, Printer } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Copy, Download, FileCheck2, FileUp, PenLine, Printer } from "lucide-react";
 import { btn, Card, CardHeader, cx, Empty, field, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
 import { Cites } from "@/components/sila/law";
@@ -38,6 +38,8 @@ import { MarkReleasedButton } from "@/components/sila/released-mark";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { kgIn, plainText, unitIn, listIn } from "@/lib/i18n";
 import { useT } from "@/components/i18n-provider";
+import { csvOf, goodsExport, GOODS_WIDTHS } from "@/lib/sila/goods-export";
+import { xlsxOf } from "@/lib/xlsx-write";
 import { uploadChosen, uploadTrouble, useFileById } from "@/lib/live/state";
 import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
@@ -310,7 +312,8 @@ function Inner() {
 
       </div>
       <Card className="mt-6">
-        <CardHeader title={say(DECLARATION_UI.items)} count={items.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)} />
+        <CardHeader title={say(DECLARATION_UI.items)} count={items.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)}
+          action={lines.length > 0 ? <GoodsDownload s={s} rows={() => goodsExport(st, s, lines, inv?.currency)} /> : undefined} />
         {lines.length > 0 && (
           // on a phone, each line as a short block with the values to copy; the full table from md
           <ul className="divide-y divide-line text-[12.5px] md:hidden">
@@ -387,4 +390,32 @@ function Inner() {
 
 export default function Page() {
   return <Suspense fallback={null}><Inner /></Suspense>;
+}
+
+/** The goods as a file for the declarant's program, Excel or CSV, the same columns in every file (goods-export.ts; BC-02). */
+function GoodsDownload({ s, rows }: { s: Shipment; rows: () => (string | number | undefined)[][] }) {
+  const say = useSay();
+  const [open, setOpen] = useState(false);
+  const save = (kind: "xlsx" | "csv") => {
+    const r = rows();
+    const blob = kind === "xlsx"
+      ? new Blob([xlsxOf("Товары", r, GOODS_WIDTHS) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
+      : new Blob([csvOf(r)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `${s.id}-товары.${kind}`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setOpen(false);
+  };
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => setOpen((x) => !x)} aria-expanded={open} className={btn.secondary}><Download className="size-4" />{say(DECLARATION_UI.downloadGoods)}<ChevronDown className="size-3.5" /></button>
+      {open && (
+        <div className="absolute end-0 z-20 mt-1 w-64 rounded-lg border border-line bg-surface-solid p-1 shadow-lg">
+          <button type="button" onClick={() => save("xlsx")} className="block w-full rounded-md px-3 py-2 text-start text-[13px] hover:bg-surface-2">{say(DECLARATION_UI.goodsExcel)}</button>
+          <button type="button" onClick={() => save("csv")} className="block w-full rounded-md px-3 py-2 text-start text-[13px] hover:bg-surface-2">{say(DECLARATION_UI.goodsCsv)}</button>
+        </div>
+      )}
+    </div>
+  );
 }
