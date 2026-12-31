@@ -473,7 +473,7 @@ export const TYPED = {
     z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional() }).strict(),
     z.object({ kind: z.literal("agency"), body: text(40), email }).strict(),
   ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }),
-  addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional() }).strict()), (a) => ({ orgs: [a[0] as string] })),
+  addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional(), admin: z.boolean().optional() }).strict()), (a) => ({ orgs: [a[0] as string] })),
   setAccess: spec(t(id, z.object({ admin: z.boolean().optional(), licence: text(60).nullable().optional() }).strict()), () => ({})),
   removeMember: spec(t(id), () => ({})),
   // deleting one's own account: each seat it holds, its company's people loaded to keep an admin (routes/auth.ts)

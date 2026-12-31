@@ -180,6 +180,8 @@ let t;
     await decline.click(); await sp2.waitForTimeout(300);
     await sp2.fill("#order-why", "Our factory is closed for the holiday until the end of next month; we can't ship in the dates asked.");
     await sp2.getByRole("button", { name: T(/^Decline the order$/) }).click(); await sp2.waitForTimeout(1200);
+    // (its answer speaks for the company: the code Sila e-mailed it, the first time in this browser; policy.ts LINK_SPEAKS)
+    await require("./lib.cjs").linkCode(sp2); await sp2.waitForTimeout(1200);
   } else ok(false, `the supplier's link offers no way to decline the order: ${(await main(sp2)).split("\n").slice(0, 16).join(" / ")}`);
   st = await until(col, (x) => !!fileOf(x, desks)?.events.some((e) => /declin/i.test(e.action.en)));
   ok(fileOf(st, desks)?.events.some((e) => /declin/i.test(e.action.en)), "the supplier declines the order, with its reason");

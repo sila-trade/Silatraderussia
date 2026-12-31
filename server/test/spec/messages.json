@@ -2000,6 +2000,16 @@
    "ru": "Компания {name} направила вам исправленный документ «авиагрузовая накладная» · {file}"
   },
   {
+   "en": "{name} sent you the corrected bank transfer confirmation · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «подтверждение банковского перевода» · {file}"
+  },
+  {
    "en": "{name} sent you the corrected bank transfer confirmation ({ref}) · {file}",
    "to": [
     "broker"

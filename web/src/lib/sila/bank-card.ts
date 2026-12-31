@@ -12,7 +12,7 @@ import type { BankAct, BankActKind, BankSet, Doc, Shipment, State } from "./type
 import { throughBanks } from "./types";
 import { bankAtWork, bankSpace } from "./view";
 import { BANK_ACTS_UI } from "./bank-ui";
-import { newerIn, requestOpen } from "./rows";
+import { newerIn, requestOpen, requestWithdrawn } from "./rows";
 import { isCancelled } from "./stage";
 import { actsOf, lastAct, shortOf, adviceOf, bankHoldOf, bankSettledAt, collectingAnswer, holdingBank, holdReleased, instructionOf, maturityAnswer, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "./money";
 
@@ -106,7 +106,7 @@ export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor)
   // (a bank whose request the importer withdrew, asking another for the credit, is one line in the file's history, never a
   // row here: the owner, c80)
   const asked = st.requests.filter((r) => r.shipment === s.id && r.from === s.importer && st.orgs[r.to]?.kind === "bank");
-  const banks = [...new Set(asked.map((r) => r.to))].filter((bank) => bank === s.bank || !asked.filter((r) => r.to === bank).every((r) => !!r.withdrawn));
+  const banks = [...new Set(asked.map((r) => r.to))].filter((bank) => bank === s.bank || !asked.filter((r) => r.to === bank).every((r) => !!requestWithdrawn(r)));
   if (!banks.length && !throughBanks(s)) return undefined;
   // paid through the banks: the bank the credit or the collection goes through, named first
   const unnamed = canNameBank(st, s, a) && !s.bank;

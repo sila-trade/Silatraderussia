@@ -848,6 +848,8 @@ function matrix(k) {
     await decline.first().click(); await p.waitForTimeout(400);
     await p.fill("#order-why", why);
     await order.getByRole("button", { name: T(/^Decline the order$/) }).click(); await p.waitForTimeout(1500);
+    // (its answer speaks for the company: the code Sila e-mailed it, the first time in this browser; policy.ts LINK_SPEAKS)
+    await require("../lib.cjs").linkCode(p); await p.waitForTimeout(1200);
     const st = await until(R.watch.page, (x) => F.fileOf(x, R.id)?.order?.answer === "declined");
     const s = F.fileOf(st, R.id);
     if (s?.order?.answer !== "declined") { R.gap(`${who.name} declined the order on its link, but the file doesn't hold it declined (${s?.order?.answer ?? "no answer"})`); return false; }
