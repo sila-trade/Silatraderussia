@@ -303,5 +303,5 @@ export function setPage(st: State, s: Shipment, set: BankSet, org: string) {
   const docs = set.docs.map((id) => st.docs[id]).filter(Boolean), all = Object.values(st.docs);
   return { words: setPageWords(st, s, set, docs.length, org), replaced: docs.map((d) => { const n = newerIn(all, d.id); return n ? replacedSince(n.version) : undefined; }),
     // (its footer, as the page and the PDF print it: the walks read it with the rest, D479)
-    footer: (verifyAt: string) => setFooter(s, setTransport(docs as Doc[]), set.id, verifyAt) };
+    footer: () => setFooter(s, setTransport(docs as Doc[])) };
 }

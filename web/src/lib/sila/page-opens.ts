@@ -67,7 +67,7 @@ export function pageOpens(st: State, s: Shipment, org: string, a: Actor): PageBl
   add("collecting bank's steps", collectionCard(st, s, org, a));
   // the sets made for the bank on the file, and each set's own page (bank-set.tsx)
   if (!ownPage) add("document sets for the bank", bankSetsCard(st, s, org, a));
-  for (const set of (st.bankSets ?? []).filter((x) => x.shipment === s.id)) { const p = setPage(st, s, set, org); if (p) add("a set's footer", [p.footer("sila.example/verify")]); }
+  for (const set of (st.bankSets ?? []).filter((x) => x.shipment === s.id)) { const p = setPage(st, s, set, org); if (p) add("a set's footer", [p.footer()]); }
   // the seller's presentation card, the bank's documents to come, the sets on a bank's link, the credit's amendment,
   // the importer's banks and the seller's (bank-present.tsx, bank-acts.tsx, bank-space.tsx; bank-card.ts)
   // (a party's page carries these cards in its model, file-page.ts: the documents for the bank, those coming to it, the

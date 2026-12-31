@@ -15,11 +15,11 @@ import { freshDb } from "./db";
 // later is swept too, and has to be named here if it is meant to be public.
 
 /** Public by design: health, Sila Verify and the ledger's proofs, the EAEU tariff (public data, rate-limited), sign-in's
- * own steps, DCSA's endpoints (each request is checked by its signature), the public eBL page and the contact form. */
+ * own steps, DCSA's endpoints (each request is checked by its signature), the public eBL page, the contact form and the operator of personal data the policy names. */
 const PUBLIC = [
   /^\/api\/ref\/tariff(\/|$)/,
   /^\/api\/health/, /^\/api\/verify/, /^\/api\/ledger\/(proof|event|chain|batches)/, /^\/api\/auth\//, /^\/api\/dcsa\//, /^\/v\d\//,
-  /^\/api\/ebl\//, /^\/api\/contact/, /^\/api\/link\//, /^\/api\/sign\/idp\/done/,
+  /^\/api\/ebl\//, /^\/api\/contact/, /^\/api\/operator$/, /^\/api\/link\//, /^\/api\/sign\/idp\/done/,
 ];
 
 let pool: Pool, close: () => Promise<void>, app: FastifyInstance;

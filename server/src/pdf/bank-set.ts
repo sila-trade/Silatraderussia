@@ -31,7 +31,7 @@ function collectionRows(s: Shipment): [string, string][] {
 }
 
 /** The schedule's pages, given where each document starts in the whole PDF. */
-function schedule(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, set: BankSet, docs: Doc[], starts: number[], publicUrl: string) {
+function schedule(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, set: BankSet, docs: Doc[], starts: number[]) {
   const w = writer(pdf, f);
   const k = creditOf(st, s), lc = s.payment === "lc";
   const org = (id?: string) => st.orgs[id ?? ""];
@@ -82,7 +82,7 @@ function schedule(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, set: BankS
   ], 8));
 
   w.rule(8);
-  w.text(say(setFooter(s, transport, set.id, `${publicUrl}/verify/`, true)), { size: 7.5, color: MUTED });
+  w.text(say(setFooter(s, transport, true)), { size: 7.5, color: MUTED });
   return w.pages();
 }
 
@@ -95,10 +95,10 @@ export async function bankSetPdf(st: State, set: BankSet, bytes: Bytes, publicUr
   // with the page numbers
   const { body, counts } = await documentsPdf(st, docs, bytes);
   const trial = await PDFDocument.create();
-  const starts = startsAfter(schedule(trial, await fontsOf(trial), st, s, set, docs, docs.map(() => 0), publicUrl), counts);
+  const starts = startsAfter(schedule(trial, await fontsOf(trial), st, s, set, docs, docs.map(() => 0)), counts);
   const out = await PDFDocument.create({ updateMetadata: false });
   const f = await fontsOf(out);
-  schedule(out, f, st, s, set, docs, starts, publicUrl);
+  schedule(out, f, st, s, set, docs, starts);
   (await out.copyPages(body, body.getPageIndices())).forEach((p) => out.addPage(p));
   const total = stamp(out, f, set.id);
   const when = new Date(set.at);

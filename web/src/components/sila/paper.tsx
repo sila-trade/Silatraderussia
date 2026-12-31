@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { craftField } from "@/lib/sila/mode-words";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -19,9 +18,8 @@ import { useT } from "../i18n-provider";
 import { btn, cx, field, Layer, useFocusTrap } from "../ui";
 import { useSay } from "./bits";
 import { SendDoc } from "./send-doc";
-import { docDetailsWords, mandateForWords, originWords, verifyAtWords, versionWords, weightsWords } from "@/lib/sila/doc-words";
+import { docDetailsWords, mandateForWords, originWords, versionWords, weightsWords } from "@/lib/sila/doc-words";
 import { consigneeBox, eblElsewhereWords, eblHolderWords, eblStepWords, eblTitleWords } from "@/lib/sila/ebl-words";
-import { verifyHost } from "../verify-host";
 import { OpenFile } from "../live/file";
 import { Original } from "../live/original";
 import { download } from "@/lib/live/api";
@@ -208,7 +206,6 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
         )}
         <div className="flex items-end gap-3">
           <div className="text-end text-[10.5px] leading-relaxed text-muted">
-            <div className="subhead">{say(verifyAtWords(verifyHost()))}</div>
             <div className="ltr font-mono">{short(doc.fingerprint)}</div>
           </div>
         </div>
@@ -392,7 +389,6 @@ export function DocModal({ docId, st, onClose, me }: { docId: string | null; st:
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
             {doc.file?.sha256 && <OpenFile sha256={doc.file.sha256} label={say(PAPER_UI.openTheFile)} />}
-            <Link href={`/verify/?fp=${doc.fingerprint}`} className={btn.secondary}><ShieldCheck className="size-4" />{say(PAPER_UI.verifyPublicly)}</Link>
             {/* the upload as it came, or Sila's layout of a document made in Sila */}
             {original ? <button onClick={() => void download(`/api/blobs/${doc.file!.sha256}`, doc.file!.name || `${doc.number}.pdf`).catch(() => {})} className={btn.ghost}><FileDown className="size-4" />{say(PAPER_UI.download)}</button>
               : <button onClick={() => setPrinting((n) => n + 1)} className={btn.ghost}><FileDown className="size-4" />{say(PAPER_UI.download)}</button>}

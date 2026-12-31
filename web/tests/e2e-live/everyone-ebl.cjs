@@ -21,12 +21,12 @@ let t;
   await t.pickGoods(col, ["1006309809"]); // milled rice
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Sea$/) }).click();
+  await col.selectOption("#post", "spb");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^FOB/) }).click().catch(() => {});
   await col.getByRole("button", { name: T(/open account/i) }).click();
   // the buyer and seller agreed on an eBL: whoever it passes through registers on Sila
   await col.getByRole("button", { name: T(/^Electronic bill of lading/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "spb");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Nhava Sheva Cargo Movers"); await col.fill("#fwd-email", "docs@nscargo.example"); await col.selectOption("#fwd-country", "IN");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);

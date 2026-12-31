@@ -13,19 +13,21 @@ let t;
   const { B, ok, main, signHere, until } = t;
   const { brk, col } = await parties(t);
 
-  const opening = async (name, email, country, codes, choose) => {
+  // (the transport step first, how the goods travel and where they arrive; then the deal: audit 3 US-16)
+  const opening = async (name, email, country, codes, mode, post, choose) => {
     await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
     await col.getByRole("button", { name: T(/A new supplier/) }).click();
     await col.fill("#new-name", name); await col.fill("#new-email", email); await col.selectOption("#new-country", country);
     await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     await t.pickGoods(col, codes);
     await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+    await col.getByRole("button", { name: T(mode) }).click();
+    await col.selectOption("#post", post).catch(() => {});
+    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     await choose();
     await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   };
-  const open = async (post) => {
-    await col.selectOption("#post", post).catch(() => {});
-    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  const open = async () => {
     await col.getByRole("button", { name: T(/^Open the file/) }).click();
     if (await col.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
     await col.waitForURL(/trade\/shipment/, { timeout: 15000 }); await col.waitForTimeout(1500);
@@ -36,8 +38,7 @@ let t;
   const items = (st, id) => st.shipments.find((s) => s.id === id)?.checklist ?? [];
 
   // ---- rice in bulk on a chartered vessel
-  await opening("Kohinoor Agro Exports Pvt. Ltd.", "exports@kohinoor-agro.example", "IN", ["1006309809"], async () => {
-    await col.getByRole("button", { name: T(/^Sea$/) }).click();
+  await opening("Kohinoor Agro Exports Pvt. Ltd.", "exports@kohinoor-agro.example", "IN", ["1006309809"], /^Sea$/, "spb", async () => {
     await col.getByRole("button", { name: T(/^CFR/) }).click();
     await col.getByRole("button", { name: T(/^Open account/) }).click();
     await col.getByRole("button", { name: T(/^Paper bill of lading/) }).click(); await col.waitForTimeout(300);
@@ -46,7 +47,7 @@ let t;
     await bulk.click(); await col.waitForTimeout(300);
     ok(T(/In bulk on a chartered vessel: the transport document is a charter party bill of lading, and .* sends a weight certificate in place of a packing list/).test(await main(col)), "chosen, the form says what it means: a charter party bill, a weight certificate");
   });
-  const bulkId = await open("spb");
+  const bulkId = await open();
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === bulkId));
     const s = st.shipments.find((x) => x.id === bulkId), list = items(st, bulkId);
     ok(s?.bulk === true && list.find((i) => i.type === "BL")?.label.en === "Charter party bill of lading" && list.some((i) => i.type === "WEIGHT") && !list.some((i) => i.type === "PL"),
@@ -56,8 +57,7 @@ let t;
   await col.screenshot({ path: `${t.OUT}/transport-1-bulk.png`, fullPage: true });
 
   // ---- LED panels from Ningbo by sea to Dalian, then by truck to Pogranichny, under one multimodal bill
-  await opening("Ningbo Brightway Lighting Co., Ltd.", "export@brightway.example", "CN", ["9405420039"], async () => {
-    await col.getByRole("button", { name: T(/^(Land|Road)$/) }).click();
+  await opening("Ningbo Brightway Lighting Co., Ltd.", "export@brightway.example", "CN", ["9405420039"], /^(Land|Road)$/, "pogranichny", async () => {
     await col.getByRole("button", { name: T(/^CPT/) }).click();
     await col.getByRole("button", { name: T(/^Open account/) }).click(); await col.waitForTimeout(300);
     const fbl = col.getByRole("button", { name: T(/^Multimodal bill of lading/) });
@@ -65,7 +65,7 @@ let t;
     await fbl.click(); await col.waitForTimeout(300);
     ok(T(/from origin covers the sea leg and the road leg on to the Russian border/).test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
   });
-  const mmId = await open("pogranichny");
+  const mmId = await open();
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === mmId));
     const s = st.shipments.find((x) => x.id === mmId), list = items(st, mmId);
     ok(s?.multimodal === true && list.find((i) => i.type === "FBL")?.label.en === "Multimodal bill of lading" && !list.some((i) => i.type === "CMR"),

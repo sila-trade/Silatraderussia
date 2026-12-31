@@ -128,7 +128,9 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // goods of the Union from another member state are declared to no customs: no broker, and no step to choose one
   // (QA CW-06, RC-05)
   const union = !!country && withinUnion({ origin: { country, from: leaves || undefined, ...(zone ? { freeZone: true as const } : {}) } });
-  const keys: Step[] = ["supplier", "goods", "deal", "transport", ...(union || byBroker ? [] : ["broker" as const])];
+  // (the transport before the deal it shapes: the rules of Incoterms 2020 and the transport document follow the mode; the
+  // owner, audit 3 US-16)
+  const keys: Step[] = ["supplier", "goods", "transport", "deal", ...(union || byBroker ? [] : ["broker" as const])];
   const last = keys.length - 1;
   // one appointed broker is the file's unless another is chosen; with more than one, the importer picks
   const pick = byBroker ? opener : union ? "later" : f.broker || (brokers.length === 1 ? brokers[0].broker : brokers.length ? "" : "later");
@@ -282,8 +284,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const ok: Record<Step, boolean> = {
     supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
     goods: codesOk && othersOk && !valueBad && !(fee && "missing" in fee && fee.missing === "value"),
-    deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill),
-    transport: (noPost || !!post) && fwdOk,
+    transport: !!mode && (noPost || !!post),
+    deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill) && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);

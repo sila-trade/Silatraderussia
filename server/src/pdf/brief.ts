@@ -62,7 +62,7 @@ export async function briefPdf(st: State, o: { id: string; post: string; month: 
   table(Object.entries(g.stages).filter(([, n]) => n > 0).map(([k, n]) => [STAGE[k as Stage] ? say(STAGE[k as Stage].label) : k, filesSaid(n)]));
 
   w.rule(8);
-  w.text(said(msg("pdf.briefFoot", { post: { text: { en: where } }, month: { text: { en: monthSaid } }, day: { date: at.toISOString() }, url: { code: `${publicUrl}/verify/` } })), { size: 7.5, color: MUTED });
+  w.text(said(msg("pdf.briefFoot", { post: { text: { en: where } }, month: { text: { en: monthSaid } }, day: { date: at.toISOString() } })), { size: 7.5, color: MUTED });
   const pages = stamp(out, f, id);
   out.setTitle(`${id} · ${say(BRIEF_UI.integrityBrief)}, ${where}, ${monthSaid}`); out.setAuthor("Sila"); out.setCreator("Sila"); out.setProducer("Sila");
   out.setSubject(say(BRIEF_UI.integrityBrief)); out.setLanguage(HOME.locale[HOME.language]); out.setCreationDate(at); out.setModificationDate(at);

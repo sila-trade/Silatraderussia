@@ -75,7 +75,7 @@ export default function Home() {
               "Одно проверенное досье для всех участников сделки, от заказа до выпуска.")}
           </p>
           <div className="mt-7 flex flex-wrap gap-2.5 sm:mt-9 sm:gap-3">
-            <Link href="/contact/" className={cx(btnLg.primary, "max-sm:bg-white max-sm:text-navy-900 max-sm:hover:bg-white")}>{tx("Talk to us", "Связаться с нами")}<ArrowRight className="size-4" /></Link>
+            <Link href="/register/" className={cx(btnLg.primary, "max-sm:bg-white max-sm:text-navy-900 max-sm:hover:bg-white")}>{tx("Sign up", "Зарегистрироваться")}<ArrowRight className="size-4" /></Link>
             <Link href="/platform/how-it-works/" className="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/90 bg-white/70 px-[18px] text-[15px] font-medium text-fg shadow-[0_8px_20px_-16px_rgb(8_28_56/0.35)] max-sm:border-white/45 max-sm:bg-white/10 max-sm:text-white max-sm:shadow-none sm:h-12 sm:px-5 sm:font-semibold">{tx("How Sila works", "Как работает Sila")}</Link>
           </div>
         </div>

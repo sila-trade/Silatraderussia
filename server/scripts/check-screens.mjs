@@ -55,6 +55,12 @@ export const LOCKED = [
     /Клиент согласен направлять свои досье/],
   ["«пишет вам по всем компаниям» and «Входите и подписывайте» on the account page", "c94, c93: «Почта для входа и писем Sila»; «Вход по отпечатку или лицу»",
     /по всем компаниям, в которых вы работаете|Входите и подписывайте/],
+  ["The public look-up page («Проверить документ», /verify) and every line that sends a reader to it", "c88: «все кому нужно проверять будут уже на платформе»; audit 3, BC-06",
+    /["'`]\/verify(?:\/|["'`?])|\.\.\/verify\/|verifyHost|verify-words|verifyAtWords|verifyPublicly|L_VERIFY_BOX_UI/],
+  ["Country risk by FATF's lists and the list watch behind it", "c9: «Да»; only the embargoes Russia is bound by stay",
+    /\bfatfLists\b|\bFatfLists\b|COUNTRY_RISK_URL|installCountryRisk|setCountryRisk|countryRiskCheck|reference\/country-risk/],
+  ["The WCO data-model export of the declaration", "c25, audit 3 US-10: the broker files from its own program; the sheet prints to PDF",
+    /wcoDataset|WcoDownload|L_WCO_UI|@core\/wco|sila\/wco["']/],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

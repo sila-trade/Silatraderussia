@@ -360,6 +360,11 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
   const verifying = !registering && (me.ws === "trade" || me.ws === "broker") && awaitsVerification(me.st, me.org.id);
   const OWN = ["/trade/settings", "/trade/papers", "/broker/team", "/broker/papers"];
   const ownPages = OWN.some((p) => path === p || path.startsWith(p + "/"));
+  // (while it registers: «Завершить регистрацию» and its company and team, for a brokerage as for a trading company;
+  // the owner, audit 3 US-12)
+  const TEAM = ["/trade/settings", "/broker/team"];
+  const teamPage = TEAM.some((p) => path === p || path.startsWith(p + "/"));
+  const keeps = (href: string) => href === `/${me.ws}` || (registering ? TEAM : OWN).includes(href);
   // a product view on the public site: the page itself, without the menus around it (app/show)
   if (SHOWING) return <div className="min-h-screen bg-ice"><main className="mx-auto max-w-[1320px] px-4 pb-10 pt-5 sm:px-6">{children}</main></div>;
 
@@ -376,7 +381,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
           {NAV[me.ws].map((g, i) => {
             // a company being verified sees only what it can use meanwhile: its home, its papers, its team
-            const items = g.items.filter((it) => (!it.show || it.show(me)) && (!verifying || it.href === `/${me.ws}` || OWN.includes(it.href)));
+            const items = g.items.filter((it) => (!it.show || it.show(me)) && (!(registering || verifying) || keeps(it.href)));
             if (!items.length) return null;
             return (
               <div key={i}>
@@ -438,7 +443,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
               <p className="mt-1 text-fg">{me.org.suspended.reason}</p>
               <p className="mt-1 text-muted">{said(lang, "shell.suspended.body")}</p>
             </div>
-          ) : registering ? <FinishRegistering me={me} /> : verifying && !ownPages ? <BeingVerified me={me} /> : <OwnBack.Provider value={setBackSay}>{children}</OwnBack.Provider>}
+          ) : registering && !teamPage ? <FinishRegistering me={me} /> : verifying && !ownPages ? <BeingVerified me={me} /> : <OwnBack.Provider value={setBackSay}>{children}</OwnBack.Provider>}
         </main>
       </div>
       {/* what is wrong or missing, sent to Sila's team from the corner of the screen (Sila's admin reads them) */}

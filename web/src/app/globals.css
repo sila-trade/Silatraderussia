@@ -28,7 +28,7 @@
   --color-line-strong: rgb(11 29 59 / 0.18);
   --color-fg: #0a1a33;
   --color-muted: #5a6f8e;
-  --color-faint: #8a9bb5;
+  --color-faint: #5e7395; /* 4.8:1 on white, 4.5:1 on the ice backdrop (WCAG 1.4.3; audit 3 US-19) */
   --color-accent: #0e2a4f;
   --color-accent-hover: #1a3a6b;
   --color-accent-fg: #ffffff;

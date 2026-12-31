@@ -131,11 +131,11 @@ const out = [];
   await pickGoods(imp, ["9405420039"]); // LED luminaires
   await imp.getByRole("button", { name: T(/^Continue/) }).click(); await imp.waitForTimeout(400);
   await imp.getByRole("button", { name: T(/^Sea$/) }).click();
+  await imp.selectOption("#post", "spb");
+  await imp.getByRole("button", { name: T(/^Continue/) }).click(); await imp.waitForTimeout(400);
   await imp.getByRole("button", { name: T(/^CFR/) }).click();
   await imp.getByRole("button", { name: T(/^Open account/) }).click();
   await imp.getByRole("button", { name: T(/^Paper bill of lading/) }).click();
-  await imp.getByRole("button", { name: T(/^Continue/) }).click(); await imp.waitForTimeout(400);
-  await imp.selectOption("#post", "spb");
   // (a day in Russia, as Sila counts them, from the run's start: a run across midnight keeps its dates together)
   const T0 = Date.now(), day = (n) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(T0 + n * 864e5));
   await imp.getByRole("button", { name: T(/^Continue/) }).click(); await imp.waitForTimeout(400);

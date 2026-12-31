@@ -59,9 +59,15 @@ const run = (cmd: string, args: string[], timeout = TIMEOUT_MS) => new Promise<s
 let probed: Promise<boolean> | undefined;
 /** The model for the country's own script (Tesseract's Russian, which reads Cyrillic), read beside the English one. */
 export const HOME_MODEL = "rus";
+/** The model for the Chinese characters a supplier's papers in China print (simplified; audit 3 TF-02): the Russian and
+ * English models read them as other letters, so a scan's Chinese labels found no field. */
+export const ZH_MODEL = "chi_sim";
+let zhProbed: Promise<boolean> | undefined;
 /** Whether this machine has the engine: Tesseract with its Russian and English models, and poppler to draw a PDF's pages. */
 export const engineHere = () => (probed ??= Promise.all([run("tesseract", ["--list-langs"], 10_000), run("pdftoppm", ["-v"], 10_000).catch((e: { stderr?: string }) => e.stderr ?? "")])
   .then(([langs]) => new RegExp(`\\b${HOME_MODEL}\\b`).test(langs) && /\beng\b/.test(langs)).catch(() => false));
+/** whether it has the Chinese one too (a machine without it reads as before) */
+const zhHere = () => (zhProbed ??= run("tesseract", ["--list-langs"], 10_000).then((l) => new RegExp(`\\b${ZH_MODEL}\\b`).test(l)).catch(() => false));
 
 /** a read nobody is waiting on (the background measure of a stated document): it waits while a sender's read is queued */
 const behind = new AsyncLocalStorage<boolean>();
@@ -178,6 +184,37 @@ const overlap = (a: Seen, b: Seen) => {
 const inside = (p: Seen, box: Seen) => { const cx = (p.x0 + p.x1) / 2, cy = (p.y0 + p.y1) / 2; return cx >= box.x0 - 2 && cx <= box.x1 + 2 && cy >= box.y0 - 2 && cy <= box.y1 + 2; };
 const mean = (ws: Seen[]) => (ws.length ? ws.reduce((n, w) => n + w.c * w.s.length, 0) / ws.reduce((n, w) => n + w.s.length, 0) : 0);
 const byX = (a: Seen, b: Seen) => a.x0 - b.x0;
+
+const HAN = /\p{Script=Han}/u;
+/**
+ * A scan's Chinese words (audit 3 TF-02). Where the other two models read a word over Chinese characters (as Latin or
+ * Cyrillic letters: "2026411803H" for "2026年11月03日"), the word is the Chinese model's reading of that place, its pieces
+ * together; Chinese characters no word covers are words of their own, each run of them on a line one word (it reads
+ * "发票号" as three). Only on a page it reads at least four runs of them on: on a Russian or an English page it reads a
+ * stray character or two, and the page keeps its own reading. A word only one model reads is never sure.
+ */
+export function withHan(words: Seen[], zh: Seen[]): Seen[] {
+  const han = zh.filter((w) => HAN.test(w.s) && w.c >= 0.4);
+  // (one run per line: the next character starts within a little of where the run ends, never behind its start)
+  const runs: Seen[] = [];
+  for (const w of [...han].sort(byX)) {
+    const tall = w.y1 - w.y0;
+    const r = runs.find((o) => Math.min(o.y1, w.y1) - Math.max(o.y0, w.y0) >= Math.min(tall, o.y1 - o.y0) * 0.5 && w.x0 - o.x1 <= tall * 0.6 && w.x0 >= o.x0);
+    if (r) { r.s += w.s; r.c = Math.min(r.c, w.c); r.x1 = Math.max(r.x1, w.x1); r.y0 = Math.min(r.y0, w.y0); r.y1 = Math.max(r.y1, w.y1); }
+    else runs.push({ ...w });
+  }
+  if (runs.length < 4) return words;
+  const out: Seen[] = [], used = new Set<Seen>();
+  for (const w of words) {
+    const there = zh.filter((z) => inside(z, w)).sort(byX);
+    if (!there.some((z) => HAN.test(z.s))) { out.push(w); continue; }
+    there.forEach((z) => used.add(z));
+    out.push({ ...w, s: there.map((z) => z.s).join(""), c: Math.min(0.85, ...there.map((z) => z.c)) });
+  }
+  // (a run some word already took is that word)
+  for (const r of runs) if (!out.some((o) => overlap(o, r) >= 0.5)) out.push({ ...r, c: Math.min(r.c, 0.85) });
+  return out;
+}
 
 /**
  * A scan's words from its two readings (`home`, the Russian model's; `en`, the English one's), in the image's pixels.
@@ -523,8 +560,8 @@ async function prepare(file: string): Promise<boolean> {
 
 const pngSize = (b: Buffer) => (b.subarray(1, 4).toString("latin1") === "PNG" ? { w: b.readUInt32BE(16), h: b.readUInt32BE(20) } : null);
 
-/** A page image read by both models. */
-async function readImage(file: string, uneven = false): Promise<{ home: Seen[]; en: Seen[] }> {
+/** A page image read by both models, and by the Chinese one where the machine has it. */
+async function readImage(file: string, uneven = false): Promise<{ home: Seen[]; en: Seen[]; zh: Seen[] }> {
   // one block of text: the page's words where they stand (columns, tables), read in lines across it (ink told from paper
   // over the whole page, Otsu's, on an evenly lit page: read better than per letter or per tile, measured 4 November; a
   // page lit unevenly, by area, Sauvola's: unevenLight). Page segmentation 3 (blocks found first) read the same Russian
@@ -532,7 +569,8 @@ async function readImage(file: string, uneven = false): Promise<{ home: Seen[]; 
   const args = (l: string) => [file, "stdout", "-l", l, "--psm", "6", ...(uneven ? ["-c", "thresholding_method=2"] : []), "tsv"];
   const home = tsvWords(await run("tesseract", args(HOME_MODEL)));
   const en = tsvWords(await run("tesseract", args("eng")));
-  return { home, en };
+  const zh = (await zhHere()) ? tsvWords(await run("tesseract", args(ZH_MODEL))) : [];
+  return { home, en, zh };
 }
 
 /**
@@ -561,8 +599,8 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
           // (a page with no text of its own is a scan, perhaps turned: a quarter or a half, or a little)
           if (!stored.length) { await upright(`${out}.png`); await level(`${out}.png`); await unlean(`${out}.png`); }
           const uneven = !stored.length && (await prepare(`${out}.png`));
-          const { home, en } = await readImage(`${out}.png`, uneven);
-          lines.push(...asLines(p, stored.length ? checked(home, en, stored) : merged(home, en), k, size.h, size.w));
+          const { home, en, zh } = await readImage(`${out}.png`, uneven);
+          lines.push(...asLines(p, stored.length ? checked(home, en, stored) : withHan(merged(home, en), zh), k, size.h, size.w));
           await fs.rm(`${out}.png`, { force: true });
         }
         return { pages: own?.sizes.length ?? want.length, lines, text: lines.map((l) => l.text).join("\n") };
@@ -584,8 +622,8 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
         const uneven = await prepare(file);
         const size = pngSize(await fs.readFile(file));
         if (!size) continue;
-        const { home, en } = await readImage(file, uneven);
-        lines.push(...asLines(p + 1, merged(home, en), DPI / 72, size.h, size.w));
+        const { home, en, zh } = await readImage(file, uneven);
+        lines.push(...asLines(p + 1, withHan(merged(home, en), zh), DPI / 72, size.h, size.w));
       }
       return lines.length ? { pages: count, lines, text: lines.map((l) => l.text).join("\n") } : null;
     } catch (e) {

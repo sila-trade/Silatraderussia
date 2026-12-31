@@ -9,7 +9,7 @@ const { keycloak, layoutProblems } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026";
 const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/analytics/", "/platform/how-it-works/", "/platform/security/", "/platform/ebl/",
   "/solutions/agencies/", "/solutions/banks/", "/solutions/brokers/", "/solutions/government/", "/solutions/importers/", "/solutions/exporters/", "/solutions/logistics/",
-  "/privacy/", "/terms/", "/ebl-rulebook/", "/verify/", "/login/", "/register/", "/forgot-password/"];
+  "/privacy/", "/terms/", "/ebl-rulebook/", "/login/", "/register/", "/forgot-password/"];
 
 (async () => {
   // (SHOTS=<dir>: every window kept as it opens and after each check, for the review by hand: shots.cjs)

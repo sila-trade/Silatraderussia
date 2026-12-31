@@ -18,11 +18,11 @@ let t;
   await t.pickGoods(col, ["8517620009"]); // routers, in the EAEU tariff
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Air$/) }).click();
-  await col.getByRole("button", { name: T(/^FCA|^EXW|^FOB/) }).first().click().catch(() => {});
-  await col.getByRole("button", { name: T(/Documentary collection/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   // (Sheremetyevo's cargo post: the classifier has five air posts, so the form picks none by itself; audit L1)
   await col.selectOption("#post", "airport");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^FCA|^EXW|^FOB/) }).first().click().catch(() => {});
+  await col.getByRole("button", { name: T(/Documentary collection/) }).click();
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Pearl River Air Logistics"); await col.fill("#fwd-email", "air@pearlriver.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);

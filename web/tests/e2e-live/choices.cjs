@@ -23,11 +23,11 @@ let t;
     await t.pickGoods(col, codes);
     await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     await col.getByRole("button", { name: T(mode)}).click();
+    await col.selectOption("#post", post).catch(() => {});
+    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     await col.getByRole("button", { name: T(terms)}).click();
     await col.getByRole("button", { name: T(pay)}).click();
     if (bill) await col.getByRole("button", { name: T(bill)}).click();
-    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-    await col.selectOption("#post", post).catch(() => {});
     await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     // (the broker's step on a small phone: a long broker's name is cut short in its choice, the page never scrolls sideways)
     const size = col.viewportSize();

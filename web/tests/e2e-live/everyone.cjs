@@ -28,12 +28,12 @@ let t;
   await t.pickGoods(col, ["9405420039"]); // LED luminaires
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Sea$/) }).click();
+  await col.selectOption("#post", "spb");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^FOB/) }).click().catch(() => {});
   await col.getByRole("button", { name: T(/Letter of credit/) }).click();
   // the buyer and seller agreed on a paper bill: everyone works from links
   await col.getByRole("button", { name: T(/^Paper bill of lading/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "spb");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Ningbo Ocean Link Logistics"); await col.fill("#fwd-email", "ops@oceanlink.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);

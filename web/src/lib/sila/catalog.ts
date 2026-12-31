@@ -308,16 +308,16 @@ export const agentRole = (m: Mode): Bi => modeTerms(m).agent;
 
 /**
  * The kinds of package goods are counted in, by their UN/ECE Recommendation 21 codes (the codes customs declarations
- * use), with the words packing lists print for each.
+ * use), with the words packing lists print for each (a Turkish e-Fatura's "Koli", a Chinese list's "箱": audit 3 TF-03).
  */
 export const PACKAGE_KINDS: Record<string, { name: Bi; words: RegExp }> = {
-  CT: { name: b("Cartons", "Картонные коробки"), words: /^(cartons?|cartoons?|ctns?|cnt?s|كرتون|كراتين|كرتونة)$/ },
-  BX: { name: b("Boxes", "Коробки"), words: /^(box|boxes|bx|bxs|صندوق|صناديق)$/ },
+  CT: { name: b("Cartons", "Картонные коробки"), words: /^(cartons?|cartoons?|ctns?|cnt?s|koli|koliler|纸箱|箱|كرتون|كراتين|كرتونة)$/ },
+  BX: { name: b("Boxes", "Коробки"), words: /^(box|boxes|bx|bxs|kutu|kutular|盒|صندوق|صناديق)$/ },
   CS: { name: b("Cases", "Ящики"), words: /^(cases?|cs|css)$/ },
-  PX: { name: b("Pallets", "Поддоны"), words: /^(pallets?|plts?|pll|pal|منصة|منصات|طبلية|طبليات)$/ },
+  PX: { name: b("Pallets", "Поддоны"), words: /^(pallets?|plts?|pll|pal|palet|paletler|托盘|托|منصة|منصات|طبلية|طبليات)$/ },
   SI: { name: b("Skids", "Салазки"), words: /^skids?$/ },
-  BG: { name: b("Bags", "Мешки"), words: /^(bags?|bg|bgs|كيس|أكياس)$/ },
-  SA: { name: b("Sacks", "Мешки (кули)"), words: /^(sacks?|شوال|شوالات)$/ },
+  BG: { name: b("Bags", "Мешки"), words: /^(bags?|bg|bgs|torba|torbalar|袋|كيس|أكياس)$/ },
+  SA: { name: b("Sacks", "Мешки (кули)"), words: /^(sacks?|çuval|çuvallar|شوال|شوالات)$/ },
   JB: { name: b("Jumbo bags", "Биг-бэги"), words: /^(jumbo bags?|big bags?|bulk bags?|fibcs?)$/ },
   DR: { name: b("Drums", "Бочки"), words: /^(drums?|drm|drms|برميل|براميل)$/ },
   BA: { name: b("Barrels", "Деревянные бочки"), words: /^(barrels?|brls?)$/ },

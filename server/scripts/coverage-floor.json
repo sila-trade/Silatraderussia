@@ -939,11 +939,6 @@
   "branches": 90.8,
   "functions": 99.5
  },
- "verify-words.ts": {
-  "statements": 83.4,
-  "branches": 68.9,
-  "functions": 70.9
- },
  "view.ts": {
   "statements": 93.8,
   "branches": 91.2,

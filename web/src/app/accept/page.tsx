@@ -59,6 +59,7 @@ function Inner() {
             <div><label htmlFor="again" className={label}>{say(A_ACCEPT_UI.again)}</label><PasswordField id="again" auto="new-password" /></div>
           </>}
           <button type="submit" disabled={pending} className={cx(btn.primary, "w-full py-2.5")}>{pending && <Loader2 className="size-4 animate-spin" />}{say(A_ACCEPT_UI.accept)}</button>
+          <p className="text-[12.5px] text-muted">{say(A_ACCEPT_UI.acceptingConsents)} <Link href="/consent/" target="_blank" className="font-medium text-accent-text">{say(A_ACCEPT_UI.consentToProcessing)}</Link>.</p>
         </form>
       )}
       {!invite && !problem && <p className="inline-flex items-center gap-2 text-[13px] text-muted"><Loader2 className="size-4 animate-spin" />{say(A_ACCEPT_UI.oneMoment)}</p>}

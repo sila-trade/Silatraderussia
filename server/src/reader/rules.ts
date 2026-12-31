@@ -375,7 +375,8 @@ const TYPE_NO: Partial<Record<DocType, RegExp>> = {
   CIM: /^(отправка no|номер отправки|накладная( смгс| цим\/смгс)? no|номер накладной|(cim|smgs|cim\/smgs|rail) (consignment note|waybill)( no| number)?|consignment note (no|number)\.?|waybill (no|number)\.?)$/,
 };
 /** a table's total row, as it starts: "Total", "الإجمالي", "المجموع" */
-const TOTAL_ROW = /^(total\b|general total\b|итого|всего|الإجمالي|المجموع|合计|总计|genel toplam\b|toplam\b)/i;
+// (and an e-Fatura's: "Mal Hizmet Toplam Tutarı", "Ödenecek Tutar"; audit 3 TF-03)
+const TOTAL_ROW = /^(total\b|general total\b|итого|всего|الإجمالي|المجموع|合计|总计|genel toplam\b|toplam\b|mal hizmet toplam tutarı|ödenecek tutar|vergiler dahil toplam tutar)/iu;
 const ORIGIN_LABEL = /^(country of origin|origin|made in|origin of goods|pays d'origine|ursprungsland|país de origen|menşe ülkesi|страна происхождения|страна изготовления|страна производства|происхождение|بلد المنشأ)$/;
 /** the headings of a document's parties and blocks, which are labels too (a value is never one) */
 const BLOCK = /^(shipper|exporter|seller|seller \/ exporter|shipper \/ exporter|consignee|buyer|sold to|bill to|ship to|notify|notify party|also notify|applicant|beneficiary|advising bank|issuing bank|carrier|agent|marks|shipping marks|marks and numbers|transport|invoice|freight|payment|payment terms|containers|models|result|terms of payment|purchase order no\.?|po no\.?|order no\.?|customer no\.?|tax id|vat no\.?|tax id\/vat no\.?|reason for export|booking no\.?|export references|contact name|telephone no\.?|e-mail|email|iban|swift|bank)$/;
@@ -798,6 +799,8 @@ const CURRENCY_NAMES: [RegExp, string][] = [
   [/(?:ريال|ريالات) (?:عماني|عمانية)|omani rials?/u, "OMR"], [/(?:دينار|دنانير) (?:بحريني|بحرينية)|bahraini dinars?/u, "BHD"],
   [/(?:دولار|دولارات) (?:أمريكي|أمريكية|امريكي)|us dollars?|u\.s\. dollars?/u, "USD"], [/يورو|\beuros?\b/u, "EUR"],
   [/جنيه (?:إسترليني|استرليني)|pounds? sterling/u, "GBP"], [/يوان(?: صيني)?|renminbi|chinese yuan/u, "CNY"], [/ين ياباني|japanese yen/u, "JPY"],
+  // (as a Chinese supplier's papers name them: 币种 人民币; audit 3 TF-02)
+  [/人民币(?:元)?|rmb/u, "CNY"], [/美元/u, "USD"], [/欧元/u, "EUR"], [/(?:俄罗斯)?卢布/u, "RUB"], [/日元/u, "JPY"],
   [/روبية هندية|indian rupees?/u, "INR"], [/ليرة تركية|turkish lira/u, "TRY"], [/جنيه مصري|egyptian pounds?/u, "EGP"], [/دينار أردني|jordanian dinars?/u, "JOD"],
 ];
 const currencyNamed = (s: string) => CURRENCY_NAMES.find(([re]) => new RegExp(`^(?:${re.source})$`, "iu").test(s.trim().replace(/[()]/g, "")))?.[1];
@@ -871,7 +874,11 @@ const ZH_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
   hs: "hs编码|海关编码|商品编码|税号", unitPrice: "单价", value: "金额|总价|总金额", qty: "数量", unit: "单位", packages: "件数|箱数",
   netKg: "净重", grossKg: "毛重", origin: "原产地|原产国", kind: "包装|包装种类", model: "型号|规格型号", desc: "品名|货物描述|商品名称|货物名称|品名及规格|名称",
 };
-for (const [k, ru] of [...Object.entries(RU_COLUMNS), ...Object.entries(ZH_COLUMNS)] as [keyof ReadLine, string][]) {
+/** And as a Turkish e-Fatura prints them (GİB's form: "Mal Hizmet", "Mal Hizmet Tutarı"; audit 3 TF-03). */
+const TR_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
+  desc: "mal hizmet|mal\\/hizmet|mal hizmet açıklaması|malın cinsi|ürün|ürün adı|açıklama", value: "mal hizmet tutarı|mal\\/hizmet tutarı|tutarı",
+};
+for (const [k, ru] of [...Object.entries(RU_COLUMNS), ...Object.entries(ZH_COLUMNS), ...Object.entries(TR_COLUMNS)] as [keyof ReadLine, string][]) {
   const at = COLUMNS.findIndex(([c]) => c === k), re = new RegExp(`^(${ru})$`, "u");
   if (at >= 0) COLUMNS[at] = [k, new RegExp(`(?:${COLUMNS[at][1].source})|(?:${re.source})`, "u")];
 }
@@ -1020,6 +1027,22 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
     if (a.cells.length === 1 && colOf(cols, a.cells[0]) === art && /\d/.test(a.cells[0].s) && a.y - next.y < 3 * Math.max(a.h, next.h) && !next.cells.some((c) => colOf(cols, c) === art)) {
       body.splice(i, 2, { ...next, cells: [...a.cells, ...next.cells].sort((x, y) => x.x0 - y.x0) });
     }
+  }
+  // a goods row whose cells are set in the middle of its height (an e-Fatura's: "Çikolata kaplı bisküvi 200" and "4.800"
+  // over the row's number, code and amounts, "g" and "Koli" under them): the line over its figures, after the table's
+  // headings or another row's last line, is the row's own when the line under the row runs on the same columns; a
+  // row's description wrapping under it, the next row after, stays as it is (audit 3 TF-03)
+  const figs = cols.filter((c) => c.k === "hs" || c.k === "unitPrice" || c.k === "value");
+  const figured = (row: Row) => row.cells.some((c) => figs.includes(colOf(cols, c)!) && /\d/.test(c.s));
+  const kinds = (row: Row) => new Set(row.cells.map((c) => colOf(cols, c)?.k));
+  if (figs.length) for (let i = body.length - 3; i >= 0; i--) {
+    const [a, next, under] = [body[i], body[i + 1], body[i + 2]];
+    if (figured(a) || !figured(next) || figured(under) || (i > 0 && figured(body[i - 1]))) continue;
+    if (a.y - next.y > 1.6 * Math.max(a.h, next.h) || next.y - under.y > 1.6 * Math.max(next.h, under.h)) continue;
+    const ka = kinds(a);
+    const ku = [...kinds(under)].filter((k) => k !== undefined);
+    if (ka.has(undefined) || !ku.length || !ku.every((k) => ka.has(k))) continue;
+    body.splice(i, 2, { ...next, cells: [...a.cells, ...next.cells].sort((x, y) => x.x0 - y.x0) });
   }
   // codes no heading names ("Код ТН ВЭД" a photo reads as "Код TH Bon"): a column of goods codes, one on each goods row,
   // set one under another, is the codes' column
@@ -1198,7 +1221,11 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     if (descText) l.desc = rvc("desc", descText, 0.95);
     const hs = by.get("hs")?.replace(/\D/g, "");
     if (hs && hs.length >= 6 && hs.length <= 12) l.hs = rvc("hs", hs, onTariff(hs) ? 0.95 : 0.6);
-    const q = by.get("qty");
+    let q = by.get("qty");
+    // (a ten-digit ТН ВЭД code read into the quantity's column, the code's own column not found on a scan: it is the
+    // line's code, never a quantity, and the figure after it the quantity; audit 3 TF-02)
+    const code = q !== undefined ? /^\s*(\d{10})(?!\d)\s*(.*)$/.exec(q) : null;
+    if (code && !l.hs && onTariff(code[1])) { l.hs = rvc("hs", code[1], 0.85); q = code[2] || undefined; }
     if (q !== undefined) {
       const n = amountIn(q);
       if (n !== undefined) l.qty = rvc("qty", n, 0.9);
@@ -1237,7 +1264,11 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     conf.set(l, (k) => Math.min(0.9, sure.get(k) ?? 1));
     // the line's own sum checks its quantity, price and amount: sure when they agree, to check when they don't
     if (l.qty && l.unitPrice && l.value) {
-      const agree = Math.abs(Number(l.qty.value) * Number(l.unitPrice.value) - Number(l.value.value)) <= Math.max(0.01, Number(l.value.value) * 0.001);
+      const fits = (qty: number) => Math.abs(qty * Number(l.unitPrice!.value) - Number(l.value!.value)) <= Math.max(0.01, Number(l.value!.value) * 0.001);
+      // (a quantity printed with a space between its thousands, "2 400", that a scan reads as a point, "2.400": the
+      // thousands where only they make the sum; audit 3 TF-02)
+      if (!fits(Number(l.qty.value)) && /^\s*\d{1,3}[.,]\d{3}(?!\d)/.test(q ?? "") && fits(Number(l.qty.value) * 1000)) l.qty = rv(Number(l.qty.value) * 1000, l.qty.confidence);
+      const agree = fits(Number(l.qty.value));
       for (const v of [l.qty, l.unitPrice, l.value]) v.confidence = agree ? 1 : Math.min(v.confidence, 0.6);
     }
     if (Object.keys(l).length >= 1) out.push(l);
@@ -1417,6 +1448,14 @@ export function readLines(type: DocType, lines: TextLine[]): Reading {
       for (const k of counted) if (again[k]) r[k] = again[k]; else delete r[k];
     }
     for (const k of WORDY) if (noName(r[k])) delete r[k];
+    // a document's package count that is one goods line's of several, and not their sum (an e-Fatura's "2.400 Koli" under
+    // its last line, read for the document's: audit 3 TF-03): the sender checks it
+    const rd = r as Reading;
+    if (rd.packages && rd.lines && rd.lines.length > 1) {
+      // (a line's packages, or its quantity counted in a kind of package: "4.800 Koli")
+      const each = rd.lines.map((l) => Number(l.packages?.value ?? (l.unit && kindIn(String(l.unit.value)) ? l.qty?.value : undefined))).filter(Number.isFinite), n = Number(rd.packages.value);
+      if (each.includes(n) && Math.abs(each.reduce((a, x) => a + x, 0) - n) > 0.5) rd.packages.confidence = Math.min(rd.packages.confidence, 0.6);
+    }
     return r as Reading;
   } finally { decimals = undefined; }
 }

@@ -155,7 +155,6 @@ export const PAPER_UI = {
   unchangedSinceItWasSubmitted: b("Unchanged since it was submitted", "Не изменялся с момента представления"),
   unitPrice: b("Unit price", "Цена за единицу"),
   validUntil: b("Valid until", "Действителен до"),
-  verifyPublicly: b("Verify publicly", "Проверить на открытой странице"),
   version: b("Version", "Версия"),
   voyage: b("Voyage", "Рейс"),
   whatShouldChange: b("What should change", "Что нужно изменить"),

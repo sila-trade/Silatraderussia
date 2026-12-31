@@ -1,18 +1,41 @@
 "use client";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, createContext, useContext, useEffect, useState } from "react";
 import { useT } from "@/components/i18n-provider";
 import type { LegalBlock, LegalDoc } from "@/lib/legal";
+import { LIVE } from "@/lib/mode";
 import { CONTACT_EMAIL } from "@/lib/site";
 import { PageHero, Section, SitePage, useTx } from "./shell";
 
 const link = "font-medium text-accent-text hover:text-navy-800";
 
-/** Legal text with its links: [label](href) and {email}. */
+/** The operator of personal data as Sila's details in «Финансы» name it (GET /api/operator), until filled in Sila. */
+type Operator = { name?: string; inn?: string; ogrn?: string; address?: string };
+const OperatorOf = createContext<Operator>({});
+function useOperator(): Operator {
+  const [o, setO] = useState<Operator>({});
+  useEffect(() => {
+    if (!LIVE) return;
+    let on = true;
+    fetch("/api/operator", { cache: "no-store" }).then((r) => (r.ok ? r.json() : {})).then((x: Operator) => { if (on) setO(x); }).catch(() => undefined);
+    return () => { on = false; };
+  }, []);
+  return o;
+}
+function OperatorName() {
+  const o = useContext(OperatorOf);
+  const tx = useTx();
+  if (!o.name) return <>Sila</>;
+  // (the company's name, then its numbers and address as the state register gives them)
+  return <>{o.name}{o.inn && <>, {tx("TIN", "ИНН")} {o.inn}</>}{o.ogrn && <>, {tx("PSRN", "ОГРН")} {o.ogrn}</>}{o.address && <>, {tx("address", "адрес")}: {o.address}</>}</>;
+}
+
+/** Legal text with its links: [label](href), {email} and {operator}. */
 function Rich({ text }: { text: string }) {
-  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\{email\})/g);
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\)|\{email\}|\{operator\})/g);
   return <>{parts.map((s, i) => {
     if (s === "{email}") return <a key={i} href={`mailto:${CONTACT_EMAIL}`} className={`ltr ${link}`}>{CONTACT_EMAIL}</a>;
+    if (s === "{operator}") return <OperatorName key={i} />;
     const m = s.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!m) return <Fragment key={i}>{s}</Fragment>;
     return m[2].startsWith("/") ? <Link key={i} href={m[2]} className={link}>{m[1]}</Link> : <a key={i} href={m[2]} target="_blank" rel="noreferrer" className={link}>{m[1]}</a>;
@@ -41,11 +64,13 @@ function Blocks({ n, blocks, clauses }: { n: number; blocks: LegalBlock[]; claus
   );
 }
 
-/** A legal page (privacy policy, terms): its effective date, a list of contents, then the numbered sections. */
+/** A legal page (privacy policy, consent, terms): its effective date, a list of contents, then the numbered sections. */
 export function LegalPage({ doc }: { doc: LegalDoc }) {
   const { L } = useT();
   const tx = useTx();
+  const operator = useOperator();
   return (
+    <OperatorOf.Provider value={operator}>
     <SitePage>
       <PageHero title={L(doc.title)} crumb={L(doc.title)} sub={L(doc.effective)} />
       <div><Section tone="white">
@@ -67,5 +92,6 @@ export function LegalPage({ doc }: { doc: LegalDoc }) {
         </div>
       </Section></div>
     </SitePage>
+    </OperatorOf.Provider>
   );
 }

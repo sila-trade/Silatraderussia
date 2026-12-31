@@ -17,7 +17,6 @@ import { download } from "@/lib/live/api";
 import type { BankSet, Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Logo } from "../logo";
-import { verifyHost } from "../verify-host";
 import { btn, Card, CardHeader, cx, Empty, field, label } from "../ui";
 import { HasOwnBack } from "../shell";
 import { OrgLine, useSay } from "./bits";
@@ -314,7 +313,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
             </table>
           </div>
           <p className="mt-4 border-t border-line pt-2.5 text-[10.5px] leading-relaxed text-muted">
-            {L(setFooter(s, transport, set.id, verifyHost()))}
+            {L(setFooter(s, transport))}
           </p>
         </Page>
 

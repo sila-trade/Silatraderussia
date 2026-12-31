@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { seesOwnFile } from "@/lib/sila/policy";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -95,14 +96,15 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
           {/* on a phone, each file in a few lines: its goods and stage, who sends to whom, the arrival */}
           <ul className="divide-y divide-line md:hidden">
             {shown.map((s) => (
-              <li key={s.id} data-row onClick={() => router.push(href(s))} className="cursor-pointer px-4 py-3 transition hover:bg-surface-2">
+              // (each row a real link: reached and opened from the keyboard too; audit 3 US-19)
+              <li key={s.id} data-row><Link href={href(s)} className="block px-4 py-3 transition hover:bg-surface-2">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0"><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="font-medium">{L(s.goods)}</div></div>
                   {badge(s)}
                 </div>
                 <FromTo s={s} st={st} self={self} />
                 {s.eta && <div className="mt-1.5 text-[12px] text-muted">{say(L_TABLE_UI.arrival)} {fmtDate(s.eta, lang)} · {relArrival(s, lang)}</div>}
-              </li>
+              </Link></li>
             ))}
           </ul>
           <div className="hidden overflow-x-auto md:block">
@@ -113,7 +115,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
               <tbody className="divide-y divide-line">
                 {shown.map((s) => (
                   <tr key={s.id} data-row onClick={() => router.push(href(s))} className="cursor-pointer transition hover:bg-surface-2">
-                    <Td><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="max-w-[220px] truncate font-medium">{L(s.goods)}</div></Td>
+                    <Td><Link href={href(s)} className="block rounded focus-visible:outline-2 focus-visible:outline-sea-500"><div className="ltr text-start font-mono text-[12px] text-faint">{s.id}</div><div className="max-w-[220px] truncate font-medium">{L(s.goods)}</div></Link></Td>
                     <Td className="max-w-[15rem]"><ShipSide s={s} st={st} side="from" self={self} /></Td>
                     <Td className="max-w-[15rem]"><ShipSide s={s} st={st} side="to" self={self} /></Td>
                     <Td className="w-40"><Progress s={s} /></Td>

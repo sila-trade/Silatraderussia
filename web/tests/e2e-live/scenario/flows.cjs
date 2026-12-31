@@ -41,9 +41,15 @@ function flows(k) {
     if (f.currency && f.currency !== "RUB") { const cur = p.getByRole("combobox", { name: T(/^Currency$/) }); if (await cur.count()) await cur.first().selectOption(f.currency).catch(() => {}); }
     await snap("goods");
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
-    // the deal, as on the pro forma: how the goods travel, the terms, how the supplier is paid (a bank works through the
-    // link the importer sends it from the file)
+    // the transport (audit 3 US-16): how the goods travel and where they arrive (by sea, one of two ports); where it
+    // leaves and when come with the booking, set on the file once it is open
     await p.getByRole("button", { name: T(opts.mode)}).click();
+    const post = opts.post ?? "spb";
+    if (await p.locator(`#post option[value=${post}]`).count()) await p.selectOption("#post", post);
+    await snap("transport");
+    await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
+    // the deal, as on the pro forma: the terms, how the supplier is paid (a bank works through the link the importer
+    // sends it from the file)
     await p.getByRole("button", { name: T(new RegExp(`^${opts.incoterm}`))}).first().click();
     await p.getByRole("button", { name: T(opts.payment)}).click();
     // a collection is against payment unless the parties agreed acceptance of a draft
@@ -54,12 +60,6 @@ function flows(k) {
     if (opts.telex) await p.getByRole("button", { name: T(/^Telex release/) }).click();
     // by road, one multimodal bill from origin (by sea to a port abroad, then by truck) instead of the truck's own note
     if (opts.multimodal) await p.getByRole("button", { name: T(/^Multimodal bill of lading/) }).first().click();
-    await snap("deal");
-    await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
-    // the transport: where it arrives (by sea, one of two ports) and the forwarder; where it leaves and when come with
-    // the booking, set on the file once it is open
-    const post = opts.post ?? "spb";
-    if (await p.locator(`#post option[value=${post}]`).count()) await p.selectOption("#post", post);
     // the importer names its forwarder only where it books the transport (E and F terms)
     const ownFwd = (await p.locator("#forwarder").count()) > 0;
     if (f.forwarder && ownFwd && opts.knownForwarder) await p.selectOption("#forwarder", { label: f.forwarder.name });
@@ -69,7 +69,7 @@ function flows(k) {
     }
     // the importer's last step: its broker
     const more = p.getByRole("button", { name: T(/^Continue/) });
-    await snap("transport");
+    await snap("deal");
     if (await more.count()) { await more.click(); await p.waitForTimeout(400); }
     // documents good to add, not required, that the opener asks for too (the EAEU conformity inspection report)
     for (const name of opts.ask ?? []) {

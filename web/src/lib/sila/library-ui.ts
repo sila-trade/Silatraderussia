@@ -247,37 +247,6 @@ export const L_LEDGER_UI = {
   verifying: b("Verifying…", "Проверка…"),
 } as const;
 
-export const L_VERIFY_BOX_UI = {
-  aBillOfLadingNumber: b(", a bill of lading number, or the reference on a document set for a bank.", ", номер коносамента или номер комплекта документов для банка."),
-  aDocumentWithThisNumber: b("A document with this number was sent through Sila by this company. To check your copy hasn't been changed, choose the PDF.", "Документ с этим номером направлен через Sila этой компанией. Чтобы убедиться, что ваша копия не изменена, выберите PDF."),
-  billOfLadingHeldBy: b("Bill of lading held by", "Держатель коносамента"),
-  checking: b("Checking…", "Проверка…"),
-  companyCheckedBySila: b("Company checked by Sila", "Компания проверена Sila"),
-  digitalFingerprint: b("Digital fingerprint", "Цифровой отпечаток"),
-  documentNumber: b("Document number", "Номер документа"),
-  documentSetForABank: b("Document set for a bank", "Комплект документов для банка"),
-  eachDocumentWasSignedIn: b("Each document was signed in Sila by the company that sent it. Compare the fingerprints with the pages you hold, or choose a document's PDF to check it is unchanged.", "Каждый документ подписан в Sila направившей его компанией. Сравните отпечатки с имеющимися у вас страницами или выберите PDF документа, чтобы убедиться, что он не изменен."),
-  foundButANewerVersion: b("Found, but a newer version exists", "Найдено, но есть более новая версия"),
-  foundOnSila: b("Found on Sila", "Найдено в Sila"),
-  foundOnSila2: b("Found on Sila", "Найдено в Sila"),
-  genuineAndUnchanged: b("Genuine and unchanged", "Подлинный, без изменений"),
-  newestVersion: b("Newest version", "Последняя версия"),
-  notFoundOnSila: b("Not found on Sila", "Не найдено в Sila"),
-  notYet: b("Not yet", "Пока нет"),
-  nothingOnSilaMatchesEither: b("Nothing on Sila matches. Either the document never went through Sila, or this file has been changed since it was signed.", "В Sila нет совпадений. Либо документ не проходил через Sila, либо файл изменен после подписания."),
-  orChooseThePdfYou: b("Or choose the PDF you received", "Или выберите полученный PDF"),
-  sentBy: b("Sent by", "Отправитель"),
-  signedBy: b("Signed by", "Подписант"),
-  switchedToPaper: b("Switched to paper", "Переведен на бумажный носитель"),
-  useTheNumberPrintedOn: b("Use the number printed on the document, such as ", "Используйте номер, напечатанный на документе, например "),
-  verify: b("Verify", "Проверить"),
-  weCheckItIsExactly: b("We check it is exactly the file that was signed. It stays on your device.", "Sila проверяет, что это в точности подписанный файл. Файл не покидает ваше устройство."),
-  when: b("When", "Дата"),
-  yes: b("Yes", "Да"),
-  youWillSeeWhoSent: b("You will see who sent the document, who signed it, when, and whether your copy has changed.", "Вы увидите, кто направил документ, кто и когда его подписал и изменялась ли ваша копия."),
-  yourFileIsExactlyThe: b("Your file is exactly the one this company signed. This confirms who sent it, not that everything it says is correct.", "Ваш файл в точности совпадает с подписанным этой компанией. Это подтверждает отправителя, но не достоверность всех сведений в документе."),
-} as const;
-
 export const L_LAW_KINDS_UI = {
   beforeImporting: b("Before importing", "До ввоза"),
   beforeRelease: b("Before release", "До выпуска"),

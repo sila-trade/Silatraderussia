@@ -87,7 +87,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
     ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "Войти")}</span><span className="max-sm:hidden">{tx("Open your workspace", "Рабочее пространство")}</span><ArrowRight className="size-4" /></Link>
     // (on a phone a small pill, as the sites it was measured against have it, its target still 44 px; its Russian a word
     // shorter, so the menu keeps its place)
-    : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:h-9 max-sm:min-h-0! max-sm:rounded-full max-sm:px-3.5 max-sm:text-[13.5px] max-sm:shadow-none max-sm:after:absolute max-sm:after:-inset-y-1 max-sm:after:inset-x-0 max-sm:relative")}><span className="sm:hidden">{tx("Talk to us", "Связаться")}</span><span className="max-sm:hidden">{tx("Talk to us", "Связаться с нами")}</span></Link>;
+    // (anyone starts on its own from the header: the owner, audit 3 US-04)
+    : <Link href="/register/" className={cx(btn.primary, "whitespace-nowrap max-sm:h-9 max-sm:min-h-0! max-sm:rounded-full max-sm:px-3.5 max-sm:text-[13.5px] max-sm:shadow-none max-sm:after:absolute max-sm:after:-inset-y-1 max-sm:after:inset-x-0 max-sm:relative")}><span className="sm:hidden">{tx("Sign up", "Регистрация")}</span><span className="max-sm:hidden">{tx("Sign up", "Зарегистрироваться")}</span></Link>;
   return (
     <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white/95" : "bg-transparent")}>
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:h-[72px] sm:px-8">
@@ -152,7 +153,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               <Link href={homeFor(s)} className={cx(btnLg.primary, "col-span-2")}>{tx("Open your workspace", "Перейти в рабочее пространство")}</Link>
             ) : (
               <>
-                <Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}</Link>
+                <Link href="/register/" className={btnLg.primary}>{tx("Sign up", "Зарегистрироваться")}</Link>
                 <Link href="/login/" className={btnLg.secondary}>{tx("Sign in", "Войти")}</Link>
               </>
             )}

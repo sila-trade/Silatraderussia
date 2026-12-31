@@ -62,6 +62,7 @@ import { readyByArrival } from "./readiness";
 import { orderAwaited } from "./stage";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, releaseHow } from "./bank-words";
 import { actNotices, askBrokerLine, billsInLine, eblMoved, originalsVia } from "./workflow/act-words";
+import { CONSENT_VERSION, consentGiven } from "./consent";
 
 // Every change Sila makes, as a pure function of the state: `(st, actor, ...args)`. Each checks who may act (policy.ts)
 // and what has to happen first (procedure.ts) before it changes anything, and refuses with the reason when it can't
@@ -6714,6 +6715,8 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
   if (o.verified === "unverified") o.verified = "pending";
   const p = Object.values(st.people).find((x) => x.org === orgId);
   if (p && contactName.trim()) { p.name = { en: contactName.trim() }; delete p.unnamed; }
+  // (taking the account is the contact's consent to the processing of their personal data: audit 3 BS-09)
+  if (p) p.consent = consentGiven(now());
   audit(st, a, wsOf(st, orgId), b("Registered the company from a request link", "Компания зарегистрирована по ссылке на запрос"));
   // a foreign supplier's application is the checklist it gives (giveKyb); one it already gave is under review
   if (o.kyb) { if (o.kyb.given && !o.kyb.since) applicationOf(st, o); return; }
@@ -6787,7 +6790,7 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
       id: org, kind: r.kind, profile: r.kind === "trading" ? "importer" : undefined, ...partyNames(name), country: HOME.country, city: { en: r.city.trim() || HOME.city.en, ru: r.city.trim() || ruOf(HOME.city) },
       verified: "pending", member: true, email: r.email.trim(),
       ids: { cr: r.cr.trim(), customsCode: r.customsCode?.trim() || undefined, ...(r.kind === "broker" ? { brokerLicence: r.licence?.trim() } : {}) } };
-    st.people[person] = { id: person, org, name: { en: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ru: r.person.role.trim() || "Подписант" }, admin: true, licence: r.kind === "broker" ? r.licence?.trim() : undefined, email: r.person.email.trim() };
+    st.people[person] = { id: person, org, name: { en: r.person.name.trim() }, role: { en: r.person.role.trim() || "Signatory", ru: r.person.role.trim() || "Подписант" }, admin: true, licence: r.kind === "broker" ? r.licence?.trim() : undefined, email: r.person.email.trim(), ...(r.consent ? { consent: consentGiven(t) } : {}) };
     // the numbers it registers with; the papers themselves are the registration's next step (addPaper), before it
     // opens a file or takes an appointment (papersMissing)
     st.verifications.unshift({ id: uid("KYB"), org, at: t, state: "pending_review", evidence: [
@@ -6797,7 +6800,7 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
       ...(r.kind === "trading" || r.customsCode?.trim() ? [{ label: b("Taxpayer number (INN)", "ИНН"), ok: r.customsCode?.trim() ? null : false, note: r.customsCode?.trim() ? fragment(msg("act.registerCompany.2", { trim: { code: `${r.customsCode.trim()}` } })) : b("Not given yet", "Еще не указан") }] : []),
       { label: b("Authorised signatory", "Уполномоченный подписант"), ok: null, note: fragment(msg("act.registerCompany.5", { trim: { code: `${r.person.name.trim()}` }, trim2: { code: `${r.person.email.trim()}` } })) },
       // (and their consent to the processing of their personal data, with the day it was given: 152-ФЗ ст. 9)
-      ...(r.consent ? [{ label: b("Consent to personal data processing", "Согласие на обработку персональных данных"), ok: true, note: fragment(msg("act.registerCompany.consent", { day: { date: new Date(t).toISOString() } })) }] : []),
+      ...(r.consent ? [{ label: b("Consent to personal data processing", "Согласие на обработку персональных данных"), ok: true, note: fragment(msg("act.registerCompany.consent", { v: { date: CONSENT_VERSION }, day: { date: new Date(t).toISOString() } })) }] : []),
       NOT_SCREENED(),
     ] });
     // Sila's reviewers hear of it once its papers are all given and Sila's checks are in (applicationReady, checksIn)
@@ -7163,10 +7166,12 @@ export function closeCompany(st: State, a: Actor) {
   audit(st, a, wsOf(st, a.org), b("Closed the company's account", "Закрыта учетная запись компании"));
 }
 
-/** An invited colleague signing in for the first time. */
+/** An invited colleague signing in for the first time: accepting the invitation is their consent to the processing of
+ * their personal data, the consent's text linked beside the button (152-ФЗ ст. 9; audit 3 BS-09). */
 export function joined(st: State, a: Actor) {
   const p = st.people[a.person];
   if (p?.invited && p.org === a.org) p.invited = undefined;
+  if (p && p.org === a.org) p.consent = consentGiven(now());
 }
 
 // ------------------------------------------------------------------ broker

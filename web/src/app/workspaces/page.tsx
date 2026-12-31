@@ -19,7 +19,7 @@ import { acceptInvitation, chooseSeat, currentMe, ensureMe, subscribeMe } from "
 import { type SeatCard, seatsPage } from "@/lib/sila/seats-page";
 import { resetLiveState } from "@/lib/live/state";
 import { useSyncExternalStore } from "react";
-import { A_WORKSPACES_UI } from "@/lib/sila/account-ui";
+import { A_ACCEPT_UI, A_WORKSPACES_UI } from "@/lib/sila/account-ui";
 import { demoSeats, PARTY_SEATS } from "@/lib/sila/demo-seats";
 import { useSila } from "@/lib/sila/store";
 
@@ -254,6 +254,8 @@ function Seats() {
           <>
             <h2 className={cx("text-[16px] font-semibold", me.seats.length ? "mt-10" : "mt-8")}>{L(page.invitations.title)}<span className="ms-2 font-normal tabular-nums text-faint">{page.invitations.count}</span></h2>
             <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{page.invitations.cards.map(card)}</div>
+            {/* (accepting is their consent, its text a click away: audit 3 BS-09) */}
+            <p className="mt-3 text-[12.5px] text-muted">{L(A_ACCEPT_UI.acceptingConsents)} <Link href="/consent/" target="_blank" className="font-medium text-accent-text">{L(A_ACCEPT_UI.consentToProcessing)}</Link>.</p>
           </>
         )}
       </div>

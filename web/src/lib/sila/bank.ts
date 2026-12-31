@@ -961,14 +961,15 @@ export const setTransport = (docs: Doc[]) => docs.find((d) => (DOC_GROUPS.sea as
  * verified, who examines it (the bank, never Sila), and what the transport document in it is. `pdf` adds what only the
  * PDF can say of itself.
  */
-export function setFooter(s: NonNullable<Parameters<typeof docOn>[0]> & Pick<Shipment, "payment" | "billKind" | "originals">, transport: Doc | undefined, setId: string, verifyAt: string, pdf = false): Bi {
+export function setFooter(s: NonNullable<Parameters<typeof docOn>[0]> & Pick<Shipment, "payment" | "billKind" | "originals">, transport: Doc | undefined, pdf = false): Bi {
   const lc = s.payment === "lc";
   // (the bill by its own name: a charter party bill of lading on a bulk file, never a bill of lading as well; release run
   // 361, the walks' one-name check on the set's footer, D484)
   const bill = transport ? docOn(s, transport.type) : undefined;
+  // (no public look-up to send the reader to: whoever checks a set works in Sila; the owner, c88)
   const parts: Bi[] = [
-    pdf ? { en: `Each document is signed in Sila by the company that sent it, and follows here as it was uploaded. Verify this set at ${verifyAt} with ${setId}, any document by its number or its file, or this PDF by its SHA-256.`, ru: `Каждый документ подписан в Sila отправившей его компанией и приводится здесь в загруженном виде. Проверьте этот комплект на ${verifyAt} по ${setId}, любой документ — по его номеру или файлу, а этот PDF — по его SHA-256.` }
-      : { en: `Each document is signed in Sila by the company that sent it. Verify this set at ${verifyAt} with ${setId}, or any document by its number or its file.`, ru: `Каждый документ подписан в Sila отправившей его компанией. Проверьте этот комплект на ${verifyAt} по ${setId}, а любой документ — по его номеру или файлу.` },
+    pdf ? { en: "Each document is signed in Sila by the company that sent it, and follows here as it was uploaded.", ru: "Каждый документ подписан в Sila отправившей его компанией и приводится здесь в загруженном виде." }
+      : { en: "Each document is signed in Sila by the company that sent it.", ru: "Каждый документ подписан в Sila отправившей его компанией." },
     lc ? { en: "The bank examines the presentation against the credit.", ru: "Банк проверяет представление на соответствие аккредитиву." } : { en: "The bank presents the documents as listed.", ru: "Банк представляет документы согласно перечню." },
   ];
   // (an eBL its holder had switched to paper since: title now passes with the paper originals the carrier issued, R22b)

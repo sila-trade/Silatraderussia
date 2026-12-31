@@ -69,8 +69,9 @@ export const A_REGISTER_UI = {
   theCustomsBrokerLicenceNumber: b("the number in the register of customs representatives", "номер в реестре таможенных представителей"),
   theCustomsCode: b("the INN", "ИНН"),
   theConsent: b("your consent to the processing of personal data", "согласие на обработку персональных данных"),
-  iConsent: b("I consent to Sila processing my personal data given here, for registering the company and working in Sila (Federal Law No. 152-FZ), as the", "Даю согласие на обработку моих персональных данных, указанных в форме, для регистрации компании и работы в Sila (Федеральный закон № 152-ФЗ) в соответствии с"),
-  privacyPolicy: b("privacy policy sets out", "политикой конфиденциальности"),
+  // (the consent is its own document, /consent/, apart from the terms and the policy: 152-ФЗ ст. 9 ч. 1; audit 3 BS-09)
+  iConsent: b("I give my", "Даю"),
+  consentToProcessing: b("consent to the processing of my personal data", "согласие на обработку моих персональных данных"),
   /** a number given with its check digit wrong (parties.ts validOgrn, validInn) */
   aValidOgrn: b("an OGRN with its check digit right (13 digits; an individual entrepreneur's OGRNIP, 15)", "ОГРН с верной контрольной цифрой (13 цифр; ОГРНИП — 15)"),
   aValidInn: b("an INN with its check digits right (10 digits for a company, 12 for an individual entrepreneur)", "ИНН с верными контрольными цифрами (10 цифр у организации, 12 у индивидуального предпринимателя)"),
@@ -127,6 +128,9 @@ export const A_VERIFY_EMAIL_UI = {
 
 export const A_ACCEPT_UI = {
   accept: b("Accept", "Принять"),
+  // (accepting is the invitee's consent; its text one click away, not in their face: audit 3 BS-09)
+  acceptingConsents: b("By accepting, you give your", "Принимая приглашение, вы даете"),
+  consentToProcessing: b("consent to the processing of your personal data", "согласие на обработку ваших персональных данных"),
   again: b("Repeat the password", "Повторите пароль"),
   oneMoment: b("One moment…", "Подождите…"),
   password: b("Password", "Пароль"),

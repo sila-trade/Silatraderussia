@@ -1,5 +1,6 @@
 import type { Bi } from "./i18n";
 import { SANDBOX_BUILD } from "./mode";
+import { CONSENT_VERSION } from "./sila/consent";
 
 // Sila's privacy policy and general terms and conditions, in the structure trade-document platforms use (numbered
 // sections and clauses, defined terms, retention per kind of data), written from what Sila does. Read by /privacy/ and
@@ -23,6 +24,8 @@ export const PRIVACY: LegalDoc = {
     {
       title: b("General", "Общие положения"),
       blocks: [
+        // (the operator, as 152-ФЗ ст. 18.1 ч. 2 has the policy name it: Sila's company from its details in «Финансы»)
+        { p: b("The operator of personal data: {operator}.", "Оператор персональных данных: {operator}.") },
         { p: b("Sila (\"Sila\", \"we\", \"us\" or \"our\") operates the Services defined in the [General terms and conditions](/terms/): the Sila website, the Sila platform, request links, the public verification page and Sila's interfaces for other systems. This Privacy policy explains how we collect, use, disclose and protect personal data when you use the Services, and the choices you have.", "Sila («Sila», «мы», «нас» или «наш») управляет Сервисами, определенными в [Общих условиях](/terms/): сайтом Sila, платформой Sila, ссылками на запросы, публичной страницей проверки и интерфейсами Sila для других систем. Настоящая Политика конфиденциальности объясняет, как мы собираем, используем, раскрываем и защищаем персональные данные, когда вы пользуетесь Сервисами, и какой у вас есть выбор.") },
         { p: b("By using the Services you agree to the collection and use of information in accordance with this Policy. Terms not defined in this Policy have the meaning given to them in the General terms and conditions.", "Пользуясь Сервисами, вы соглашаетесь на сбор и использование информации в соответствии с настоящей Политикой. Термины, не определенные в настоящей Политике, имеют значение, данное им в Общих условиях.") },
       ],
@@ -86,10 +89,10 @@ export const PRIVACY: LegalDoc = {
       blocks: [
         { p: b("Sila processes personal data because:", "Sila обрабатывает персональные данные на следующих основаниях:") },
         { ul: [
-          b("it is necessary to perform our agreement with you or your organisation;", "это необходимо для исполнения нашего договора с вами или вашей организацией;"),
-          b("it is necessary to comply with the law, such as the duty to keep trade and customs records;", "это необходимо для соблюдения закона, например обязанности хранить торговую и таможенную документацию;"),
-          b("it is in our legitimate interest to secure the Services and keep an accurate record, and that interest is not overridden by your rights;", "это отвечает нашему законному интересу в защите Сервисов и ведении точного учета, и этот интерес не перевешивается вашими правами;"),
-          b("you have given your consent, which you may withdraw at any time.", "вы дали согласие, которое можете отозвать в любое время."),
+          b("it is necessary to perform an agreement to which you are a party or a beneficiary (Federal Law No. 152-FZ on Personal Data, Article 6(1)(5));", "это необходимо для исполнения договора, стороной или выгодоприобретателем по которому вы являетесь (п. 5 ч. 1 ст. 6 Федерального закона № 152-ФЗ «О персональных данных»);"),
+          b("it is necessary to perform the operator's duties under the law, such as keeping trade and customs records (Article 6(1)(2));", "это необходимо для исполнения обязанностей, возложенных на оператора законом, например хранить торговую и таможенную документацию (п. 2 ч. 1 ст. 6);"),
+          b("it is necessary to exercise the operator's rights and legitimate interests, securing the Services and keeping an accurate record, provided your rights and freedoms are not infringed (Article 6(1)(7));", "это необходимо для осуществления прав и законных интересов оператора — защиты Сервисов и ведения точного учета — при условии, что при этом не нарушаются ваши права и свободы (п. 7 ч. 1 ст. 6);"),
+          b("you have given your [consent to the processing of personal data](/consent/), which you may withdraw at any time (Article 6(1)(1), Article 9).", "вы дали [согласие на обработку персональных данных](/consent/), которое можете отозвать в любое время (п. 1 ч. 1 ст. 6, ст. 9)."),
         ] },
       ],
     },
@@ -204,6 +207,66 @@ export const PRIVACY: LegalDoc = {
       title: b("Contact us", "Свяжитесь с нами"),
       blocks: [
         { p: b("For questions about this Policy or your personal data, contact us at {email}.", "С вопросами о настоящей Политике или ваших персональных данных пишите нам по адресу {email}.") },
+      ],
+    },
+  ],
+};
+
+const versionDay = (lang: string) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(CONSENT_VERSION));
+
+/**
+ * The consent to the processing of personal data, a document of its own apart from the terms and the policy (152-ФЗ
+ * ст. 9 ч. 1, as amended by 156-ФЗ from 1 September 2025): who gives it and to whom, its purposes, the data, what is
+ * done with them, how long it lasts and how it is withdrawn (ст. 9 ч. 4). Read by /consent/ (audit 3 BS-09).
+ */
+export const CONSENT: LegalDoc = {
+  title: b("Consent to the processing of personal data", "Согласие на обработку персональных данных"),
+  effective: b(`Version of ${versionDay("en-GB")}`, `Редакция от ${versionDay("ru-RU")}`),
+  clauses: true,
+  sections: [
+    {
+      title: b("Who consents, and to whom", "Кто дает согласие и кому"),
+      blocks: [
+        { p: b("I, the user registering in Sila or accepting an invitation to it, freely, of my own will and in my own interest, consent to the processing of my personal data by the operator: {operator}.", "Я, пользователь, регистрирующийся в Sila или принимающий приглашение в нее, свободно, своей волей и в своем интересе даю согласие на обработку моих персональных данных оператору: {operator}.") },
+        { p: b("This consent is a document of its own, apart from the other documents I confirm in Sila (Federal Law No. 152-FZ on Personal Data, Article 9(1)).", "Настоящее согласие оформлено отдельно от иных документов, которые я подтверждаю в Sila (ч. 1 ст. 9 Федерального закона № 152-ФЗ «О персональных данных»).") },
+      ],
+    },
+    {
+      title: b("Purposes", "Цели обработки"),
+      blocks: [
+        { ul: [
+          b("registering and keeping my account and my company's account in Sila;", "регистрация и ведение моей учетной записи и учетной записи моей организации в Sila;"),
+          b("signing in and securing the account;", "вход в Sila и защита учетной записи;"),
+          b("working on shipment files: sending and receiving documents, requests and notifications;", "работа с досье поставок: направление и получение документов, запросов и уведомлений;"),
+          b("keeping the record of actions on a file that trade and customs law requires;", "ведение учета действий по досье, которого требует торговое и таможенное законодательство;"),
+          b("answering my requests.", "ответы на мои обращения."),
+        ] },
+      ],
+    },
+    {
+      title: b("The data", "Перечень персональных данных"),
+      blocks: [
+        { ul: [
+          b("surname, first name and patronymic;", "фамилия, имя, отчество;"),
+          b("position;", "должность;"),
+          b("e-mail address, and telephone number where given;", "адрес электронной почты, номер телефона, если указан;"),
+          b("the name and details of the organisation I represent;", "наименование и реквизиты организации, которую я представляю;"),
+          b("sign-in and security data: IP address, the time of sign-ins and actions, the method of signing.", "данные входа и безопасности: IP-адрес, время входа и действий, способ подписи."),
+        ] },
+      ],
+    },
+    {
+      title: b("What is done with the data", "Действия с персональными данными"),
+      blocks: [
+        { p: b("Collection, recording, systematisation, accumulation, storage, clarification (updating, changing), retrieval, use, transfer (provision, access), depersonalisation, blocking, deletion and destruction, with and without automation.", "Сбор, запись, систематизация, накопление, хранение, уточнение (обновление, изменение), извлечение, использование, передача (предоставление, доступ), обезличивание, блокирование, удаление, уничтожение, с использованием средств автоматизации и без них.") },
+        { p: b("Transfer (provision, access) is to the participants of the shipment files I work on, and to the persons processing data on the operator's behalf named in the [Privacy policy](/privacy/).", "Передача (предоставление, доступ) осуществляется участникам досье поставок, в которых я работаю, и лицам, обрабатывающим данные по поручению оператора, названным в [Политике конфиденциальности](/privacy/).") },
+      ],
+    },
+    {
+      title: b("How long it lasts, and withdrawing it", "Срок действия и отзыв"),
+      blocks: [
+        { p: b("This consent lasts until my account is deleted or the consent is withdrawn. I may withdraw it by writing to the operator at {email} or by deleting my account in Sila (Article 9(2)).", "Согласие действует до удаления моей учетной записи или до его отзыва. Я могу отозвать его, написав оператору по адресу {email} или удалив учетную запись в Sila (ч. 2 ст. 9 Закона).") },
+        { p: b("Once it is withdrawn, the operator stops the processing and destroys the data within 30 days, except data the law requires it to keep and where the law allows processing without consent (Articles 9(2) and 21(5)).", "После отзыва оператор прекращает обработку и уничтожает данные в срок до 30 дней, кроме данных, которые закон обязывает хранить, и случаев, когда закон допускает обработку без согласия (ч. 2 ст. 9, ч. 5 ст. 21 Закона).") },
       ],
     },
   ],

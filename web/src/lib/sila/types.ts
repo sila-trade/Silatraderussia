@@ -1,3 +1,4 @@
+import type { Consent } from "./consent";
 import type { Trigger } from "./regulation/trigger";
 import type { Msg } from "./msg";
 import type { CircularReading } from "./regulation/circular";
@@ -200,7 +201,9 @@ export type Person = { id: string; org: string; name: Bi; role: Bi; email: strin
   unnamed?: true;
   /** at Sila: keeps Sila's details and books («Финансы») beside its main administrator, and nothing else of an
    * administrator's (the owner, c8) */
-  finance?: true };
+  finance?: true;
+  /** their consent to the processing of their personal data: the version of its text and when (consent.ts) */
+  consent?: Consent };
 
 /**
  * A customs post's own settings, approved by its head (research/10 A5): how many days' notice it asks for, and which

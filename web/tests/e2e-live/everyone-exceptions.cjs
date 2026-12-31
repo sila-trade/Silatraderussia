@@ -24,11 +24,11 @@ let t;
   await t.pickGoods(col, ["9403301100"]); // desks
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Sea$/) }).click();
+  await col.selectOption("#post", "spb");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^FOB/) }).click().catch(() => {});
   await col.getByRole("button", { name: T(/Letter of credit/) }).click();
   await col.getByRole("button", { name: T(/^Paper bill of lading/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "spb");
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Shunde Pearl River Freight"); await col.fill("#fwd-email", "docs@pearlfreight.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
@@ -190,11 +190,11 @@ let t;
   await t.pickGoods(col, ["5209320000"]); // cotton twill fabric
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Sea$/) }).click();
+  await col.selectOption("#post", "spb");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^FOB/) }).click().catch(() => {});
   await col.getByRole("button", { name: T(/open account/i) }).click();
   await col.getByRole("button", { name: T(/^Paper bill of lading/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "spb");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Open the file/) }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)

@@ -618,6 +618,13 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     return reply.header("content-type", "application/pdf").header("content-disposition", `inline; filename="${id}.pdf"`).send(Buffer.from(bytes));
   });
 
+  // the operator of personal data, as the privacy policy and the consent name it (152-ФЗ ст. 18.1 ч. 2): Sila's company
+  // from its details in «Финансы», public as the state register is; nothing until they are filled in (audit 3 BS-09)
+  route("GET", "/api/operator", async () => {
+    const s = (await pool.query<{ data: Finance }>("select data from finance where id = $1", [FINANCE_ID])).rows[0]?.data.seller;
+    return s?.name ? { name: s.name, inn: s.inn, ogrn: s.ogrn, address: s.address } : {};
+  });
+
   // ---------------------------------------------------------------- reference data
 
   // the ТН ВЭД is public data: anyone may look a line up, as often as a person typing would

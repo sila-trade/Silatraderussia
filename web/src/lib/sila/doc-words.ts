@@ -55,8 +55,6 @@ export const mandateForWords = (doc: Pick<Doc, "shipment" | "validUntil">): Bi |
 /** A certificate of origin's line: the origin it certifies. */
 export const originWords = (origin?: string): Bi => renderBi(msg("docWords.originWords.1", { origin: { code: `${origin ?? ""}` } }));
 /** Where a document is verified by its number. */
-export const verifyAtWords = (host: string): Bi => renderBi(msg("docWords.verifyAtWords.1", { host: { code: `${host}` } }));
-
 /** Where a credit's latest amendment stands with the beneficiary (`you`, when it is the one reading): until accepted, the
  * credit stands as it was (UCP 600, Art. 10). */
 export function amendmentNote(d: Doc | undefined, you = false): Bi | undefined {

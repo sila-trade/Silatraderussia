@@ -27,7 +27,6 @@ const PAGES: Record<ShowPage, ComponentType> = {
   "agency/file": dynamic(() => import("../agency/file/page"), { ssr: false }),
   request: dynamic(() => import("../request/page"), { ssr: false }),
   "request/bank-set": dynamic(() => import("../request/bank-set/page"), { ssr: false }),
-  verify: dynamic(() => import("../verify/page"), { ssr: false }),
 };
 
 function Inner() {

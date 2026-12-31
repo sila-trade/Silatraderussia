@@ -143,13 +143,6 @@ stage("rice", async (k) => {
   const ebl = Object.values(issued.docs).find((d) => d.ebl && d.number === f.bl);
   ok(ebl?.ebl?.state === "active" && ebl.ebl.holder === o.sup?.id, `the forwarder issues the eBL ${f.bl} to order, signed; the supplier holds title`);
   await shot(fw, "rice-ebl-issued");
-  // the public eBL page and the verifier: anyone can check it by its number
-  const pub = await k.page("public");
-  await go(pub, "/verify/", 1500);
-  await pub.locator("main input").first().fill(f.bl); await pub.keyboard.press("Enter"); await pub.waitForTimeout(2500);
-  // (who holds the title stays between the eBL's parties: the public lookup names who issued it)
-  ok(/(Найден[оа]? в Sila|Found on Sila)[\s\S]*WCFF2609881[\s\S]*Westcoast Freight Forwarders/.test(await main(pub)) && !T(/held by/).test(await main(pub)), `anyone can look the eBL up by its number: who issued it, not who holds it (${(await main(pub)).match(/held by\s+[^\n]+/)?.[0] ?? "not found"})`);
-  await shot(pub, "rice-ebl-public");
   // paid by transfer: the supplier endorses the eBL to the importer
   await go(sp, `/request/?t=${supTok}`);
   const sTerms = sp.getByText(T("We accept Sila's eBL terms"), { exact: false });

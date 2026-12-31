@@ -203,10 +203,10 @@ function Inner() {
               <p className="mt-1 text-[13px] text-muted">{LIVE ? say(A_REGISTER_UI.onceYouVeConfirmedYour) : say(A_REGISTER_UI.straightAfterThisBeforeAnything)}</p>
               <ul className="mt-3 list-disc space-y-1 ps-5 text-[13px] text-fg">{needs.map((n) => <li key={n}>{n}</li>)}</ul>
             </section>
-            {/* (the signatory's consent to the processing of their personal data, 152-ФЗ ст. 9; audit R2-06) */}
+            {/* (the signatory's consent to the processing of their personal data, its own document: 152-ФЗ ст. 9; audit R2-06, audit 3 BS-09) */}
             <label className="flex items-start gap-2.5 text-[13px] text-fg">
               <input id="r-consent" type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-sea-600" />
-              <span>{say(A_REGISTER_UI.iConsent)} <a href="/privacy/" target="_blank" className="text-sea-700 underline underline-offset-2">{say(A_REGISTER_UI.privacyPolicy)}</a></span>
+              <span>{say(A_REGISTER_UI.iConsent)} <a href="/consent/" target="_blank" className="text-sea-700 underline underline-offset-2">{say(A_REGISTER_UI.consentToProcessing)}</a></span>
             </label>
             {LIVE && <Problem text={problem} />}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">

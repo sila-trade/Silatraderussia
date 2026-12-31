@@ -1,6 +1,7 @@
 "use client";
 import { CHECKLIST_UI } from "@/lib/sila/doc-ui";
 import { agenciesOn } from "@/lib/sila/env";
+import { Explain } from "./explain";
 import { knownLaterWords, BULK_CARGO, forwarderArrangesWords } from "@/lib/sila/mode-words";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -374,14 +375,6 @@ function Wizard({ client }: { client: string }) {
 
           {at === "deal" && (
             <div className="space-y-6">
-              <div>
-                <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.howDoTheGoodsTravel)}</h2>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {MODES.map(({ k, icon: Icon, name }) => (
-                    <button key={k} onClick={() => set({ mode: k })} className={cx(choice(f.mode === k), "inline-flex items-center gap-2 py-2.5")}><Icon className="size-4" />{L(name)}</button>
-                  ))}
-                </div>
-              </div>
               {mode && <>
                 <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.deliveryTerms)}</h2>
@@ -488,6 +481,18 @@ function Wizard({ client }: { client: string }) {
                     ))}
                   </div>}
                 </div>}
+                {incoterm && f.payment && <p className="text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder, mode))}</p>}
+                {buyerCarries(incoterm) && <div className="max-w-sm">
+                  <label className={label} htmlFor="forwarder">{say(byBroker ? WIZARD_UI.forClientForwarder : WIZARD_UI.yourForwarderIfYouVe)}</label>
+                  <Select id="forwarder" value={f.forwarder} onChange={(e) => set({ forwarder: e.target.value })} className={field}><option value="">{say(WIZARD_UI.noneOrNotYet)}</option>{forwarders.map((o) => <option key={o.id} value={o.id}>{L(o.short)}</option>)}<option value="__new">{say(WIZARD_UI.aNewForwarder)}</option></Select>
+                  {fwdAsk && <p className="mt-1 text-[12px] text-faint">{say(openingWords.ownRequest(fwdAsk))}</p>}
+                  {f.forwarder === "__new" && <div className="mt-2 grid gap-2">
+                    <div><label className={label} htmlFor="fwd-name">{say(WIZARD_UI.forwarderSCompanyName)}</label><input id="fwd-name" autoComplete="off" value={f.fwdName} onChange={(e) => set({ fwdName: e.target.value })} className={field} /></div>
+                    <div><label className={label} htmlFor="fwd-email">{say(UI.itsEmail)}</label><input id="fwd-email" autoComplete="off" type="email" value={f.fwdEmail} onChange={(e) => set({ fwdEmail: e.target.value })} className={cx(field, "ltr")} placeholder="ops@forwarder.com" /></div>
+                    <div><label className={label} htmlFor="fwd-country">{say(WIZARD_UI.country)}</label><Select id="fwd-country" value={f.fwdCountry} onChange={(e) => set({ fwdCountry: e.target.value })} className={field}><option value="" disabled>{say(UI.choose)}</option>{countriesBy(L).map(([k, v]) => <option key={k} value={k}>{L(v)}</option>)}</Select></div>
+                    <StillNeeded items={[!f.fwdName.trim() && say(WIZARD_UI.needName), !isEmail(f.fwdEmail) && say(WIZARD_UI.needEmail), !f.fwdCountry && say(WIZARD_UI.needCountry)]} />
+                  </div>}
+                </div>}
                 {means.length > 0 && (
                   <div className="rounded-xl bg-ice-100/70 px-4 py-4">
                     <h3 className="text-[14px] font-semibold">{say(WIZARD_UI.whatThisMeansForThe)}</h3>
@@ -498,24 +503,23 @@ function Wizard({ client }: { client: string }) {
             </div>
           )}
 
-          {at === "transport" && mode && (
+          {/* (how the goods travel, then where they arrive: the transport first, the deal it shapes after; the owner, audit 3 US-16) */}
+          {at === "transport" && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
-                {!noPost && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k]) => <option key={k} value={k}>{L(postChoiceName(k, mode))}</option>)}</Select></div>}
-                <p className="mt-2 text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder, mode))}</p>
+                <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.howDoTheGoodsTravel)}</h2>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {MODES.map(({ k, icon: Icon, name }) => (
+                    <button key={k} onClick={() => set({ mode: k })} className={cx(choice(f.mode === k), "inline-flex items-center gap-2 py-2.5")}><Icon className="size-4" />{L(name)}</button>
+                  ))}
+                </div>
               </div>
-              {buyerCarries(incoterm) && <div className="max-w-sm">
-                <label className={label} htmlFor="forwarder">{say(byBroker ? WIZARD_UI.forClientForwarder : WIZARD_UI.yourForwarderIfYouVe)}</label>
-                <Select id="forwarder" value={f.forwarder} onChange={(e) => set({ forwarder: e.target.value })} className={field}><option value="">{say(WIZARD_UI.noneOrNotYet)}</option>{forwarders.map((o) => <option key={o.id} value={o.id}>{L(o.short)}</option>)}<option value="__new">{say(WIZARD_UI.aNewForwarder)}</option></Select>
-                {fwdAsk && <p className="mt-1 text-[12px] text-faint">{say(openingWords.ownRequest(fwdAsk))}</p>}
-                {f.forwarder === "__new" && <div className="mt-2 grid gap-2">
-                  <div><label className={label} htmlFor="fwd-name">{say(WIZARD_UI.forwarderSCompanyName)}</label><input id="fwd-name" autoComplete="off" value={f.fwdName} onChange={(e) => set({ fwdName: e.target.value })} className={field} /></div>
-                  <div><label className={label} htmlFor="fwd-email">{say(UI.itsEmail)}</label><input id="fwd-email" autoComplete="off" type="email" value={f.fwdEmail} onChange={(e) => set({ fwdEmail: e.target.value })} className={cx(field, "ltr")} placeholder="ops@forwarder.com" /></div>
-                  <div><label className={label} htmlFor="fwd-country">{say(WIZARD_UI.country)}</label><Select id="fwd-country" value={f.fwdCountry} onChange={(e) => set({ fwdCountry: e.target.value })} className={field}><option value="" disabled>{say(UI.choose)}</option>{countriesBy(L).map(([k, v]) => <option key={k} value={k}>{L(v)}</option>)}</Select></div>
-                  <StillNeeded items={[!f.fwdName.trim() && say(WIZARD_UI.needName), !isEmail(f.fwdEmail) && say(WIZARD_UI.needEmail), !f.fwdCountry && say(WIZARD_UI.needCountry)]} />
-                </div>}
-              </div>}
+              {mode && <>
+                <div>
+                  <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
+                  {!noPost && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k]) => <option key={k} value={k}>{L(postChoiceName(k, mode))}</option>)}</Select></div>}
+                </div>
+              </>}
             </div>
           )}
 
@@ -523,7 +527,7 @@ function Wizard({ client }: { client: string }) {
             <div className="space-y-6">
               <div>
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whoArrangesTheCustomsClearance)}</h2>
-                <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.aLicensedCustomsBrokerPrepares)}</p>
+                <p className="mt-1 flex items-center gap-1 text-[13px] text-muted">{say(WIZARD_UI.aLicensedCustomsBrokerPrepares)}<Explain title={WIZARD_UI.whoArrangesTheCustomsClearance} body={[WIZARD_UI.brokerAppointedOnce]} /></p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
                   {brokers.map((m) => <button key={m.broker} onClick={() => set({ broker: m.broker })} aria-pressed={pick === m.broker} className={choice(pick === m.broker)}><OrgLine org={st.orgs[m.broker]} className="font-medium text-fg" /><span className="mt-0.5 block text-[12px] text-muted">{say(APPOINTMENT.coveredNote)}</span></button>)}
                   {ownBrokers.map((m) => <button key={m.broker} onClick={() => set({ broker: `sign:${m.broker}` })} aria-pressed={pick === `sign:${m.broker}`} className={choice(pick === `sign:${m.broker}`)}><OrgLine org={st.orgs[m.broker]} className="font-medium text-fg" /><span className="mt-0.5 block text-[12px] text-muted">{m.state === "pending" && m.invitedBy === m.broker ? say(WIZARD_UI.itInvitedYouYouSign) : m.state === "pending" ? say(WIZARD_UI.registeredYouSignItsAppointment) : say(WIZARD_UI.yourBrokerBeforeYouSign)}</span></button>)}

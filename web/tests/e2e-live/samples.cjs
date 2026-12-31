@@ -19,13 +19,13 @@ let t;
   await t.pickGoods(col, ["9405420039"]);
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Air$/) }).click();
+  await col.selectOption("#post", "airport").catch(() => {});
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^CIP/) }).click();
   { const ncv = col.getByRole("button", { name: T(/^No commercial value/) });
     ok(await ncv.count() > 0 && T(/Samples, or goods replaced free of charge/).test(await main(col)), "the opening offers goods of no commercial value beside the ways of paying");
     await ncv.click(); await col.waitForTimeout(300);
     ok(T(/Nothing is paid: the supplier sends its proforma invoice, stating the goods' value, with its shipping documents. That is the starting value/).test(await main(col)), "chosen, the form says what it means: nothing paid, the proforma invoice states the starting value, not the customs value"); }
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-  await col.selectOption("#post", "airport").catch(() => {});
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Open the file/) }).click();
   if (await col.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);

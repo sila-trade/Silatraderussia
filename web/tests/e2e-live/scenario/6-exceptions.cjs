@@ -299,10 +299,6 @@ stage("exceptions", async (k) => {
     const left = (await p.getByRole("button", { name: T("Notifications") }).first().innerText()).trim();
     ok(!left, `${who} opens the notifications (${had || 0} unread) and they are marked read`);
   }
-  const pub = await k.page("public");
-  await go(pub, "/verify/", 1500);
-  const pv = pub.locator("main input").first();
-  if (await pv.count()) { await pv.fill("SAA/EXP/26-27/0418"); await pub.keyboard.press("Enter"); await pub.waitForTimeout(2000); await shot(pub, "public-verify"); ok(T(/0418|verified|Sila|ledger|found/i).test(await main(pub)), "anyone can verify a document by its number on the public page"); }
   // ---------------------------------------------------------------- an importer invites a brokerage that isn't on Sila
   await go(san, "/trade/partners/", 1800);
   const inviteBk = san.getByRole("button", { name: T(/broker by (their|its) e-mail|Your broker isn't on Sila\? Invite them/) });

@@ -130,12 +130,12 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
                     {st.who.some(Boolean) && <span>{who(st)}</span>}
                     {st.who.some(Boolean) && st.items.length + (st.state === "done" ? 0 : 1) > 0 && <span aria-hidden className="text-faint">·</span>}
                     {st.state === "done" && st.items.length > 0 && (
-                      <button onClick={toggle} aria-expanded={!folded} className="inline-flex items-center gap-1 font-medium text-accent-text">
+                      <button onClick={toggle} aria-expanded={!folded} className="inline-flex min-h-6 items-center gap-1 font-medium text-accent-text">
                         {say(stepDocsWords(st.items.length).allIn)}<ChevronDown className={cx("size-4 transition", !folded && "rotate-180")} />
                       </button>
                     )}
                     {st.state !== "done" && (
-                      <button onClick={toggle} aria-expanded={explained} className="inline-flex items-center gap-1 font-medium text-accent-text">
+                      <button onClick={toggle} aria-expanded={explained} className="inline-flex min-h-6 items-center gap-1 font-medium text-accent-text">
                         {say(stepDocsWords(st.state === "upcoming" ? st.items.length : 0).whatHappens)}<ChevronDown className={cx("size-4 transition", explained && "rotate-180")} />
                       </button>
                     )}

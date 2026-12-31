@@ -5,8 +5,7 @@ import type { ProofBundle } from "./proof";
 // event names this batch and this root. Nothing here goes through Sila.
 
 export type Rpc = (method: string, params: unknown[]) => Promise<unknown>;
-/** Why the chain didn't confirm a proof: the verify page says it in the reader's language (verify-words.ts), the open
- * verifier prints the detail. */
+/** Why the chain didn't confirm a proof: the open verifier prints the detail. */
 export type ChainWhy = "unanchored" | "notSila" | "otherChain" | "noRoot" | "revoked" | "noTx" | "blockDiffers" | "unasked";
 /** (node: the chain the asked node serves, where it isn't the anchor's) */
 export type ChainCheck = { ok: boolean | null; detail: string; why?: ChainWhy; node?: number; block?: number; at?: string };

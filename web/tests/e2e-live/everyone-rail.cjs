@@ -22,11 +22,11 @@ let t;
   await t.pickGoods(col, ["9403105100"]); // metal office desks
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Rail/) }).click();
-  await col.getByRole("button", { name: T(/^DAP|^EXW|^FCA/) }).first().click().catch(() => {});
-  await col.getByRole("button", { name: T(/^Advance payment/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   // by rail the importer names the station the goods are declared at: the crossing
   await col.selectOption("#post", "zabaikalsk");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^DAP|^EXW|^FCA/) }).first().click().catch(() => {});
+  await col.getByRole("button", { name: T(/^Advance payment/) }).click();
   await col.selectOption("#forwarder", "__new");
   await col.fill("#fwd-name", "Manzhouli Rail Logistics"); await col.fill("#fwd-email", "ops@manzhouli-rail.example"); await col.selectOption("#fwd-country", "CN");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);

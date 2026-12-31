@@ -28,10 +28,10 @@ let t;
   await t.pickGoods(col, ["0304750000"]); // frozen fillets of Alaska pollock
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^(Land|Road)/) }).click();
+  if (await col.locator("#post option[value=pogranichny]").count()) await col.selectOption("#post", "pogranichny");
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^DAP/) }).first().click();
   await col.getByRole("button", { name: T(/^Advance payment/) }).click();
-  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
-  if (await col.locator("#post option[value=pogranichny]").count()) await col.selectOption("#post", "pogranichny");
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: T(/^Open the file/) }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)

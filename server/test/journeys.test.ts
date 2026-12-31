@@ -4433,7 +4433,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     expect(bodyOf("gorizont")).not.toMatch(/eBL/);
     // the set as presented, its footer: title passes with the paper originals now, not by the eBL
     const set = sets()[0], transport = setTransport(set.docs.map((d) => st.docs[d]));
-    expect(setFooter(file(), transport, set.id, "sila.example/verify").en).toMatch(/switched to paper since: title passes with the paper originals the carrier issued in its place\.$/);
+    expect(setFooter(file(), transport).en).toMatch(/switched to paper since: title passes with the paper originals the carrier issued in its place\.$/);
     // paid and released: the delivery order is collected against an original handed in, as for any paper bill
     COMMANDS.honourCollection(st, actor("gorizont"), id, set.id);
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "released", "QB-P1");

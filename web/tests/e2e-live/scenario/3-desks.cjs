@@ -119,7 +119,6 @@ stage("desks", async (k) => {
   const set = (sets?.bankSets ?? []).find((x) => x.shipment === id && x.to);
   if (set) {
     ok(true, `the documents the credit calls for go to the bank with the last of them, as set ${set.id}: each at its version, with Sila's pre-check against the credit`);
-    const v = await k.page("verify"); await go(v, `/verify/?ref=${encodeURIComponent(set.ref ?? set.id)}`, 2000); await shot(v, "desks-bank-set-verified"); ok(T(/set|verified|Банк ВТБ|documents/i).test(await main(v)), "anyone can verify the set by its reference");
     // the set as one PDF, made by Sila from the documents' own files and kept: verifiable by its fingerprint
     const open = sp.getByRole("link", { name: T("Open") });
     if (await open.count()) { await open.first().click(); await sp.waitForTimeout(1800); }

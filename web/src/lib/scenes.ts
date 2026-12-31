@@ -47,7 +47,7 @@ export type Scene = {
 
 export type ShowPage =
   | "trade/shipment" | "trade/shipments" | "trade/home" | "trade/new" | "trade/bank-set" | "broker/home" | "broker/declaration" | "customs/home"
-  | "customs/arrivals" | "customs/pack" | "customs/brief" | "agency/home" | "agency/file" | "request" | "request/bank-set" | "verify";
+  | "customs/arrivals" | "customs/pack" | "customs/brief" | "agency/home" | "agency/file" | "request" | "request/bank-set";
 
 const IMPORTER = { ws: "trade", org: "gorizont", person: "p-sokolova" } as const;
 const BROKER = { ws: "broker", org: "tpartner", person: "p-orlov" } as const;

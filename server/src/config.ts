@@ -112,8 +112,8 @@ const Schema = z.object({
   READER_MIN: z.coerce.number().int().min(1).default(50),
   /** below this confidence, a field read onto the form is marked for the sender to check */
   READER_CHECK_BELOW: z.coerce.number().min(0).max(1).default(0.9),
-  /** Sila's OCR on its own server (reader/engine.ts: Tesseract, Arabic and English), for scans, photos and pages with
-   * Arabic: their text read by the same rules; off, or where the engine isn't installed, a scan is typed */
+  /** Sila's OCR on its own server (reader/engine.ts: Tesseract, Russian and English, and Chinese where installed), for
+   * scans and photos: their text read by the same rules; off, or where the engine isn't installed, a scan is typed */
   READER_OCR: z.enum(["local", "off"]).default("local"),
   /** or Sila's OCR service at an address (infra/ocr) instead */
   READER_OCR_URL: z.string().url().optional(),
