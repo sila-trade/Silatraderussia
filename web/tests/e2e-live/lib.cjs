@@ -281,7 +281,8 @@ async function start() {
     if (await pre.count() && !(await pre.inputValue())) await pre.fill(preNo);
     // (by rail across a break of gauge, the wagons after the transfer, box 18: audit 3 TF-04)
     if (await wg.count() && !(await wg.inputValue())) await wg.fill(wagons);
-    const save = p.locator("form").filter({ has: p.locator("#decl-entry-post, #decl-pre-no, #decl-wagons") }).getByRole("button");
+    // (by its name: a day field's calendar button is in the same form)
+    const save = p.locator("form").filter({ has: p.locator("#decl-entry-post, #decl-pre-no, #decl-wagons") }).getByRole("button", { name: T(/^Save$/) });
     if (await save.count() && await save.first().isEnabled()) { await save.first().click(); await p.waitForTimeout(1500); }
     return true;
   };
@@ -564,7 +565,25 @@ async function start() {
     const hit = opts.find((o) => o.v && (o.v === name || norm(o.l) === norm(name))) ?? opts.find((o) => o.v && norm(o.l).includes(norm(name)));
     if (hit) await select.selectOption({ value: hit.v }); else await select.selectOption({ index: 1 });
   };
+  /**
+   * Under a credit the importer asks its bank once the seller's proforma invoice (or the contract) is in: the credit's
+   * amount, goods and dates come from it (the owner, c49; Инструкция ЦБ № 181-И). A suite that asks for the credit first
+   * has the seller send its proforma from its link, for the file's own goods, as saleIn does in the core tests.
+   */
+  const saleFirst = async (p, fileId) => {
+    const st = await state(p), s = st?.shipments.find((x) => x.id === fileId);
+    const sale = (x) => x.type === "PROFORMA" || x.type === "CONTRACT";
+    if (!s || s.checklist.some((x) => sale(x) && x.doc) || !s.checklist.some((x) => x.type === "PROFORMA" && !x.doc)) return;
+    const r = st.requests.find((x) => x.shipment === s.id && x.to === s.exporter && x.state === "open" && x.token);
+    const l = s.lines?.[0];
+    if (!r || !l) return ok(false, `under a credit, the seller's proforma invoice comes first on ${fileId}: no link of the seller's to send it from`);
+    const sp = await page("seller, its proforma first");
+    await proformaOnLink(sp, r.token, "Wang Lei", { number: `PI-${fileId}`, currency: s.currency ?? "RUB", desc: l.desc.en, hs: l.hs, qty: l.qty || 1000,
+      unitPrice: l.unitPrice || 1000, origin: l.origin, bank: "Bank of China, Zhongshan Branch", bic: "BKCHCNBJ45A", account: "7182 5560 3301 4497" });
+    await until(p, (x) => x.shipments.find((y) => y.id === fileId)?.checklist.some((y) => sale(y) && y.doc));
+  };
   const shareWithBank = async (p, pw, fileId, { name, email, ask = [], share = [], again = false, nameOnly = false }) => {
+    if (!again && ask.includes("Letter of credit")) await saleFirst(p, fileId);
     await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
     // paid through the banks with no bank named yet: the importer names it first (a credit's dialog to send follows)
     const naming = again ? null : p.locator("#bank").getByRole("button", { name: T(/^Name your bank$/) }).first();
@@ -666,7 +685,7 @@ async function start() {
       // (confirmed: the day customs released them, and nothing else; the owner, 6 November and 24 December, c57)
       const dlg = imp.getByRole("dialog");
       ok(T(/Only once customs has released the goods/).test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
-      ok(await dlg.locator("input:not([data-day])").count() === 0, "marking it released asks for the day only, no number");
+      ok(await dlg.locator("input:not([data-day]):not([type=date][aria-hidden])").count() === 0, "marking it released asks for the day only, no number");
       await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await imp.waitForTimeout(1200);
     }
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);

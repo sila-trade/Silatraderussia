@@ -42,7 +42,7 @@ let t;
   await brk.goto(`${B}/broker/clients/?id=${importer}`); await brk.waitForTimeout(1800);
   await brk.getByRole("button", { name: T(/^End the appointment$/) }).first().click(); await brk.waitForTimeout(400);
   const asked = await main(brk);
-  ok(T(/files that aren't declared yet go back to it, to name another broker/).test(asked), "before it ends, the brokerage reads that the files not declared go back to its client");
+  ok(T(/files that aren't declared yet go back to it, to name a new broker/).test(asked), "before it ends, the brokerage reads that the files not declared go back to its client");
   await brk.screenshot({ path: `${t.OUT}/broker-quits-1-confirm.png`, fullPage: true });
   await brk.getByRole("button", { name: T(/^End the appointment$/) }).first().click(); await brk.waitForTimeout(1500);
 

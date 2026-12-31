@@ -1159,6 +1159,14 @@
    ]
   },
   {
+   "en": "{name} needs your weight certificate",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «сертификат веса»"
+  },
+  {
    "en": "{name} needs your {name} contract",
    "to": [
     "broker"

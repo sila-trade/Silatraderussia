@@ -64,7 +64,11 @@ let t;
   // (the exemptions the product offers, each with the law it rests on, exemptions.ts)
   ok(["Foreign founder's contribution to the charter capital", "Defence and security exemption", "Diplomatic exemption", "Charitable and humanitarian aid", "Re-import (exported before)", "Returned after processing abroad"].every((x) => among(opts, x)), `it offers each basis the law gives (${opts.join(", ")})`);
   await col.selectOption("#de-basis", "repaired"); await col.waitForTimeout(200);
-  ok(T(/гл\. 25|Chapter 25/).test(await col.getByRole("dialog").innerText()), "the basis is said with its law: ТК ЕАЭС, гл. 25");
+  // (the law under the basis's "?", not in the dialog's text: the owner, c86)
+  const why = col.getByRole("dialog").getByRole("button", { name: /^(What is .+\?|Что такое «.+»\?)$/ }).first();
+  await why.click(); await col.waitForTimeout(300);
+  ok(T(/гл\. 25|Chapter 25/).test((await col.getByRole("dialog").allInnerTexts()).join("\n")), "the basis is said with its law, under its \"?\": ТК ЕАЭС, гл. 25");
+  await why.click(); await col.waitForTimeout(200);
   await col.fill("#ie-ref", "EXP-26-118807"); await col.fill("#ie-on", day(-40)); await col.fill("#ie-added", "1200");
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();
   st = await until(col, (x) => x.shipments.find((s) => s.id === fileId)?.dutyExempt?.ref === "EXP-26-118807");

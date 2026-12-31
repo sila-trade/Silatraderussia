@@ -126,7 +126,8 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
   });
 
   // the audit log in pages of fifty from the database, found by words, company, workspace and days, and the same
-  // selection as CSV (the owner, c7: the window held only the recent thousand and overflowed)
+  // selection as CSV (the owner, c7: the window held only the recent thousand and overflowed); a day left empty is
+  // no bound (nullif: Postgres doesn't skip the cast of '' to a date for the `or` before it)
   route("GET", "/api/admin/audit", async (req, reply) => {
     await admin(req);
     const q = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), q: z.string().max(200).default(""), ws: z.enum(["all", "trade", "broker", "customs", "agency", "admin"]).default("all"),
@@ -135,8 +136,8 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
     if (!q.success) throw new HttpError(400, "bad_query");
     const { page, ws, org, from, to, format } = q.data;
     const words = q.data.q.trim().toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`);
-    const where = `($1 = 'all' or ws = $1) and ($2 = '' or org = $2) and ($3 = '' or at >= ($3::date::timestamp at time zone 'Europe/Moscow'))
-      and ($4 = '' or at < (($4::date + 1)::timestamp at time zone 'Europe/Moscow'))
+    const where = `($1 = 'all' or ws = $1) and ($2 = '' or org = $2) and ($3 = '' or at >= (nullif($3, '')::date::timestamp at time zone 'Europe/Moscow'))
+      and ($4 = '' or at < ((nullif($4, '')::date + 1)::timestamp at time zone 'Europe/Moscow'))
       and ($5 = '' or lower(coalesce(data->'who'->>'en', '') || ' ' || coalesce(data->'who'->>'ru', '') || ' ' || coalesce(data->'what'->>'en', '') || ' ' || coalesce(data->'what'->>'ru', '')) like '%' || $5 || '%')`;
     const args = [ws, org, from, to, words];
     if (format === "csv") {

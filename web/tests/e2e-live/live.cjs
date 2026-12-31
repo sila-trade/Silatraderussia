@@ -4,7 +4,7 @@
 const { T, K, figuresOf } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const { execFileSync } = require("child_process"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
-const { acceptOrder, keycloak, signHere, signIn, enrol, onPages } = require("./lib.cjs");
+const { acceptOrder, keycloak, afterConfirm, signHere, signIn, enrol, onPages } = require("./lib.cjs");
 // with a chain (ANCHOR_TEST_RPC: the node the server anchors to), the verify steps also prove the anchor
 const RPC = process.env.ANCHOR_TEST_RPC;
 // (the test chain's contract, pinned in the build as Sila's and given to the open verifier: QA SEC-22)
@@ -167,7 +167,8 @@ const photo = (shade) => {
   await reg.goto(url.replace(/^https?:\/\/[^/]+/, B));
   // (the link says the address is confirmed before the sign-in)
   ok(await reg.getByText(T("Your e-mail is confirmed")).waitFor({ timeout: 8000 }).then(() => true, () => false), "the confirmation link says the address is confirmed");
-  await keycloak(reg, null, "harbour-lights-2026-x");
+  // (the link opens the session itself, Keycloak's sign-in only where it can't: audit 3, US-20)
+  await afterConfirm(reg, null, "harbour-lights-2026-x");
   await reg.waitForURL(/\/trade\/$/, { timeout: 20000 }); await reg.waitForTimeout(1200);
   ok(T(/Балтика Фудс/).test(await reg.locator("body").innerText()), "the confirmed company lands in its own workspace");
   await reg.screenshot({ path: `${OUT}/3-registered.png`, fullPage: true });
@@ -240,7 +241,7 @@ const photo = (shade) => {
   await head.goto(invUrl.replace(/^https?:\/\/[^/]+/, B)); await head.waitForTimeout(1200);
   await head.fill("#password", "harbour-watch-2026-q"); await head.fill("#again", "harbour-watch-2026-q");
   await head.getByRole("button", { name: T(/^Accept$/) }).click();
-  await keycloak(head, null, "harbour-watch-2026-q"); await head.waitForURL(/\/customs\//, { timeout: 20000 });
+  await afterConfirm(head, null, "harbour-watch-2026-q"); await head.waitForURL(/\/customs\//, { timeout: 20000 });
   ok(/\/customs\//.test(head.url()), "they set a password, sign in at Keycloak and land in the customs workspace");
   await adm.screenshot({ path: `${OUT}/5-admin.png`, fullPage: true });
 

@@ -149,7 +149,8 @@ describe("commands on a slice match the whole state", () => {
     const opening = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false, payment: "lc", billKind: "swb" };
     const item = (id: string, t: string) => world.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === t)!;
     const a = (await both(imp, "createShipment", [opening])).result as string;
-    // (the credit counts once its bank sends it in, QA CF-03)
+    // (the credit is asked once the supplier's proforma invoice is in, the owner's c49; it counts once its bank sends it in, QA CF-03)
+    await both(sup, "submitDocument", [a, item(a, "PROFORMA").key, { name: "pi-a.pdf", size: 1000 }, null, null, { number: "NB-PI-26-77", currency: "USD", total: 30000, payBank: "Bank of China, Ningbo Branch", payBic: "BKCHCNBJ92A", payAccount: "6222 0210 0112 3456 789", lines: [{ desc: { en: "Wooden office desks" }, hs: "9403301100", qty: 3000, unit: "pcs", unitPrice: 10, value: 30000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);
     await both(imp, "shareWithBank", [a, "severny", [], [item(a, "LC").key]]);
     await both(link(a, "severny", "p-romanova"), "submitDocument", [a, item(a, "LC").key, { name: "lc.pdf", size: 1000 }, null, null, { number: "ILC-26-77", currency: "USD", total: 30000, validUntil: "2027-04-30", calls: ["INV", "SWB"] }]);
     await both(sup, "submitDocument", [a, item(a, "INV").key, { name: "inv-a.pdf", size: 1000 }, null, null, { number: "NB-INV-26-77", currency: "USD", total: 20000, lines: [{ desc: { en: "Wooden office desks" }, hs: "9403301100", qty: 2000, unit: "pcs", unitPrice: 10, value: 20000, netKg: 0, grossKg: 0, packages: 0, origin: "CN" }] }]);

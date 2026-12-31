@@ -106,15 +106,15 @@ describe("Sila's admin's pages on e-mail and the chain", () => {
     expect((await sokolova("/api/admin/connections")).statusCode).toBe(403);
     expect((await sokolova.post("/api/admin/connections/regulation", { on: true })).statusCode).toBe(403);
     const state = async () => Object.fromEntries(((await grigorieva("/api/admin/connections")).json().connections as { id: string; state: string }[]).map((c) => [c.id, c.state]));
-    // as the deployment starts them: the watcher and the screening off, the Russian registries waiting for Russia, the rest
+    // (only Russia's and the Union's own sources, the owner c10) as the deployment starts them: the watcher and the screening off, the Russian registries waiting for Russia, the rest
     // waiting for access
-    expect(await state()).toMatchObject({ regulation: "off", egrul: "waiting-russia", rosfinmonitoring: "off", "fts-statuses": "needs-access", opensanctions: "needs-access" });
+    expect(await state()).toMatchObject({ regulation: "off", egrul: "waiting-russia", rosfinmonitoring: "off", fsa: "needs-access" });
     // switched on by the admin: the watcher's page says so and reading it again on the admin's word runs
     expect((await grigorieva.post("/api/admin/connections/regulation", { on: true })).statusCode).toBe(200);
     expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: true });
     expect((await state()).regulation).not.toBe("off");
     // a source that waits for an agreement can't be switched on
-    expect((await grigorieva.post("/api/admin/connections/fts-statuses", { on: true })).json()).toMatchObject({ error: "not_switchable" });
+    expect((await grigorieva.post("/api/admin/connections/fsa", { on: true })).json()).toMatchObject({ error: "not_switchable" });
     // and off again, each switch on the audit
     await grigorieva.post("/api/admin/connections/regulation", { on: false });
     expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: false });
