@@ -1,4 +1,4 @@
-// A file's records on the public chain (docs/adr/0022), as the server gives them to a viewer of the file
+// A file's records in the public distributed ledger (docs/adr/0022), as the server gives them to a viewer of the file
 // (GET /api/chain/file/:id): each delivery it sent or received, and each move of the file's eBLs' titles.
 
 /** a company's name in both languages */

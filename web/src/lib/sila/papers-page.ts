@@ -37,7 +37,7 @@ export function papersPage(st: State, o: Org, ws: string | undefined, now: numbe
           : decided?.handChecked && Object.keys(decided.handChecked).length ? b("Sila's reviewer checked each paper with its issuer.", "Проверяющий Sila сверил каждый документ с его эмитентом.") : b("Verified by Sila's reviewer from these papers.", "Проверено проверяющим Sila по этим документам.");
   const used = st.shipments.filter((s) => s.importer === o.id && !isCancelled(s)).length;
   return {
-    title: broker ? b("Office papers", "Документы компании") : b("Company papers", "Документы компании"),
+    title: b("Company papers", "Документы компании"),
     // (an eBL's parties read why Sila verifies them, whatever they are; a foreign seller's papers are kept, not "used by your
     // broker and customs": manual run 11)
     sub: why === "ebl" ? b("Sila verifies your company from them: an eBL passes only between verified companies.", "По ним Sila проверяет вашу компанию: электронный коносамент передается только между проверенными компаниями.")

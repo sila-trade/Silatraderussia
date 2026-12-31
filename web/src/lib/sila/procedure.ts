@@ -306,11 +306,11 @@ const RATE_THEN: Bi = { en: "Approve it once the rate is in", ru: "Подпиш�
 /** The authorised signatory approving the prepared declaration. */
 export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   const out = cancelled(s);
-  if (a.org !== s.broker) return [...out, blocker("not_the_broker", "Only the file's broker approves its declaration", "Декларацию по досье подписывает только его таможенный представитель")];
+  if (a.org !== s.broker) return [...out, blocker("not_the_broker", "Only the file's broker approves its declaration", "Декларацию по досье утверждает только его таможенный представитель")];
   if (!inForce(st, s.importer, a.org)) return [...out, NOT_APPOINTED];
-  if (!isLicensedOn(st, a, s)) out.push(blocker("not_licensed", "Only an authorised signatory approves a declaration", "Декларацию подписывает только уполномоченное лицо таможенного представителя"));
+  if (!isLicensedOn(st, a, s)) out.push(blocker("not_licensed", "Only an authorised signatory approves a declaration", "Декларацию утверждает только уполномоченное лицо таможенного представителя"));
   if (declStage(s) === "not_ready") out.push(blocker("not_prepared", "The declaration isn't prepared yet", "Декларация еще не подготовлена"));
-  else if (declStage(s) !== "draft") out.push(blocker("already_approved", "The declaration is already approved", "Декларация уже подписана"));
+  else if (declStage(s) !== "draft") out.push(blocker("already_approved", "The declaration is already approved", "Декларация уже утверждена"));
   else {
     // (the importer's appointment in force is the owner's authorisation the customs representative declares on, ТК ЕАЭС
     // ст. 401, 404: checked above, and on the file as its copy since the broker took it)
@@ -318,7 +318,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // approved once the corrected one is in (the value and the goods declared come from it; WTO Valuation Agreement Art. 1)
     for (const it of correctionsOpen(st, s, a.org)) {
       const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" });
-      out.push({ ...blocker("correction_open", `The ${lower(it.label.en)} is back with ${owner.en} for correction. Approve the declaration once the corrected one is in`, `Документ «${ruOf(it.label)}» возвращен компании ${ruOf(owner)} на исправление. Подпишите декларацию, когда поступит исправленный`), on: it.key,
+      out.push({ ...blocker("correction_open", `The ${lower(it.label.en)} is back with ${owner.en} for correction. Approve the declaration once the corrected one is in`, `Документ «${ruOf(it.label)}» возвращен компании ${ruOf(owner)} на исправление. Утвердите декларацию, когда поступит исправленный`), on: it.key,
         fact: { en: `The ${lower(it.label.en)} is back with ${owner.en} for correction`, ru: `Документ «${ruOf(it.label)}» возвращен компании ${ruOf(owner)} на исправление` } });
     }
     // a required document the declaration is made from that isn't in, or isn't with the broker: approved once it is
@@ -336,10 +336,10 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       const held = (code: string, fact: Bi, then: Bi) => out.push(optional ? { ...flag(code, fact.en, ruOf(fact)), fact }
         : { ...blocker(code, `${fact.en}. ${then.en}`, `${ruOf(fact)}. ${ruOf(then)}`), fact });
       if (withImporterFor(st, s, a.org, it)) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} still has to send it to you`, ru: `Документ «${ruOf(it.label)}» получен, и ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))} еще должен направить его вам` },
-        { en: "Approve the declaration once you have it", ru: "Подпишите декларацию, когда получите его" });
+        { en: "Approve the declaration once you have it", ru: "Утвердите декларацию, когда получите его" });
       else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${ruOf(it.label)}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
       else if (!rowChecked(it)) held("missing", { en: `${yours ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ru: `${yours ? "Вы еще не направили" : `${upperFirst(ruOf(owner))} еще не направила`} документ «${ruOf(it.label)}»` },
-        { en: "Approve the declaration once it is in", ru: "Подпишите декларацию после его поступления" });
+        { en: "Approve the declaration once it is in", ru: "Утвердите декларацию после его поступления" });
       for (const x of out.slice(n)) x.on = it.key;
     }
     // what customs or an agency asked for is said, never held: it is answered to them, and the declaration is made from
@@ -358,7 +358,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       out.push({ ...blocker("plain_error", back
         ? `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}. Approve the declaration once it is in`
         : c.detail.en, back
-        ? `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}». Подпишите декларацию после его поступления`
+        ? `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}». Утвердите декларацию после его поступления`
         : ruOf(c.detail)), check: c.key,
         ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
     }
@@ -523,7 +523,7 @@ export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blo
   if (!inForce(st, s.importer, a.org)) out.push(NOT_APPOINTED);
   // (the 30 days counted from the number's own day: numberBlockers says it, the day of the number recorded)
   out.push(...beforeGoods(s).filter((x) => x.code !== "arrives_late" || !registeredOn(number)));
-  if (beingPrepared(s)) out.push(blocker("not_approved", "The authorised signatory approves the declaration first", "Сначала декларацию подписывает уполномоченное лицо"));
+  if (beingPrepared(s)) out.push(blocker("not_approved", "The authorised signatory approves the declaration first", "Сначала декларацию утверждает уполномоченное лицо"));
   else if (declStage(s) !== "approved") out.push(blocker("already_filed", "The filing is already recorded", "Подача уже отмечена"));
   out.push(...numberBlockers(s, number));
   return out;
@@ -617,8 +617,8 @@ export function outOfOrder(st: Pick<State, "shipments" | "docs" | "orgs">): OutO
     if (declStage(s) === "draft" || declStage(s) === "approved")
       for (const it of s.checklist) if (gateOf(it) === "declaration" && !fromFiling(it) && !fromQuestion(it) && it.type !== "DO" && toSend(it))
         past(["prepare"], blocker("prepared_without", `Prepared while the ${lower(it.label.en)} wasn't in`, `Подготовлена, когда документа «${ruOf(it.label)}» еще не было`));
-    if (declStage(s) === "approved" && !d.approvedBy) bad(blocker("approved_unsigned", "Approved without an authorised signatory", "Подписана без уполномоченного лица"));
-    if (early(d.approvedAt, d.preparedAt)) bad(blocker("approved_before_prepared", "Approved before it was prepared", "Подписана до подготовки"));
+    if (declStage(s) === "approved" && !d.approvedBy) bad(blocker("approved_unsigned", "Approved without an authorised signatory", "Утверждена без уполномоченного лица"));
+    if (early(d.approvedAt, d.preparedAt)) bad(blocker("approved_before_prepared", "Approved before it was prepared", "Утверждена до подготовки"));
 
     // an agency records the outcome it gave, in its own system, once the goods are here
     for (const [org, side] of Object.entries(s.agencies ?? {})) {

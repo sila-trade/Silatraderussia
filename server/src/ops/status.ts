@@ -3,8 +3,7 @@ import type { Config } from "../config";
 import { rulesDrift } from "../reference/rules";
 import { SOURCES } from "../regulation/sources";
 import { waitingForRussia } from "../regulation/watch";
-import { DD_NAME as REGISTER, fatfLists } from "../../../web/src/lib/sila/diligence";
-import { latestCountryRisk } from "../reference/country-risk";
+import { DD_NAME as REGISTER } from "../../../web/src/lib/sila/diligence";
 
 import type { Bi } from "../../../web/src/lib/i18n";
 import { isMessage, msg, renderBi, type Msg, type Ref, type RefOf } from "../../../web/src/lib/sila/msg";
@@ -21,7 +20,7 @@ import { retentionDue } from "../core/closed-files";
 /** `detail` in every language the platform speaks, from the catalogue's `ops.*` */
 /** `waiting`: a source that answers only from Russia and is not read from here: not behind, but not read (L1-12) */
 export type Check = { name: string; ok: boolean; waiting?: true; detail: Bi };
-export type Jobs = { anchoring: boolean; screening: boolean; fx?: boolean; countryRisk?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number;
+export type Jobs = { anchoring: boolean; screening: boolean; fx?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number;
   /** the Russian registries (QA RF-07), read this many days apart */ registriesDays?: number };
 
 const ago = (iso: string | null | undefined) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 60_000) : null);
@@ -36,20 +35,6 @@ const join = (j: "bare" | "semi" | "stop", ...parts: Part[]): RefOf["list"] =>
 /** a check's detail: its clauses, then any warning after them, each a sentence of its own (a list said on its own) */
 const detail = (...parts: Part[]): Bi => renderBi(msg("check.validity.pass", { certs: join("stop", ...parts) }));
 
-/**
- * FATF's lists the due diligence weighs countries by (server/src/reference/country-risk.ts). FATF revises them at each
- * plenary (February, June, October), about four months apart, and HM Treasury republishes them within days: lists older
- * than that and a fortnight are behind a plenary; a daily read that hasn't succeeded for three days is stuck.
- */
-export function countryRiskCheck(lists: { asOf: string; source: { en: string; ru?: string } }, readAt: string | undefined, reading: boolean, now = Date.now(), upSeconds = process.uptime()): Check {
-  const age = Math.floor((now - Date.parse(`${lists.asOf}T00:00:00Z`)) / 86_400_000), behind = age > 140;
-  const since = readAt ? Math.round((now - Date.parse(readAt)) / 60_000) : null;
-  const stuck = reading && (since === null ? upSeconds > 3600 : since > 3 * 1440);
-  return { name: "reference:country-risk", ok: !behind && !stuck,
-    detail: detail(join("semi", msg("ops.risk.age", { source: { text: lists.source }, days: n(age) }),
-      since !== null ? msg("ops.read", { ago: mins(since) }) : reading ? msg("ops.risk.notYet") : msg("ops.risk.off")),
-    behind && msg("ops.risk.behind"), stuck && since !== null && msg("ops.risk.stuck")) };
-}
 
 export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   const checks: Check[] = [];
@@ -161,7 +146,6 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   checks.push(t && version ? { name: "reference:tariff", ok: age === null || age <= 120,
     detail: detail(t.source?.tariff ? msg("ops.tariff.versionOf", { ...version, file: { code: t.source.tariff } }) : msg("ops.tariff.version", version), age !== null && age > 120 && msg("ops.tariff.old", { days: n(age) })) }
     : { name: "reference:tariff", ok: false, detail: detail(msg("ops.tariff.none")) });
-  checks.push(countryRiskCheck(fatfLists(), (await latestCountryRisk(pool))?.fetchedAt, jobs.countryRisk ?? config.COUNTRY_RISK === "on"));
   // the document rules: every rule this release carries, as it carries it (the server publishes them on start)
   const r = await rulesDrift(pool);
   const stale = [...r.off, ...r.retire, ...r.back];

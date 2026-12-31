@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Check, CircleCheck, CircleDashed, CircleX, FileText, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Check, CircleCheck, CircleDashed, CircleX, FileText, Scale } from "lucide-react";
 import { fmtAmount, fmtDate, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { DOC, POSTS, postName } from "@/lib/sila/catalog";
 import { customsReview, docOf, land, reviewStands, shippedInvoice } from "@/lib/sila/engine";
@@ -12,7 +12,7 @@ import type { Doc, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Badge, Card, CardHeader, cx, field, Flag, More, Select } from "../ui";
 import { AnswerBy, byOf, rel, relArrival, useNow, useSay, useTx } from "./bits";
-import {    declaredGapWords } from "@/lib/sila/customs-words";
+import { declaredGap, declaredGapWords } from "@/lib/sila/customs-words";
 import { TariffNote } from "./tariff-codes";
 import { originCard, packRowCard, valueCard } from "@/lib/sila/customs-card";
 import { invoicesCard, type InvoicesCard } from "@/lib/sila/own-cards";
@@ -140,7 +140,7 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
   // (of an invoice shipped in parts, the part this file carries is what is declared)
   const total = (shippedInvoice(st, s) ?? inv).total ?? 0;
   const d = Number(declared.replace(/[^\d.]/g, ""));
-  const gap = d && total ? Math.round(((total - d) / total) * 1000) / 10 : null;
+  const gap = declaredGap(total, d);
   return (
     <Card>
       <CardHeader title={say(CUSTOMS_UI.value)}
@@ -166,12 +166,7 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
           <span className="text-[12.5px] text-muted">{inv.currency}</span>
           <input id="declared" value={declared} onChange={(e) => setDeclared(e.target.value)} inputMode="decimal" className={cx(field, "py-2")} placeholder={say(CUSTOMS_UI.declaredValue)} />
         </div>
-        {gap !== null && (
-          <div className={cx("mt-2.5 flex items-start gap-2 rounded-xl px-3 py-2 text-[12.5px]", gap > 5 ? "bg-bad-soft text-bad" : gap < -5 ? "bg-warn-soft text-warn" : "bg-ok-soft text-ok")}>
-            {gap > 5 ? <ShieldAlert className="mt-0.5 size-4 shrink-0" /> : <ShieldCheck className="mt-0.5 size-4 shrink-0" />}
-            <span>{say(declaredGapWords(gap))}</span>
-          </div>
-        )}
+        {gap && <p className="mt-2.5 text-[12.5px] text-fg">{say(declaredGapWords(gap, inv.currency))}</p>}
       </div>
     </Card>
   );

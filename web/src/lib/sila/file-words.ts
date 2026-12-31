@@ -239,7 +239,7 @@ export function closeWords(st: State, s: Shipment, a: Actor) {
   const bank = short(st, c.bank, b("The bank", "Банк")), holder = c.holder === a.org ? undefined : short(st, c.holder, b("Its holder", "Держатель"));
   return {
     title: renderBi(msg("fileWords.closeWords.1", { id: { code: `${s.id}` } })),
-    button: k ? renderBi(msg("fileWords.closeWords.2", { issuer: { text: issuer } })) : b("Close the file", "Закрыть досье"),
+    button: k ? renderBi(msg("fileWords.closeWords.2", { issuer: { text: issuer } })) : b("Cancel the file", "Отменить досье"),
     body: c.deletes ? b("Nobody else has worked on this file yet, so it is deleted: its documents, requests and messages go, and its links stop working. Your company's papers stay on your account. This can't be undone.", "Кроме вас, с этим досье еще никто не работал, поэтому оно будет удалено вместе с документами, запросами и сообщениями, а ссылки перестанут работать. Документы вашей компании останутся в вашей учетной записи. Это действие нельзя отменить.")
       : c.bank ? fragment(msg("fileWords.closeWords.3", { bank: { text: bank }, pay: { key: payKey(s) } }))
       : c.goods ? ((g: Bi) => fragment(msg("fileWords.closeWords.4", { g: { text: g }, seller: { text: seller } })))(short(st, c.goods, b("The bank", "Банк")))

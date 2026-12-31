@@ -325,7 +325,7 @@ export const ACTS: Act[] = [
   // issuer, which issues the corrected bill against it; the carrier's practice, Hague-Visby Art. III(3))
   { id: "originals.return", fromRow: true, openByCommand: true, name: b("Send the original bills of lading back for the corrected bill", "Вернуть оригиналы коносамента для исправленного коносамента"), source: "Hague-Visby Art. III(3); the carrier's practice: a corrected bill against the full set returned",
     by: "importer", who: (_st, s) => originalsBackFrom(s), stage: "shipping", done: "originals:back", entry: [], if: (_st, s) => !!originalsToReturn(s) },
-  { id: "file.close", fromRow: true, openByCommand: true, name: b("Close the file", "Закрыть досье"), source: "URC 522 Art. 26 (the collection ended unpaid); the sale off between its parties",
+  { id: "file.close", fromRow: true, openByCommand: true, name: b("Cancel the shipment", "Отменить поставку"), source: "URC 522 Art. 26 (the collection ended unpaid); the sale off between its parties",
     by: "importer", stage: "payment", done: "cancelled", entry: [], due: ["collection:ended", "ebl:none"], when: { payment: ["cad"] }, if: (st, s) => overOn(st, s) },
   // (the collection over with an eBL still live: its holder ends it, the seller with its documents back, or the bank that
   // released them to a party not on Sila, asking the line for paper originals in its place; policy.ts eblLive)
@@ -435,7 +435,7 @@ export const ACTS: Act[] = [
   // bank's hold is the delivery order's, procedure.ts bankHolds; ТК ЕАЭС ст. 83 п. 1 пп. 1, ст. 80 п. 6, ст. 108 п. 3)
   // (and never while a document it is made from is in but still with the importer to send on: its lead waits on that, as
   // the declaration sheet and the signing rule do; signingAheadBlockers, RA2 file 4)
-  { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
+  { id: "declaration.approve", tells: ["customs"], name: b("Approve the customs declaration", "Утвердить декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
     by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "docs:with-broker|docs:sent-on", "decl:complete"], fromRow: true, quietOpen: true },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)

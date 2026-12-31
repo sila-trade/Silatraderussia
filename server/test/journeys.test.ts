@@ -26,7 +26,6 @@ import { fileSteps } from "@core/workflow/act-plan";
 import { ownFilePage } from "@core/own-page";
 import { customsFilePage } from "@core/customs-page";
 import { declarationSheetPage } from "@core/declaration-page";
-import { registeringPostOf } from "@core/declared";
 import { bankSetPage } from "@core/set-page";
 import { agencyFilePage, agencyRowCard } from "@core/agency-page";
 import { deskPage } from "@core/desk-page";
@@ -55,7 +54,6 @@ import { agencyDecides, approveBlockers, flags, outcomeBlockers, prepareBlockers
 import { signalsOf } from "@core/signals";
 import { PURPOSES, type DocType, type Shipment, type State, type UnpaidInstruction } from "@core/types";
 import { stepsAfter, stepsOf } from "@core/process";
-import { wcoDataset } from "@core/wco";
 import { seed } from "@core/seed";
 import { boxesToFill, sheetDuty } from "@core/filing";
 import { owns, plainText, ruOf } from "../../web/src/lib/i18n";
@@ -1071,8 +1069,8 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     // switch does) or off
     // (offered while the goods aren't yet here for the importer to clear: policy.ts canClose, the owner, 6 November)
     if (rules.canAmend(st, s, a) && !(s.creditCancel && !s.creditCancel.outcome) && rules.canClose(st, s, a)) {
-      if (rules.closeDeletes(st, s, a)) add('"Close this file" (deleted)', (c, x) => ACTS.deleteShipment(c, x, id));
-      else if (!rules.bankHolds(st, s) && !rules.bankKeepsGoods(st, s) && !eblLive(st, s) && !(rules.creditStands(st, s) && org !== s.importer)) add('"Close this file" (cancelled)', (c, x) => ACTS.cancelShipment(c, x, id, "Offered test", paidBack(c, id)));
+      if (rules.closeDeletes(st, s, a)) add('"Cancel the shipment" (deleted)', (c, x) => ACTS.deleteShipment(c, x, id));
+      else if (!rules.bankHolds(st, s) && !rules.bankKeepsGoods(st, s) && !eblLive(st, s) && !(rules.creditStands(st, s) && org !== s.importer)) add('"Cancel the shipment" (cancelled)', (c, x) => ACTS.cancelShipment(c, x, id, "Offered test", paidBack(c, id)));
     }
     if (rules.canShare(st, a, s)) add(`"Customs sees this file" ${s.customs.shared || s.customs.shareOnAccept ? "off" : "on"}`, (c, x) => {
       if (s.customs.shared || s.customs.shareOnAccept) return ACTS.setShared(c, x, id, false);
@@ -1126,7 +1124,7 @@ function offered(where: string) {
  * e-mails and the audit trail (a message a party writes is a step: it is kept in the messages), and what no party on a
  * file changes (the rules and the tariff's figures). */
 function footprint(c: State): string {
-  const { notices: _n, mails: _m, audit: _a, rules: _r, regulation: _g, fx: _f, countryRisk: _c, regChanges: _rc, ...rest } = c;
+  const { notices: _n, mails: _m, audit: _a, rules: _r, regulation: _g, fx: _f, regChanges: _rc, ...rest } = c;
   return JSON.stringify({ ...rest, shipments: rest.shipments.map(({ events: _e, ...x }) => x) });
 }
 /**
@@ -1530,9 +1528,9 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
     if (p?.tone === "done" && org === s.importer && !isDeclared(s) && !s.cancelled && s.checks.some((c) => c.state === "fail" && plainError(c) && !meant(c).parties)) problems.push(`${where}: the importer is told "${p.title}" while ${s.checks.filter((c) => c.state === "fail" && plainError(c)).map((c) => c.key).join(", ")} fails: "${String(p.body).slice(0, 200)}"`);
     if (p && (p.tone === "wait" || p.tone === "done") && p.primary && ACTING.includes(p.primary.kind)) problems.push(`${where}: ${nm(org)} is told "${p.tone} | ${p.title}" but its step leads with "${act(p.primary)}"`);
     if (p?.primary && p.secondary && p.primary.label === p.secondary.label && p.primary.kind === p.secondary.kind) problems.push(`${where}: ${owns(nm(org))} step offers "${act(p.primary)}" twice`);
-    // the broker told to approve and sign can: its sheet holds nothing its step doesn't say (the test platform, 2
+    // the broker told to approve can: its sheet holds nothing its step doesn't say (the test platform, 2
     // November: a collection by road, every document in, the seller's collection instruction not given)
-    if (org === s.broker && p?.tone === "do" && /^Approve and sign the declaration/.test(p.title)) {
+    if (org === s.broker && p?.tone === "do" && /^Approve the (customs )?declaration/.test(p.title)) {
       // (as the sheet holds it: signing prepares and approves in one go, so what would hold either holds the signing)
       const a = licensed(org), d = s.declaration;
       const held = (d.state === "not_ready" ? [...refusals(prepareBlockers(st, s, a)), ...refusals(approveBlockers(st, { ...s, declaration: { ...d, state: "draft" } }, a))]
@@ -2382,7 +2380,7 @@ function moveOnce(): boolean {
     let code = "";
     try { COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id)); } catch (e) { code = (e as { code?: string }).code ?? ""; }
     if (code !== "arrived") problems.push(`step ${step}: ${nm(imp)} closed the file once its goods were here (${code || "closed"})`);
-    if (rules.canClose(st, s, actor(imp))) problems.push(`step ${step}: ${nm(imp)} is offered "Close this file" once its goods are here`);
+    if (rules.canClose(st, s, actor(imp))) problems.push(`step ${step}: ${nm(imp)} is offered "Cancel the shipment" once its goods are here`);
     log.push(`[${++step}] ${nm(imp)}: can't close the file once its goods are here`); return true;
   }
   if (stage[pace] && !turned && !isDeclared(s) && !rules.bankHolds(st, s) && !eblLive(st, s) && !s.creditCancel) { taking(imp, `cancels the file (${pace.replace("cancel-", "")})`, () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id))); return true; }
@@ -2776,7 +2774,7 @@ function moveOnce(): boolean {
     doing(keeper, "asks the line for paper originals in place of the eBL: the sale is off", () => COMMANDS.eblToPaper(st, actor(keeper), id, liveEbl!.id)); return true;
   }
   // (the old lead's fix, or the engine's own step: what the bank did, with the file's closing offered under it)
-  if ((((over?.tone === "fix" || over?.tone === "do") && /returned the documents to .* unpaid|released the documents to another party/.test(over.title)) || (over?.tone === "do" && over.title === "Close the file")) && !rules.bankKeepsGoods(st, s)) { doing(imp, "cancels the file: the sale is off", () => COMMANDS.cancelShipment(st, actor(imp), id, "The sale is off: the collection ended unpaid", paidBack(st, id))); return true; }
+  if ((((over?.tone === "fix" || over?.tone === "do") && /returned the documents to .* unpaid|released the documents to another party/.test(over.title)) || (over?.tone === "do" && over.title === "Cancel the shipment")) && !rules.bankKeepsGoods(st, s)) { doing(imp, "cancels the file: the sale is off", () => COMMANDS.cancelShipment(st, actor(imp), id, "The sale is off: the collection ended unpaid", paidBack(st, id))); return true; }
   // goods of an origin the law bars, as the supplier's documents state it: the importer cancels the file, as its step says
   if (over?.title === "Imports of these goods are suspended" && pace === "ban-cancels") { ofItsOwn(imp, "cancels the file: the goods are banned", () => COMMANDS.cancelShipment(st, actor(imp), id, "Imports of these goods are suspended", paidBack(st, id))); return true; }
   if (over?.tone === "fix" && over.title === "These goods can't be imported") { doing(imp, "cancels the file: the goods are of a barred origin", () => COMMANDS.cancelShipment(st, actor(imp), id, "Goods of a barred origin", paidBack(st, id))); return true; }
@@ -3254,7 +3252,7 @@ function moveOnce(): boolean {
   // the broker: prepares the declaration, has it approved, files it in the customs system, each when its step says so
   if (s.broker) {
     const d = s.declaration, p = planOf(s.broker), go = !!p && (p.tone === "do" || p.tone === "fix");
-    // (an authorised signatory's "Approve and sign" prepares and approves in one go, the clerk's sends it to one: each is the
+    // (an authorised signatory's "Approve the declaration" prepares and approves in one go, the clerk's sends it to one: each is the
     // same two acts, prepare then approve; the owner, 2 November)
     if (go && d.state === "not_ready" && /prepare|approve|send the declaration/i.test(p!.title) && !refusals(prepareBlockers(st, s, actor(s.broker))).length) { doing(s.broker, "prepares the declaration", () => COMMANDS.prepareDeclaration(st, actor(s.broker!), id)); return true; }
     // (the walks whose importer calls the deal off once the goods are in, or whose agent declines the delivery order: its
@@ -3387,28 +3385,6 @@ function everyBody() {
     const org = withEnv({ agencies: true }, () => COMMANDS.addOrg(st, sila, { kind: "agency", body: b.id, email: `desk@${b.id}.gov.ru` })) as string;
     COMMANDS.addPersonAt(st, sila, org, { name: `${b.id.toUpperCase()} officer`, email: `officer@${b.id}.gov.ru` });
   }
-}
-/** What a clearance system couldn't take from the file's WCO dataset: a goods item per line, each with a code of Russia's
- *  tariff, an origin and a value, adding up to the invoice; the importer's state registration and taxpayer number; the transport
- *  document; the office. */
-function wcoProblems(s: ReturnType<typeof file>): string[] {
-  const w = JSON.parse(JSON.stringify(wcoDataset(st, s))) as ReturnType<typeof wcoDataset>, d = w.Declaration, items = d.GoodsShipment.GovernmentAgencyGoodsItem;
-  const out: string[] = [];
-  if (!items.length || d.GoodsItemQuantity !== items.length) out.push(`${d.GoodsItemQuantity} goods items declared, ${items.length} given`);
-  for (const [i, x] of items.entries()) {
-    const hs = x.Commodity.Classification[0]?.ID ?? "";
-    if (!/^\d{10}$/.test(hs) || !lineOf(hs)) out.push(`item ${i + 1}: ${hs || "no code"} isn't a line of ТН ВЭД ЕАЭС`);
-    if (!/^[A-Z]{2}$/.test(x.Origin.CountryCode ?? "")) out.push(`item ${i + 1}: no country of origin`);
-    if (!(x.StatisticalValueAmount.value > 0) || !/^[A-Z]{3}$/.test(x.StatisticalValueAmount.currencyID ?? "")) out.push(`item ${i + 1}: no value in a currency`);
-  }
-  const sum = items.reduce((a, x) => a + x.StatisticalValueAmount.value, 0);
-  if (!(d.InvoiceAmount.value > 0) || Math.abs(sum - d.InvoiceAmount.value) > 0.01 * Math.max(1, items.length)) out.push(`the items add up to ${sum}, the invoice to ${d.InvoiceAmount.value}`);
-  if (!d.Importer?.ID || !d.Importer.RegistrationID) out.push("the importer's INN or OGRN is missing");
-  if (!d.Exporter?.Name) out.push("no exporter");
-  if (s.checklist.some((i) => TRANSPORT.includes(i.type) && !!i.doc) && !d.GoodsShipment.Consignment.TransportContractDocument?.ID) out.push("no transport document");
-  // (the office is the post that registered it, from its number: none before, В-24)
-  if (registeringPostOf(s) && !d.DeclarationOffice?.Name) out.push("no office");
-  return out;
 }
 /** One file opened with these choices, walked to the end of Sila's part, and what must hold checked. */
 /** Money gone abroad on a file cancelled: said as come back that day (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09). */
@@ -3557,8 +3533,6 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (pace === "transfer-currency" || pace === "transfer-account") {
     if (s.checks.some((x) => x.key === "transfer")) problems.push("Sila still checks the transfer against the proforma");
   }
-  // (filed, the file downloads on the WCO Data Model as a clearance system would take it: government page, wco.ts)
-  if (!s.cancelled && ["filed", "audited", "released"].includes(s.declaration.state)) for (const x of wcoProblems(s)) problems.push(`the WCO dataset: ${x}`);
   // (a plant's inputs under Minpromtorg's exemption: the estimate charges nothing on the lines it covers; goods of EAEU or Arab
   // origin owe none anyway)
   // (an exemption from duty leaves no covered line in the duty estimate; the process equipment's is from VAT: its lines

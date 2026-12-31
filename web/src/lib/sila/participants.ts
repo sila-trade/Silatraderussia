@@ -1,4 +1,4 @@
-import { agentToName, billOn, hasAgent } from "./catalog";
+import { agentToName, billOn, DOC, hasAgent } from "./catalog";
 import { carriageBooker, sellerCarries } from "./incoterms";
 import { clearanceParty } from "./stage";
 import { throughBanks, type Shipment, type State } from "./types";
@@ -6,7 +6,8 @@ import { actsNow, orgIn, type Role } from "./workflow/acts";
 import type { Bi } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { clock } from "./env";
-import { isReleased, transportDoc } from "./engine";
+import { docOf, isReleased, transportDoc } from "./engine";
+
 import { banking } from "./view";
 import { lineNamer } from "./policy";
 
@@ -74,6 +75,10 @@ export function toNameWords(st: Pick<State, "orgs" | "docs">, s: Shipment, p: Pa
   // Obs-17h, «Судоходная линия — Пока нет» on a file whose B/L COSCO SHIPPING Lines issued)
   const issued = p.part === "line" ? transportDoc(st, s)?.issuingBody : undefined;
   if (issued?.en) return { label, line: renderBi(msg("part.namedOnBill", { name: { text: issued }, bill: { text: billOn(s), noun: true } })) };
+  // (the agent at the port: the one that issued the delivery order in, by the name it prints, before the agent is on the
+  // file; audit 3 US-11, «Морской агент — Пока нет» beside the delivery order its agent had issued)
+  const order = p.part === "agent" ? docOf(st, s, "DO")?.issuingBody : undefined;
+  if (order?.en) return { label, line: renderBi(msg("part.namedOnBill", { name: { text: order }, bill: { text: DOC.DO.name, noun: true } })) };
   // (the agent at the port: the bill of lading names it, catalog.ts agentToName)
   const line = p.part === "agent" || !p.namedBy ? renderBi(msg("part.toName.onBill", { bill: { text: billOn(s), noun: true } }))
     : renderBi(msg("part.toName", { self: { key: p.namedBy === viewer ? "yes" : "no" }, who: { org: p.namedBy } }), { st, s });

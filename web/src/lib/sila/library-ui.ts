@@ -152,10 +152,6 @@ export const L_RULEBOOK_UI = {
   readIt: b("Read it", "Прочитать"),
 } as const;
 
-export const L_WCO_UI = {
-  declarationDataWco: b("Declaration reference data (WCO, not the FCS format)", "Справочные данные декларации (ВТамО, не формат ФТС)"),
-} as const;
-
 export const L_GUIDE_UI = {
   exemptFromDutyRecordThe: b("Exempt from duty or VAT? Record the exemption", "Товары освобождены от пошлины или НДС? Отметьте освобождение"),
   howThisImportGoes: b("How this import goes", "Как проходит этот ввоз"),
@@ -219,7 +215,7 @@ export const L_PLATFORM_UI = {
   switchedOff: b("Switched off by Sila's admin", "Выключено администратором Sila"),
   showReading: b("Show the ones reading", "Показать читаемые"),
   hideReading: b("Hide the ones reading", "Скрыть читаемые"),
-  publicChain: b("Public chain", "Публичный блокчейн"),
+  publicChain: b("Public distributed ledger", "Публичный распределенный реестр"),
   regulationWatcher: b("Regulation watcher", "Мониторинг нормативных актов"),
   relayer: b("Relayer", "Ретранслятор"),
   searchByAddress: b("Search by address", "Поиск по адресу"),
@@ -245,7 +241,7 @@ export const L_LEDGER_UI = {
   checkTheHistory: b("Check the history", "Проверить историю"),
   copyTheStepSFingerprint: b("Copy the step's fingerprint", "Скопировать отпечаток шага"),
   nothingRecordedYetTheFirst: b("Nothing recorded yet. The first signature opens the chain.", "Пока ничего не записано. Первая подпись открывает цепочку."),
-  theChainItselfConfirmsThe: b("The chain itself confirms the newest anchor", "Последнюю привязку подтверждает сам блокчейн"),
+  theChainItselfConfirmsThe: b("The chain itself confirms the newest anchor", "Последнюю привязку подтверждает сам распределенный реестр"),
   theHistoryCouldNotBe: b("The history could not be checked", "Не удалось проверить историю"),
   transaction: b("transaction", "транзакция"),
   verifying: b("Verifying…", "Проверка…"),

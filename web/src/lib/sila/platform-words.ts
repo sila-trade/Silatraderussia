@@ -3,7 +3,7 @@ import { type Bi, ruOf } from "../i18n";
 
 
 // What the admin's platform health page says (components/sila/platform.tsx): how Sila's e-mail goes out and what each
-// e-mail did, and where the public chain stands, as functions of what the server reports (the owner, 5 November: every
+// e-mail did, and where the public distributed ledger stands, as functions of what the server reports (the owner, 5 November: every
 // sentence a screen shows from data is a function in the core, the screens lay it out).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -14,7 +14,7 @@ export type MailStatus = { transport: string; gmail?: { ready: boolean; account:
   proposed?: { email: string; at: string; mine: boolean } | null }; replyTo: string | null; counts: Record<string, number>; lastError: string | null };
 /** One e-mail of the outbox, as /api/admin/mail/recent reports it. */
 export type SentMail = { id: number; status: string; at: string; sent: string | null; to: string | null; subject: string | null; error: string | null; held?: string; seen?: true; into?: number; together?: number; example?: true; text?: string };
-/** The public chain, as /api/admin/chain reports it (docs/adr/0022). */
+/** The public distributed ledger, as /api/admin/chain reports it (docs/adr/0022). */
 export type ChainStatus = {
   recording: boolean; connected: boolean; network: { id: string; name: string; chainId: number; currency: string } | null; explorer: string | null;
   relayer: { address: string; balance: string } | null; acts: Record<"delivery" | "title", Record<string, number>>; tokens: number; companies: number;
@@ -78,7 +78,7 @@ export function chainSums(c: ChainStatus) {
 export function chainStateWords(c: ChainStatus): Bi {
   const net = c.network?.name;
   if (c.connected) return b(`Connected: ${net ?? "no network named"}${c.network ? ` (chain ${c.network.chainId})` : ""}.`, `Подключено: ${net ?? "сеть не указана"}${c.network ? ` (ID сети ${c.network.chainId})` : ""}.`);
-  return c.recording ? b(`Recorded, not published: no chain connected yet (${net ?? "no network named"}).`, `Записано, не опубликовано: блокчейн еще не подключен (${net ?? "сеть не указана"}).`)
+  return c.recording ? b(`Recorded, not published: no chain connected yet (${net ?? "no network named"}).`, `Записано, не опубликовано: распределенный реестр еще не подключен (${net ?? "сеть не указана"}).`)
     : b("Off: no key seed set.", "Отключено: не задано начальное значение ключа (seed).");
 }
 /** What the chain recorded, and once connected, what is on it and what waits. */

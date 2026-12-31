@@ -1,4 +1,5 @@
 "use client";
+import { AdminSections } from "@/components/sila/admin-sections";
 import { useEffect, useState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
@@ -20,7 +21,7 @@ import { DocModal } from "@/components/sila/paper";
 import { decideAlert, reviewFinding } from "@/lib/sila/store";
 import type { DdKey, SanctionList } from "@/lib/sila/types";
 import { askedPapersOnWords, gaveExtractOnWords, lastScreenedWords, listedWords, listingMeansWords, refusedOnWords, screenedWords, screeningActWords } from "@/lib/sila/screening-words";
-import { AD_MONITORING_UI } from "@/lib/sila/admin-ui";
+import { AD_MONITORING_UI, AD_VERIFICATIONS_UI } from "@/lib/sila/admin-ui";
 import { UI } from "@/lib/sila/ui-words";
 
 /**
@@ -60,7 +61,9 @@ export default function MonitoringPage() {
   const save = () => { if (review) reviewFinding(me.actor, review.org, review.key, review.relevant, note.trim()); else if (decide) decideAlert(me.actor, decide.org, decide.alert, decide.clear, note.trim()); close(); };
   return (
     <>
-      <PageHeader title={say(AD_MONITORING_UI.screening)} sub={say(AD_MONITORING_UI.everyPartyIsScreenedAgainst)} />
+      <PageHeader title={say(AD_VERIFICATIONS_UI.companyVerification)} />
+      <AdminSections part="checks" at="/admin/monitoring/" />
+      <p className="mb-4 text-[13px] text-muted">{say(AD_MONITORING_UI.everyPartyIsScreenedAgainst)}</p>
       <p className="-mt-2 mb-4 text-[12.5px] text-muted">{say(lastScreenedWords(checked))}</p>
       <div className="mb-4"><Tabs value={tab} onChange={setTab} label={say(AD_MONITORING_UI.screening)} items={[{ value: "alerts", label: say(AD_MONITORING_UI.toDecide), count: open }, { value: "decided", label: say(AD_MONITORING_UI.decided), count: decided.length },
         { value: "companies", label: say(AD_MONITORING_UI.parties), count: orgs.length }, ...(LIVE ? [{ value: "lists" as const, label: say(AD_MONITORING_UI.sanctionsLists) }] : [])]} /></div>

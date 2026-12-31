@@ -74,52 +74,23 @@ export function findingOf(c: DdCheck, o?: Org): { title: Bi; lines: Bi[]; means?
 }
 
 /**
- * Country risk, as reference data with its source and date. FATF updates its two public lists at each plenary
- * (February, June, October); its own site turns automated readers away, and HM Treasury republishes both lists in full
- * a few days later. The server reads that notice every day (server/src/reference/country-risk.ts) and puts the latest
- * lists here (`setCountryRisk`), on the server and, through each viewer's state, in the browser; until its first read,
- * the lists as this release carries them. Countries under a comprehensive embargo: the UN Security Council's, which
- * bind Russia (North Korea).
+ * A party's country weighs on its risk only where Russia's law makes it: a comprehensive embargo of the UN Security
+ * Council, which binds Russia (North Korea). No lists of other bodies (FATF's lists, as HM Treasury republished them,
+ * are not Russia's: the owner, c9).
  */
-export type FatfLists = {
-  /** the day FATF published them */
-  asOf: string;
-  source: Bi;
-  /** high-risk jurisdictions subject to a call for action (Myanmar: a call to apply enhanced due diligence) */
-  callForAction: readonly string[];
-  /** jurisdictions under increased monitoring */
-  monitored: readonly string[];
-};
-const SHIPPED: FatfLists = {
-  asOf: "2026-06-19",
-  source: b("FATF plenary of 17–19 June 2026", "Пленарное заседание ФАТФ 17–19 июня 2026 г."),
-  callForAction: ["KP", "IR", "MM"],
-  monitored: ["AO", "BO", "BA", "BG", "CM", "CI", "CD", "HT", "IQ", "KE", "KW", "LA", "LB", "MC", "NP", "PG", "SS", "SY", "VE", "VN", "VG", "YE"],
-};
 /** comprehensive embargo: the UN Security Council's sanctions, binding on Russia (North Korea); not the US Treasury's
  * programmes, which aren't Russia's law: trade with Iran and Cuba is lawful (RC-09) */
 export const EMBARGO: readonly string[] = ["KP"];
-let fatf: FatfLists = SHIPPED;
-/** The FATF lists the rules weigh countries by now. */
-export const fatfLists = () => fatf;
-/** Put the latest lists read into the rules (none: back to the lists this release carries). */
-export function setCountryRisk(lists?: FatfLists) { fatf = lists ?? SHIPPED; }
 /** Sila's home jurisdiction: its own risk assessment covers it, so it isn't a factor on each party there. */
 export const HOME = HOME_SITE.country;
 
-export type CountryRisk = "embargo" | "callForAction" | "monitored";
+export type CountryRisk = "embargo";
 export function countryRisk(code?: string): CountryRisk | undefined {
-  const c = (code ?? "").toUpperCase();
-  if (EMBARGO.includes(c)) return "embargo";
-  if (fatf.callForAction.includes(c)) return "callForAction";
-  if (c !== HOME && fatf.monitored.includes(c)) return "monitored";
-  return undefined;
+  return EMBARGO.includes((code ?? "").toUpperCase()) ? "embargo" : undefined;
 }
 const countryName = (c: string) => COUNTRY[c] ?? b(c);
 const RISK_TEXT: Record<CountryRisk, Bi> = {
   embargo: b("under a comprehensive embargo", "под всеобъемлющим эмбарго"),
-  callForAction: b("on FATF's list of high-risk jurisdictions", "в списке юрисдикций высокого риска ФАТФ"),
-  monitored: b("under FATF increased monitoring", "под усиленным мониторингом ФАТФ"),
 };
 
 /** IBAN lengths by country (SWIFT's IBAN registry), for the countries Sila's parties bank in most. */
@@ -400,13 +371,13 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
   }
   // the company's own country
   const cr = countryRisk(o.country);
-  if (cr) f.push({ risk: cr === "monitored" ? "medium" : "high", on: "country", text: b(`${countryName(o.country).en} is ${RISK_TEXT[cr].en}`, `${countryName(o.country).ru ?? countryName(o.country).en}: ${RISK_TEXT[cr].ru ?? RISK_TEXT[cr].en}`) });
+  if (cr) f.push({ risk: "high", on: "country", text: b(`${countryName(o.country).en} is ${RISK_TEXT[cr].en}`, `${countryName(o.country).ru ?? countryName(o.country).en}: ${RISK_TEXT[cr].ru ?? RISK_TEXT[cr].en}`) });
   // the bank account on its record
   const acct = o.kyb && o.kyb.checks.bank.state !== "missing" ? iban(o.kyb.checks.bank.source.en) : undefined;
   if (acct && !acct.valid) f.push({ risk: "medium", on: "bank", text: renderBi(msg("diligence.riskOf.3", { iban: { code: `${acct.iban}` } })) });
   else if (acct) {
     const ar = countryRisk(acct.country);
-    if (ar) f.push({ risk: ar === "monitored" ? "medium" : "high", on: "bank", text: b(`The bank account is in ${countryName(acct.country).en}, ${RISK_TEXT[ar].en}`, `Банковский счет в стране «${ruOf(countryName(acct.country))}», ${ruOf(RISK_TEXT[ar])}`) });
+    if (ar) f.push({ risk: "high", on: "bank", text: b(`The bank account is in ${countryName(acct.country).en}, ${RISK_TEXT[ar].en}`, `Банковский счет в стране «${ruOf(countryName(acct.country))}», ${ruOf(RISK_TEXT[ar])}`) });
     else if (o.country && acct.country !== o.country) f.push({ risk: "medium", on: "bank", text: renderBi(msg("diligence.riskOf.4", { country: { text: countryName(acct.country) } })) });
   }
   // politically exposed people
@@ -428,7 +399,7 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
   else if (relevant(own)) f.push({ risk: "high", on: "ownership", text: b("A parent company is on a sanctions list", "Материнская компания в санкционном списке") });
   for (const c of new Set(own?.countries ?? [])) {
     const r = countryRisk(c);
-    if (r) f.push({ risk: r === "monitored" ? "medium" : "high", on: "ownership", text: b(`A parent company is in ${countryName(c).en}, ${RISK_TEXT[r].en}`, `Материнская компания в стране «${ruOf(countryName(c))}», ${ruOf(RISK_TEXT[r])}`) });
+    if (r) f.push({ risk: "high", on: "ownership", text: b(`A parent company is in ${countryName(c).en}, ${RISK_TEXT[r].en}`, `Материнская компания в стране «${ruOf(countryName(c))}», ${ruOf(RISK_TEXT[r])}`) });
   }
   // the contact domain
   const dom = check(o, "domain");

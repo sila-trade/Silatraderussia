@@ -11,7 +11,7 @@ import { installServerEnv } from "../src/core/env";
 const AT = "2026-11-01T09:00:00.000Z";
 const figures = (more: Partial<BriefFigures> = {}): BriefFigures => ({
   files: 4, reviewed: 3, noticeDays: 6, problems: {} as BriefFigures["problems"], caught: 1, signals: {} as BriefFigures["signals"],
-  stake: 0, staked: 0, origins: [], invoices: 0, signedByVerified: 0, onHold: [], stages: {} as BriefFigures["stages"], ...more,
+  stake: 0, staked: 0, origins: [], onHold: [], stages: {} as BriefFigures["stages"], ...more,
 });
 
 beforeAll(() => installServerEnv());
@@ -21,12 +21,11 @@ describe("the integrity brief's words", () => {
     const st = seed(AT);
     const quiet = briefSummaryWords(st, figures());
     expect(quiet.map((w) => w.en)).toEqual(["Files were sent 6 days before arrival on average.", "The checks found 1 document problem before declaration."]);
-    const busy = briefSummaryWords(st, figures({ noticeDays: -2, caught: 3, stake: 1250, staked: 2, invoices: 4, signedByVerified: 3, onHold: ["ningbo"] }));
+    const busy = briefSummaryWords(st, figures({ noticeDays: -2, caught: 3, stake: 1250, staked: 2, onHold: ["ningbo"] }));
     expect(busy.map((w) => w.en)).toEqual([
       "Files were sent 2 days after arrival on average.",
       "The checks found 3 document problems before declaration.",
       "About RUB 1,250 of duty rests on 2 files: invoice values under the export declaration, and duty-free origins the certificate doesn't back.",
-      "3 of 4 invoices were signed by a verified exporter.",
       `Verification on hold: ${st.orgs.ningbo.short.en}, after a change Sila is checking again.`,
     ]);
     // no files: nothing averaged over none (audit 15 November, N14)

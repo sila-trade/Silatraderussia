@@ -39,7 +39,7 @@ function CopyHash({ value, label }: { value: string; label: string }) {
 
 /**
  * A file's history. In the product (`history`: the ledger's name for it, `file:<id>`), checking it recomputes every step
- * in this browser and verifies the evidence ledger's record of the file, its batches and its newest anchor; the demo
+ * in this browser and verifies the record of actions's record of the file, its batches and its newest anchor; the demo
  * plays the same check over its own data.
  */
 export function LedgerTimeline({ events, history }: { events: LedgerEvent[]; history?: string }) {

@@ -14,7 +14,7 @@ import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, c
 import { L_PLATFORM_UI } from "@/lib/sila/library-ui";
 
 // What Sila does by itself, and whether it keeps up (the admin's platform health page): how its e-mail goes out, the
-// public chain, every job by area, and the sources it isn't fed by yet.
+// public distributed ledger, every job by area, and the sources it isn't fed by yet.
 
 /** How Sila's e-mail goes out: the account it sends from (connected once, on Google's page), and what is waiting. */
 export function MailCard() {
@@ -90,7 +90,7 @@ function RecentMail() {
 const linked = (text: string) => text.split(/(https?:\/\/\S+)/g).map((p, i) => (/^https?:\/\//.test(p) ? <a key={i} href={p} target="_blank" rel="noreferrer" className="text-accent-text underline">{p}</a> : p));
 
 
-/** The public chain (docs/adr/0022): recorded now, published once a network is connected; and where it stands. */
+/** The public distributed ledger (docs/adr/0022): recorded now, published once a network is connected; and where it stands. */
 export function ChainCard() {
   const say = useSay();
   const [c, setC] = useState<ChainStatus | null>(null);
@@ -132,7 +132,7 @@ export function System() {
   const name = (n: string) => checkName(n, L);
   const AREAS: { title: [string, string]; of: (n: string) => boolean }[] = [
     { title: ["Rules and regulations", "Правила и нормативные акты"], of: (n) => n.startsWith("regulation") || n === "reference:tariff" || n === "reference:rules" },
-    { title: ["Know your customer and anti-money laundering", "Идентификация клиентов и ПОД/ФТ"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") || n === "reference:country-risk" },
+    { title: ["Know your customer and anti-money laundering", "Идентификация клиентов и ПОД/ФТ"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") },
     { title: ["Reference data", "Справочные данные"], of: (n) => n === "reference:fx" },
     { title: ["Sila's own running", "Работа платформы"], of: (n) => n.startsWith("outbox") || n.startsWith("ledger") || n === "storage" },
   ];

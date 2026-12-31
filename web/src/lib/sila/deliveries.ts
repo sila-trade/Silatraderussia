@@ -3,7 +3,7 @@ import { docsOn, seesDoc } from "./view";
 import { eblOf, eblStage } from "./bills";
 import { releasesOf } from "./engine";
 
-// Which company sent which document to which, on a file (docs/adr/0022): each delivery goes on the public chain as a
+// Which company sent which document to which, on a file (docs/adr/0022): each delivery goes in the public distributed ledger as a
 // token held by the recipient, signed by the sender, the way CargoX records its document transfers. One rule decides it,
 // the same one that decides who sees what (docs/adr/0014): a document reaches a company by a release (the importer's
 // signed act, or its broker's) or by the rules of its step (the importer, an eBL's holders, the broker for the

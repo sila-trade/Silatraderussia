@@ -5,7 +5,7 @@ import { LIVE } from "@/lib/mode";
 import { AD_HEALTH_UI } from "@/lib/sila/admin-ui";
 import { useSay } from "@/components/sila/bits";
 
-/** Whether what Sila does by itself keeps up: its e-mail, every job by area, the public chain. */
+/** Whether what Sila does by itself keeps up: its e-mail, every job by area, the public distributed ledger. */
 export default function Health() {
   const say = useSay();
   return (

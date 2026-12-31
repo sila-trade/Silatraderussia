@@ -37,7 +37,7 @@ stage("parties", async (k) => {
   // Saint Petersburg's head adds three officers; one moves to another post the same week and is removed
   const addOfficer = async (head, who) => {
     await go(head, "/customs/officers/", 1500);
-    await head.getByRole("button", { name: T(/Add an officer/) }).click(); await head.waitForTimeout(300);
+    await head.getByRole("button", { name: T(/^Invite$/) }).click(); await head.waitForTimeout(300);
     await head.fill("#tm-name", who.name); await head.fill("#tm-email", who.email); await head.fill("#tm-title", who.title);
     await head.getByRole("button", { name: T("Send the invitation") }).click(); await head.waitForTimeout(1500);
     return accept(who.email, /\/customs\//);

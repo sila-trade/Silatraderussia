@@ -262,7 +262,7 @@ describe("payment and title, every combination", () => {
     // (the declaration is filed without the delivery order and before arrival, ТК ЕАЭС ст. 104, 114, by every mode; and
     // paid through the banks it doesn't wait for their release either: the importer, the party to the deal, declares on
     // the copies the file holds, ст. 83 п. 1 пп. 1, ст. 80 п. 6, ст. 108 п. 3)
-    plan("tpartner", "all in", /^Approve and sign the (customs )?declaration$|^Complete the customs declaration: /, "do");
+    plan("tpartner", "all in", /^Approve the (customs )?declaration$|^Complete the customs declaration: /, "do");
     if (refusals(prepareBlockers(st, file(), actor("tpartner"))).length) fail("all in", "the declaration can't be prepared");
     // nothing waits on the bank: preparing and approving go ahead while it still holds the documents or the goods
     if (prepareBlockers(st, file(), actor("tpartner")).some((b) => b.code === "bank_release")) fail("all in", "preparing waits on the bank");
@@ -395,7 +395,7 @@ describe("payment and title, every combination", () => {
       plan("tpartner", "to complete", /^Complete the customs declaration: /, "do");
       COMMANDS.stateDeclarationBoxes(st, actor("tpartner"), id, { ...(fill.includes("preNo") ? { preNo: "RU/150126/000000001" } : {}), ...(fill.includes("wagons") ? { wagons: "52012345" } : {}), ...(fill.includes("entryPost") ? { entryPost: "10702030" } : {}) });
     }
-    plan("tpartner", "to approve", /^Approve and sign the (customs )?declaration$/, "do");
+    plan("tpartner", "to approve", /^Approve the (customs )?declaration$/, "do");
     COMMANDS.approveDeclaration(st, actor("tpartner"), id);
     plan("tpartner", "approved", /^File the declaration in the customs system$|^File the customs declaration in the customs system$/, "do");
     check("approved");

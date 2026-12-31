@@ -409,7 +409,7 @@ function requestsFollow(st: State, s: Shipment, from: string, moved: { added: Ch
  */
 export function addInvoice(st: State, a: Actor, shipId: string, from: string | NewParty, codes?: string[], origin?: string) {
   const s = ship(st, shipId);
-  need(canAddSupplier(st, a, s), "not_now", "The importer or its broker adds another supplier's invoice, on a file paid on open account, in advance or of no commercial value, before the declaration is approved", "Инвойс другого поставщика добавляет импортер или его таможенный представитель — в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности, до подписания декларации");
+  need(canAddSupplier(st, a, s), "not_now", "The importer or its broker adds another supplier's invoice, on a file paid on open account, in advance or of no commercial value, before the declaration is approved", "Инвойс другого поставщика добавляет импортер или его таможенный представитель — в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности, до утверждения декларации");
   // (one invoice per supplier: the file's own supplier, or one already on it, has its invoice)
   need(from !== s.exporter && !(typeof from === "string" && s.suppliers?.includes(from)), "one_per_supplier", "Each supplier has one invoice on the file", "У каждого поставщика в досье один инвойс");
   const sup = typeof from === "string" ? (nameable(st, from, "exporter") ? from : undefined)
@@ -498,7 +498,7 @@ export function chooseSender(st: State, a: Actor, shipId: string, key: string, t
  * sent for any of them. */
 export function dropInvoice(st: State, a: Actor, shipId: string, part: number) {
   const s = ship(st, shipId);
-  need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier takes an invoice off, before the declaration is approved", "Инвойс снимает импортер, его таможенный представитель или поставщик — до подписания декларации");
+  need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier takes an invoice off, before the declaration is approved", "Инвойс снимает импортер, его таможенный представитель или поставщик — до утверждения декларации");
   need(canDropInvoice(st, a, s, part), "not_yours", "Another supplier's invoice is taken off by the importer or its broker", "Инвойс другого поставщика снимает импортер или его таможенный представитель");
   const pair = s.checklist.filter((i) => i.part === part);
   need(pair.length > 0, "no_such_invoice", "There is no such invoice on this file", "В этом досье нет такого инвойса");
@@ -3094,7 +3094,7 @@ export const untouched = (s: Shipment, org?: string) => !!org && !s.checklist.so
 function needAmend(st: State, s: Shipment, a: Actor) {
   stillOpen(s);
   need(amends(st, s, a), "not_importer", "Only the importer, or the broker who opened the file, changes it", "Изменить досье может только импортер или таможенный представитель, открывший его");
-  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
+  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация утверждена: досье зафиксировано в задекларированном виде");
 }
 
 /**
@@ -3382,7 +3382,7 @@ export function recordCreditCancel(st: State, a: Actor, shipId: string, cancelle
 export function deleteShipment(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
   need(amends(st, s, a), "not_importer", "Only the importer, or the broker who opened the file, deletes it", "Удалить досье может только импортер или открывший его таможенный представитель");
-  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
+  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация утверждена: досье зафиксировано в задекларированном виде");
   need(!leftFile(st, s), "documents_out", "Documents on this file went to other parties, who keep their record of it: close the file instead, and it is cancelled", "Документы этого досье уже у других сторон, и они сохраняют свою запись: вместо удаления закройте досье, и оно будет отменено");
   // (another company sent a document into it: the file is on its record too, and closing it cancels it; RA-147)
   need(!othersSent(st, s, a.org), "documents_in", "Another company has sent documents into this file and keeps its record of it: close the file instead, and it is cancelled", "Другая компания уже направила в это досье документы и сохраняет его в своей записи: вместо удаления закройте досье, и оно будет отменено");
@@ -4086,7 +4086,7 @@ export type Carriage = { mode?: Mode; post?: string; bulk?: boolean; multimodal?
 export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   const s = ship(st, shipId);
   stillOpen(s);
-  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
+  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация утверждена: досье зафиксировано в задекларированном виде");
   const moving = (c.mode !== undefined && c.mode !== s.mode) || (c.post !== undefined && c.post !== s.post);
   // (a change of truck is the importer's and its broker's to mark, policy.ts canMarkHandover)
   const onlyHandover = c.handover !== undefined && [c.mode, c.post, c.bulk, c.multimodal].every((x) => x === undefined);
@@ -7334,7 +7334,7 @@ export function prepareDeclaration(st: State, a: Actor, shipId: string, consigno
 export function approveDeclaration(st: State, a: Actor, shipId: string, consignor?: string) { onConsignment(st, shipId, consignor, (s, v) => {
   const open = needNone(approveBlockers(st, v, a));
   s.declaration = { ...s.declaration, state: "approved", approvedBy: a.person, approvedAt: now() };
-  addEvent(s, now(), b("Declaration approved by the authorised signatory", "Декларация подписана уполномоченным лицом"), nameOf(st, a), "gov");
+  addEvent(s, now(), b("Declaration approved by the authorised signatory", "Декларация утверждена уполномоченным лицом"), nameOf(st, a), "gov");
   // approved past what only flags (a difference a check found, a reading its sender hasn't confirmed, a document the
   // importer chose to add): the file records it, for customs to read beside the declaration
   goneAhead(st, s, a, "approve", open.filter((x) => !["not_arrived", "no_delivery_order"].includes(x.code)));
@@ -7353,7 +7353,7 @@ export function approveDeclaration(st: State, a: Actor, shipId: string, consigno
  */
 export function chooseValuationMethod(st: State, a: Actor, shipId: string, method: ValuationMethod, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   stillOpen(s);
-  need(canChooseValuationMethod(s, a), "not_now", "Only the file's broker chooses the valuation method, before it approves the declaration", "Метод определения таможенной стоимости выбирает таможенный представитель по досье до подписания декларации");
+  need(canChooseValuationMethod(s, a), "not_now", "Only the file's broker chooses the valuation method, before it approves the declaration", "Метод определения таможенной стоимости выбирает таможенный представитель по досье до утверждения декларации");
   need(method in VALUATION_METHODS, "bad_method", "Choose a valuation method from 1 to 6", "Выберите метод определения таможенной стоимости от 1 до 6");
   need(method !== 1 || s.payment !== "ncv", "no_sale", "The goods weren't sold: the transaction value doesn't apply to them", "Товары не проданы: метод по стоимости сделки к ним не применяется");
   s.declaration = { ...s.declaration, method };
@@ -7372,7 +7372,7 @@ export function chooseValuationMethod(st: State, a: Actor, shipId: string, metho
  */
 export function stateDeclarationBoxes(st: State, a: Actor, shipId: string, boxes: { entryPost?: string; preNo?: string; wagons?: string; litres?: Record<string, number | null>; desc31?: Record<string, string | null> }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   stillOpen(s);
-  need(canEditDeclaration(s, a), "not_now", "Only the file's broker fills in the declaration, before it is signed", "Декларацию заполняет таможенный представитель по досье до ее подписания");
+  need(canEditDeclaration(s, a), "not_now", "Only the file's broker fills in the declaration, before it is signed", "Декларацию заполняет таможенный представитель по досье до ее утверждения");
   const entry = boxes.entryPost?.trim(), pre = boxes.preNo?.trim().toUpperCase();
   need(!entry || /^\d{8}$/.test(entry), "bad_office", "Box 29 takes the customs office's 8-digit code", "В графе 29 указывается 8-значный код таможенного органа");
   need(!pre || /^[A-Z]{2}\/\d{6}\/\d{9}$/.test(pre), "bad_pre", "The preliminary information's number reads like RU/211226/000000123", "Номер предварительной информации имеет вид RU/211226/000000123");
@@ -7474,7 +7474,7 @@ export function recordFilingUndone(st: State, a: Actor, shipId: string, how: Fil
  */
 export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string } = {}) {
   const s = ship(st, shipId);
-  need(releaseDue(st, a, s), "not_now", "Only the importer or its broker marks the goods released, once the declaration is approved, once", "Выпуск товаров отмечает импортер или его таможенный представитель — после подписания декларации, один раз");
+  need(releaseDue(st, a, s), "not_now", "Only the importer or its broker marks the goods released, once the declaration is approved, once", "Выпуск товаров отмечает импортер или его таможенный представитель — после утверждения декларации, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now();
   need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
@@ -9018,7 +9018,7 @@ export function decideVerification(st: State, a: Actor, id: string, approve: boo
     // not confirmed: they keep working on files, without approving declarations
     if (!approve) p.licence = undefined;
     const ws = wsOf(st, v.org);
-    notify(st, ws, v.org, approve ? msg("notice.decideVerification.3", { p: { text: p.name, owns: true } }) : msg("notice.decideVerification.4", { p: { text: p.name, owns: true } }), approve ? b("They can now approve declarations.", "Теперь они могут подписывать декларации.") : b(note || "See the reviewer's note", note || "См. примечание проверяющего"), "/broker/team/", { mail: "verification" });
+    notify(st, ws, v.org, approve ? msg("notice.decideVerification.3", { p: { text: p.name, owns: true } }) : msg("notice.decideVerification.4", { p: { text: p.name, owns: true } }), approve ? b("They can now approve declarations.", "Теперь они могут утверждать декларации.") : b(note || "See the reviewer's note", note || "См. примечание проверяющего"), "/broker/team/", { mail: "verification" });
     audit(st, a, "admin", renderBi(msg("audit.decideVerification.licence", { answer: { key: approve ? "yes" : "no" }, person: { text: p.name, owns: true }, org: { org: v.org } }), { st }));
     return;
   }

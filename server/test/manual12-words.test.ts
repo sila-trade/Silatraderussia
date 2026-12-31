@@ -592,10 +592,6 @@ describe("the declaration's marks are the goods' marks a checked document states
     const marks = rows.find((r) => r.k === "Marks and numbers")!;
     expect(marks.v).toBe("KOLOS / RUSSIA / PBE-0412");
     expect(marks.from?.type).toBe("INV");
-    // the WCO data carries the same marks on each item's packaging
-    const { wcoDataset } = await import("@core/wco");
-    const goods = (wcoDataset(st, file(id)) as { Declaration: { GoodsShipment: { GovernmentAgencyGoodsItem: { Packaging: { MarksNumbersID?: string }[] }[] } } }).Declaration.GoodsShipment.GovernmentAgencyGoodsItem;
-    expect(goods[0].Packaging[0].MarksNumbersID).toBe("KOLOS / RUSSIA / PBE-0412");
   });
 });
 

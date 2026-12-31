@@ -12,7 +12,6 @@ import { snapshot, type Q } from "../db/q";
 import { regulationState } from "../regulation/watch";
 import { screeningState } from "../screening/screening";
 import { latestRates, ratesOn } from "../reference/fx";
-import { latestCountryRisk } from "../reference/country-risk";
 import { DECLARED, emptyState } from "./rows";
 import { clock } from "@core/env";
 import { HOME } from "@core/home";
@@ -370,7 +369,6 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   // and the table of each day a filed declaration in view was registered on (RF-05)
   st.fxDays = await ratesOn(q, [...new Set(st.shipments.map(registeredDay).filter((d): d is string => !!d))]);
   // and FATF's lists as last read, so the browser weighs countries as the server does
-  { const r = await latestCountryRisk(q); if (r) st.countryRisk = { asOf: r.asOf, source: r.source, callForAction: r.callForAction, monitored: r.monitored }; }
   // each file's goods named as Sila names them now, from its tariff lines and invoice (not as when it was opened)
   for (const s of st.shipments) { nameGoods(st, s); nameItems(st, s); }
   // a document set is its maker's and the importer's side's, and the bank's it was presented to; the view is made from

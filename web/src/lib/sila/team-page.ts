@@ -19,7 +19,6 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export function officersPage(me: Me) {
   const st = me.st, post = postOf(me), files = sharedAt(st, post);
   const people = teamShown(me);
-  const log = st.audit.filter((a) => a.ws === "customs" && a.post === post);
   return {
     sub: b(postLogWords(POSTS[post].customs.en).en, ruOf(postLogWords(ruOf(POSTS[post].customs)))),
     people: people.length,
@@ -29,7 +28,6 @@ export function officersPage(me: Me) {
       const qs = files.reduce((n, s) => n + customsQuestions(s).filter((q) => q.by === p.id).length, 0);
       return { data: { person: p.id }, name: p.name, counts: officerCountsWords(views, reviews, qs) };
     }),
-    log: { count: log.length, rows: log.slice(0, 50).map((a) => ({ data: { at: a.at }, what: a.what, who: a.who })) },
   };
 }
 export type OfficersPage = ReturnType<typeof officersPage>;

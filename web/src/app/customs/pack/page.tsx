@@ -19,7 +19,6 @@ import { Checklist } from "@/components/sila/checklist";
 import { Checks } from "@/components/sila/checks";
 import { govChecks } from "@/lib/sila/filing";
 import { InvoiceCompare, OriginCard, ValueCard } from "@/components/sila/customs";
-import { WcoDownload } from "@/components/sila/wco";
 import { DocumentsCard, FileHeader } from "@/components/sila/file-view";
 import { AfterFiling } from "@/components/sila/after-filing";
 import { DocModal } from "@/components/sila/paper";
@@ -114,7 +113,7 @@ function Inner() {
   const drawn = (b: PageBlock) => <Fragment key={b.id}>{draw(b)}</Fragment>;
   return (
     <>
-      <FileHeader s={s} me={me} back={{ href: "/customs/", label: say(SHELL_NAV_UI.shipments) }} actions={<WcoDownload s={s} st={me.st} />} />
+      <FileHeader s={s} me={me} back={{ href: "/customs/", label: say(SHELL_NAV_UI.shipments) }} />
       <TabBar label={say(PACK_UI.file)} value={tab} onChange={go} barRef={bar} items={tabs} back={{ href: "/customs/", label: say(SHELL_NAV_UI.shipments) }} />
       <div role="tabpanel" className="min-w-0">
         {/* each tab as its model lays it out, card by card in its order, said once (customs-page.ts customsFilePage); where a

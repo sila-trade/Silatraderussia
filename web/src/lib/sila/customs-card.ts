@@ -108,7 +108,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   const byOn = (who: Bi, at?: string): Bi => b(`${who.en}${at ? ` · ${fmtDate(at, "en", true)}` : ""}`, `${ruOf(who)}${at ? ` · ${fmtDate(at, "ru", true)}` : ""}`);
   const rows: { label: Bi; value: Bi }[] = [];
   if (d.tempNo) rows.push({ label: b("Filed", "Подана"), value: byOn(broker, d.filedAt) });
-  if (declared) rows.push({ label: b("Approved", "Подписана"), value: byOn(person(d.approvedBy), d.approvedAt) });
+  if (declared) rows.push({ label: b("Approved", "Утверждена"), value: byOn(person(d.approvedBy), d.approvedAt) });
   // (prepared and approved by the same authorised signatory is one act, its approval: the owner, 2 November; a colleague
   // without the licence that sent it to be signed shows on its own line)
   if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлена"), value: byOn(person(d.preparedBy), d.preparedAt) });
@@ -150,8 +150,8 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
     notice: notice === undefined ? b("Arrival date not known yet", "Дата прибытия еще не известна")
       // (none: said once, with the day it reached the post, rather than "None: sent on or after arrival · sent 10 Nov")
       : notice <= 0 ? renderBi(msg("customsCard.packFactsCard.1", { notice: { key: (notice === 0) ? "yes" : "no" }, at: { date: at } }))
-      : notice === 1 ? b("1 day", "1 день") : notice === 2 ? b("2 days", "2 дня") : noticeDaysWords(notice),
-    sent: customsSide(s).sharedAt && (notice === undefined || notice > 0) ? fragment(msg("customsCard.packFactsCard.2", { at: { date: at } })) : undefined,
+      : renderBi(msg("customsCard.packFactsCard.3", { days: { text: noticeDaysWords(notice) } })),
+    sent: customsSide(s).sharedAt && (notice === undefined || notice > 0) ? fragment(msg("countWords.sinceWords.1", { at: { date: at } })) : undefined,
     // (the terms of sale as the contract gives them, a foreign place as written: data, as a name is)
     data: { terms: termsWords(s) },
   };

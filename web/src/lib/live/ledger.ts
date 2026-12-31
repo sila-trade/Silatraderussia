@@ -35,11 +35,11 @@ export function downloadBundle(b: ProofBundle, name: string) {
 /**
  * A file's history checked in this browser, without taking Sila's word for it: the steps on screen recomputed one from
  * the other; the evidence the server keeps for the file verified link by link with the ledger's own code; each batch it
- * went into proven by its Merkle path; and each anchor asked of the public chain directly.
+ * went into proven by its Merkle path; and each anchor asked of the public distributed ledger directly.
  */
 export type HistoryCheck = {
   ok: boolean;
-  /** the steps on screen, and the events the evidence ledger holds for the file */
+  /** the steps on screen, and the events the record of actions holds for the file */
   shown: number; recorded: number;
   /** recorded events in batches anchored on the chain, and the rest (not yet batched, or batched and not yet anchored) */
   anchored: number; waiting: number;
@@ -62,7 +62,7 @@ export async function checkHistory(history: string, shown: { seq: number; at: st
     const prev = e.prev ?? (i === 0 ? "0".repeat(64) : shown[i - 1].hash);
     if (hexOf(sha256(new TextEncoder().encode(prev + e.at + e.action.en))) !== e.hash) return { ok: false, ...base, why: `step ${e.seq} doesn't give its fingerprint` };
   }
-  // the evidence ledger's events for the file, link by link
+  // the events in the record of actions for the file, link by link
   // the history comes in pages: all of them, then checked link by link from its first event
   const pages = async () => {
     const all: { hash: string; body: EventBody; batch: number | null }[] = [];

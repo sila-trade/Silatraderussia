@@ -12,7 +12,7 @@ export const WIZARD_UI = {
   aNewForwarder: b("A new forwarder", "Новый экспедитор"),
   aNewLetterOfCredit: b("A new letter of credit", "Новый аккредитив"),
   aNewSupplier: b("A new supplier", "Новый поставщик"),
-  addAnotherBroker: b("Add another broker", "Добавить другого таможенного представителя"),
+  addAnotherBroker: b("Add a new broker", "Добавить нового таможенного представителя"),
   addMoreGoods: b("Add more goods", "Добавить еще товары"),
   addMyBroker: b("Add my broker", "Добавить моего таможенного представителя"),
   againstAcceptanceDA: b("Against acceptance (D/A)", "Против акцепта (D/A)"),

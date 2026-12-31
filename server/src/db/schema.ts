@@ -727,7 +727,8 @@ export const refFxRates = pgTable("ref_fx_rates", {
 /**
  * FATF's two public lists, as HM Treasury's advisory notice republishes them in full after each plenary (read through
  * GOV.UK's content API: FATF's own site turns automated readers away), kept by the day FATF published them. The due
- * diligence weighs countries by the latest; a read finding the same lists again only notes when it read them.
+ * diligence weighed countries by the latest. No longer read nor weighed (the owner, c9: not Russia's lists); the table
+ * stays until a migration drops it.
  */
 export const refCountryRisk = pgTable("ref_country_risk", {
   asOf: text("as_of").primaryKey(),

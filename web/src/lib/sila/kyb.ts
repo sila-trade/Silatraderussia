@@ -1,5 +1,5 @@
 import { ruOf, listIn } from "../i18n";
-import { msg, fragment } from "./msg";
+import { msg, fragment, renderBi } from "./msg";
 import type { Bi } from "../i18n";
 import type { KybAlert, KybKey, Org, SanctionMatch, State, Verification } from "./types";
 import { isHome } from "./home";
@@ -163,9 +163,11 @@ export function kybStatus(o?: Org): KybStatus {
   if (o.suspended) return "hold";
   // rejected by Sila's reviewer (a refusal from before the reviewer decided every application goes back to them)
   if (o.kyb?.refused?.by) return "refused";
-  if (!o.kyb) return o.verified === "verified" ? "verified" : "none";
+  // (a Russian company is verified only with its taxpayer number (INN) on its account: audit 3 US-05)
+  const inn = !isHome(o.country) || !!o.ids?.customsCode?.trim();
+  if (!o.kyb) return o.verified === "verified" ? (inn ? "verified" : "review") : "none";
   const states = KYB_KEYS.map((k) => o.kyb!.checks[k].state);
-  if (o.kyb.since) return "verified";
+  if (o.kyb.since) return inn ? "verified" : "review";
   return o.kyb.given || states.some((x) => x !== "missing") ? "review" : "none";
 }
 
@@ -241,15 +243,17 @@ export function turnedDown(st: Pick<State, "verifications">, o: Pick<Org, "id" |
  */
 export function verifyingWords(st: Pick<State, "verifications">, o: Pick<Org, "id" | "verified" | "country">): { title: Bi; banner: Bi; todo?: Bi; why?: Bi[] } {
   const t = turnedDown(st, o);
-  if (!t) return { title: b("Verification pending", "Проверка ожидается"), banner: b("Sila is verifying your company. You work on shipments once it is verified.", "Sila проверяет вашу компанию. Вы сможете работать с поставками после проверки.") };
+  // (how long a check usually takes, as Sila's reviewers work: the owner, audit 3 A1)
+  if (!t) return { title: b("Verification pending", "Проверка ожидается"), banner: b("Sila is verifying your company: it usually takes up to 1 working day. You work on shipments once it is verified.", "Sila проверяет вашу компанию: обычно это занимает до 1 рабочего дня. Вы сможете работать с поставками после проверки.") };
   const why = t.reasons?.length ? t.reasons : t.note?.trim() ? [b(t.note.trim())] : undefined;
-  const home = isHome(o.country);
-  const todo = home ? b("Correct the taxpayer number (INN) or upload the corrected paper on its row: Sila checks the company again.", "Исправьте ИНН или загрузите исправленный документ в его строке: Sila снова проверит компанию.")
-    : b("Upload the corrected paper on its row: Sila checks the company again.", "Загрузите исправленный документ в его строке: Sila снова проверит компанию.");
+  // (the reviewer's reason, and the paper it turned down by its row, never a taxpayer number it didn't question: the INN
+  // is named only where its row is the one turned down; audit 3 US-05)
+  const rows = t.evidence.filter((e) => e.ok === false).map((e) => e.label);
+  const todo = msg("kyb.verifyingWords.rows", { rows: rows.length ? { list: rows.map((r) => ({ text: r })) } : { list: [] } });
+  const reason = msg("kyb.verifyingWords.why", { why: { list: (why ?? []).map((w) => ({ text: { en: w.en.trim().replace(/\.$/, ""), ...(w.ru ? { ru: w.ru.trim().replace(/\.$/, "") } : {}) } })), join: "semi" } });
   return { title: b("Sila couldn't verify your company", "Sila не удалось проверить вашу компанию"),
     // (what to do, said once on the papers' card under its title; the banner on every page says it with the subject: audit
     // R2-31. A corrected taxpayer number goes back to the reviewer too: actions.ts setCustomsCode, R2-30)
-    banner: home ? b("Sila couldn't verify your company. Correct the taxpayer number (INN) or upload the corrected paper on its row: Sila checks the company again.", "Sila не удалось проверить вашу компанию. Исправьте ИНН или загрузите исправленный документ в его строке: Sila снова проверит компанию.")
-      : b("Sila couldn't verify your company. Upload the corrected paper on its row: Sila checks the company again.", "Sila не удалось проверить вашу компанию. Загрузите исправленный документ в его строке: Sila снова проверит компанию."), todo,
+    banner: renderBi(msg("plan.two", { a: { msg: reason }, b: { msg: todo } })), todo: renderBi(todo),
     ...(why ? { why } : {}) };
 }

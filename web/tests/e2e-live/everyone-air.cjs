@@ -218,7 +218,7 @@ let t;
   const landed = await until(brk, (st) => !!st.shipments.find((x) => x.id === fileId));
   ok(!!landed && !landed.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "DO"), "the goods landed: nothing to collect from the terminal before the declaration, which is filed without a delivery order");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: T(/Approve and sign/) }).click();
+  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
   await signHere(brk, PW.broker, /Approve declaration/);
   await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);

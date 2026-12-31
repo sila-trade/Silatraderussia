@@ -42,14 +42,13 @@ export const A_REGISTER_UI = {
   again: b("Repeat the password", "Повторите пароль"),
   block2Street21Building: b("1 Skladochnaya St, bldg 4, Moscow", "г. Москва, ул. Складочная, д. 1, стр. 4"),
   checkYourEMail: b("Check your e-mail", "Проверьте почту"),
-  commercialRegistrationNumber: b("Primary state registration number (OGRN)", "ОГРН (основной государственный регистрационный номер)"),
+  commercialRegistrationNumber: b("OGRN or OGRNIP", "ОГРН или ОГРНИП"),
   companyEMail: b("Company e-mail", "Адрес электронной почты компании"),
   customsBrokerLicenceGeneralAdministration: b("Entry in the register of customs representatives (Federal Customs Service)", "Свидетельство о включении в реестр таможенных представителей (ФТС России)"),
   customsBrokerLicenceNumber: b("Number in the register of customs representatives", "Номер в реестре таможенных представителей"),
   customsBrokerage: b("Customs brokerage", "Таможенный представитель"),
   customsCodeFromRegisteringWith: b("Taxpayer number (INN)", "ИНН (идентификационный номер налогоплательщика)"),
   eMail: b("E-mail", "Электронная почта"),
-  forTradingCompaniesAndCustoms: b("For trading companies and customs brokerages. Your company's papers come next, once; Sila checks them before your first shipment. Customs officers get access from the head of their post.", "Для участников ВЭД и таможенных представителей. Следующий шаг — однократная загрузка документов компании; Sila проверит их до вашей первой поставки. Должностные лица таможни получают доступ от начальника своего поста."),
   fullName: b("Full name", "ФИО"),
   generalManager: b("General manager", "Генеральный директор"),
   legalNameAsOnThe: b("Legal name, as in the state register", "Полное наименование, как в ЕГРЮЛ"),
@@ -59,7 +58,7 @@ export const A_REGISTER_UI = {
   password: b("Password", "Пароль"),
   registerAndStart: b("Register and start", "Зарегистрироваться и начать"),
   registerYourBrokerage: b("Register your brokerage", "Зарегистрируйте свою организацию"),
-  registerYourCompany: b("Register your company", "Зарегистрируйте компанию"),
+  registerYourCompany: b("Register your company or sole trader", "Зарегистрируйте компанию или ИП"),
   registeredAddressAsOnThe: b("Registered address, as in the state register", "Адрес юридического лица, как в ЕГРЮЛ"),
   role: b("Role", "Должность"),
   straightAfterThisBeforeAnything: b("Straight after this, before anything else. They stay on your account, and no shipment asks for them again.", "Сразу после регистрации, в первую очередь. Они хранятся в вашей учетной записи и больше не запрашиваются ни по одной поставке."),
@@ -81,7 +80,7 @@ export const A_REGISTER_UI = {
   theSamePasswordAgain: b("the same password again", "тот же пароль еще раз"),
   theSignatorySName: b("the authorised signatory's name", "ФИО уполномоченного лица"),
   theirEMail: b("their e-mail", "адрес электронной почты"),
-  theyApproveDeclarationsAndRun: b("They approve declarations and run the team. Add colleagues from Team once you're in.", "Подписывает декларации и руководит командой. Коллег можно добавить в разделе «Команда» после входа."),
+  theyApproveDeclarationsAndRun: b("They approve declarations and run the team. Add colleagues from Team once you're in.", "Утверждает декларации и руководит командой. Коллег можно добавить в разделе «Команда» после входа."),
   theySignForTheCompany: b("They sign for the company and run the team. Add colleagues once you're in.", "Подписывает от имени компании и руководит командой. Коллег можно добавить после входа."),
   thisInvitationLinkIsNo: b("This invitation link is no longer valid: it was used, or a newer one was sent. Ask whoever invited you to send it again, or register below.", "Ссылка на приглашение больше не действует: ее уже использовали или направили новую. Попросите пригласившего направить ее повторно или зарегистрируйтесь ниже."),
   tradingCompany: b("Trading company", "Торговая компания"),
@@ -147,7 +146,7 @@ export const A_FORGOT_PASSWORD_UI = {
 
 export const A_RESET_PASSWORD_UI = {
   again: b("Repeat the password", "Повторите пароль"),
-  atLeast12CharactersEvery: b("At least 12 characters. Every other session is signed out.", "Не менее 12 символов. Все остальные сеансы будут завершены."),
+  atLeast12CharactersEvery: b("At least 12 characters.", "Не менее 12 символов."),
   newPassword: b("New password", "Новый пароль"),
   passwordChanged: b("Password changed", "Пароль изменен"),
   saveThePassword: b("Save the password", "Сохранить пароль"),
@@ -220,8 +219,8 @@ export const A_FINISH_REGISTERING_UI = {
 } as const;
 
 export const A_TEAM_UI = {
-  addAPerson: b("Add a person", "Добавить сотрудника"),
-  addAnOfficer: b("Add an officer", "Добавить должностное лицо"),
+  // (one button to bring a colleague in, at every kind of company and at customs: the owner, c24)
+  invite: b("Invite", "Пригласить"),
   // (what everyone may do is the list below the people, "What people can do": the line says only what it doesn't)
   everyoneWorksAllOfThe: b("Each person gets an e-mail to set their sign-in.", "Каждый сотрудник получит письмо для настройки входа."),
   everyoneWorksAllOfThe2: b("Ask an admin to add or remove people.", "Попросите администратора добавить или удалить сотрудников."),
@@ -251,7 +250,7 @@ export const A_JOIN_LINK_UI = {
   approve: b("Approve", "Одобрить"),
   askingToJoin: b("Asking to join", "Запросы на доступ"),
   fromLinksYourColleaguesSent: b("From links your colleagues sent. Approve to give officer access: Sila e-mails them to set their sign-in.", "По ссылкам, которые отправили ваши коллеги. Одобрите, чтобы предоставить доступ должностного лица: Sila пришлет им письмо для настройки входа."),
-  inviteColleagues: b("Invite colleagues", "Пригласить коллег"),
+  inviteColleagues: b("Invite by link", "Пригласить по ссылке"),
   itStopsOpeningAsksAlready: b("It stops opening. Asks already made still wait for a head.", "Ссылка перестанет открываться. Уже отправленные запросы по-прежнему ожидают решения руководителя."),
   makeTheLink: b("Make the link", "Создать ссылку"),
   notAtTheLinkS: b("not at the link's domain", "не на домене ссылки"),

@@ -6,7 +6,7 @@ import { ScreenMini } from "@/components/site/product-shot";
 /**
  * Platform: the record no one can rewrite, said as what it is worth (the owner, 21 December: "strengthen it"): evidence of
  * every document, signature and act on a shipment that holds in an audit, a dispute or a claim; how it holds (fingerprints,
- * a hash-chained history, batches anchored to a public blockchain); and the controls around it in one concise grid
+ * a hash-chained history, batches anchored to a public distributed ledger); and the controls around it in one concise grid
  * (docs/compliance/isms/soa.md: only what is in place). The record proves who sent what and when; it never says a document
  * is genuine (the owner: authenticity is not Sila's angle). Never a certificate Sila doesn't hold: the hosting's audits
  * are its providers' (Render, Neon), named as theirs. Files are kept ten years after they close (the FAQ).
@@ -41,7 +41,7 @@ export default function Security() {
         <Stepper items={[
           { title: tx("Fingerprinted when signed", "Цифровой отпечаток при подписании"), body: tx("Change one character and it no longer matches.", "Измените один символ, и отпечаток перестанет совпадать.") },
           { title: tx("Chained, step by step", "Цепочка шаг за шагом"), body: tx("Each step carries the fingerprint of the one before, so none can be removed unseen.", "Каждый шаг содержит отпечаток предыдущего, поэтому ни один нельзя удалить незаметно.") },
-          { title: tx("Anchored to a public blockchain", "Закрепление в публичном блокчейне"), body: tx("Only fingerprints go on the chain, never trade data.", "В блокчейн попадают только отпечатки, никогда не торговые данные.") },
+          { title: tx("Anchored to a public distributed ledger", "Закрепление в публичном распределенном реестре"), body: tx("Only fingerprints go on the chain, never trade data.", "В распределенный реестр попадают только отпечатки, никогда не торговые данные.") },
           { title: tx("Looked up by customs", "Поиск таможней"), body: tx("Customs finds a document by its number, with who sent it and when.", "Таможня находит документ по номеру, с отправителем и временем.") },
         ]} />
       </Section>

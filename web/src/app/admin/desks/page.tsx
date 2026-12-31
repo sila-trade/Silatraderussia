@@ -1,4 +1,5 @@
 "use client";
+import { AdminSections } from "@/components/sila/admin-sections";
 import { agenciesOn } from "@/lib/sila/env";
 import { useCallback, useEffect, useState } from "react";
 import { UserPlus } from "lucide-react";
@@ -11,7 +12,7 @@ import { canAddPersonAt } from "@/lib/sila/policy";
 import type { Bi } from "@/lib/i18n";
 import type { Org } from "@/lib/sila/types";
 import { useMe } from "@/lib/sila/me";
-import { AD_DESKS_UI } from "@/lib/sila/admin-ui";
+import { AD_DESKS_UI, AD_ORGANISATIONS_UI } from "@/lib/sila/admin-ui";
 import { useSay } from "@/components/sila/bits";
 import { AddPersonAt } from "@/components/sila/add-person-at";
 
@@ -33,7 +34,8 @@ export default function Desks() {
   if (!me) return null;
   return (
     <>
-      <PageHeader title={agenciesOn() ? say(AD_DESKS_UI.customsAndAgencies) : say(AD_DESKS_UI.customsDesks)} />
+      <PageHeader title={say(AD_ORGANISATIONS_UI.allOrganisations)} />
+      <AdminSections part="organisations" at="/admin/desks/" />
       {!LIVE ? <Card><Empty icon="drafts" title={say(AD_DESKS_UI.availableOnTheLivePlatform)} /></Card>
         : failed ? <Card><Empty icon="drafts" title={say(AD_DESKS_UI.theDesksCouldnTBe)} /></Card>
         : !desks ? null

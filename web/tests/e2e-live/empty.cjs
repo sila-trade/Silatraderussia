@@ -361,7 +361,7 @@ const out = [];
   { const send = brk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }); if (await send.count()) { await send.click(); await brk.waitForTimeout(1500); } }
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
   { const anyway = brk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await brk.waitForTimeout(1500); } }
-  await brk.getByRole("button", { name: T(/Approve and sign/) }).click();
+  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
   await signHere(brk, BRK, /Approve declaration/); await brk.waitForTimeout(1500);
   const approved = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   ok(approved.shipments.find((x) => x.id === fileId)?.declaration.state === "approved", "the authorised signatory approves the declaration sheet, signed, ready to file in the customs system: Sila's last step");

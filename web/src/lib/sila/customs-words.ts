@@ -21,7 +21,7 @@ export function customsNotesWords(s: Shipment): Bi[] {
   // what is in has passed Sila's checks, or how many are back with their senders
   if (fixing) out.push(renderBi(msg("customs.docsChecked", { done: { n: done }, total: { n: total }, fixing: { n: fixing } })));
   else if (done < total) out.push(renderBi(msg("customs.docsIn", { done: { n: done }, total: { n: total } })));
-  if (isDeclared(s)) out.push(declarationOf(s).tempNo ? renderBi(msg("notice.recordFiled.2", { file: { code: `${declarationOf(s).tempNo}` } })) : b("Declaration approved", "Декларация подписана"));
+  if (isDeclared(s)) out.push(declarationOf(s).tempNo ? renderBi(msg("notice.recordFiled.2", { file: { code: `${declarationOf(s).tempNo}` } })) : b("Declaration approved", "Декларация утверждена к подаче"));
   return out;
 }
 
@@ -37,9 +37,18 @@ export const remitAskedWords = (q: { state: string; at: string; answer?: { at: s
   : renderBi(msg("customs.remitAskedWords.1", { at: { date: q.at } })));
 
 /** The value declared against the exporter's invoice. `gap`: the percentage below it (negative: above). */
-export const declaredGapWords = (gap: number): Bi => (gap > 5 ? renderBi(msg("customs.declaredGapWords.1", { gap: { code: `${gap}` } }))
-  : gap < -5 ? renderBi(msg("customs.declaredGapWords.2", { gap: { code: `${-gap}` } }))
-  : b("Matches the exporter's invoice.", "Совпадает с инвойсом экспортера."));
+/**
+ * The value the officer read in the declaration against the exporter's invoice: the difference in money and in percent of
+ * the invoice, nothing more. No threshold and no colour of approval: whether the value stands is customs' to decide in its
+ * own system (the owner, audit 3 BC-12). Undefined where either is missing.
+ */
+export function declaredGap(invoice: number, declared: number): { diff: number; pct: number } | undefined {
+  if (!(invoice > 0) || !(declared > 0)) return undefined;
+  const diff = Math.round((invoice - declared) * 100) / 100;
+  return { diff, pct: Math.round((diff / invoice) * 1000) / 10 };
+}
+export const declaredGapWords = (g: { diff: number; pct: number }, currency?: string): Bi => (g.diff === 0 ? b("Declared at the exporter's invoice value.", "Заявлено в сумме инвойса экспортера.")
+  : renderBi(msg(g.diff > 0 ? "customs.declaredGapWords.1" : "customs.declaredGapWords.2", { diff: { money: Math.abs(g.diff), currency }, gap: { code: `${Math.abs(g.pct)}` } })));
 
 /** The producer a certificate of origin names, registered in a free zone. */
 export const freeZoneWords = (zone: Bi): Bi => edged(fragment(msg("customs.freeZoneWords.1", { zone: { text: zone } })), " ", "");
@@ -50,8 +59,8 @@ export function packWords(st: Pick<State, "orgs">, s: Shipment, { arrived, revie
   return {
     title: releaseOf(s) ? (releaseOf(s)!.ref ? renderBi(msg("customs.packWords.1", { ref: { code: `${releaseOf(s)!.ref}` } })) : renderBi(msg("customs.packWords.2", { on: { date: releaseOf(s)!.on } })))
       : d.tempNo ? renderBi(msg("notice.recordFiled.2", { file: { code: `${d.tempNo}` } }))
-      : declStage(s) === "approved" ? b("Declaration approved, to be filed in the customs system", "Декларация подписана, к подаче в таможенную систему")
-      : declStage(s) === "draft" ? b("Declaration prepared, waiting for the authorised signatory's approval", "Декларация подготовлена, ожидает подписания уполномоченным лицом")
+      : declStage(s) === "approved" ? b("Declaration approved, to be filed in the customs system", "Декларация утверждена к подаче в таможенную систему")
+      : declStage(s) === "draft" ? b("Declaration prepared, waiting for the authorised signatory's approval", "Декларация подготовлена, ожидает утверждения уполномоченным лицом")
       : arrived ? b("Arrived, not declared yet", "Товары прибыли, декларация еще не подана")
       : reviewed ? b("Reviewed before arrival", "Проверено до прибытия") : b("Pre-arrival review", "Проверка до прибытия"),
     preparing: open ? renderBi(msg("desk.preparing", { broker: { text: broker }, n: { n: open } })) : renderBi(msg("customs.packWords.4", { broker: { text: broker } })),

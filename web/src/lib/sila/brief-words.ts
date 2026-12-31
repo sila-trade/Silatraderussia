@@ -23,7 +23,7 @@ export const stakeOnWords = (staked: number): Bi => fragment(msg("brief.stakeOnW
 
 /**
  * The brief's summary, one line each: how far ahead of arrival the files came; the problems the checks found; the duty
- * at stake and why; the invoices a verified exporter signed; and the exporters whose verification is on hold.
+ * at stake and why; and the exporters whose verification is on hold.
  */
 export function briefSummaryWords(st: Pick<State, "orgs">, g: BriefFigures): Bi[] {
   // (with no files, nothing to average: never "sent on the day of arrival on average" over none; audit 15 November, N14)
@@ -35,7 +35,6 @@ export function briefSummaryWords(st: Pick<State, "orgs">, g: BriefFigures): Bi[
     : b("Files were sent on the day of arrival on average.", "В среднем досье поступали в день прибытия товаров."));
   out.push(b(`The checks found ${countOf("docProblem", g.caught).en} before declaration.`, `До подачи декларации проверки выявили: ${ruOf(countOf("docProblem", g.caught))}.`));
   if (g.stake > 0) out.push(b(`About ${money(g.stake).en} of duty rests on ${files(g.staked).en}: invoice values under the export declaration, and duty-free origins the certificate doesn't back.`, `Возможный недобор пошлины — около ${ruOf(money(g.stake))} по ${ruOf(files(g.staked))}: стоимость по инвойсу ниже стоимости в экспортной декларации, а также преференциальное происхождение, не подтвержденное сертификатом.`));
-  if (g.invoices > 0) out.push(b(`${g.signedByVerified} of ${g.invoices} invoices were signed by a verified exporter.`, `${g.signedByVerified} из ${g.invoices} инвойсов подписаны проверенным экспортером.`));
   const held = g.onHold.map((id) => st.orgs[id]).filter((o) => !!o);
   if (held.length) out.push(b(`Verification on hold: ${listIn(held.map((o) => o.short.en), "en", { and: false })}, after a change Sila is checking again.`, `Подтверждение приостановлено: ${listIn(held.map((o) => ruOf(o.short)), "ru", { and: false })}. Сведения изменились, Sila проверяет их повторно.`));
   return out;

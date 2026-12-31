@@ -244,7 +244,7 @@ async function start() {
   /**
    * What the declaration states that no document gives, on the broker's sheet (the owner, 21 December 2026; filing.ts
    * declarationGaps): the customs office of entry (box 29) at a post inland, and by road the preliminary information's
-   * number (box 44). Signing waits for them; a sheet that asks neither is left as it is.
+   * number (box 44). Approval waits for them; a sheet that asks neither is left as it is.
    */
   const fillDeclarationBoxes = async (p, { entryPost = "10716060", preNo = "RU/221226/000000123", wagons = "52012345" } = {}) => {
     const post = p.locator("#decl-entry-post"), pre = p.locator("#decl-pre-no"), wg = p.locator("#decl-wagons");

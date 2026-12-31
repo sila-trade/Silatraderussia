@@ -38,7 +38,7 @@ export default function Brokers() {
         { icon: UserPlus, title: tx("New business from importers on Sila", "Новые клиенты из импортёров в Sila"),
           line: tx("Importers on Sila name you as their customs broker, and each appointment comes to you to accept.", "Импортёры в Sila назначают вас таможенным представителем, и каждое назначение приходит вам на принятие.") },
         { icon: FileSignature, title: tx("Only the authorised person signs", "Подписывает только уполномоченное лицо"),
-          line: tx("Anyone on the team prepares a declaration; only the authorised person approves and signs it.", "Готовить декларацию может любой в команде, утверждает и подписывает только уполномоченное лицо.") },
+          line: tx("Anyone on the team prepares a declaration; only the authorised person approves it.", "Готовить декларацию может любой в команде, утверждает только уполномоченное лицо.") },
         { icon: MonitorCheck, title: tx("Nothing to change in how you file", "Подача без изменений"),
           line: tx("You file from your filing software as you do today, with the data already grouped by the declaration's boxes.", "Вы подаёте декларацию из своей программы, как сегодня, а сведения уже сгруппированы по её графам.") },
       ]}

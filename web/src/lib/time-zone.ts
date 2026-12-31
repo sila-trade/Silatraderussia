@@ -30,6 +30,8 @@ const RUSSIA: [string, string, string][] = [
   ["Asia/Irkutsk", "Irkutsk", "Иркутск"], ["Asia/Yakutsk", "Yakutsk", "Якутск"], ["Asia/Vladivostok", "Vladivostok", "Владивосток"],
   ["Asia/Magadan", "Magadan", "Магадан"], ["Asia/Kamchatka", "Petropavlovsk-Kamchatsky", "Петропавловск-Камчатский"],
 ];
+/** One of Russia's eleven zones: the list shows these; any other is found by search (the owner, c58). */
+export const russianZone = (z: string) => RUSSIA.some((r) => r[0] === z);
 const zonePart = (z: string, lang: "en" | "ru", part: "longGeneric" | "shortOffset", at: Date) => {
   try { return new Intl.DateTimeFormat(lang, { timeZone: z, timeZoneName: part }).formatToParts(at).find((x) => x.type === "timeZoneName")?.value ?? ""; } catch { return ""; }
 };

@@ -195,11 +195,6 @@ const Schema = z.object({
   FX_RATES: z.enum(["off", "on"]).default("off"),
   /** where the bank's daily table is read (Frankfurter's mirror of it), or a stand-in in tests */
   FX_BASE: z.string().url().default("https://www.cbr.ru"),
-  // FATF's lists of high-risk and monitored jurisdictions, as HM Treasury republishes them, read daily for the due
-  // diligence (server/src/reference/country-risk.ts)
-  COUNTRY_RISK: z.enum(["off", "on"]).default("on"),
-  /** where HM Treasury's notice is read (GOV.UK's content API), or a stand-in in tests */
-  COUNTRY_RISK_URL: z.string().url().optional(),
   // sign-in through Keycloak (docs/adr/0015): the realm's address as the server reaches it, and as the browser does
   KEYCLOAK_URL: z.string().url().optional(),
   KEYCLOAK_PUBLIC_URL: z.string().url().optional(),

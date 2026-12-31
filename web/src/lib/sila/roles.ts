@@ -31,7 +31,7 @@ export const ACCESS: Record<Ws, Access> = {
   broker: {
     member: { name: b("Everyone", "Каждый сотрудник"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит проекты деклараций и записывает номер из таможенной системы.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
-    licensed: { name: b("Authorised signatory", "Уполномоченный сотрудник"), can: b("Also approves and signs declarations, under a power of attorney from the company that Sila checks.", "Также подписывает декларации по доверенности компании, проверенной Sila.") },
+    licensed: { name: b("Authorised signatory", "Уполномоченный сотрудник"), can: b("Also approves declarations, under a power of attorney from the company that Sila checks.", "Также утверждает декларации по доверенности компании, проверенной Sila.") },
     does: [
       b("Open files for clients and invite the parties", "Открывать досье клиентов и приглашать стороны"),
       b("Upload and check documents", "Загружать и проверять документы"),
@@ -103,10 +103,9 @@ export function titleOf(ws: Ws, p: Person): Bi {
  * importer's partners and its broker; a supplier's buyers; a line's, an agent's or a forwarder's customers (a shipping
  * line read "Buyers and partners" in its menu and "Partners and broker" on the page, 7 November).
  */
-export function partnersName(org: { kind: string; profile?: string }): Bi {
-  if (org.profile === "importer") return b("Partners and broker", "Партнеры и таможенный представитель");
-  if (org.kind === "carrier" || org.profile === "forwarder") return b("Customers and partners", "Клиенты и партнеры");
-  return b("Buyers and partners", "Покупатели и партнеры");
+export function partnersName(_org: { kind: string; profile?: string }): Bi {
+  // (one name for every company, its broker and its customers among its partners: the owner, audit 3 US-13)
+  return b("Partners", "Партнеры");
 }
 
 /**

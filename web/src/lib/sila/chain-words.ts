@@ -2,7 +2,7 @@ import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { type Bi, listIn, ruOf } from "../i18n";
 
 // What a file's record says of itself (components/ledger.tsx, on-chain.tsx): its steps, what is time-stamped and
-// anchored on the public chain, and what the check in the browser found, as functions of the record (the owner,
+// anchored in the public distributed ledger, and what the check in the browser found, as functions of the record (the owner,
 // 5 November: every sentence a screen shows from data is a function in the core). Names come in as the reader's
 // language shows them.
 
@@ -18,7 +18,7 @@ export const stepsCheckedWords = (n: number): Bi => b(`Nothing changed or remove
 /** An eBL that came from another platform: its earlier steps are that platform's to keep. */
 export const keptByIssuerWords = (firstSeq: number): Bi => renderBi(msg("chain.keptByIssuerWords.1", { firstSeq: { code: `${firstSeq - 1}` } }));
 
-/** A delivery on the public chain: the documents, to whom. */
+/** A delivery in the public distributed ledger: the documents, to whom. */
 export const deliveredWords = (docs: string[], to: string[]): Bi => b(`${listIn(docs, "en", { things: true })} to ${listIn(to, "en")}`, `${listIn(docs, "ru", { things: true })} → ${listIn(to, "ru")}`);
 /** An eBL's act on the chain, and to whom possession passed. */
 export const eblActWords = (number: string | undefined, act: Bi, to?: string): Bi => fragment(msg("chain.eblActWords.1", { number: { code: number ? `${number}` : "" }, act: { text: act }, to: { code: to ? `${to}` : "" } }));

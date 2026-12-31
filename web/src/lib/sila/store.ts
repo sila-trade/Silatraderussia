@@ -6,7 +6,6 @@ import { clearProblem, reportProblem } from "../problems";
 import { openedSinceAsked, recheck } from "./engine";
 import { seed, VERSION } from "./seed";
 import { loadTariff, setRates, setRatesByDay } from "./tariff";
-import { setCountryRisk } from "./diligence";
 import type { Notice, State, Ws } from "./types";
 import type { Actor } from "./policy";
 import { LIVE, SHOWING } from "../mode";
@@ -103,7 +102,6 @@ export function replaceState(next: State) {
   if (next.fx) setRates(next.fx.rub, { date: next.fx.date, source: next.fx.source });
   if (next.fxDays) setRatesByDay(next.fxDays);
   // and FATF's lists as the server last read them
-  if (next.countryRisk) setCountryRisk(next.countryRisk);
   state = next;
   window.dispatchEvent(new Event(EVT));
   emit();

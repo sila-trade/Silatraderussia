@@ -142,7 +142,7 @@ function walk(id: string, until: (s: Shipment) => boolean, problems: string[]) {
 
 // A7-02: the importer replaces its customs representative (correctDetails → acceptShipment) after the first
 // representative's clerk prepared the declaration. The new representative inherits the other company's draft:
-// told to approve and sign it, and its signatory approves a declaration prepared by another company's person.
+// told to approve it, and its signatory approves a declaration prepared by another company's person.
 // The product's own rule (brokerOff, actions.ts): "the declaration its people prepared was an act under the
 // appointment: it doesn't pass to the next broker". ТК ЕАЭС ст. 405: the representative acts under its own contract.
 describe("A7-02 broker replaced mid-file keeps the old broker's draft declaration", () => {
@@ -163,8 +163,8 @@ describe("A7-02 broker replaced mid-file keeps the old broker's draft declaratio
     // the draft prepared by tpartner's person does not pass to deklarant
     expect(file(id).declaration.state).toBe("not_ready");
     expect(file(id).declaration.preparedBy).toBeUndefined();
-    // and deklarant is not told to approve and sign a declaration it never prepared
-    expect(planOf("deklarant", id)?.title).not.toMatch(/Approve and sign/);
+    // and deklarant is not told to approve a declaration it never prepared
+    expect(planOf("deklarant", id)?.title).not.toMatch(/^Approve the (customs )?declaration/);
     // nor can its signatory approve another company's draft once it has the documents
     const un2 = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "deklarant", i.doc) && needsDoc(st, file(id), "deklarant", i.doc)).map((i) => i.doc!);
     if (un2.length) COMMANDS.releaseDocuments(st, imp, id, ["deklarant"], un2);

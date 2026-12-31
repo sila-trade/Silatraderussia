@@ -150,14 +150,14 @@ export function LiveVerifyBox({ initial = "" }: { initial?: string }) {
   );
 }
 
-/** Where the document is on the public chain: the companies it was delivered to there, an eBL's title moves, the transaction. */
+/** Where the document is in the public distributed ledger: the companies it was delivered to there, an eBL's title moves, the transaction. */
 function OnChainRow({ c, explorer }: { c: NonNullable<Found["chain"]>; explorer: string | null }) {
   const { tx, say } = useSite();
   const where = onChainWords(c.deliveries, c.title?.moves ?? 0);
   const h = c.title?.tx ?? c.tx;
   return (
     <div className="flex justify-between gap-3 px-4 py-2.5">
-      <dt className="inline-flex items-center gap-1 text-muted">{tx("On the public chain", "В публичном блокчейне")}<TermHelp term="onChain" /></dt>
+      <dt className="inline-flex items-center gap-1 text-muted">{tx("In the public distributed ledger", "В публичном распределенном реестре")}<TermHelp term="onChain" /></dt>
       <dd className="text-end">{where ? `${say(where)} · ` : ""}{explorer
         ? <a href={`${explorer.replace(/\/$/, "")}/tx/${h}`} target="_blank" rel="noreferrer noopener" className="ltr font-mono text-[11.5px] text-accent-text hover:underline">{short(h)}</a>
         : <span className="ltr font-mono text-[11.5px]">{short(h)}</span>}</dd>

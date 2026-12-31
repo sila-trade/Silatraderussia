@@ -59,8 +59,6 @@ export const PDF_UI = {
   sharedOnAverage: b("Shared, on average", "Открыты в среднем"),
   onArrivalDay: b("On the day of arrival", "В день прибытия"),
   noneFound: b("None found", "Не выявлено"),
-  invoicesSignedVerified: b("Invoices signed by a verified exporter", "Инвойсы, подписанные проверенным экспортером"),
-  noInvoices: b("No invoices", "Инвойсов нет"),
   exportersOnHold: b("Exporters whose verification is on hold", "Экспортеры, проверка которых приостановлена"),
   signals: b("Signals", "Сигналы"),
   noProblems: b("No problems on these files.", "Проблем по этим досье нет."),

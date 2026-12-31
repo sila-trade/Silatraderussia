@@ -266,7 +266,7 @@ const photo = (shade) => {
   await adm.locator("input[type=file]").setInputFiles(path.join(OUT, "coc.pdf"));
   const fullLine = adm.locator("details summary");
   await fullLine.waitFor({ timeout: 15000 }).catch(() => {});
-  ok(RPC ? T(/anchored on a public blockchain/).test(await fullLine.innerText()) : T(/Recorded in Sila's ledger, batch/).test(await fullLine.innerText()), `the proof, checked in the browser: ${await fullLine.innerText().catch(() => "")}`);
+  ok(RPC ? T(/anchored on a public distributed ledger/).test(await fullLine.innerText()) : T(/Recorded in Sila's ledger, batch/).test(await fullLine.innerText()), `the proof, checked in the browser: ${await fullLine.innerText().catch(() => "")}`);
   await fullLine.click();
   const [dl] = await Promise.all([adm.waitForEvent("download"), adm.getByRole("button", { name: T("Download the proof") }).click()]);
   const proofFile = path.join(OUT, "proof.json"); await dl.saveAs(proofFile);

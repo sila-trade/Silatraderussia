@@ -14,7 +14,7 @@ export const versionWords = (v: number): Tri => fragment(msg("doc.version", { n:
 /** An electronic bill surrendered: handed to whoever takes delivery of the goods. */
 export const eblHandedWords = (holder: Bi | null): Tri => renderBi(msg("verify.eblHanded", { holder: { text: { en: holder?.en ?? "", ru: holder?.en ?? "" } } }));
 
-/** Where the document is on the public chain: the companies it was delivered to there, and an eBL's title moves. */
+/** Where the document is in the public distributed ledger: the companies it was delivered to there, and an eBL's title moves. */
 export function onChainWords(deliveries: number, moves: number): Tri | undefined {
   const parts: Tri[] = [];
   if (deliveries) parts.push(renderBi(msg("verify.deliveredTo", { n: { n: deliveries } })));

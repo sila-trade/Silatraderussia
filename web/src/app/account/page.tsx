@@ -7,7 +7,8 @@ import { ArrowLeft, Check, Copy, Fingerprint, FolderOpen, KeyRound, KeySquare, M
 import { HOME, logout } from "@/lib/auth";
 import { LIVE } from "@/lib/mode";
 import { api, ApiError } from "@/lib/live/api";
-import { chooseZone, chosenZone, deviceZone, zoneChoices, zoneLabel } from "@/lib/time-zone";
+import { chooseZone, chosenZone, deviceZone, russianZone, zoneChoices, zoneLabel } from "@/lib/time-zone";
+import { found, SearchBox } from "@/components/sila/search";
 import { accountStepUrl, currentMe, ensureMe, refreshMe, seatOf, subscribeMe } from "@/lib/live/session";
 import { Done, Problem, problemText, useSay, useTx } from "@/components/live/auth";
 import { useT } from "@/components/i18n-provider";
@@ -342,6 +343,7 @@ function EmailCard({ current, card }: { current: string; card: AccountPage["emai
 }
 
 const noSub = () => () => {};
+const OTHER_ZONE = "other";
 /** The time zone this person reads clock times in: its device's, or one it chooses (kept in this browser). Dates and
  * deadlines stay Moscow's days, as the rules count them. */
 function TimeZoneCard({ card }: { card: AccountPage["zone"] }) {
@@ -350,20 +352,35 @@ function TimeZoneCard({ card }: { card: AccountPage["zone"] }) {
   // (read in the browser once shown: the page is built ahead without it)
   const shown = useSyncExternalStore(noSub, () => true, () => false);
   const [picked, setZone] = useState<string | null>(null);
+  const [other, setOther] = useState(false), [q, setQ] = useState("");
   if (!shown) return null;
   const zone = picked ?? chosenZone() ?? "", device = deviceZone(), zones = zoneChoices(lang);
+  // (Russia's eleven in the list; any other zone found by its name, a few at a time: the owner, c58)
+  const ours = zones.filter((z) => russianZone(z.id)), matches = q.trim() ? zones.filter((z) => !russianZone(z.id) && found(q, z.label, z.id)).slice(0, 8) : [];
+  const pick = (z: string) => { setZone(z); chooseZone(z || null); };
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
-      <div className="min-w-0 flex-1 basis-64">
-        <h2 className="text-[15px] font-semibold">{say(card.title)}</h2>
-        <p className="mt-1 text-[13px] text-muted">{say(card.sub)}</p>
+    <Card className="p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 className="text-[15px] font-semibold">{say(card.title)}</h2>
+          <p className="mt-1 text-[13px] text-muted">{say(card.sub)}</p>
+        </div>
+        <Select aria-label={say(card.title)} value={other ? OTHER_ZONE : zone} onChange={(e) => { if (e.target.value === OTHER_ZONE) { setOther(true); return; } setOther(false); pick(e.target.value); }} className={cx(field, "w-auto max-w-full")}>
+          <option value="">{say(deviceZoneWords(device ? zoneLabel(device, lang) : ""))}</option>
+          {/* (a zone chosen before, outside the list, still reads as chosen) */}
+          {zone && !ours.some((z) => z.id === zone) && <option value={zone}>{zoneLabel(zone, lang)}</option>}
+          {ours.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+          <option value={OTHER_ZONE}>{say(card.other)}</option>
+        </Select>
       </div>
-      <Select aria-label={say(card.title)} value={zone} onChange={(e) => { setZone(e.target.value); chooseZone(e.target.value || null); }} className={cx(field, "w-auto max-w-full")}>
-        <option value="">{say(deviceZoneWords(device ? zoneLabel(device, lang) : ""))}</option>
-        {/* (a zone chosen before that the list now names by another of its kind still reads as chosen) */}
-        {zone && !zones.some((z) => z.id === zone) && <option value={zone}>{zoneLabel(zone, lang)}</option>}
-        {zones.map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
-      </Select>
+      {other && (
+        <div className="mt-4 space-y-2">
+          <SearchBox value={q} onChange={setQ} placeholder={say(card.search)} />
+          {matches.length > 0 && <ul className="divide-y divide-line rounded-xl border border-line text-[13px]">
+            {matches.map((z) => <li key={z.id}><button type="button" onClick={() => { pick(z.id); setOther(false); setQ(""); }} className="w-full px-4 py-2 text-start hover:bg-ice">{z.label}</button></li>)}
+          </ul>}
+        </div>
+      )}
     </Card>
   );
 }

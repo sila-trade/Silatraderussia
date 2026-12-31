@@ -3,7 +3,6 @@ import { said } from "@/lib/sila/msg";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { homeFor, useSession } from "@/lib/auth";
 import { Logo } from "@/components/logo";
@@ -58,9 +57,7 @@ export default function LoginPage() {
           <div className="mt-6">{LIVE ? <LiveLoginForm passwordForm={<LoginForm />} /> : <LoginForm />}</div>
           <div className="mt-6 border-t border-line pt-4 text-[13px]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <Link href="/verify/" className="inline-flex items-center gap-1 font-medium text-accent-text hover:text-navy-800">
-                {t("verifyDoc")}<ArrowUpRight className="size-3.5" />
-              </Link>
+              {/* (no link to look up a document: the owner, c88) */}
               {LIVE
                 ? <Link href="/register/" className="font-medium text-muted hover:text-fg">{said(lang, "login.register")}</Link>
                 : <Link href="/contact/" className="font-medium text-muted hover:text-fg">{said(lang, "login.talk")}</Link>}

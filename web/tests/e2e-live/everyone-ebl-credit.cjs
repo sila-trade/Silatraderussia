@@ -315,7 +315,7 @@ let t;
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: T(/Approve and sign/) }).click();
+  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
   await signHere(brk, PW.broker, /Approve declaration/);
   const done = await until(brk, (st) => fileOf(st)?.declaration.state === "approved");
   ok(fileOf(done)?.declaration.state === "approved" && fileOf(done)?.broker === brokerOrg.id, "the authorised signatory approves the declaration, signed: Sila's last step");

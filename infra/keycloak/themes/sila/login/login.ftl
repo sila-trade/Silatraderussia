@@ -50,7 +50,6 @@
         <div id="sila-links" class="sila-links">
             <a id="sila-forgot" href="${sila}/forgot-password/">${msg("silaForgot")}</a>
             <span class="sila-links-row">
-                <a href="${sila}/verify/">${msg("silaVerify")}</a>
                 <a href="${sila}/register/">${msg("silaRegister")}</a>
             </span>
         </div>

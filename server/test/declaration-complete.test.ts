@@ -4,7 +4,6 @@ import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { setRates, setRatesByDay } from "@core/tariff";
 import { box31, box44, box44Code, boxesToFill, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, litresToState, sheetRows, tnvedHint } from "@core/filing";
-import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
 import { approveBlockers, signingAheadBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
@@ -243,8 +242,6 @@ describe("the declaration's items, by code and origin (RL-05)", () => {
     const rows = Object.fromEntries(sheetRows(st, file(id), st.orgs.tpartner, W).map((r) => [r.k, r.v]));
     expect(rows["Товары (гр. 5, 32)"]).toBe("2");
     expect(rows["Страна происхождения (гр. 16, 34)"]).toMatch(/^Разные: Китай · CN, Вьетнам · VN$/);
-    // the declaration data the same items
-    expect(wcoDataset(st, file(id)).Declaration.GoodsShipment.GovernmentAgencyGoodsItem.map((x) => [x.SequenceNumeric, x.Origin.CountryCode, x.StatisticalValueAmount.value])).toEqual([[1, "CN", 3000], [2, "VN", 1000]]);
   });
 });
 
@@ -314,29 +311,23 @@ describe("box 44", () => {
   it("lists every document the declaration is made from, by its code in the classifier Sila's library holds, number and date (DOP-01, DT-08)", () => {
     const lines = (id: string) => box44(st, file(id)).map((x) => `${x.doc.type}: ${x.line.ru}`);
     // (the invoice and the transport document on lines of their own, with their codes)
-    expect(lines(ID)).toEqual(expect.arrayContaining(["INV: 04021/1 MSE/EX/26/0457 ОТ 25.09.2026", "CONTRACT: 03011/1 DA-MUM/26-0398 ОТ 25.09.2026", "AWB: 02017/1 229-41877301 ОТ 28.09.2026"]));
+    expect(lines(ID)).toEqual(expect.arrayContaining(["INV: 04021 MSE/EX/26/0457 ОТ 25.09.2026", "CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026", "AWB: 02017 229-41877301 ОТ 28.09.2026"]));
     // (the contract's unique number, the bank's, entered on its form, goes with it: QA WL-11, LB-03)
     expect(docFields("CONTRACT").map((r) => r.key)).toEqual(expect.arrayContaining(["currency", "incoterm", "total", "validUntil", "unk"]));
     const contract = box44(st, file(ID)).find((x) => x.doc.type === "CONTRACT")!.doc;
     contract.unk = "26010001/1481/0000/2/1";
-    expect(lines(ID)).toContain("CONTRACT: 03011/1 DA-MUM/26-0398 ОТ 25.09.2026 · УНК 26010001/1481/0000/2/1");
+    expect(lines(ID)).toContain("CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026 · УНК 26010001/1481/0000/2/1");
     // (the declaration of conformity by Решение Коллегии № 90's code; a kind the library's classifier holds no code for,
     // the phytosanitary certificate here, is listed all the same, said without one: never dropped)
-    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining(["DOCONF: 01402/1 ЕАЭС N RU Д-TR.РА01.В.58945/26 ОТ 29.09.2026", expect.stringMatching(/^PHYTO: 01207\/1 /), "CMR: 02015/1 TR-CMR-0098231 ОТ 30.09.2026"]));
-    // the declaration data take the same documents and codes, the permits among them
-    const extra = wcoDataset(st, file("SF-26-0389")).Declaration.AdditionalDocument;
-    expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", "01402"]]));
-    // (the sign of presentation after the code: «1», the document held and accepted on the file, L6-02)
-    expect(box44(st, file(ID))[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
-    expect(box44(st, file(ID), () => "3")[0].line.ru).toBe("04021/3 MSE/EX/26/0457 ОТ 25.09.2026");
+    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining(["DOCONF: 01402 ЕАЭС N RU Д-TR.РА01.В.58945/26 ОТ 29.09.2026", expect.stringMatching(/^PHYTO: 01207 /), "CMR: 02015 TR-CMR-0098231 ОТ 30.09.2026"]));
+    // (the code alone: the sign of presentation after it is the declarant's program's to set; audit 3 BC-11)
+    expect(box44(st, file(ID))[0].line.ru).toBe("04021 MSE/EX/26/0457 ОТ 25.09.2026");
     // (each code box 44 gives a kind is in the classifier the library holds: its first text or an act that amends it; L6-01)
     const classifier = [law("cu-378-2010"), ...["254-8514", "251-9537", "253-3432", "305-2297", "379-5959"].map((n) => law(`amendments/documents-${n}`))].flatMap((p) => Object.values(p)).join(" ");
     for (const [type, code] of Object.entries({ ...DOC_KIND_CODE, COO: "06018", OTTS: "01405", SBKTS: "01407" })) expect(classifier, `${type} ${code}`).toContain(code);
     // (a vehicle's type approval by which of its two documents its sender says it is; none where it didn't say: Obs-17i)
     const typeDoc = (form?: string) => box44Code(file(ID), { id: "T", type: "TYPE", ...(form ? { form } : {}) } as never);
     expect([typeDoc("otts"), typeDoc("sbkts"), typeDoc()]).toEqual(["01405", "01407", undefined]);
-    // (the data are a placeholder, for reference: never said to be what a customs system takes in, DT-03)
-    expect(wcoDataset(st, file(ID)).notice).toMatch(/^Reference data only: not the FCS electronic declaration format/);
   });
 });
 
@@ -367,7 +358,7 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
     expect(releasePlan(st, file(id))?.plan.find((x) => x.doc === bl)?.to ?? []).not.toContain("tpartner");
     const after = transport(id);
     expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901" });
-    expect(Object.values(after)).toContain("02011/1 COSU6345678901 ОТ 28.09.2026");
+    expect(Object.values(after)).toContain("02011 COSU6345678901 ОТ 28.09.2026");
     // the shortfall only flags: the broker may approve over it
     COMMANDS.prepareDeclaration(st, actor("tpartner"), id);
     const left = approveBlockers(st, file(id), actor("tpartner")).filter((b) => b.on === item(id, "BL").key);
@@ -412,11 +403,9 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     expect(() => COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2 марта")).toThrow(expect.objectContaining({ code: "bad_contract" }));
     COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2026-03-02");
     expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("№ ТП-118/26 от 02.03.2026");
-    // box 54 also names the broker's person who signed it, with the authority Sila holds for them: none before it is signed
-    expect(rows()["Лицо, заполнившее ДТ (гр. 54)"]).toBeUndefined();
+    // (box 54's filler and their power of attorney are the declarant's program's, never the sheet's: audit 3 BC-10)
     file(id).declaration.approvedBy = "p-orlov";
-    expect(rows()["Лицо, заполнившее ДТ (гр. 54)"]).toBe("Алексей Орлов · Уполномоченное лицо");
-    expect(rows()["Доверенность или запись в реестре (гр. 54)"]).toBe(st.people["p-orlov"].licence);
+    expect(rows()["Лицо, заполнившее ДТ (гр. 54)"]).toBeUndefined();
     // the currency and the country of origin by their classifiers' codes beside the words (RF-08)
     expect(rows()["Валюта (гр. 22)"]).toMatch(/^USD \(840\)/);
     expect(rows()["Страна происхождения (гр. 16, 34)"]).toBe("Вьетнам · VN");

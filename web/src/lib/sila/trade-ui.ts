@@ -6,7 +6,7 @@ import type { Bi } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export const T_PARTNERS_UI = {
-  addAnotherBrokerByIts: b("Add another broker by its e-mail", "Добавить другого таможенного представителя по адресу электронной почты"),
+  addAnotherBrokerByIts: b("Add a new broker by its e-mail", "Добавить нового таможенного представителя по адресу электронной почты"),
   addTheBroker: b("Add the broker", "Добавить таможенного представителя"),
   addYourBrokerByIts: b("Add your broker by its e-mail", "Добавить вашего таможенного представителя по адресу электронной почты"),
   appointAgain: b("Appoint again", "Назначить повторно"),
@@ -370,7 +370,7 @@ export const T_TITLES_UI = {
 } as const;
 
 export const T_ON_CHAIN_UI = {
-  onThePublicChain: b("On the public chain", "В публичном блокчейне"),
+  onThePublicChain: b("In the public distributed ledger", "В публичном распределенном реестре"),
   showFewer: b("Show fewer", "Показать меньше"),
   waiting: b("Waiting", "Ожидается"),
 } as const;

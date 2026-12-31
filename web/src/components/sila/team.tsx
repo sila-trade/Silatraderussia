@@ -64,7 +64,7 @@ export function TeamCard({ me }: { me: Me }) {
     <Card>
       {confirming}
       <CardHeader title={customs ? say(A_TEAM_UI.officers) : say(A_TEAM_UI.team)} count={people.length} sub={sub}
-        action={isTeamAdmin(me.st, me.actor) && !adding ? <button onClick={() => { setAdding(true); setSent(""); }} className={cx(btn.secondary, "shrink-0 whitespace-nowrap px-3 py-1.5")}><UserPlus className="size-4" />{customs ? say(A_TEAM_UI.addAnOfficer) : say(A_TEAM_UI.addAPerson)}</button> : undefined} />
+        action={isTeamAdmin(me.st, me.actor) && !adding ? <button onClick={() => { setAdding(true); setSent(""); }} className={cx(btn.secondary, "shrink-0 whitespace-nowrap px-3 py-1.5")}><UserPlus className="size-4" />{say(A_TEAM_UI.invite)}</button> : undefined} />
 
       {adding && (
         <div className="space-y-3 border-b border-line bg-ice-50/60 px-5 py-4">

@@ -38,7 +38,6 @@ export async function briefPdf(st: State, o: { id: string; post: string; month: 
     [say(PDF_UI.sharedOnAverage), sharedAhead(g.noticeDays)],
     [say(BRIEF_UI.problemsTheChecksFound), String(g.caught)],
     [say(BRIEF_UI.dutyAtStake), g.stake ? said(msg("pdf.stakeOn", { stake: { code: fmtMoney(g.stake, HOME.currency.code, HOME.language) }, files: { n: g.staked } })) : say(PDF_UI.noneFound)],
-    [say(PDF_UI.invoicesSignedVerified), g.invoices ? said(msg("fileWords.partyLinkWords.2", { n: { code: String(g.signedByVerified) }, same: { code: String(g.invoices) } })) : say(PDF_UI.noInvoices)],
     ...(g.onHold.length ? [[say(PDF_UI.exportersOnHold), g.onHold.map((x) => (st.orgs[x] ? say(st.orgs[x].short) : x)).join(", ")]] as [string, string][] : []),
   ];
   for (const [l, v] of facts) w.row([{ t: l, x: M, w: 200, color: MUTED }, { t: v, x: M + 210, w: A4.w - 2 * M - 210 }], 9.5);

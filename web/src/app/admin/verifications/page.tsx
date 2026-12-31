@@ -1,4 +1,5 @@
 "use client";
+import { AdminSections } from "@/components/sila/admin-sections";
 import { useState } from "react";
 import { CircleAlert, CircleCheck, CircleDashed, CircleX, Eye } from "lucide-react";
 import { Badge, btn, Card, CardHeader, cx, Empty, field, label, Modal, More, PageHeader, Select, Tabs } from "@/components/ui";
@@ -59,8 +60,8 @@ export default function Verifications() {
   const open = (id: string, approve: boolean) => { setNote(""); setActivity(st.orgs[st.verifications.find((v) => v.id === id)?.org ?? ""]?.activity ?? ""); setDecide({ id, approve }); };
   return (
     <>
-      <PageHeader title={say(AD_VERIFICATIONS_UI.companyVerification)}
-        sub={say(AD_VERIFICATIONS_UI.eachApplicationComesHereOnce)} />
+      <PageHeader title={say(AD_VERIFICATIONS_UI.companyVerification)} />
+      <AdminSections part="checks" at="/admin/verifications/" />
       <div className="mb-4 space-y-3">
         <SearchBox value={q} onChange={setQ} placeholder={say(AD_VERIFICATIONS_UI.searchByCompanyPersonE)} />
         <Tabs value={tab} onChange={setTab} items={[{ value: "pending", label: say(AD_VERIFICATIONS_UI.toReview), count: st.verifications.filter(queued).length }, { value: "done", label: say(AD_VERIFICATIONS_UI.decided), count: st.verifications.filter((v) => v.state !== "pending_review").length }]} /></div>

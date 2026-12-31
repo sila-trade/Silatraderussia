@@ -33,7 +33,7 @@ async function parties(t) {
   ok(/\/customs\//.test(desk.url()), "and an officer at the pre-arrival desk, for every post");
   // the head adds an officer at the post
   await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
-  await head.getByRole("button", { name: T(/Add an officer/) }).click(); await head.waitForTimeout(300);
+  await head.getByRole("button", { name: T(/^Invite$/) }).click(); await head.waitForTimeout(300);
   await head.fill("#tm-name", "Андрей Васильев"); await head.fill("#tm-email", "a.vasiliev@customs.example"); await head.fill("#tm-title", "Инспектор");
   await head.getByRole("button", { name: T("Send the invitation") }).click(); await head.waitForTimeout(1500);
   const officer = await accept("a.vasiliev@customs.example", PW.officer, /\/customs\//);

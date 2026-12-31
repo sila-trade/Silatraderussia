@@ -97,10 +97,10 @@ describe("a company named in Russian, as a Russian document prints it", () => {
 });
 
 describe("a company's names", () => {
-  it("given in Cyrillic, read in Latin letters on an English page, the short name from the Russian; given in Latin, as given (audit R2-38)", () => {
+  it("as registered, in the letters given, on an English page too; the short name with its legal form abbreviated (audit 3 US-15)", () => {
     expect(partyNames({ en: "Общество с ограниченной ответственностью «Импорт Аудит Один»" })).toEqual({
-      name: { en: 'Obshchestvo s ogranichennoi otvetstvennostiu "Import Audit Odin"', ru: "Общество с ограниченной ответственностью «Импорт Аудит Один»" },
-      short: { en: 'OOO "Import Audit Odin"', ru: "ООО «Импорт Аудит Один»" },
+      name: { en: "Общество с ограниченной ответственностью «Импорт Аудит Один»", ru: "Общество с ограниченной ответственностью «Импорт Аудит Один»" },
+      short: { en: "ООО «Импорт Аудит Один»", ru: "ООО «Импорт Аудит Один»" },
     });
     expect(partyNames({ en: "Ningbo Brightway Co., Ltd." }).name).toEqual({ en: "Ningbo Brightway Co., Ltd." });
   });

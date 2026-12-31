@@ -56,9 +56,6 @@ export type BriefFigures = {
   staked: number;
   /** files by country of origin, most first */
   origins: [string, number][];
-  /** invoices on the files, and how many a verified exporter signed */
-  invoices: number;
-  signedByVerified: number;
   /** exporters whose verification is on hold */
   onHold: string[];
   /** files by stage */
@@ -87,9 +84,8 @@ export function briefOf(st: State, files: Shipment[], now: number): BriefFigures
     signals,
     stake: all.reduce((a, x) => a + dutyAtStake(x), 0), staked: all.filter((x) => dutyAtStake(x) > 0).length,
     origins,
-    invoices: invoices.length,
-    // verified now: every check made and nothing found since (an exporter on hold doesn't count)
-    signedByVerified: invoices.filter((d) => kybStatus(st.orgs[d.issuer]) === "verified").length,
+    // (no count of invoices from exporters Sila verified: that check is of a company's papers on Sila, not of the
+    // invoice, and customs reads it as more than it is; the owner, audit 3 BC-08)
     onHold: [...new Set(invoices.map((d) => d.issuer))].filter((id) => kybStatus(st.orgs[id]) === "hold"),
     stages: { collecting: count("collecting"), problems: count("problems") + count("held"), ready: count("ready"), declared: count("declared") },
   };

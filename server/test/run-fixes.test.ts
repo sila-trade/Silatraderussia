@@ -1027,7 +1027,7 @@ describe("a forwarder the supplier handed its documents to, while they wait for 
 
 describe("a count on the broker's desk agrees with its label (audit R2-102)", () => {
   it("in Russian the label takes the count's case and number, in lower case after it", () => {
-    expect([1, 3, 5].map((n) => countLabel("label.declarationsSigned", n).ru)).toEqual(["декларация подписана", "декларации подписаны", "деклараций подписано"]);
+    expect([1, 3, 5].map((n) => countLabel("label.declarationsSigned", n).ru)).toEqual(["декларация утверждена", "декларации утверждены", "деклараций утверждено"]);
     expect([1, 2].map((n) => countLabel("label.filesToFix", n).en)).toEqual(["file to fix", "files to fix"]);
     expect([oweLabel(3).ru, unreadLabel(5).ru].map((x) => x?.[0])).toEqual(["д", "н"]);
   });

@@ -12,7 +12,6 @@ import { drainReads, readerFrom } from "./reader/reader";
 import { refreshLists, releaseIndex, screenDue, screeningFrom } from "./screening/screening";
 import { importTariff } from "./reference/tariff";
 import { fxFrom, installRates, refreshRates } from "./reference/fx";
-import { installCountryRisk, refreshCountryRisk, riskFrom } from "./reference/country-risk";
 import { publishRules } from "./reference/rules";
 import { drainOutbox, sweepMail } from "./mail/outbox";
 import { sweepRateLimits } from "./auth/ratelimit";
@@ -69,7 +68,6 @@ if (passwordSignInOn(config)) await ensureAccounts(pool, config);
 // and the exchange rates it converts with: the Bank of Russia's latest table, once fetched
 await installRates(pool);
 // and FATF's lists the due diligence weighs countries by, as last read
-await installCountryRisk(pool);
 // the document rules every checklist is built from, as this release carries them
 {
   const r = await publishRules(pool);
@@ -228,23 +226,6 @@ if (config.ROLE !== "web") {
     finally { rating = false; }
   };
   const rates = setInterval(() => { if (awake()) void rate(); }, 3_600_000);
-  // FATF's lists, as HM Treasury republishes them after each plenary: read once a day (checked hourly, and soon after
-  // starting), applied as read; a change is logged with what came and went
-  const risk = riskFrom(config.COUNTRY_RISK_URL);
-  let weighing = false;
-  const weigh = async () => {
-    if (weighing || !(await jobOn(pool, "country-risk", config.COUNTRY_RISK === "on"))) return;
-    weighing = true;
-    try {
-      const last = await pool.query<{ at: string | null }>("select max(fetched_at) as at from ref_country_risk");
-      if (last.rows[0].at && Date.now() - Date.parse(last.rows[0].at) < 20 * 3_600_000) return;
-      const r = await refreshCountryRisk(pool, risk);
-      log.info({ asOf: r.asOf, callForAction: r.callForAction.length, monitored: r.monitored.length, changed: r.changed }, "country risk");
-    } catch (e) { log.error({ err: (e as Error).message }, "country risk"); }
-    finally { weighing = false; }
-  };
-  const weighs = setInterval(() => { if (awake()) void weigh(); }, 3_600_000);
-  setTimeout(() => void weigh(), 60_000).unref();
   // the regulation watcher: the government sources Sila's rules rest on, each read when due (a week apart unless set)
   // (built whether or not it runs: Sila's admin switches it, REGULATION_WATCH is where it starts; ops/connections.ts)
   const regulation = regulationFrom(config);
@@ -295,7 +276,7 @@ if (config.ROLE !== "web") {
   // minutes while awake, and in each window
   const jobs: Jobs = {
     anchoring: !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY), screening: !!screening, fx: config.FX_RATES === "on",
-    countryRisk: config.COUNTRY_RISK === "on", screeningHours: config.SCREENING_EVERY_HOURS, regulationHours: config.REGULATION_WATCH === "on" ? config.REGULATION_WATCH_EVERY_HOURS : undefined,
+    screeningHours: config.SCREENING_EVERY_HOURS, regulationHours: config.REGULATION_WATCH === "on" ? config.REGULATION_WATCH_EVERY_HOURS : undefined,
     diligenceDays: diligence ? config.DILIGENCE_EVERY_DAYS : undefined,
   };
   let alerting = false;
@@ -320,7 +301,7 @@ if (config.ROLE !== "web") {
   const windows = config.IDLE_AFTER_MINUTES ? setInterval(() => {
     if (!windowOpens() || awake()) return;
     wakeFor(15 * 60_000);
-    void round(); void screen(); void diligenceRun(); void rate(); void weigh(); void watch(); void work(); void alert();
+    void round(); void screen(); void diligenceRun(); void rate(); void watch(); void work(); void alert();
   }, 60_000) : undefined;
   // the evidence ledger: waiting events into a Merkle batch every few minutes
   const batchNow = () => void buildBatch(pool).then((b) => b && log.info({ batch: b.n, size: b.size, root: b.root }, "ledger batch")).catch((e) => log.error({ err: (e as Error).message }, "ledger batch"));
@@ -352,12 +333,12 @@ if (config.ROLE !== "web") {
   else if (config.DCSA_PLATFORM && !EBL_INTEROP) log.info({}, "eBL interop set aside: DCSA_PLATFORM is not used");
   log.info({ reader: reader.id, ...(reader.cfg ? { endpoint: new URL(reader.cfg.baseUrl).host } : {}) }, "reader on");
   // (each job that reads an outside source as it starts: switched by Sila's admin from then on, ops/connections.ts)
-  void Promise.all((["fx", "country-risk", "regulation", "diligence"] as const).map(async (j) => [j, await jobOn(pool, j, j === "fx" ? config.FX_RATES === "on" : j === "country-risk" ? config.COUNTRY_RISK === "on" : j === "regulation" ? config.REGULATION_WATCH === "on" : !!diligence)] as const))
+  void Promise.all((["fx", "regulation", "diligence"] as const).map(async (j) => [j, await jobOn(pool, j, j === "fx" ? config.FX_RATES === "on" : j === "regulation" ? config.REGULATION_WATCH === "on" : !!diligence)] as const))
     .then((on) => log.info(Object.fromEntries(on), "outside sources"), () => {});
   if (screening) log.info({ every: `${screening.everyHours} h`, from: [...new Set(Object.values(screening.urls).map((u) => new URL(u).host))] }, "sanctions screening on");
   log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length, waiting: regulation.waiting?.size ?? 0, gateway: !!regulation.proxyFor }, "regulation watcher");
   if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].filter((u): u is string => !!u).map((u) => new URL(u).host) }, "due diligence on");
-  process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(rates); clearInterval(weighs); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
+  process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(rates); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
   void work();
   void transfers();
   void screen();

@@ -27,7 +27,7 @@ export function heldWords(held: Blocker[], todoSaid = false): Bi[] {
   // (what to do already said by the line above: each by its fact, D471)
   if (todoSaid) return held.map((x) => x.fact ?? x.reason);
   return held.length > 1 && held.some((x) => x.fact)
-    ? [...held.map((x) => x.fact ?? x.reason), b("Approve the declaration once these are in", "Подпишите декларацию после их поступления")]
+    ? [...held.map((x) => x.fact ?? x.reason), b("Approve the declaration once these are in", "Утвердите декларацию после их поступления")]
     : held.map((x) => x.reason);
 }
 /** The flags on approving that the signer reads on the signing step and nowhere else (procedure.ts approveBlockers). */
@@ -79,7 +79,7 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
     status: declarationStatusWords(s, { licensed, held: held.map((x) => x.code), toPrepare: toPrepare.length, approver: approver?.name }),
     // what is still open before it is prepared, and what that means for this person
     open: toPrepare.length ? {
-      sub: b(`${refused.length || (licensed && listedHold) ? "Signing waits for these." : licensed && held.length ? "Signing doesn't wait for these." : licensed ? "You can approve and sign it now, or once these are in." : "You can send it to an authorised signatory now, or once these are in."}${agenciesOn() ? " An agency's release comes after the declaration." : ""}`, `${refused.length || (licensed && listedHold) ? "Подписание ждет этого." : licensed && held.length ? "Подписание этого не ждет." : licensed ? "Вы можете утвердить и подписать ее сейчас или после их поступления." : "Вы можете отправить ее таможенному представителю сейчас или после их поступления."}${agenciesOn() ? " Разрешение контролирующего органа следует после декларации." : ""}`),
+      sub: b(`${refused.length || (licensed && listedHold) ? "Approval waits for these." : licensed && held.length ? "Approval doesn't wait for these." : licensed ? "You can approve it now, or once these are in." : "You can send it to an authorised signatory now, or once these are in."}${agenciesOn() ? " An agency's release comes after the declaration." : ""}`, `${refused.length || (licensed && listedHold) ? "Утверждение ждет этого." : licensed && held.length ? "Утверждение этого не ждет." : licensed ? "Вы можете утвердить ее сейчас или после их поступления." : "Вы можете отправить ее таможенному представителю сейчас или после их поступления."}${agenciesOn() ? " Разрешение контролирующего органа следует после декларации." : ""}`),
       reasons: toPrepare.map((x) => x.reason),
     } : undefined,
     // the step to approve and sign: to an authorised signatory, what holds it and what only flags; to a colleague without the
@@ -89,8 +89,8 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
       blocked: held.length > 0 || refused.length > 0,
       // (with something still holding it, the delivery order not issued yet, never "every document is in" above it: run H,
       // D381)
-      lead: refused.length ? refused[0].reason : !toPrepare.length && !held.length ? b("Every document is in and checked. Review what you sign: the values and the documents as filed.", "Все документы получены и проверены. Проверьте то, что подписываете: сведения и документы в том виде, в каком они поданы.")
-        : !toPrepare.length ? b("The other documents are in and checked. Review what you sign: the values and the documents as filed.", "Остальные документы получены и проверены. Проверьте то, что подписываете: сведения и документы в том виде, в каком они поданы.") : b("What's still open is listed on this sheet: sign once it's in.", "Что еще открыто, указано в этом листе: подпишите после поступления."),
+      lead: refused.length ? refused[0].reason : !toPrepare.length && !held.length ? b("Every document is in and checked. Review what you approve: the values and the documents as filed.", "Все документы получены и проверены. Проверьте то, что утверждаете: сведения и документы в том виде, в каком они будут поданы.")
+        : !toPrepare.length ? b("The other documents are in and checked. Review what you approve: the values and the documents as filed.", "Остальные документы получены и проверены. Проверьте то, что утверждаете: сведения и документы в том виде, в каком они будут поданы.") : b("What's still open is listed on this sheet: sign once it's in.", "Что еще открыто, указано в этом листе: подпишите после поступления."),
       // (several holding it: each one's fact, and what to do said once; one only flagged: its fact, as signing doesn't wait
       // for it. Each read "… Approve the declaration once it is in", and an optional document said so under "Signing
       // doesn't wait for these": release run 353's walks, D466)
@@ -101,6 +101,6 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
       fix: toFix(st, s, flagged.filter((x) => !saidAbove(x))),
       orderFirst: !held.length && noOrder ? deliveryOrderFirstWords(st, s, hasArrived(s)) : undefined,
     } : undefined,
-    unlicensed: licensed ? undefined : declStage(s) === "draft" ? onlyLicensedWords(approver?.name) : b("Only an authorised signatory approves and signs it.", "Подписывает ее только таможенный представитель."),
+    unlicensed: licensed ? undefined : declStage(s) === "draft" ? onlyLicensedWords(approver?.name) : b("Only an authorised signatory approves it.", "Утверждает ее только уполномоченное лицо таможенного представителя."),
   };
 }

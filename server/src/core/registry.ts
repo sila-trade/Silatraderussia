@@ -70,7 +70,7 @@ const count = z.number().int().min(0);
 const counts = z.record(z.string().max(20), count);
 const briefFigures = z.object({
   files: count, reviewed: count, noticeDays: z.number().int(), problems: counts, caught: count, signals: counts, stake: money, staked: count,
-  origins: z.array(z.tuple([z.string().max(3), count])).max(300), invoices: count, signedByVerified: count, onHold: z.array(id).max(1000), stages: counts,
+  origins: z.array(z.tuple([z.string().max(3), count])).max(300), onHold: z.array(id).max(1000), stages: counts,
 }).strict();
 /** what the sender states about a document, typed from it (docs/adr/0007); the real product takes none without its number */
 const enteredFields = {

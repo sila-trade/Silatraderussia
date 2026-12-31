@@ -172,7 +172,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(file(b).declaration.approvedAt).toBeUndefined();
     expect(code(() => COMMANDS.recordFiled(st, broker, b, "10228020/011026/0000001"))).toBe("not_the_broker");
     expect(code(() => COMMANDS.chooseBroker(st, imp, b, "tpartner", false))).toBe("not_appointed");
-    expect(file(b).events.some((e) => /signed and hadn't recorded filed is withdrawn/.test(e.action.en))).toBe(true);
+    expect(file(b).events.some((e) => /approved and hadn't recorded filed is withdrawn/.test(e.action.en))).toBe(true);
   });
 
   it("a file given to another broker doesn't carry the first broker's draft declaration (A7-02)", () => {

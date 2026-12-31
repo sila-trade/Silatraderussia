@@ -1,4 +1,5 @@
 "use client";
+import { AdminSections } from "@/components/sila/admin-sections";
 import { agenciesAct, agenciesOn } from "@/lib/sila/env";
 import { useState } from "react";
 import { Search } from "lucide-react";
@@ -82,6 +83,7 @@ export default function Organisations() {
           {offBodies.length > 0 && <button onClick={() => setBody({ id: offBodies[0].id, email: "" })} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addAGovernmentAgency)}</button>}
           <button onClick={() => { setN({ en: banksHere()[0].id, ru: "", email: "", country: HOME.country, city: "", modes: [] }); setAddingBank(true); }} className={btn.secondary}>{say(AD_ORGANISATIONS_UI.addABank)}</button>
         </>} />
+      <AdminSections part="organisations" at="/admin/organisations/" />
       <div className="mb-4 space-y-3">
         <div className="relative max-w-xl">
           <Search className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-faint" />

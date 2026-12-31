@@ -16,7 +16,7 @@ import { withProducts } from "./products";
 
 const entries = Object.entries(MESSAGES as Record<string, MsgEntry>);
 /** the keys a choice over each kind may have */
-const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other|bank|customs|agency|carrier|broker|trading|operator)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(f|m|other)$/, date: /^(none|other)$/, money: /^(none|other)$/, code: /^(none|other)$/ };
+const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other|bank|customs|agency|carrier|broker|trading|operator)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(none|f|m|other)$/, date: /^(none|other)$/, money: /^(none|other)$/, code: /^(none|other)$/ };
 /** the documents' names, which a message takes as a value (doc, docType) rather than typing */
 // ("other document" is the library's name for a document of no kind of its own, and plain English: "its other documents")
 const NAMES = [...new Set(Object.values(DOC).map((d) => d.name.en.toLowerCase()))].filter((n) => n.split(" ").length > 1 && n !== "other document");

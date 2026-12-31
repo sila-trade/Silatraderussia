@@ -11,9 +11,11 @@ export const DTS1_LAW = cite("eec-board-83-2018");
 
 export const DECLARATION_UI = {
   downloadTheDocuments: b("Download the documents", "Скачать документы"),
+  // (the sheet as a PDF until the FCS format is built; no reference export in another format: the owner, c25)
+  sheetPdf: b("Save the declaration sheet as PDF", "Сохранить лист сведений в PDF"),
   afterTheFiling: b("After the filing", "После подачи"),
-  approveAndSign: b("Approve and sign", "Подписать"),
-  approveDeclaration: b("Approve declaration", "Подписать декларацию"),
+  approveAndSign: b("Approve the declaration", "Утвердить декларацию"),
+  approveDeclaration: b("Approve declaration", "Утвердить декларацию"),
   backToTheDesk: b("Back to the desk", "Назад к рабочему месту"),
   backToTheFile: b("Back to the file", "Назад к досье"),
   noSaleNoMethod1: b("The goods weren't sold, so their customs value isn't the transaction value (method 1). The declaration states the method you choose in box 43, and the declaration of customs value is ДТС-2.", "Товары не проданы, поэтому их таможенная стоимость определяется не по стоимости сделки (метод 1). Выбранный метод указывается в графе 43, декларация таможенной стоимости — ДТС-2."),
@@ -68,10 +70,9 @@ export const DECLARATION_UI = {
   sendItAnyway: b("Send it anyway", "Направить в любом случае"),
   sendToALicensedBroker: b("Send to an authorised signatory to sign", "Направить на подпись уполномоченному лицу"),
   shipmentFile: b("Shipment file", "Досье поставки"),
-  signItAnyway: b("Sign it anyway", "Подписать в любом случае"),
+  signItAnyway: b("Approve it anyway", "Утвердить в любом случае"),
   silaCouldnTFindThe: b("Sila couldn't find the number on it: type it from the customs system.", "Sila не нашла номер на распечатке: введите его из таможенной системы."),
   steps: b("Steps", "Шаги"),
-  stillOpen: b("Still open", "Еще не завершено"),
   tariff: b("Tariff", "Тариф"),
   // (box 31 is the invoice's description; the ТН ВЭД line's name under it is a hint for the broker: DT-01)
   tnvedLine: b("TN VED EAEU line", "Позиция ТН ВЭД ЕАЭС"),
@@ -318,12 +319,12 @@ export const BROKER_QUESTIONS_UI = {
 } as const;
 
 export const BROKER_TEAM_UI = {
+  companyAndTeam: b("Company and team", "Компания и команда"),
   address: b("Address", "Адрес"),
-  anyoneOnTheTeamPrepares: b("Anyone on the team prepares declarations. An authorised signatory approves them.", "Декларации готовит любой сотрудник, подписывает — уполномоченное лицо."),
+  anyoneOnTheTeamPrepares: b("Anyone on the team prepares declarations. An authorised signatory approves them.", "Декларации готовит любой сотрудник, утверждает — уполномоченное лицо."),
   clients: b("Clients", "Клиенты"),
   contact: b("Contact", "Контакты"),
   declarationsByPerson: b("Declarations by person", "Декларации по сотрудникам"),
-  team: b("Team", "Команда"),
 } as const;
 
 export const BROKER_FILE_UI = {

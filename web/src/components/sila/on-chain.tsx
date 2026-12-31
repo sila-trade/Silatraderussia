@@ -33,7 +33,7 @@ const ACTION: Record<string, Bi> = {
 };
 
 /**
- * The file's records on the public chain, in the live product: each delivery the viewer sent or received and each
+ * The file's records in the public distributed ledger, in the live product: each delivery the viewer sent or received and each
  * move of the file's eBLs, one line each (what, to whom, when, the transaction), the newest first. Only once the chain
  * holds something for this viewer.
  */

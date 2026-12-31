@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { resetEnv, setEnv } from "@core/env";
-import { accountProblem, countryRisk, fatfLists, iban, registryProblem, riskOf, verdict } from "@core/diligence";
+import { accountProblem, countryRisk, iban, registryProblem, riskOf, verdict } from "@core/diligence";
 import { handChecks, reviewOf, reviewSummary } from "@core/review";
 import type { DdCheck, Org, State, Verification } from "@core/types";
 import { Bus, type Change } from "../src/http/bus";
@@ -15,7 +15,6 @@ import { loadConfig } from "../src/config";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { diligenceDue, diligenceFrom, type DiligenceCtx } from "../src/diligence/diligence";
-import { countryRiskCheck } from "../src/ops/status";
 import { importTariff } from "../src/reference/tariff";
 import { refreshLists, screenAgainst, screenDue, screeningFrom } from "../src/screening/screening";
 import { PDFDocument, StandardFonts } from "pdf-lib";
@@ -149,26 +148,10 @@ describe("the rules", () => {
     expect(nameMatch("company", words("Porcelanosa S.A."), words("PORCELANOSA SOCIEDAD ANONIMA"))?.unmatched).toEqual({ ours: [], listed: [] });
     expect(nameMatch("company", words("Opple Lighting Co., Ltd."), words("Opple Lighting Youxian Gongsi"))?.unmatched).toEqual({ ours: [], listed: [] });
   });
-  it("country risk: FATF's lists and comprehensive embargoes; Sila's home jurisdiction is its own assessment's", () => {
-    // the UN Security Council's sanctions, binding on Russia (North Korea); not the US Treasury's programmes: trade with
-    // Iran and Cuba is lawful for Russia, Iran stays on FATF's call for action (RC-09)
-    expect(countryRisk("KP")).toBe("embargo");
-    expect(countryRisk("IR")).toBe("callForAction");
-    expect(countryRisk("CU")).toBeUndefined();
-    expect(countryRisk("MM")).toBe("callForAction");
-    expect(countryRisk("LB")).toBe("monitored");
-    expect(countryRisk("KW")).toBe("monitored");
-    expect(countryRisk("RU")).toBeUndefined();
-    expect(countryRisk("DE")).toBeUndefined();
-    // read every day from HM Treasury's notice: Sila's health page says when the lists fall behind a FATF plenary
-    // (about four months apart), or the read stops working
-    const lists = fatfLists(), day = (n: number) => Date.parse(`${lists.asOf}T12:00:00Z`) + n * 86_400_000, at = (n: number) => new Date(day(n)).toISOString();
-    expect(countryRiskCheck(lists, at(9), true, day(10))).toMatchObject({ ok: true, detail: { en: expect.stringMatching(/^FATF plenary of .*: 10 days old; read 24 h ago$/) } });
-    expect(countryRiskCheck(lists, at(139), true, day(140)).ok).toBe(true);
-    expect(countryRiskCheck(lists, at(140), true, day(141))).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/141 days old; read 24 h ago\. FATF has met since and HM Treasury's notice hasn't followed/) } });
-    expect(countryRiskCheck(lists, at(10), true, day(14))).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/The daily read has failed for three days/) } });
-    expect(countryRiskCheck(lists, undefined, true, day(10), 60).ok).toBe(true);
-    expect(countryRiskCheck(lists, undefined, true, day(10), 7200)).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/not read yet$/) } });
+  it("country risk: only a comprehensive embargo binding on Russia; no other body's lists (the owner, c9)", () => {
+    // the UN Security Council's sanctions, binding on Russia (North Korea); not the US Treasury's programmes nor FATF's
+    // lists: trade with Iran and Cuba is lawful for Russia (RC-09)
+    expect(["KP", "IR", "CU", "MM", "LB", "RU", "DE"].map((c) => countryRisk(c))).toEqual(["embargo", undefined, undefined, undefined, undefined, undefined, undefined]);
   });
   it("Russia's registers: a Russian company the Unified State Register doesn't hold or holds struck off, and a broker out of the register of customs representatives, weigh high, each a reason it can't be so as given; another name or number needs a look; a finding the reviewer dismissed no longer counts (QA RF-07)", () => {
     const at = "2026-12-01T00:00:00.000Z", source = { en: "a register" }, note = { en: "what it holds" };

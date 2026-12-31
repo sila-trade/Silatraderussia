@@ -49,7 +49,7 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(preparable(s)).toBe(true);
     expect(prepareBlockers(st, s, brokerActor()).map((b) => b.code)).toEqual([]);
     // (signing approves it too: nothing waits for the line's order or the arrival)
-    expect(planOf(s.broker!)?.title).toMatch(/^Approve and sign the (customs )?declaration$/);
+    expect(planOf(s.broker!)?.title).toMatch(/^Approve the (customs )?declaration$/);
     // (nor does its step say it waits for the order: it read "approved and filed against the delivery order" by sea and
     // air, 29 November)
     expect(planOf(s.broker!)?.body ?? "").not.toMatch(/delivery order|arriv/);

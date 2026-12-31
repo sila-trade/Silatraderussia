@@ -25,7 +25,7 @@ describe("the rules library's and the record's words", () => {
     expect(stepsWords(1).en).toBe("1 step");
     expect(stepsStampedWords(5, 3, 2).en).toBe("5 steps · 3 time-stamped · 2 waiting");
     expect(stepsStampedWords(5, 5, 0).en).toBe("5 steps · 5 time-stamped");
-    expect(linkUpWords(9, 7, 2).en).toBe("9 recorded events link up, and 7 of them are anchored on the public chain, 2 waiting for the next anchor.");
+    expect(linkUpWords(9, 7, 2).en).toBe("9 recorded events link up, and 7 of them are anchored in the public distributed ledger, 2 waiting for the next anchor.");
     expect(eblActWords("MAEU1", { en: "Transfer of possession" }, "Baltic Trade Bank").en).toBe("eBL MAEU1: Transfer of possession to Baltic Trade Bank");
   });
 

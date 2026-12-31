@@ -186,11 +186,11 @@ describe("one item in parts (TR-03)", () => {
     expect(earlierComponentDecls(st, file(last))).toEqual(["10132110/011026/5000001"]);
     expect(componentTotals(st, file(first))).toBeUndefined();
     expect(componentTotals(st, file(last))).toMatchObject({ files: 2, grossKg: 1000, netKg: 900, invoice: [{ amount: 2000, currency: "USD" }] });
-    expect(box44(st, file(last)).map((b) => b.line.ru)).toEqual(expect.arrayContaining(["05012/1 10013000/150926/КР-0042 ОТ 15.09.2026", "05031/1 УВ-1 ОТ 20.09.2026"]));
+    expect(box44(st, file(last)).map((b) => b.line.ru)).toEqual(expect.arrayContaining(["05012 10013000/150926/КР-0042 ОТ 15.09.2026", "05031 УВ-1 ОТ 20.09.2026"]));
     // (customs' decision amending it: the decision as first taken, then the amendment, 05014)
     const key = file(last).checklist.find((i) => i.rule === "B-PARTS-DECISION")!.key;
     COMMANDS.submitDocument(st, imp, last, key, pdf(), "member", undefined, { number: "10013000/011026/КР-0050", date: "2026-10-01", itemCode: "8414510000" } as Entered);
-    expect(box44(st, file(last)).map((b) => b.line.ru)).toEqual(expect.arrayContaining(["05012/1 10013000/150926/КР-0042 ОТ 15.09.2026", "05014/1 10013000/011026/КР-0050 ОТ 01.10.2026"]));
+    expect(box44(st, file(last)).map((b) => b.line.ru)).toEqual(expect.arrayContaining(["05012 10013000/150926/КР-0042 ОТ 15.09.2026", "05014 10013000/011026/КР-0050 ОТ 01.10.2026"]));
     expect(componentFiles(st, file(last)).map((x) => x.id)).toEqual([first]);
     expect(partsCheck(st, file(last))).toMatchObject({ state: "pass" });
   });

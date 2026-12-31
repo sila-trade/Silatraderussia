@@ -3,7 +3,7 @@ import { verifyInclusion } from "./merkle";
 
 // What the ledger records and how anyone checks it without trusting Sila (research/23 §8.4): an event names the rows a
 // change left behind by their content hashes and the documents by their fingerprints; it links to the event before it
-// on the same file; a batch's Merkle root covers it; the root is anchored on a public chain.
+// on the same file; a batch's Merkle root covers it; the root is anchored on a public distributed ledger.
 
 export const GENESIS = "0".repeat(64);
 

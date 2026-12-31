@@ -1668,8 +1668,6 @@ export type State = {
   fx?: { date: string; source: string; rub: Record<string, number> };
   /** the Bank of Russia's tables of the days the filed declarations in view were registered on, by day, where Sila holds them (RF-05) */
   fxDays?: Record<string, Record<string, number>>;
-  /** FATF's lists as last read (server/src/reference/country-risk.ts), so the browser weighs countries as the server does */
-  countryRisk?: { asOf: string; source: Bi; callForAction: string[]; monitored: string[] };
   /** what the regulation watcher found at the government sources Sila's rules rest on, for Sila's reviewer (ADR 0016) */
   regChanges?: RegChange[];
   /** the sources the watcher reads and how each stood at its last check (the real product, Sila's own view) */

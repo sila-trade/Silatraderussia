@@ -27,12 +27,12 @@ export function declarationStatusWords(s: Shipment, { licensed, held, toPrepare,
     if (!licensed) { const n = approver ?? b("an authorised signatory", "уполномоченное лицо"); return renderBi(msg("broker.declarationStatusWords.1", { n: { text: n } })); }
     // (the delivery order named only when nothing else holds it: never "once the delivery order is in" while documents
     // are still to come, run I)
-    return orderOnly(held) ? b("Approve and sign once the delivery order is in", "Подпишите после поступления деливери-ордера")
-      : held.length ? b("Not ready to sign yet", "Еще не готова к подписанию")
-      : !toPrepare ? b("Ready for you to approve and sign", "Готова к вашему подписанию") : renderBi(msg("broker.declarationStatusWords.2", { toPrepare: { key: (toPrepare === 1) ? "yes" : "no" }, toPrepare2: { code: `${toPrepare}` } }));
+    return orderOnly(held) ? b("Approve it once the delivery order is in", "Утвердите после поступления деливери-ордера")
+      : held.length ? b("Not ready to approve yet", "Еще не готова к утверждению")
+      : !toPrepare ? b("Ready for you to approve", "Готова к вашему утверждению") : renderBi(msg("broker.declarationStatusWords.2", { toPrepare: { key: (toPrepare === 1) ? "yes" : "no" }, toPrepare2: { code: `${toPrepare}` } }));
   }
   // filed: the last step says so, with the customs system's number
-  return declStage(s) === "approved" ? b("Approved. File it in the customs system, then record its number", "Декларация подписана. Подайте ее в таможенную систему, затем укажите присвоенный номер") : undefined;
+  return declStage(s) === "approved" ? b("Approved. File it in the customs system, then record its number", "Декларация утверждена. Подайте ее в таможенную систему, затем укажите присвоенный номер") : undefined;
 }
 
 /** By sea and air the customs system files it against the delivery order, which the agent at arrival issues. */
@@ -84,15 +84,15 @@ export function brokerNextStep(s: Shipment, st: State, me: string, now = Date.no
   const d = declarationOf(s);
   if (k === "declared") return releaseOf(s) ? { text: b("Released by customs", "Товары выпущены таможней"), tone: "ok" }
     : d.tempNo ? { text: renderBi(msg("broker.brokerNextStep.1", { tempNo: { code: `${d.tempNo}` } })), tone: "mark" }
-    : { text: b("Approved · file it in the customs system and record its number", "Декларация подписана · подайте ее в таможенную систему и укажите номер"), tone: "mark" };
+    : { text: b("Approved · file it in the customs system and record its number", "Декларация утверждена · подайте ее в таможенную систему и укажите номер"), tone: "mark" };
   if (k === "ready") {
     // paid for through the banks: approved once the importer's bank releases the documents to it
     const bank = docsWithBank(st, s);
     const bn = bank?.bank ? st.orgs[bank.bank]?.short : undefined;
     if (declStage(s) === "draft" && bank) return { text: b(`Approve once ${bn?.en ?? "the bank"} releases the documents`, `Подпишите, когда ${bn ? ruOf(bn) : "банк"} выдаст документы`), tone: "neutral" };
-    if (declStage(s) === "draft") return { text: b("Approve the declaration", "Подписать декларацию"), tone: "ok" };
+    if (declStage(s) === "draft") return { text: b("Approve the declaration", "Утвердить декларацию"), tone: "ok" };
     if (declStage(s) === "approved") return { text: b("Key into the customs system, record the number", "Подать в таможенную систему и указать номер"), tone: "ok" };
-    return { text: b("Approve and sign the declaration", "Подписать декларацию"), tone: "ok" };
+    return { text: b("Approve the declaration", "Утвердить декларацию"), tone: "ok" };
   }
   // (held by a body's ban: that body lifts it, nothing on the file to fix)
   if (k === "held") return { text: b("Held: a body's ban covers the goods", "Задержано: на товары распространяется запрет контролирующего органа"), tone: "bad" };

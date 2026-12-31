@@ -1,12 +1,11 @@
 "use client";
 import { afterFilingOn } from "@/lib/sila/env";
 import Link from "next/link";
-import { WcoDownload } from "@/components/sila/wco";
 import { flags, numberBlockers, refusals } from "@/lib/sila/procedure";
 import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Check, Copy, FileCheck2, FileUp, PenLine, TriangleAlert } from "lucide-react";
+import { ArrowLeft, Check, Copy, FileCheck2, FileUp, PenLine, Printer } from "lucide-react";
 import { btn, Card, CardHeader, cx, Empty, field, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
 import { Cites } from "@/components/sila/law";
@@ -159,7 +158,7 @@ function Inner() {
     file: <>
       {text("file").map((x, i) => <p key={i} className="text-muted">{say(x)}</p>)}
       {/* each document as the file it came in, to attach in the filing software (the owner: m-package, c65) */}
-      <div className="flex flex-wrap gap-2">{LIVE && <SaveEach files={originalsOf(st, s).map(({ doc, sha256 }) => ({ sha256, name: savedName(s, doc) }))} label={say(DECLARATION_UI.downloadTheDocuments)} />}<WcoDownload s={s} st={st} /></div>
+      <div className="flex flex-wrap gap-2">{LIVE && <SaveEach files={originalsOf(st, s).map(({ doc, sha256 }) => ({ sha256, name: savedName(s, doc) }))} label={say(DECLARATION_UI.downloadTheDocuments)} />}<button type="button" onClick={() => window.print()} className={btn.secondary}><Printer className="size-4" />{say(DECLARATION_UI.sheetPdf)}</button></div>
       <form onSubmit={(e) => { e.preventDefault(); if (noOk) recordFiled(me.actor, s.id, filedNo.trim(), printout ?? undefined, one); }} className="mt-3 space-y-2 border-t border-line pt-3">
         <label htmlFor="filed-no" className="block text-[12.5px] font-medium text-fg">{say(DECLARATION_UI.temporaryDeclarationNumberInThe)}</label>
         <input id="filed-no" value={filedNo} onChange={(e) => setFiledNo(e.target.value)} autoComplete="off" spellCheck={false} aria-describedby="filed-no-why" className={cx(field, "ltr font-mono")} />
@@ -215,16 +214,7 @@ function Inner() {
         </div>
 
         <div className="min-w-0 space-y-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
-          {toPrepare.length > 0 && (
-            <Card className="border-warn/30">
-              <CardHeader title={say(DECLARATION_UI.stillOpen)} count={toPrepare.length}
-                sub={say(line("still open"))}
-                action={<TriangleAlert className="size-5 text-warn" />} />
-              <ul className="divide-y divide-line text-[12.5px]">
-                {toPrepare.map((x, i) => <li key={i} className={cx("px-5 py-2.5", x.code === "check_fails" && "text-bad")}>{say(x.reason)}</li>)}
-              </ul>
-            </Card>
-          )}
+          {/* (what is still open is listed once, in the steps beside the sheet: the owner, c85) */}
 
           {/* goods with no sale: the broker chooses the valuation method, графа 43 (WL-10) */}
           {s.payment === "ncv" && canChooseValuationMethod(s, me.actor) && (

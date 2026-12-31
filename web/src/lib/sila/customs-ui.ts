@@ -72,7 +72,7 @@ export const BRIEF_UI = {
 
 export const PACK_UI = {
   accessLog: b("Access log", "Журнал просмотров"),
-  approvedWithTheseStillOpen: b("Approved with these still open", "Подписана при незакрытых пунктах"),
+  approvedWithTheseStillOpen: b("Approved with these still open", "Утверждена при незакрытых пунктах"),
   checks: b("Checks", "Проверки"),
   customsOnlySeesFilesThe: b("Customs only sees files the trader sends. A document can still be verified on its own by its number.", "Таможне видны только досье, которые направил участник ВЭД. Отдельный документ по-прежнему можно проверить по его номеру."),
   documents: b("Documents", "Документы"),
@@ -83,7 +83,7 @@ export const PACK_UI = {
   keyFacts: b("Key facts", "Ключевые сведения"),
   markReviewedBeforeArrival: b("Record the review", "Записать проверку"),
   notSentToCustoms: b("Not sent to customs", "Не направлено в таможню"),
-  noticeGiven: b("Notice given", "Срок уведомления"),
+  noticeGiven: b("File on Sila", "Досье в Sila"),
   questions: b("Questions", "Вопросы"),
   review: b("Review", "Проверка"),
   signals: b("Signals", "Сигналы"),
@@ -110,11 +110,8 @@ export const CUSTOMS_DESK_UI = {
 } as const;
 
 export const OFFICERS_UI = {
-  accessLog: b("Access log", "Журнал просмотров"),
   activity: b("Activity", "Действия"),
   activityByOfficer: b("Activity by officer", "Действия по должностным лицам"),
-  everyFileOpenedAndEvery: b("Every file opened, and every change to who has access", "Каждое открытие досье и каждое изменение прав доступа"),
-  nothingLoggedYet: b("Nothing logged yet", "Записей пока нет"),
   officers: b("Officers", "Должностные лица"),
   officersAndAccess: b("Officers and access", "Должностные лица и доступ"),
 } as const;

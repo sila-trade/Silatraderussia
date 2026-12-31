@@ -12,7 +12,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  * organisation the law obliges to check it. */
 export type Access = "open" | "russia" | "key" | "agreement" | "subscription" | "account";
 /** The server's job that reads a source, switched on or off by Sila's admin as one. */
-export type ConnectionJob = "regulation" | "screening" | "diligence" | "registries" | "fx" | "country-risk" | "anchoring";
+export type ConnectionJob = "regulation" | "screening" | "diligence" | "registries" | "fx" | "anchoring";
 
 export type Connection = { id: string; name: Bi; gives: Bi; access: Access; needs?: Bi; job?: ConnectionJob; /** the checks on the monitoring page that say how it reads */ checks?: string };
 
@@ -31,9 +31,6 @@ export const CONNECTIONS: Connection[] = [
     name: b("Due diligence sources (GLEIF, VIES, RDAP, DNS)", "Источники проверки контрагентов (GLEIF, VIES, RDAP, DNS)"),
     gives: b("A foreign party's registration at the LEI register and the EU's VAT register, and its contact domain's age and mail records",
       "Регистрация иностранного контрагента в реестре LEI и реестре НДС ЕС, возраст его домена и почтовые записи") },
-  { id: "country-risk", job: "country-risk", access: "open", checks: "reference:country-risk",
-    name: b("FATF's lists of high-risk jurisdictions", "Списки ФАТФ: юрисдикции высокого риска"),
-    gives: b("The countries the due diligence weighs a party by", "Страны, по которым взвешивается риск контрагента") },
   { id: "rosfinmonitoring", job: "screening", access: "open", checks: "sanctions:",
     name: b("Russia's sanctions lists", "Санкционные перечни России"),
     gives: b("Every company and signatory screened against Rosfinmonitoring's list of terrorists and extremists (115-FZ art. 6), the UN Security Council's consolidated list Russia applies (art. 7.5) and the lists of Government Resolution No. 851, each match shown with what the list says of the one it names",
@@ -50,8 +47,8 @@ export const CONNECTIONS: Connection[] = [
     gives: b("That a broker is a customs representative in the register, and since when, checked with the day of the check", "Что брокер включен в реестр таможенных представителей и с какой даты, с датой сверки"),
     needs: b("The FCS's open data answer only from Russia: the gateway there, or Sila running there", "Открытые данные ФТС отвечают только из России: шлюз в России или перенос Sila в Россию") },
   { id: "anchoring", job: "anchoring", access: "key", checks: "ledger:anchors",
-    name: b("Public chain", "Публичный блокчейн"),
-    gives: b("Each batch of the evidence ledger fixed on a public chain, so no record can be rewritten unseen", "Каждый пакет журнала доказательств закрепляется в публичном блокчейне, чтобы запись нельзя было незаметно переписать"),
+    name: b("Public distributed ledger", "Публичный распределенный реестр"),
+    gives: b("Each batch of the record of actions fixed on a public distributed ledger, so no record can be rewritten unseen", "Каждый пакет журнала действий закрепляется в публичном распределенном реестре, чтобы запись нельзя было незаметно переписать"),
     needs: b("A funded key and the contracts on the chain (ANCHOR_*)", "Ключ с балансом и контракты в сети (ANCHOR_*)") },
   // ---------------------------------------------------------------- waiting for access
   { id: "fsa", access: "agreement",

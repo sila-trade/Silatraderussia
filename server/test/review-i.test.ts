@@ -51,11 +51,11 @@ describe("run I", () => {
     s.checklist = s.checklist.map((i) => (i.type === "DO" ? i : { ...i, state: "checked", reason: undefined, doc: undefined, held: i.type === "INV" ? true : undefined }));
     const card = declarationCard(st, s, { org: s.broker!, person: who.id });
     expect(card.open?.reasons.map((x) => x.en)).toContainEqual(expect.stringMatching(/^The commercial invoice is in, with .+ to send to you$/));
-    expect(card.open?.sub.en).toMatch(/^Signing waits for these\./);
+    expect(card.open?.sub.en).toMatch(/^Approval waits for these\./);
     // (the signing step names nothing else holding it, not the invoice again: the delivery order never holds it, ТК ЕАЭС
     // ст. 104, 114)
     expect(card.sign?.held.map((x) => x.en)).toEqual([]);
-    expect(card.status?.en).toBe("Not ready to sign yet");
+    expect(card.status?.en).toBe("Not ready to approve yet");
     // (with the invoice sent on, only the delivery order holds it)
     s.checklist = s.checklist.map((i) => ({ ...i, held: undefined }));
     const after = declarationCard(st, s, { org: s.broker!, person: who.id });

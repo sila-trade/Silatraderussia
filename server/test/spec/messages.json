@@ -3546,7 +3546,7 @@
    "mail": [
     "update"
    ],
-   "ru": "Декларация подписана · {file}"
+   "ru": "Декларация утверждена к подаче · {file}"
   },
   {
    "en": "Declaration of conformity needs correction · {file}",

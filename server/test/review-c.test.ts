@@ -84,7 +84,7 @@ describe("review after batch AC, run C", () => {
     // two days' notice: the count and the day it was sent
     const early = air({ eta: "2026-11-12T08:00:00.000Z", customs: { ...st.shipments[0].customs, sharedAt: "2026-11-09T22:00:00.000Z" } });
     expect(noticeDays(early)).toBe(2);
-    expect(packFactsCard(st, early, Date.parse(AT)).sent?.en).toBe("sent 10 Nov 2026");
+    expect(packFactsCard(st, early, Date.parse(AT)).sent?.en).toBe("since 10 Nov 2026");
   });
 
   it("packing list lines under one code count against their own invoice line, not the first (#216)", () => {

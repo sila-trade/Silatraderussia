@@ -29,7 +29,7 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const marks = a.org !== s.importer && a.org === importerSide(st, s);
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
-    { key: "sign", name: b("Approve and sign", "Подписание"), done: b("Approved and signed", "Подписана"), state: state(0),
+    { key: "sign", name: b("Approve", "Утверждение"), done: b("Approved", "Утверждена"), state: state(0),
       hint: b("Sila fills it in from the checked documents. An authorised signatory checks it and signs.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
       meta: d.approvedBy ? { who: who(d.approvedBy), at: d.approvedAt } : undefined,
       // (to an authorised signatory, what holds the signing and what only flags; to a colleague without the licence, who signs)

@@ -255,7 +255,7 @@ for the file's particulars.
 | {name} withdrew the file · {file} | Компания {name} отозвала досье · {file} | notice only |
 | Cancelled · {file} | Досье отменено · {file} | update |
 | Changed after the review · {file} | Изменено после проверки · {file} | notice only |
-| Declaration approved · {file} | Декларация подписана · {file} | update |
+| Declaration approved · {file} | Декларация утверждена к подаче · {file} | update |
 | Filed in the customs system · {file} | Подана в таможенную систему · {file} | notice only |
 | New file sent in | Поступило новое досье | notice only |
 | Release recorded · {file} | Выпуск товаров отмечен · {file} | notice only |
@@ -483,7 +483,7 @@ for the file's particulars.
 | Contract of carriage submitted · {file} | Представлено: договор перевозки груза · {file} | received |
 | Customs asks · {file} | Таможня: новый вопрос · {file} | question |
 | Customs replied · {file} | Получен ответ: Таможня · {file} | question |
-| Declaration approved · {file} | Декларация подписана · {file} | update |
+| Declaration approved · {file} | Декларация утверждена к подаче · {file} | update |
 | Declaration of conformity needs correction · {file} | Требуется исправление: Декларация о соответствии · {file} | correction |
 | Delivery order submitted · {file} | Представлено: деливери-ордер · {file} | received |
 | Delivery order: {name} sends it | Деливери-ордер: направляет {name} | notice only |

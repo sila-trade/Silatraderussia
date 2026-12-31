@@ -201,7 +201,8 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
       return {
         text: (start) => (x.join === "stop" ? items(start).join(". ") : x.join === "semi" ? items(start).join("; ") : listIn(items(start), lang, x.join === "or" ? { or: true } : x.join === "bare" ? { and: false } : x.join === "serial" ? { serial: true } : {})),
         n: x.list.length,
-        key: !things ? "other" : args.length === 1 && typeof args[0] === "object" ? args[0].key ?? "other" : "f",
+        // (an empty list chooses "none", as an empty code does)
+        key: !x.list.length ? "none" : !things ? "other" : args.length === 1 && typeof args[0] === "object" ? args[0].key ?? "other" : "f",
       };
     }
   }

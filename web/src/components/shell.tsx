@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import {
   Activity,
   Archive, ArrowLeft, ArrowLeftRight, BarChart3, Bell, BookOpen, Building2, Check, ChevronDown, FilePlus2, Files, FolderOpen,
-  Inbox, Landmark, LayoutDashboard, LifeBuoy, Lightbulb, ListChecks, LogOut, type LucideIcon, Menu, MessageSquareText, MessagesSquare, Package, Radar, RotateCcw, ScanSearch, ShieldBan, ShieldCheck,
+  Inbox, LayoutDashboard, LifeBuoy, Lightbulb, ListChecks, LogOut, type LucideIcon, Menu, MessageSquareText, MessagesSquare, Package, RotateCcw, ScanSearch, ShieldBan, ShieldCheck,
   SlidersHorizontal, UserCog, Users, UsersRound, Wallet, X,
 } from "lucide-react";
 import { unpaidInvoices } from "@/lib/sila/finance";
@@ -88,9 +88,10 @@ const NAV: Record<Ws, Group[]> = {
       // (customs only in the MVP: no agency asks on Sila)
       { href: "/broker/questions", label: agenciesOn() ? SHELL_NAV_UI.governmentQuestions : SHELL_NAV_UI.customsQuestions, icon: MessageSquareText, count: (me) => me.st.shipments.filter((s) => s.broker === me.org.id).reduce((n, s) => n + customsQuestions(s).filter((q) => questionOpen(q)).length, 0) },
     ] },
-    { title: SHELL_NAV_UI.office, items: [
-      { href: "/broker/team", label: SHELL_NAV_UI.team, icon: UsersRound },
-      { href: "/broker/papers", label: SHELL_NAV_UI.officePapers, icon: FolderOpen },
+    // (the same names as every other company's: the owner, audit 3 US-13)
+    { title: SHELL_NAV_UI.organisation, items: [
+      { href: "/broker/team", label: SHELL_NAV_UI.companyAndTeam, icon: UsersRound },
+      { href: "/broker/papers", label: SHELL_NAV_UI.companyPapers, icon: FolderOpen },
       { href: "/broker/library", label: SHELL_NAV_UI.library, icon: BookOpen },
     ] },
   ],
@@ -123,9 +124,9 @@ const NAV: Record<Ws, Group[]> = {
   admin: [
     { items: [{ href: "/admin", label: SHELL_NAV_UI.overview, icon: LayoutDashboard, exact: true }] },
     { title: SHELL_NAV_UI.trust, items: [
-      { href: "/admin/verifications", label: SHELL_NAV_UI.companyVerification, icon: ShieldCheck, count: (me) => reviewQueue(me.st).length },
-      { href: "/admin/monitoring", label: SHELL_NAV_UI.screening, icon: Radar, count: (me) => Object.values(me.st.orgs).filter((o) => !o.removed).reduce((n, o) => n + alertsOf(o).filter((a) => a.state === "open").length + openFindings(o).length, 0) },
-      { href: "/admin/organisations", label: SHELL_NAV_UI.organisations, icon: Building2 },
+      { href: "/admin/verifications", label: SHELL_NAV_UI.companyVerification, icon: ShieldCheck, also: ["/admin/monitoring"], count: (me) => reviewQueue(me.st).length + Object.values(me.st.orgs).filter((o) => !o.removed).reduce((n, o) => n + alertsOf(o).filter((a) => a.state === "open").length + openFindings(o).length, 0) },
+      // (the customs and agency officers are a tab of it: the owner, m-a-customs)
+      { href: "/admin/organisations", label: SHELL_NAV_UI.organisations, icon: Building2, also: ["/admin/desks"] },
       // what companies ask Sila's team from the header's Help (help.tsx)
       { href: "/admin/help", label: SHELL_NAV_UI.help, icon: LifeBuoy, show: () => helpOn(), count: (me) => unreadFor(me.st, me.org.id) },
       // what people send from the corner of their screens (sila/suggestions.tsx)
@@ -136,8 +137,6 @@ const NAV: Record<Ws, Group[]> = {
       { href: "/admin/rules", label: SHELL_NAV_UI.documentRules, icon: Files, count: (me) => (me.st.regChanges ?? []).filter((c) => c.state === "open").length },
       // how well Sila reads each type of document onto senders' forms
       { href: "/admin/reviews", label: SHELL_NAV_UI.autofill, icon: ListChecks },
-      // the customs and agency officers on Sila, and Sila adding one (the owner, c22)
-      ...(LIVE ? [{ href: "/admin/desks", label: agenciesOn() ? SHELL_NAV_UI.customsAndAgencies : SHELL_NAV_UI.customsDesks, icon: Landmark }] : []),
       // Sila's fee: switching it on, its details for invoices, payments to record (decision В-41)
       { href: "/admin/finances", label: FINANCE_UI.finances, icon: Wallet, show: (me) => canManageFinances(me.st, me.actor), count: (me) => unpaidInvoices(me.st).length },
       { href: "/admin/audit", label: SHELL_NAV_UI.auditLog, icon: Archive },
@@ -318,8 +317,8 @@ function Account({ me }: { me: Me }) {
           <div className="py-1">
             {LIVE && <Link href="/account/" className={row}><UserCog className="size-4 text-faint" />{say(SHELL_UI.accountAndSecurity)}</Link>}
             {/* the company's own papers and details, from the account menu as from the side menu */}
-            {(me.ws === "trade" || me.ws === "broker") && <Link href={`/${me.ws}/papers/`} onClick={() => setOpen(false)} className={row}><FolderOpen className="size-4 text-faint" />{me.ws === "broker" ? say(SHELL_UI.officePapers) : say(SHELL_UI.companyPapers)}</Link>}
-            {(me.ws === "trade" || me.ws === "broker") && <Link href={me.ws === "broker" ? "/broker/team/" : "/trade/settings/"} onClick={() => setOpen(false)} className={row}><Building2 className="size-4 text-faint" />{me.ws === "broker" ? say(SHELL_UI.team) : say(SHELL_UI.companyAndTeam)}</Link>}
+            {(me.ws === "trade" || me.ws === "broker") && <Link href={`/${me.ws}/papers/`} onClick={() => setOpen(false)} className={row}><FolderOpen className="size-4 text-faint" />{say(SHELL_UI.companyPapers)}</Link>}
+            {(me.ws === "trade" || me.ws === "broker") && <Link href={me.ws === "broker" ? "/broker/team/" : "/trade/settings/"} onClick={() => setOpen(false)} className={row}><Building2 className="size-4 text-faint" />{say(SHELL_UI.companyAndTeam)}</Link>}
             {!session?.scope && (!LIVE || seats > 1) && <Link href="/workspaces/" className={row}><ArrowLeftRight className="size-4 text-faint" />{LIVE ? say(SHELL_UI.switchCompany) : say(SHELL_UI.switchWorkspace)}</Link>}
             <button onClick={() => void logout().then(() => router.replace("/login/"))} className={row}><LogOut className="size-4 text-faint" />{say(SHELL_UI.signOut)}</button>
           </div>

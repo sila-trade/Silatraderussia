@@ -32,7 +32,6 @@ export const DICT = {
   passkey: { en: "Use a passkey", ru: "Использовать ключ доступа" },
   comingSoon: { en: "Sign-in with Gosuslugi is coming soon", ru: "Вход через Госуслуги скоро появится" },
   passkeySoon: { en: "Passkeys are enabled per account", ru: "Ключи доступа включаются для каждой учетной записи" },
-  verifyDoc: { en: "Verify a document", ru: "Проверить документ" },
   signOut: { en: "Sign out", ru: "Выйти" },
 
   // workspace chooser
@@ -127,7 +126,8 @@ export const DICT = {
   signingPasskey: { en: "Passkey on this device", ru: "Ключ доступа на этом устройстве" },
   signingMobileId: { en: "Goskey (demonstration, connected later)", ru: "Госключ (демонстрация, подключение позже)" },
   confirmFinal: {
-    en: "I understand that this action is final and will be recorded in the evidence ledger.", ru: "Я понимаю, что это действие окончательно и будет записано в реестр доказательств.",
+    // (the owner, c52: no "record of actions")
+    en: "This act is final: it can't be undone, and it is recorded in the file's history.", ru: "Действие окончательное: его нельзя отменить, оно записывается в историю досье.",
   },
   sign: { en: "Sign", ru: "Подписать" },
   signing: { en: "Waiting for signature…", ru: "Ожидание подписи…" },

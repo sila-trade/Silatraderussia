@@ -1,4 +1,5 @@
 "use client";
+import { Explain } from "@/components/sila/explain";
 import { isHome } from "@/lib/sila/home";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Fingerprint, KeyRound, LoaderCircle, Mail, PenLine, ShieldCheck, Smartphone, TriangleAlert, X } from "lucide-react";
@@ -230,7 +231,7 @@ function Panel<N extends CommandName>({ onClose, onSigned, title, fields, tone =
 
               <div>
                 <div className="text-[13px] font-semibold">{t("signWith")}</div>
-                <p className="mb-2 text-[12px] text-muted">{say(SIGN_UI.simpleSignature)}</p>
+                <p className="mb-2 flex items-center gap-1 text-[12px] text-muted">{say(SIGN_UI.simpleSignature)}<Explain title={SIGN_UI.simpleSignatureTitle} body={[SIGN_UI.simpleSignatureLaw]} /></p>
                 {LIVE && !begun && !error && <p className="text-[12.5px] text-muted">{say(SIGN_UI.preparingTheStatement)}</p>}
                 <div className="grid gap-2">
                   {methods.map((k) => {

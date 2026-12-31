@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { btn, Card, CardHeader, cx, field } from "@/components/ui";
+import { btn, Card, CardHeader, cx, DayInput, field } from "@/components/ui";
 import { useSay } from "@/components/sila/bits";
 import { DECLARATION_UI } from "@/lib/sila/broker-ui";
 import { statedBoxes } from "@/lib/sila/declared";
@@ -66,7 +66,7 @@ export function DeclarationBoxes({ st, actor, s, consignor }: { st: State; actor
           </div>
           <div>
             <label htmlFor="decl-contract-on" className="block text-[12.5px] font-medium text-fg">{say(DECLARATION_UI.contractOn)}</label>
-            <input id="decl-contract-on" type="date" value={contractOn} onChange={(e) => setContractOn(e.target.value)} className={cx(field, "ltr")} />
+            <DayInput id="decl-contract-on" value={contractOn} onChange={(e) => setContractOn(e.target.value)} className={cx(field, "ltr")} />
           </div>
         </div>}
         <button disabled={!changed} className={cx(btn.secondary)}><Check className="size-4" />{say(DECLARATION_UI.saveBoxes)}</button>

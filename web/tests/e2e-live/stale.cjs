@@ -29,22 +29,22 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const volkov = await page("d.volkov@gorizont-trade.ru", true);
 
   // ---- Elena closes the file: others have worked on it, so it is cancelled, with her reason
-  await sokolova.getByRole("button", { name: T("Close this file") }).click(); await sokolova.waitForTimeout(500);
+  await sokolova.getByRole("button", { name: T("Cancel the shipment") }).click(); await sokolova.waitForTimeout(500);
   await sokolova.fill("#cx-why", "Заказ отменен");
-  await sokolova.getByRole("dialog").getByRole("button", { name: T("Close the file") }).click(); await sokolova.waitForTimeout(2000);
+  await sokolova.getByRole("dialog").getByRole("button", { name: T("Cancel the file") }).click(); await sokolova.waitForTimeout(2000);
   const cancelled = await file(sokolova);
   ok(!!cancelled?.cancelled, "Elena cancels the file");
 
   // ---- Dmitry's window hasn't heard, and acts on what it shows
   await volkov.waitForTimeout(2000);
-  ok(await volkov.getByRole("button", { name: T("Close this file") }).count() === 1, "Dmitry's window, its live updates cut, still shows the file open");
+  ok(await volkov.getByRole("button", { name: T("Cancel the shipment") }).count() === 1, "Dmitry's window, its live updates cut, still shows the file open");
   await volkov.getByRole("switch", { name: T(/Customs sees this file/) }).click(); await volkov.waitForTimeout(600);
   const ask = volkov.getByRole("dialog");
   ok(T(/Stop customs seeing this file/).test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);
   { const said = await volkov.locator("body").innerText();
     ok(T(/The file was cancelled/).test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
-  { await volkov.waitForTimeout(1500); const now = await volkov.locator("body").innerText(), controls = await volkov.getByRole("button", { name: T("Close this file") }).count();
+  { await volkov.waitForTimeout(1500); const now = await volkov.locator("body").innerText(), controls = await volkov.getByRole("button", { name: T("Cancel the shipment") }).count();
     // (the file shows cancelled, or, when the cancelling made the colleague its handler and Dmitry is no administrator,
     // it is no longer among his: each sees the files they handle, c106)
     ok(!controls && (T(/Cancelled on/).test(now) || T(/Shipment not found/).test(now)), `and the screen catches up: the file shows cancelled, or is no longer his (c106), its controls gone (${controls ? "«Close this file» still there; " : ""}${now.split("\n").slice(0, 40).join(" / ")})`); }

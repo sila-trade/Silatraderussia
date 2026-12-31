@@ -14,7 +14,6 @@ export const SHELL_UI = {
   companyPapers: b("Company papers", "Документы компании"),
   correctThisAndGiveYour: renderBi(msg("shellUi.SHELL_UI.1", { cONTACT: { code: `${CONTACT}` } })),
   everyPostPreArrivalDesk: b("Every post (pre-arrival desk)", "Все посты (проверка до прибытия)"),
-  officePapers: b("Office papers", "Документы офиса"),
   signOut: b("Sign out", "Выйти"),
   silaCouldnTVerifyYour: b("Sila couldn't verify your company", "Sila не удалось проверить вашу компанию"),
   silaIsVerifyingYourCompany: b("Sila is verifying your company", "Sila проверяет вашу компанию"),
@@ -25,7 +24,6 @@ export const SHELL_UI = {
   switchToATeamMember: b("Switch to a team member", "Переключиться на сотрудника"),
   switchToAnOfficer: b("Switch to an officer", "Переключиться на должностное лицо"),
   switchWorkspace: b("Switch workspace", "Сменить рабочее пространство"),
-  team: b("Team", "Команда"),
   yourPapers: b("Your papers", "Ваши документы"),
   yourTeam: b("Your team", "Ваша команда"),
 } as const;
@@ -80,8 +78,6 @@ export const SHELL_NAV_UI = {
   measures: b("Measures", "Меры"),
   messages: b("Messages", "Сообщения"),
   newShipment: b("New shipment", "Новая поставка"),
-  office: b("Office", "Офис"),
-  officePapers: b("Office papers", "Документы офиса"),
   officersAndAccess: b("Officers and access", "Должностные лица и доступ"),
   organisation: b("Organisation", "Организация"),
   organisations: b("Organisations", "Организации"),
@@ -95,7 +91,6 @@ export const SHELL_NAV_UI = {
   sentAndReceived: b("Sent and received", "Направленные и полученные"),
   shipments: b("Shipments", "Поставки"),
   suggestions: b("Suggestions", "Предложения"),
-  team: b("Team", "Команда"),
   trust: b("Trust", "Доверие"),
   // the sandbox build's link to «Начать сначала» (lib/mode.ts SANDBOX_BUILD)
   startOver: b("Start over", "Начать сначала"),

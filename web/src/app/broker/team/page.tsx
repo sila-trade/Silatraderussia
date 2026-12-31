@@ -22,7 +22,7 @@ export default function Team() {
   const team = brokerTeamPage(me).rows;
   return (
     <>
-      <PageHeader title={say(BROKER_TEAM_UI.team)}
+      <PageHeader title={say(BROKER_TEAM_UI.companyAndTeam)}
         sub={say(BROKER_TEAM_UI.anyoneOnTheTeamPrepares)} />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Card className="h-fit xl:col-span-2">

@@ -7,7 +7,7 @@ import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruO
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, DOC_GROUPS, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
-import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, originDocs, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declaredOn, docOf, originDocs, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration, officeName, registeredDay, registeringPostOf, reviewedAs, statedBoxes } from "./declared";
 import { valueInDt } from "./dts";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
@@ -22,7 +22,6 @@ import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, rateDayOf, 
 import { statedNetKg } from "./valuation";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
-import { powerOfAttorney } from "./roles";
 import { componentFeature, componentFiles, earlierComponentDecls, partsDecision, trucksOf } from "./road";
 import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId, versionsOf } from "./rows";
 
@@ -317,24 +316,18 @@ const box44Docs = (st: State, d: Doc): Doc[] => {
  * own, by its code in the classifier, its number, its date and, where it is limited, its term: the commercial and
  * transport documents, the contract, the freight and insurance the value rests on, the certificate of origin, the
  * permits and certificates (an agency's too), the transit declaration. A kind whose code the library doesn't hold is
- * listed all the same, said without it. Each code is followed by the sign of presentation (box44Sign).
+ * listed all the same, said without it. The code stands alone: the sign of presentation after it is the declarant's
+ * program's to set (the owner, audit 3 BC-11).
  */
-/**
- * The sign of presentation after a document's code in box 44 (Решение КТС № 257, графа 44): 1, the document is presented
- * with the declaration, uploaded and accepted on the file. 2 (presented with an earlier declaration, its number after the
- * date) and 3 (to be presented later, with the date of the undertaking) need what the file doesn't record yet (needs
- * source: the earlier declaration's number; the law's leave to present later): none is said.
- */
-export const box44Sign = (_doc: Doc): "1" | "2" | "3" => "1";
 /** A day as the declaration writes it, ДД.ММ.ГГГГ. */
 export const declDay = (x?: string) => (x ? homeDay(x).split("-").reverse().join(".") : "");
 
-export function box44(st: State, s: Shipment, sign: (d: Doc) => string | undefined = box44Sign): { doc: Doc; code?: string; line: Bi }[] {
+export function box44(st: State, s: Shipment): { doc: Doc; code?: string; line: Bi }[] {
   const forAgency = currentDocs(st, s).map((id) => st.docs[id]).filter((d): d is Doc => !!d && Object.values(st.orgs).some((o) => o.kind === "agency" && govUses(st, o.id).includes(d.type)));
   return [...new Map([...filingDocs(st, s), ...forAgency].flatMap((d) => box44Docs(st, d)).map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
     const day = declDay;
     const code = box44Code(s, doc), p = { number: { code: doc.number?.trim() || "—" }, date: { key: day(doc.date) || "none" }, on: { code: day(doc.date) }, until: { key: day(doc.validUntil) || "none" }, to: { code: day(doc.validUntil) } };
-    const said = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
+    const said = code ? renderBi(msg("filing.box44.line", { code: { code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
     // (the contract with its unique number, the bank's: QA WL-11)
     const line = doc.type === "CONTRACT" && doc.unk?.trim() ? renderBi(msg("filing.box44.unk", { line: { text: said }, unk: { code: doc.unk.trim() } })) : said;
     return { doc, code, line };
@@ -473,7 +466,6 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
     : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? railMeansOf(st, s) : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
   const td = transitDeclaration(st, s);
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
-  const signer = st.people[declarationOf(s).approvedBy ?? ""];
   const pref = est.each.some((x) => x.pref || x.fta);
   // (the totals the declaration states: its items' as filing.ts packedLines reads them, one reading for the header and the
   // lines; manual run M10: a bulk header of 25,012,400 kg over lines at 0 kg)
@@ -548,12 +540,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // (the broker's own contract with the importer, as the broker recorded it on the appointment, never Sila's id for
       // the appointment: Решение КТС № 257, графа 54, номер 1; RL-07, DT-07)
       { k: tx("Contract with the declarant", "Договор таможенного представителя с декларантом (гр. 54)"), v: (() => { const c = mandateInForce(st, s.importer, broker.id)?.contract; return c ? inLang(tx, msg("filing.box54.contract", { no: { code: c.no }, on: { code: declDay(c.on) } })) : inLang(tx, msg("filing.box54.noContract")); })(), id: true },
-      // (the broker's person who signed the declaration, the box's filler, with the authority Sila holds for them: Решение КТС
-      // № 257, графа 54; their identity document, telephone and the power of attorney's date aren't held: DT-07)
-      ...(signer ? [{ k: tx("Declaration filled in by", "Лицо, заполнившее ДТ (гр. 54)"), v: `${L(signer.name)} · ${L(signer.role)}` },
-        // (their own power of attorney's number; the head signs on the company's own authority, whose register number is never
-        // theirs: roles.ts powerOfAttorney, L6-08)
-        ...(signer.licence ? [{ k: tx("Power of attorney or register entry", "Доверенность или запись в реестре (гр. 54)"), v: powerOfAttorney(st, signer) ?? inLang(tx, msg("filing.box54.headAuthority")), id: !!powerOfAttorney(st, signer) }] : [])] : []),
+      // (no row for the box's filler or their power of attorney: the broker files from its own declarant's program, which
+      // fills them in; the sheet holds what the broker needs from the file: the owner, audit 3 BC-10)
       ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
       ...(overland(s.mode) && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
