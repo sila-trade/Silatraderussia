@@ -14,7 +14,7 @@ function onboard(k) {
     await go(p, m.link, 1200);
     await p.fill("#password", PW); await p.fill("#again", PW);
     await p.getByRole("button", { name: T(/^Accept$/) }).click();
-    await k.keycloak(p, email, PW);
+    await k.afterConfirm(p, email, PW);
     await p.waitForURL(home, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800);
     return ok(home.test(p.url()), `${email} accepts the invitation e-mailed to them, sets a password and signs in`) ? p : null;
   };

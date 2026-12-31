@@ -153,7 +153,10 @@ const PW2 = "dalprodukt-compass-2026-r";
   const daily = p.locator("main").getByRole("checkbox", { name: T("Send it") });
   const was = await daily.isChecked();
   await daily.click(); await p.waitForTimeout(1500);
-  await p.locator("main").getByRole("combobox", { name: T("Time zone") }).selectOption("Europe/London"); await p.waitForTimeout(400);
+  // (Russia's zones in the list; any other found by its name under «Другой часовой пояс»: c58)
+  await p.locator("main").getByRole("combobox", { name: T("Time zone") }).selectOption("other"); await p.waitForTimeout(300);
+  await p.locator("main").getByRole("textbox", { name: T("Search by city or zone") }).fill("London"); await p.waitForTimeout(300);
+  await p.locator("main").getByRole("button", { name: /Великобритания|United Kingdom/ }).first().click(); await p.waitForTimeout(400);
   await p.reload(); await p.waitForTimeout(1500);
   ok((await daily.isChecked()) === !was, "the daily e-mail, turned " + (was ? "off" : "on") + ", stays so");
   ok((await p.locator("main").getByRole("combobox", { name: T("Time zone") }).inputValue()) === "Europe/London", "the time zone chosen stays");

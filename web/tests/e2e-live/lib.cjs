@@ -34,11 +34,37 @@ async function keycloakImpl(p, user, pw) {
   await form.locator("#kc-login").click();
 }
 /**
+ * After the e-mail's confirmation link: the link opens the session itself (audit 3, US-20: straight in, no second
+ * password); Keycloak's sign-in, the address filled in, only where it can't.
+ */
+async function afterConfirmImpl(p, user, pw) {
+  // (at Keycloak's sign-in, or already in a workspace or back on the link it came from)
+  const there = (u) => /\/realms\//.test(u) || /^\/(trade|broker|customs|agency|admin|workspaces|request)\//.test(new URL(u).pathname);
+  if (!there(p.url())) await p.waitForURL((u) => there(u.toString()), { timeout: 20000 });
+  if (/\/realms\//.test(p.url())) await keycloakImpl(p, user, pw);
+}
+/**
  * sign in the signing drawer: the statement confirmed, then its confirm button (the last one), and the proof. A
  * person in a seat signs in again at Keycloak in the window that opens (unless they did a little while ago in this
  * session); someone on a request link types their name and the code Sila e-mailed to the company (read from the test
  * mailbox), unless they typed one a little while ago in this browser.
  */
+/**
+ * On a request link, the first act that speaks for the company asks for the code Sila e-mails it (policy.ts LINK_SPEAKS;
+ * audit 29.12, BS-08), in the signing panel «Подтвердите, что это ваша компания»: a name and the code, once a browser.
+ */
+const linkCodePanel = (p) => p.getByLabel(T("Review and sign")).filter({ hasText: T("Confirm it is your company") });
+async function linkCodeImpl(p, name) {
+  // (once at a time: the panel answered here isn't answered again by the page's handler below)
+  if (p.codeBusy || !(await linkCodePanel(p).count())) return false;
+  p.codeBusy = true;
+  try { await signHereImpl(p, name ?? p.signer ?? "Сотрудник компании"); } finally { p.codeBusy = false; }
+  return true;
+}
+/** any page: the panel, wherever it opens before the script's next step, is answered (Playwright's locator handler) */
+async function answerLinkCodeImpl(p) {
+  await p.addLocatorHandler(linkCodePanel(p), () => linkCodeImpl(p), { noWaitAfter: true });
+}
 async function signHereImpl(p, secret, button) {
   const sd = p.getByLabel(T("Review and sign"));
   await sd.getByText(T(/^(Sign in again|Password confirmed at .+|Code confirmed at .+|Your full name|Your full name and the code Sila e-mailed)$/)).first().waitFor({ timeout: 10000 });
@@ -180,6 +206,7 @@ async function acceptOrderImpl(p) {
   const a = p.locator("#order").getByRole("button", { name: T(/^Accept the order$/) });
   if (!(await a.count().catch(() => 0))) return false;
   await a.first().click(); await p.waitForTimeout(1500);
+  if (await linkCodeImpl(p)) await p.waitForTimeout(1200);
   return true;
 }
 
@@ -233,11 +260,12 @@ async function start() {
     // fails with its text, wherever the script was (the owner, 31 October: errors surfaced, not met by people)
     await c.exposeFunction("__silaRefused", (m) => { refused.push(`${who ?? "page"}: ${m}`); if (process.env.TRACE) console.error(`REFUSED ${who}: ${m}`); });
     await c.addInitScript(() => window.addEventListener("sila-problem", (e) => { const d = e.detail; window.__silaRefused?.(typeof d === "string" ? d : d?.en ?? JSON.stringify(d)); }));
+    await answerLinkCodeImpl(p);
     return p;
   };
   const file = (name, tag = name) => { const f = path.join(OUT, name.replace(/[^\w.-]+/g, "-")); fs.writeFileSync(f, PDF(tag)); return f; };
   const main = (p) => p.locator("main").innerText();
-  const keycloak = keycloakImpl, signHere = signHereImpl;
+  const keycloak = keycloakImpl, signHere = signHereImpl, afterConfirm = afterConfirmImpl;
   const state = async (p) => (await (await p.request.get(`${B}/api/state`, { headers: p.link ? { "x-sila-link": p.link } : {} })).json()).state;
   const until = async (p, f, ms = 15000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = await state(p); if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };
   /** the broker takes on a shipment its client asked it to clear, from its requests (nothing when it isn't asked) */
@@ -288,7 +316,7 @@ async function start() {
     await p.goto(local(await mailTo(email))); await p.waitForTimeout(1200);
     await p.fill("#password", pw); await p.fill("#again", pw);
     await p.getByRole("button", { name: T(/^Accept$/) }).click();
-    await keycloak(p, email, pw);
+    await afterConfirm(p, email, pw);
     await p.waitForURL(home, { timeout: 20000 }); await p.waitForTimeout(800);
     return p;
   };
@@ -306,7 +334,7 @@ async function start() {
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
     await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);
     await p.goto(local(await mailTo(f.personEmail)));
-    await keycloak(p, f.personEmail, f.pw);
+    await afterConfirm(p, f.personEmail, f.pw);
     await p.waitForURL((u) => !/\/realms\/|verify-email/.test(u.toString()), { timeout: 20000 }); await p.waitForTimeout(2000);
     return p;
   };
@@ -349,7 +377,7 @@ async function start() {
     await p.goto(local(await mailTo(email, was))); await p.waitForTimeout(1200);
     if (await p.locator("#password").count()) { await p.fill("#password", pw); await p.fill("#again", pw); }
     await p.getByRole("button", { name: T(/^Accept$/) }).click();
-    await keycloak(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
+    await afterConfirm(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
     // its link now opens the file in its account, at its seat (a bank keeps its link)
     await p.goto(`${B}/request/?t=${token}`); await p.waitForURL(/\/trade\/shipment\//, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(1800);
     return p;
@@ -643,7 +671,7 @@ async function start() {
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);
     ok(!!done?.shipments.find((x) => x.id === fileId)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
   };
-  return { fillDeclarationBoxes, bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
+  return { fillDeclarationBoxes, bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, afterConfirm, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
 }
 
 /**
@@ -736,4 +764,4 @@ async function layoutProblemsImpl(p) {
   });
 }
 
-module.exports = { start, innFor, layoutProblems: layoutProblemsImpl, longNameWidth, B, OUT, onPages: onPagesImpl, addBroker: addBrokerImpl, keycloak: keycloakImpl, signHere: signHereImpl, signIn: signInImpl, enrol: enrolImpl, totpOf, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, setDates: setDatesImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, dotted, useMailedCode };
+module.exports = { start, innFor, layoutProblems: layoutProblemsImpl, longNameWidth, B, OUT, onPages: onPagesImpl, addBroker: addBrokerImpl, keycloak: keycloakImpl, afterConfirm: afterConfirmImpl, linkCode: linkCodeImpl, answerLinkCode: answerLinkCodeImpl, signHere: signHereImpl, signIn: signInImpl, enrol: enrolImpl, totpOf, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, setDates: setDatesImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, dotted, useMailedCode };

@@ -8,7 +8,7 @@
 const { T, K } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
-const { acceptOrder, addBroker, certifyOrigin, innFor, keycloak, signHere: kcSign, signIn, pickGoods, pickPort, setDates, onPages } = require("./lib.cjs");
+const { acceptOrder, addBroker, certifyOrigin, innFor, keycloak, afterConfirm, signHere: kcSign, signIn, pickGoods, pickPort, setDates, onPages } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", OUT = path.resolve(__dirname, "out");
 const STAFF = "harbour-staff-2026-k", IMP = "baltika-imports-2026-r", BRK = "waha-clearing-2026-t", HEAD = "harbour-watch-2026-q";
 const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
@@ -65,7 +65,7 @@ const out = [];
     await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);
     const ask = T(/Check your e-mail/).test(await main(p));
     await p.goto(local(await mailTo(f.personEmail)));
-    await keycloak(p, null, f.pw);
+    await afterConfirm(p, null, f.pw);
     await p.waitForURL((u) => !/\/realms\/|verify-email/.test(u.toString()), { timeout: 20000 }); await p.waitForTimeout(2500);
     return ask;
   };

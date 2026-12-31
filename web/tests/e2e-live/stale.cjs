@@ -43,7 +43,8 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   ok(T(/Stop customs seeing this file/).test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);
   { const said = await volkov.locator("body").innerText();
-    ok(T(/The file was cancelled/).test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
+    // (cancelling worked the file, so it is now Elena's: to Dmitry it is no longer there, c106, BS-04)
+    ok(T(/The file was cancelled/).test(said) || T("What this change is about is no longer there. Reload the page.").test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled, or is no longer his (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
   { await volkov.waitForTimeout(1500); const now = await volkov.locator("body").innerText(), controls = await volkov.getByRole("button", { name: T("Cancel the shipment") }).count();
     // (the file shows cancelled, or, when the cancelling made the colleague its handler and Dmitry is no administrator,
     // it is no longer among his: each sees the files they handle, c106)

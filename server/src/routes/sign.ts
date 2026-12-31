@@ -6,6 +6,7 @@ import type { Config } from "../config";
 import type { Bus } from "../http/bus";
 import { HttpError } from "../core/execute";
 import { isSigned, noNul } from "../core/registry";
+import { LINK_SPEAKS } from "@core/policy";
 import { hit, LIMITS } from "../auth/ratelimit";
 import { sendError, who } from "../http/caller";
 
@@ -17,8 +18,10 @@ import { sendError, who } from "../http/caller";
 const statement = z.object({
   title: z.string().trim().min(1).max(300),
   fields: z.array(z.object({ label: z.string().max(100), value: z.string().max(2000) }).strict()).max(30),
-  // the act it is for: a signed command, with the arguments the screen sends it with (the signature binds them, SEC-06)
-  act: z.object({ name: z.string().refine(isSigned, "not a signed act"), args: z.array(z.unknown()).max(12) }).strict(),
+  // the act it is for: a signed command, with the arguments the screen sends it with (the signature binds them, SEC-06);
+  // or, on a request link, an act that speaks for the company, which the code Sila e-mails it confirms first (policy.ts
+  // LINK_SPEAKS; audit 29.12, BS-08)
+  act: z.object({ name: z.string().refine((n) => isSigned(n) || LINK_SPEAKS.has(n), "not a signed act"), args: z.array(z.unknown()).max(12) }).strict(),
 }).strict();
 const proof = z.discriminatedUnion("method", [
   z.object({ method: z.literal("idp") }),

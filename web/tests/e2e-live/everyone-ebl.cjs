@@ -60,7 +60,7 @@ let t;
     await p.goto(t.local(await t.mailTo(email))); await p.waitForTimeout(1200);
     await p.fill("#password", pw); await p.fill("#again", pw);
     await p.getByRole("button", { name: T(/^Accept$/) }).click();
-    await t.keycloak(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
+    await t.afterConfirm(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
     // its papers: a foreign company's registry extract, from its own workspace
     await p.goto(`${B}/trade/papers/`); await p.waitForTimeout(1500);
     await p.locator("main li").filter({ hasText: T("Trade-registry extract") }).getByRole("button", { name: T(/^Add$/) }).click(); await p.waitForTimeout(400);

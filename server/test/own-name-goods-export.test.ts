@@ -25,6 +25,7 @@ describe("the file's own name (US-14)", () => {
   it("is the goods' short name until whoever runs the file names it, only for that company, and empty gives the goods back", () => {
     const id = open(), s = () => st.shipments.find((x) => x.id === id)!;
     expect(fileName(s(), "gorizont")).toEqual(s().goods);
+    expect(fileName(s())).toEqual(s().goods);
     expect(() => COMMANDS.nameFile(st, broker, id, "Вентиляторы")).toThrow();
     COMMANDS.nameFile(st, imp, id, "  Вентиляторы   для склада ");
     expect(fileName(s(), "gorizont")).toEqual({ en: "Вентиляторы для склада", ru: "Вентиляторы для склада" });

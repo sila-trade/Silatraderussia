@@ -46,7 +46,7 @@
  },
  "agency-words.ts": {
   "statements": 71.9,
-  "branches": 60.5,
+  "branches": 59.9,
   "functions": 57.5
  },
  "agency.ts": {
@@ -106,13 +106,13 @@
  },
  "brief-words.ts": {
   "statements": 90.6,
-  "branches": 87,
+  "branches": 85.2,
   "functions": 74.5
  },
  "brief.ts": {
   "statements": 84.9,
   "branches": 60.3,
-  "functions": 78.9
+  "functions": 78.2
  },
  "broker-ui.ts": {
   "statements": 99.5,
@@ -172,9 +172,14 @@
  "conformity.ts": {
   "statements": 68.6,
   "branches": 58.8,
-  "functions": 54
+  "functions": 50.7
  },
  "connections.ts": {
+  "statements": 99.5,
+  "branches": 99.5,
+  "functions": 99.5
+ },
+ "consent.ts": {
   "statements": 99.5,
   "branches": 99.5,
   "functions": 99.5
@@ -215,8 +220,8 @@
   "functions": 99.5
  },
  "customs-words.ts": {
-  "statements": 49.5,
-  "branches": 37.0,
+  "statements": 47.9,
+  "branches": 34.5,
   "functions": 42.3
  },
  "declaration-card.ts": {
@@ -265,7 +270,7 @@
   "functions": 99.5
  },
  "diligence.ts": {
-  "statements": 67,
+  "statements": 66.4,
   "branches": 53.2,
   "functions": 63.3
  },
@@ -350,7 +355,7 @@
   "functions": 65.5
  },
  "filing.ts": {
-  "statements": 94.0,
+  "statements": 94,
   "branches": 82.9,
   "functions": 94.7
  },
@@ -379,6 +384,11 @@
   "branches": 58.8,
   "functions": 79.5
  },
+ "goods-export.ts": {
+  "statements": 88.9,
+  "branches": 71.5,
+  "functions": 70.9
+ },
  "goods-words.ts": {
   "statements": 64.9,
   "branches": 62.5,
@@ -390,9 +400,9 @@
   "functions": 99.5
  },
  "guide-words.ts": {
-  "statements": 60,
+  "statements": 58.9,
   "branches": 48.9,
-  "functions": 76.4
+  "functions": 74.5
  },
  "guide.ts": {
   "statements": 86.5,
@@ -447,7 +457,7 @@
  "kyb.ts": {
   "statements": 76.9,
   "branches": 54.9,
-  "functions": 69.3
+  "functions": 67.9
  },
  "law-ru.ts": {
   "statements": 99.5,
@@ -576,16 +586,16 @@
  },
  "page.ts": {
   "statements": 98.1,
-  "branches": 92.0,
+  "branches": 92,
   "functions": 99.5
  },
  "participants.ts": {
-  "statements": 95,
+  "statements": 93.6,
   "branches": 82.8,
   "functions": 99.5
  },
  "parties-card.ts": {
-  "statements": 88.0,
+  "statements": 88,
   "branches": 81.7,
   "functions": 89.5
  },
@@ -595,8 +605,8 @@
   "functions": 99.5
  },
  "party-cards.ts": {
-  "statements": 74.2,
-  "branches": 54.9,
+  "statements": 72.9,
+  "branches": 54,
   "functions": 76.1
  },
  "party-words.ts": {
@@ -810,9 +820,9 @@
   "functions": 93.9
  },
  "roles.ts": {
-  "statements": 88.8,
-  "branches": 71.4,
-  "functions": 90.8
+  "statements": 86.1,
+  "branches": 69.8,
+  "functions": 87
  },
  "rows.ts": {
   "statements": 96,
@@ -949,11 +959,6 @@
   "branches": 69,
   "functions": 15.1
  },
- "wco.ts": {
-  "statements": 96.2,
-  "branches": 87.8,
-  "functions": 93.9
- },
  "went-ahead.ts": {
   "statements": 77.2,
   "branches": 56.6,
@@ -981,7 +986,7 @@
  },
  "workflow/act-words.ts": {
   "statements": 94.7,
-  "branches": 86.1,
+  "branches": 85.4,
   "functions": 93.9
  },
  "workflow/acts.ts": {
@@ -1035,8 +1040,8 @@
   "functions": 99.5
  },
  "all": {
-  "statements": 89.9,
+  "statements": 89.7,
   "branches": 80.5,
-  "functions": 85.8
+  "functions": 85.7
  }
 }

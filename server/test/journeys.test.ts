@@ -948,7 +948,7 @@ function staleWords(s: Shipment, org: string, text: string): string[] {
   if (s.etd && kw(now) > kw(Date.parse(s.etd)) && /(when|once) the goods are loaded/.test(text)) out.push("speaks of the goods being loaded a day after they were");
   // (a review done before arrival is a record, as is the day the file was sent to customs; a client's consent on its
   // appointment speaks of its files in general)
-  if (arrived && /before (the goods )?arriv|before the truck reaches/i.test(text) && !/reviewed[^.]*before arrival|\b(their|its) files\b[^.]*before arrival|\bsent to customs \d+ days? before arrival/i.test(text)) out.push("speaks of before arrival after it");
+  if (arrived && /before (the goods )?arriv|before the truck reaches/i.test(text) && !/reviewed[^.]*before arrival|\b(their|its) files\b[^.]*before arrival|\bsent to customs \d+ days? before arrival|\breached you \d+ days? before arrival/i.test(text)) out.push("speaks of before arrival after it");
   if (org !== s.importer && /your broker/.test(text)) out.push(`says "your broker" to a party whose broker it isn't`);
   // how long a bank takes to examine is its own to answer for under its credit: Sila prints no day of its own, only the
   // outer limit UCP 600 sets, five banking days after receipt, with its rule (the owner, 6 November; the founder's answer to QA CF-02)

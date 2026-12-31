@@ -20,11 +20,12 @@ export function LinkCode() {
     onLinkCode((name: CommandName, args: unknown[]) => new Promise<boolean>((done) => setAsked({ act: { name, args } as SignedAct, done })));
     return () => onLinkCode(null);
   }, []);
-  if (!asked || !me) return null;
+  // (whoever holds the link has no account here: the panel asks their name with the code, as a signed act on the link does)
+  if (!asked) return null;
   const end = (ok: boolean) => { asked.done(ok); setAsked(null); };
   return (
     <SignDrawer open onClose={() => end(false)} onSigned={() => end(true)} tone="company" act={() => asked.act}
       title={say(SIGN_UI.confirmItIsYou)} fields={[{ label: say(SIGN_UI.details), value: say(SIGN_UI.linkCodeWhy) }]} confirmLabel={say(SIGN_UI.confirmLabel)}
-      signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }} />
+      signer={me ? { name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country } : undefined} />
   );
 }

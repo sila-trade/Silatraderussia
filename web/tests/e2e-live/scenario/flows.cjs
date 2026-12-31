@@ -202,7 +202,7 @@ function flows(k) {
     await k.go(p, m.link, 1500);
     await p.fill("#password", PW); await p.fill("#again", PW);
     await p.getByRole("button", { name: T(/^Accept$/) }).click();
-    await k.keycloak(p, who.email, PW); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
+    await k.afterConfirm(p, who.email, PW); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
     // a supplier verifies itself through its checklist on the link instead of an extract on its papers
     if (!extract) { await go(p, `/request/?t=${token}`); return p; }
     await go(p, "/trade/papers/", 1500);

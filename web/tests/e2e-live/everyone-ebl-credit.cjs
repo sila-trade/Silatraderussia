@@ -60,7 +60,7 @@ let t;
     await p.goto(t.local(await t.mailTo(email))); await p.waitForTimeout(1200);
     await p.fill("#password", pw); await p.fill("#again", pw);
     await p.getByRole("button", { name: T(/^Accept$/) }).click();
-    await t.keycloak(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
+    await t.afterConfirm(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
     return p;
   };
   // a bank's link says to get in touch: Sila's team opens its account (adding its first person, who accepts the

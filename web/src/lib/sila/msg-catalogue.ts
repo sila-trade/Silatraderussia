@@ -3474,7 +3474,7 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- customs-card.ts, more as it says each
   "customsCard.packFactsCard.1": { en: "None: it reached you on {at}, {notice, select, yes {the day the goods arrived} other {after the goods arrived}}", ru: "Нет: досье поступило к вам {at}, {notice, select, yes {в день прибытия товаров} other {после прибытия товаров}}", p: { notice: "key", at: "date" } },
-  "customsCard.packFactsCard.3": { en: "{days} before arrival", ru: "за {days} до прибытия", p: { days: "text" } },
+  "customsCard.packFactsCard.3": { en: "It reached you {days} before arrival", ru: "Досье поступило к вам за {days} до прибытия", p: { days: "text" } },
 
   // ---------------------------------------------------------------- incoterm-words.ts, more as it says each
 
