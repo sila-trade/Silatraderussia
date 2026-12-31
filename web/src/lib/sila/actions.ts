@@ -6716,7 +6716,7 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
   const p = Object.values(st.people).find((x) => x.org === orgId);
   if (p && contactName.trim()) { p.name = { en: contactName.trim() }; delete p.unnamed; }
   // (taking the account is the contact's consent to the processing of their personal data: audit 3 BS-09)
-  if (p) p.consent = consentGiven(now());
+  if (p && p.consent?.v !== CONSENT_VERSION) p.consent = consentGiven(now());
   audit(st, a, wsOf(st, orgId), b("Registered the company from a request link", "Компания зарегистрирована по ссылке на запрос"));
   // a foreign supplier's application is the checklist it gives (giveKyb); one it already gave is under review
   if (o.kyb) { if (o.kyb.given && !o.kyb.since) applicationOf(st, o); return; }
@@ -7171,7 +7171,8 @@ export function closeCompany(st: State, a: Actor) {
 export function joined(st: State, a: Actor) {
   const p = st.people[a.person];
   if (p?.invited && p.org === a.org) p.invited = undefined;
-  if (p && p.org === a.org) p.consent = consentGiven(now());
+  // (once per version of its text: signing in again gives nothing new)
+  if (p && p.org === a.org && p.consent?.v !== CONSENT_VERSION) p.consent = consentGiven(now());
 }
 
 // ------------------------------------------------------------------ broker
