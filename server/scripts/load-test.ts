@@ -2,6 +2,8 @@ import fs from "node:fs";
 import { loadConfig } from "../src/config";
 import { connect } from "../src/db/client";
 import { createSession } from "../src/auth/sessions";
+import { installServerEnv } from "../src/core/env";
+import { seatOpens } from "../src/http/caller";
 
 // How much one server holds: every person in a test database gets a session (no sign-in at Keycloak: the server under
 // test runs without it), then that many people work at once, each reading their state and marking what they read, as
@@ -32,6 +34,9 @@ if (what === "prepare") {
       `select p.id, p.org, o.kind, p.data->>'email' as email, p.data->'name'->>'en' as name, p.user_id from people p join orgs o on o.id = p.org
         where not p."left" and coalesce(p.data->>'email', '') <> '' and o.kind not in ('bank', 'carrier') and (o.kind <> 'trading' or o.data->>'profile' = 'importer')
           and ($1::text is null or p.org = $1)`, [opt("org", "") || null])).rows;
+    // only those whose seat opens: a body's staff while agencies are set aside get "seat_gone", not load (audit 29.12, BS-13)
+    installServerEnv();
+    people.splice(0, people.length, ...people.filter((p) => seatOpens({ kind: p.kind as never })));
     const seats: Seat[] = [];
     for (const p of people) {
       let user = p.user_id;

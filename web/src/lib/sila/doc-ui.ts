@@ -235,6 +235,10 @@ export const SUBMIT_UI = {
 } as const;
 
 export const SIGN_UI = {
+  // a request link's act that speaks for the company, from a browser that hasn't typed Sila's code yet (policy.ts LINK_SPEAKS)
+  confirmItIsYou: b("Confirm it is your company", "Подтвердите, что это ваша компания"),
+  linkCodeWhy: b("Sila e-mails a code to your company's address: once it is typed here, this browser acts for your company on this link for 12 hours.", "Sila пришлет код на адрес вашей компании: после его ввода этот браузер 12 часов действует от имени компании по этой ссылке."),
+  confirmLabel: b("Confirm", "Подтвердить"),
   certified: b("Certified", "Заверено"),
   checking: b("Checking…", "Проверка…"),
   chooseOneOfYourCompany: b("Choose one of your company's authorised signatories.", "Выберите одного из уполномоченных подписантов вашей компании."),

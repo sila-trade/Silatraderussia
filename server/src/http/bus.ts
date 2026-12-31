@@ -7,7 +7,8 @@ import { CUSTOMS } from "@core/gov";
 
 /** who and which files a change concerns, and the tables it wrote and deleted from (http/refresh.ts); a quiet one
  * (something read, a notice marked) goes to the reads kept (http/kept.ts), never to a screen */
-export type Change = { orgs: string[]; shipments: string[]; tables?: string[]; gone?: string[]; quiet?: boolean };
+/** `scope`: the change moved who sees which file (who answers for one at a company, c106): screens read again whole */
+export type Change = { orgs: string[]; shipments: string[]; tables?: string[]; gone?: string[]; quiet?: boolean; scope?: boolean };
 type Sub = { viewer: Viewer; send: (e: Change) => void };
 
 export class Bus {

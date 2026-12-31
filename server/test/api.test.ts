@@ -63,7 +63,9 @@ describe("registration", () => {
     expect((await b.login(email, "a-long-new-password-1")).error).toBe("email_not_verified");
     const verify = await b.call("POST", "/api/auth/verify", { token: tokenIn(await lastLink(email)) });
     expect(verify.statusCode, verify.body).toBe(200);
-    expect(verify.json().signIn).toMatch(/^\/api\/auth\/oidc\/start\?hint=owner%40newco\.example/);
+    // the confirmed link opens the session itself: no second password (US-20); Keycloak signs the same account in after
+    expect(verify.json()).toMatchObject({ signIn: "/trade/", signedIn: true });
+    expect((await b.call("GET", "/api/state")).json().me.person).toBeTruthy();
     expect((await b.login(email, "a-long-new-password-1")).ok).toBe(true);
     const st = (await b.call("GET", "/api/state")).json();
     const org = Object.values(st.state.orgs as Record<string, { name: { en: string }; verified: string; id: string }>).find((o) => o.name.en === "New Co Trading")!;
@@ -75,6 +77,23 @@ describe("registration", () => {
     await admin.login("a.grigorieva@sila.ru");
     const q = (await admin.call("GET", "/api/state")).json().state.verifications.filter((v: { org: string }) => v.org === org.id);
     expect(q.length).toBe(1);
+    // one company per ОГРН or ИНН (audit 29.12, BS-07, US-02): a second registration under them makes none and leaves no
+    // account; the company's administrator hears who registered
+    const again = (to: string, cr: string, inn: string) => new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name: "New Co Again", cr, city: "Moscow", email: "info@newco2.example", customsCode: inn }, person: { name: "Pavel Again", role: "Manager", email: to }, password: "a-long-new-password-2" });
+    for (const [to, cr, inn] of [["pavel@newco2.example", "1127746100020", innOf(9101)], ["pavel2@newco2.example", ogrnOf(9102), "7710000030"]]) {
+      const r2 = await again(to, cr, inn);
+      expect([r2.statusCode, r2.json().error]).toEqual([409, "company_exists"]);
+      expect((await pool.query("select 1 from users where lower(email) = $1", [to])).rowCount).toBe(0);
+    }
+    const told = (await b.call("GET", "/api/state")).json().state.notices.filter((n: { title: { en: string } }) => n.title.en === "Someone registered your company again");
+    expect(told.map((n: { body: { en: string } }) => /pavel@newco2\.example/.test(n.body.en) || /pavel2@newco2\.example/.test(n.body.en))).toEqual([true, true]);
+    // registering again from an address never confirmed (US-01): the company it registered before is closed, not left in
+    // Sila's queue
+    const twice = (cr: string, inn: string, name: string) => new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name, cr, city: "Moscow", email: "info@twice.example", customsCode: inn }, person: { name: "Irina Twice", role: "Owner", email: "irina@twice.example" }, password: "a-long-new-password-3" });
+    expect((await twice(ogrnOf(9103), innOf(9103), "Twice Trading")).statusCode).toBe(201);
+    expect((await twice(ogrnOf(9104), innOf(9104), "Twice Trading Right")).statusCode).toBe(201);
+    const orgs = (await pool.query<{ name: string; removed: boolean }>("select data->'name'->>'en' as name, data->'removed' is not null as removed from orgs where data->'name'->>'en' like 'Twice Trading%' order by 1")).rows;
+    expect(orgs).toEqual([{ name: "Twice Trading", removed: true }, { name: "Twice Trading Right", removed: false }]);
   });
   it("refuses a weak password, and says nothing about whether an address has an account", async () => {
     const b = new Browser();
@@ -376,7 +395,9 @@ describe("invitations", () => {
     expect((await nina.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json().org.en).toMatch(/Gorizont/);
     const ok = await nina.call("POST", "/api/auth/invite/accept", { token, password: "harbour-lights-2026-x" });
     expect(ok.statusCode, ok.body).toBe(200);
-    expect(ok.json().signIn).toMatch(/^\/api\/auth\/oidc\/start/);
+    // a new account made from the invitation is in at once (US-20)
+    expect(ok.json()).toMatchObject({ signIn: "/trade/", signedIn: true });
+    expect((await nina.call("GET", "/api/state")).json().me.org).toBe("gorizont");
     expect((await nina.login("nina@gorizont-trade.ru", "harbour-lights-2026-x")).ok).toBe(true);
     const st = (await nina.call("GET", "/api/state")).json();
     expect(st.me.org).toBe("gorizont");
@@ -461,6 +482,13 @@ describe("request links", () => {
     expect((await s.cmd("submitDocument", ["SF-26-0412", "PL"])).json().error).toBe("invalid_arguments");
     expect((await s.cmd("submitDocument", ["SF-26-0412", "PL", null, null, null, { number: "NB-PL-26-1", packages: 10, grossKg: 100, lines: packed(10, 100) }])).json().changed).toBe(true);
     expect((await s.cmd("confirmCodes", ["SF-26-0412"])).json().error).toBe("not_from_a_link");
+    // an act that speaks for the supplier, from a browser that never typed the code Sila e-mailed it (audit 29.12, BS-08):
+    // not taken; once the code is typed there, it is, for LINK_SITTING_HOURS
+    const holder = new Browser();
+    holder.link = "t-0412";
+    const say = { args: ["gorizont", { en: "The invoice comes tomorrow", ru: "Инвойс будет завтра" }, "SF-26-0412"], key: "k-bs08-link-code" };
+    expect((await holder.call("POST", "/api/commands/sendMessage", say)).json().error).toBe("link_code_needed");
+    expect((await s.call("POST", "/api/commands/sendMessage", say)).json().changed).toBe(true);
     expect((await s.cmd("updateDates", ["SF-26-0361", "2026-10-06T06:00:00.000Z", "2026-10-26T06:00:00.000Z"])).json().error).toBe("outside_the_link");
     s.link = "t-not-a-real-link";
     expect((await s.call("GET", "/api/state")).statusCode).toBe(404);
@@ -822,6 +850,29 @@ describe("ledger", () => {
     expect((await imp.call("GET", "/api/ledger/history/org:gorizont")).statusCode).toBe(200);
     expect((await admin.call("GET", "/api/ledger/check")).json().problems).toEqual([]);
     expect((await imp.call("GET", "/api/ledger/check")).statusCode).toBe(403);
+  });
+
+  // (the owner, c106; audit 29.12, BS-04): a file one person at the company answers for is theirs and its administrators'
+  // by every path, not only the list: its history, its documents, its messages and the commands on it
+  it("a file a colleague answers for: another at the company reaches it by no path, as a file that doesn't exist", async () => {
+    const pdf = onePage("c106 paths");
+    const imp = new Browser();
+    await imp.login("e.sokolova@gorizont-trade.ru");
+    const { sha256 } = (await imp.call("POST", "/api/blobs", pdf, { "content-type": "application/pdf" })).json();
+    expect((await imp.cmd("addDocument", ["SF-26-0412", "NOTE", { name: "note.pdf", size: pdf.length, sha256 }, { number: "NB-C106-0001" }])).json().changed).toBe(true);
+    const colleague = new Browser();
+    // (his password as the reset above left it, when it ran first)
+    if (!(await colleague.login("d.volkov@gorizont-trade.ru")).ok) expect((await colleague.login("d.volkov@gorizont-trade.ru", "a-brand-new-password-9")).ok).toBe(true);
+    // (she answers for it: named, or the first who worked it there)
+    expect((await imp.cmd("assignFile", ["SF-26-0412", "p-sokolova"])).statusCode).toBe(200);
+    onTestFinished(() => pool.query("update shipments set data = data - 'handler' where id = 'SF-26-0412'").then(() => undefined));
+    expect((await colleague.call("GET", "/api/ledger/history/file:SF-26-0412")).statusCode).toBe(404);
+    expect((await colleague.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(404);
+    expect((await colleague.cmd("sendMessage", ["ningbo", { en: "Me too" }, "SF-26-0412"])).statusCode).toBe(404);
+    expect((await colleague.call("GET", "/api/state")).json().state.messages.filter((m: { shipment?: string }) => m.shipment === "SF-26-0412")).toEqual([]);
+    // the one who answers for it, and its administrator: as before
+    expect((await imp.call("GET", "/api/ledger/history/file:SF-26-0412")).statusCode).toBe(200);
+    expect((await imp.call("GET", `/api/blobs/${sha256}`)).statusCode).toBe(200);
   });
 });
 

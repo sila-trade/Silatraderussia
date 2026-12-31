@@ -24,7 +24,7 @@ import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
 import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, listsOf, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOnly, verifiedAccounts } from "./kyb";
 import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } from "./diligence";
 import { isGov, OPERATOR } from "./gov";
-import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
+import { handChecks, highOn, reviewOf, reviewSummary, twinOn } from "./review";
 import { PERIODS } from "./periods";
 import { consignments, declDay, declItems, dutyOnFiling, litresToState, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
@@ -6749,6 +6749,21 @@ export type Registration = {
  * A company registers. `invite`: a trading company a broker invited (07 M1) completes the company the invitation
  * created, so the broker's pending appointment is waiting for its signature.
  */
+/** The numbers a company registers with, as its record keeps them. */
+const registeredIds = (r: Pick<Registration, "cr" | "customsCode" | "licence">) => ({ cr: r.cr.trim(), customsCode: r.customsCode?.trim(), brokerLicence: r.licence?.trim() });
+/**
+ * A registration under the numbers of a company already on Sila (registerCompany refused it): its administrators hear
+ * who registered, to add them to the team if they work there (audit 29.12, BS-07).
+ */
+export function registeredAgain(st: State, _a: Actor | null, r: Registration) {
+  const twin = twinOn(st, r.kind, registeredIds(r));
+  if (!twin) return;
+  const ws = deskOfKind(twin.org.kind);
+  for (const p of Object.values(st.people).filter((x) => x.org === twin.org.id && !x.left && x.admin))
+    notify(st, ws, twin.org.id, msg("notice.registeredAgain.1"), msg("notice.registeredAgain.2", { name: { code: r.person.name.trim() }, email: { code: r.person.email.trim() } }),
+      ws === "broker" ? "/broker/team/" : "/trade/settings/", { person: p.id, mail: "account" });
+}
+
 export function registerCompany(st: State, _a: Actor | null, r: Registration, invite?: string): { org: string; person: string } {
   // a brokerage registers with its entry in the register of customs representatives (ТК ЕАЭС ст. 402)
   need(r.kind !== "broker" || !!r.licence?.trim(), "licence_needed", "Give the number of the entry in the register of customs representatives", "Укажите номер в реестре таможенных представителей");
@@ -6757,6 +6772,9 @@ export function registerCompany(st: State, _a: Actor | null, r: Registration, in
   need(!r.customsCode?.trim() || innGiven(r.customsCode), "bad_inn", "The INN's check digits are wrong: give it as the tax certificate has it", "Неверные контрольные цифры ИНН: укажите его, как в свидетельстве о постановке на учет");
   // invited: a broker's client company, or an importer's broker, waiting to be completed
   const invited = invite && st.orgs[invite] && !st.orgs[invite].member && !st.orgs[invite].removed && st.orgs[invite].kind === r.kind && (r.kind === "broker" || st.orgs[invite].profile === "importer") ? invite : undefined;
+  // a company already on Sila under its ОГРН, ИНН or register entry: no second one; whoever registered asks its
+  // administrators for a seat, and they hear who did (registeredAgain; audit 29.12, BS-07, US-02)
+  need(invited || !twinOn(st, r.kind, registeredIds(r)), "company_exists", "This company already works on Sila: ask its administrator for access", "Компания уже работает в Sila: попросите доступ у ее администратора");
   const org = invited ?? newOrgId(8), person = `p-${org.slice(4)}`;
   {
     const t = now();
@@ -9397,7 +9415,7 @@ const RAW = {
   chooseValuationMethod, stateDeclarationBoxes, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, reuseContract, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, chooseProducts, setProformaServes, setPurpose, declareWithoutPreference, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, recordCollectionAnswer, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
-  requestInvoice, recordTopUp, recordRefund, saveSeller, setBilling, papersToAccounts, recheckFiles, retariffFiles, inviteClient, recordClient, dropPartner, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
+  requestInvoice, recordTopUp, recordRefund, saveSeller, setBilling, papersToAccounts, recheckFiles, retariffFiles, inviteClient, recordClient, dropPartner, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, registeredAgain, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, recordDutyExempt, declineCredit, recordSetPdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,
@@ -9407,7 +9425,9 @@ const RAW = {
 
 /** What a company Sila hasn't verified yet may do: finish registering (its papers, its team, its own details), and read. */
 const BEFORE_VERIFIED = new Set<string>(["openedLink", "claimAccount", "registerCompany", "joined", "addPaper", "renewPaper", "papersToAccounts", "recheckFiles", "retariffFiles",
-  "setOwnEmail", "setContact", "setCustomsCode", "addMember", "removeMember", "setAccess", "readMessages", "markRead", "setDigest"]);
+  "setOwnEmail", "setContact", "setCustomsCode", "addMember", "removeMember", "setAccess", "readMessages", "markRead", "setDigest",
+  // (a company still being verified closes its own account: one registered again from the same unconfirmed address, US-01)
+  "closeCompany", "registeredAgain"]);
 
 /**
  * Every command (refused to a company Sila hasn't verified yet, but for finishing its registration), and after it the

@@ -136,19 +136,23 @@ export const lastTopUp = (st: Pick<State, "billing">, org: string) =>
   (st.billing ?? []).filter((e) => e.org === org && e.kind === "topup").sort((a, b) => b.at.localeCompare(a.at))[0];
 
 /**
- * A month of the journal for the books, as CSV (comma-separated, the header in Russian): the day, the company and its ИНН,
- * the kind, the amount, the VAT in it at Sila's tax system, the file, the invoice, the payment order. One line per entry.
+ * A month of the journal for the books, as CSV the way Russian Excel and 1С open it (audit 29.12, BS-11): «;» between
+ * columns, a decimal comma, the header in Russian, the ИНН kept as text (its leading zero too). The day, the company and
+ * its ИНН, the kind, the amount, the VAT in it at Sila's tax system, the file, the invoice, the payment order. One line per entry.
  */
 export function journalCsv(st: Pick<State, "billing" | "orgs" | "finance">, month: string): string {
   const regime = financeOf(st)?.seller?.vat ?? "osn22";
   const kinds: Record<BillingEntry["kind"], string> = { invoice: "счёт", topup: "пополнение", charge: "плата", refund: "возврат" };
-  const cell = (x: string | number | undefined) => { const t = String(x ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const cell = (x: string | number | undefined) => { const t = String(x ?? ""); return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  const rub = (n: number) => n.toFixed(2).replace(".", ",");
+  // (a taxpayer number of digits only, as Excel keeps it: text, not a number that drops its leading zero)
+  const inn = (x: string | undefined) => (/^\d{10,12}$/.test(x ?? "") ? `="${x}"` : text(x));
   // what a company or a person typed is never read as a formula by Excel or Calc (OWASP CSV injection; audit 14.12, SR-14)
   const text = (x: string | undefined) => cell(/^[=+\-@\t\r]/.test(x ?? "") ? `'${x}` : x);
   const rows = (st.billing ?? []).filter((e) => moscowMonth(e.at) === month).sort((a, b) => a.at.localeCompare(b.at))
-    .map((e) => [cell(new Date(Date.parse(e.at) + 3 * 3_600_000).toISOString().slice(0, 10)), text(st.orgs[e.org]?.name.ru ?? st.orgs[e.org]?.name.en ?? e.org), text(st.orgs[e.org]?.ids.customsCode),
-      cell(kinds[e.kind]), cell(e.rub.toFixed(2)), cell(e.kind === "charge" || e.kind === "topup" ? vatIn(e.rub, regime).toFixed(2) : ""), text(e.shipment), text(e.kind === "invoice" ? e.id : e.invoice), text(e.order)].join(","));
-  return ["дата,компания,инн,вид,сумма,ндс,досье,счёт,платёжное поручение", ...rows].join("\n") + "\n";
+    .map((e) => [cell(new Date(Date.parse(e.at) + 3 * 3_600_000).toISOString().slice(0, 10)), text(st.orgs[e.org]?.name.ru ?? st.orgs[e.org]?.name.en ?? e.org), inn(st.orgs[e.org]?.ids.customsCode),
+      cell(kinds[e.kind]), cell(rub(e.rub)), cell(e.kind === "charge" || e.kind === "topup" ? rub(vatIn(e.rub, regime)) : ""), text(e.shipment), text(e.kind === "invoice" ? e.id : e.invoice), text(e.order)].join(";"));
+  return ["дата;компания;инн;вид;сумма;ндс;досье;счёт;платёжное поручение", ...rows].join("\r\n") + "\r\n";
 }
 
 /** The purpose a payment order carries for an invoice of Sila's, so the payment is matched to it: the invoice, the advance

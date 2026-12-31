@@ -169,7 +169,7 @@ describe("screening on Sila", () => {
   });
 
   it("a company registering is screened onto the evidence Sila's reviewer decides on", async () => {
-    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name, cr: ogrnOf(email.length * 100 + 77), city: "Moscow", email: `info@${email}`, customsCode: innOf(100001) }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
+    const reg = (name: string, email: string) => new Browser().call("POST", "/api/auth/register", { consent: true, kind: "trading", company: { name, cr: ogrnOf(email.length * 100 + 77), city: "Moscow", email: `info@${email}`, customsCode: innOf(100000 + email.length) }, person: { name: "Galina Sokolova", role: "Owner", email: `owner@${email}` }, password: "a-long-new-password-1" });
     expect((await reg("Al Rasheed Trust Co.", "rasheed.example")).statusCode).toBe(201);
     expect((await reg("Blue Pearl Foodstuff", "bluepearl.example")).statusCode).toBe(201);
     // until the screening has run, the reviewer sees that it hasn't

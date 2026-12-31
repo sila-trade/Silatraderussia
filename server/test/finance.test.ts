@@ -82,15 +82,15 @@ describe("an importer's journal with Sila", () => {
     expect([feesInMonth(st, "imp", "2026-11"), feesInMonth(st, "imp", "2026-12")]).toEqual([{ files: 1, rub: 2_500 }, { files: 1, rub: 1_000 }]);
   });
 
-  it("the month for the books, as CSV", () => {
-    expect(journalCsv(st, "2026-12").split("\n")).toEqual([
-      "дата,компания,инн,вид,сумма,ндс,досье,счёт,платёжное поручение",
-      "2026-12-01,ООО «Волга Импорт»,7736207543,плата,1000.00,180.33,SF-26/2,,",
-      "2026-12-05,ООО «Волга Импорт»,7736207543,возврат,500.00,,,,512",
+  it("the month for the books, as CSV for Russian Excel and 1С: «;», a decimal comma, the ИНН as text", () => {
+    expect(journalCsv(st, "2026-12").split("\r\n")).toEqual([
+      "дата;компания;инн;вид;сумма;ндс;досье;счёт;платёжное поручение",
+      `2026-12-01;ООО «Волга Импорт»;="7736207543";плата;1000,00;180,33;SF-26/2;;`,
+      `2026-12-05;ООО «Волга Импорт»;="7736207543";возврат;500,00;;;;512`,
       ""]);
     // what was typed is never a formula in Excel or Calc (audit 14.12, SR-14)
     const typed = { ...st, orgs: { imp: { ...st.orgs.imp, name: { en: "x", ru: '=HYPERLINK("http://x","y")' }, ids: { customsCode: "@SUM(1)" } } } } as unknown as State;
-    expect(journalCsv(typed, "2026-12").split("\n")[1]).toBe(`2026-12-01,"'=HYPERLINK(""http://x"",""y"")",'@SUM(1),плата,1000.00,180.33,SF-26/2,,`);
+    expect(journalCsv(typed, "2026-12").split("\r\n")[1]).toBe(`2026-12-01;"'=HYPERLINK(""http://x"",""y"")";'@SUM(1);плата;1000,00;180,33;SF-26/2;;`);
   });
 });
 

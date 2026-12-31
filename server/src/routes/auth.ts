@@ -16,7 +16,7 @@ import { passwordProblem } from "../auth/passwords";
 import { invitationsFor, takeInvitation } from "../auth/invitations";
 import { linkOfToken, openJoinLinkOf } from "../auth/join";
 import { hit, LIMITS } from "../auth/ratelimit";
-import { COOKIE, csrfFor, endAllSessions, endSession, idleFor, readSession, type Session } from "../auth/sessions";
+import { COOKIE, createSession, csrfFor, endAllSessions, endSession, idleFor, readSession, type Session } from "../auth/sessions";
 import { askDeletion, deleteAccount } from "../auth/account-deletion";
 import { claimSent, createAuthToken, peekAuthToken, revokeAuthTokens, useAuthToken } from "../auth/tokens";
 import { createApiKey, DAYS, listApiKeys, liveKeyCount, MAX_KEYS, revokeApiKey, type KeyRow } from "../auth/apikeys";
@@ -26,6 +26,7 @@ import { execute, HttpError, parseArgs, type Caller, type Outcome } from "../cor
 import { changeOf } from "../http/refresh";
 import { tx } from "../db/q";
 import { liveLink, seatOpens, sendError, wsOfKind } from "../http/caller";
+import { strictKinds } from "./oidc";
 import { queueMail } from "../mail/outbox";
 import { systemCaller } from "../core/execute";
 
@@ -73,6 +74,21 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
   const limited = async (l: Parameters<typeof hit>[1]) => { if (!(await hit(pool, l))) throw new HttpError(429, "too_many_attempts"); };
   /** After an account step: where the person signs in (Keycloak, the address filled in). */
   const signInNext = (u: Pick<User, "email" | "username">, returnTo = "/workspaces/") => ({ signIn: `/api/auth/oidc/start?hint=${encodeURIComponent(u.username ?? u.email)}&return=${encodeURIComponent(returnTo)}` });
+  /**
+   * A link that has just proved the mailbox of an account it made or confirmed opens the session at once: the person
+   * set the password a minute ago and isn't asked for it again (audit 29.12, US-20). Customs' and Sila's staff still sign
+   * in at Keycloak, as their sessions must (strictKinds); an account that already worked signs in as it always does.
+   */
+  const openFromLink = async (req: FastifyRequest, reply: FastifyReply, u: Pick<User, "id" | "email" | "username">, returnTo = "/workspaces/") => {
+    const seats = (await pool.query<{ person: Person; org: Org }>("select p.data as person, o.data as org from people p join orgs o on o.id = p.org where p.user_id = $1 and not p.\"left\"", [u.id])).rows.filter((x) => seatOpens(x.org));
+    if (!seats.length || seats.some((x) => strictKinds(x.org))) return signInNext(u, returnTo);
+    const old = await readSession(pool, req.cookies[COOKIE]);
+    if (old) await endSession(pool, old.id);
+    const s = await createSession(pool, u.id, { mfaDone: true, ip: req.ip, userAgent: req.headers["user-agent"], person: seats.length === 1 ? seats[0].person.id : null });
+    reply.setCookie(COOKIE, s.token, { httpOnly: true, secure: config.secure, sameSite: "lax", path: "/", maxAge: 12 * 3600 });
+    const home = returnTo !== "/workspaces/" ? returnTo : seats.length === 1 ? `/${wsOfKind(seats[0].org.kind)}/` : "/workspaces/";
+    return { signIn: home, signedIn: true };
+  };
   const route = (method: "GET" | "POST", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>) =>
     app.route({ method, url, handler: async (req, reply) => { try { return await handler(req, reply); } catch (e) { return sendError(reply, e); } } });
   /** The session for a write, with the CSRF header. */
@@ -123,6 +139,14 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     let userId: string, kcId: string | null = null;
     if (existing) {
       await giveSignIn(pool as never, config, existing.id, { email: b.person.email, name: b.person.name, password: b.password, emailVerified: false, lang: b.lang ?? HOME.language });
+      // the company it registered before, never confirmed: this registration replaces it, so it is closed, not left in
+      // Sila's review without anyone in it (audit 29.12, US-01). One with files or someone else in it stays
+      const before = (await pool.query<{ org: string; person: string }>("select p.org, p.id as person from people p where p.user_id = $1 and not p.\"left\"", [existing.id])).rows;
+      for (const x of before) {
+        const others = (await pool.query("select 1 from people where org = $1 and id <> $2 and not \"left\"", [x.org, x.person])).rowCount;
+        if (others) continue;
+        await execute(pool, { kind: "system", actor: { org: x.org, person: x.person } }, "closeCompany", [], `register-again:${x.person}:${randomUUID()}`, { publicUrl: config.PUBLIC_URL }).catch(() => undefined);
+      }
       await forgetUnconfirmed(existing.id);
       userId = existing.id;
     } else ({ id: userId, kcId } = await createAccount(pool as never, config, { email: b.person.email, name: b.person.name, password: b.password, emailVerified: false, lang: b.lang ?? HOME.language }));
@@ -141,11 +165,18 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
       reply.code(201);
       return { verify: true };
     } catch (e) {
+      // the company is already on Sila (its ОГРН, ИНН or register entry): no second one is made; its administrators hear
+      // who registered (registeredAgain), and the form says to ask them for access (audit 29.12, BS-07, US-02)
+      const twin = e instanceof HttpError && e.refused === "company_exists";
+      if (twin) {
+        const reg = { kind: b.kind, name: b.company.name, cr: b.company.cr, city: b.company.city, email: b.company.email, licence: b.company.licence, customsCode: b.company.customsCode, consent: true, person: { name: b.person.name, role: b.person.role, email: b.person.email } };
+        await execute(pool, system, "registeredAgain", [reg], `register-again-told:${userId}:${randomUUID()}`, { publicUrl: config.PUBLIC_URL }).catch(() => undefined);
+      }
       if (kcId) {
         await pool.query("delete from users where id = $1", [userId]);
         await import("../auth/kc-admin").then((k) => k.deleteKcUser(config, kcId!)).catch(() => undefined);
       }
-      throw e;
+      throw twin ? new HttpError(409, "company_exists") : e;
     }
   });
 
@@ -155,7 +186,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (!t?.user_id) throw new HttpError(410, "link_expired");
     await confirmEmail(pool as never, config, t.user_id);
     const u = await userById(t.user_id);
-    return { ok: true, ...signInNext(u) };
+    return { ok: true, ...(await openFromLink(req, reply, u)) };
   });
 
   route("POST", "/api/auth/verify/resend", async (req) => {
@@ -530,6 +561,8 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
       if (problem) throw new HttpError(422, "weak_password", problem);
       return b.password;
     };
+    // (an account this link makes or confirms opens its session from it; one that already worked signs in: US-20)
+    const madeHere = !u || !u.email_verified_at;
     if (!u) {
       // the invitation came to this address: it is confirmed
       const made = await createAccount(pool as never, config, { email: t.email, name: person.name.en, password: fresh(), emailVerified: true, lang: b.lang ?? HOME.language });
@@ -549,11 +582,11 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (claim) {
       // a party's account asked for from its request link: its company joins Sila, its verification starts
       heard(await execute(pool, { kind: "system", actor: { org: person.org, person: person.id } }, "claimAccount", [person.org, String(t.data?.name ?? "")], `claim:${claim}`, { publicUrl: config.PUBLIC_URL }));
-      return { ok: true, ...signInNext(u, "/trade/") };
+      return { ok: true, ...(madeHere ? await openFromLink(req, reply, u, "/trade/") : signInNext(u, "/trade/")) };
     }
     // in from the invitation: the team no longer shows them as invited
     heard(await execute(pool, { kind: "system", actor: { org: person.org, person: person.id } }, "joined", [], `joined:${person.id}`, { publicUrl: config.PUBLIC_URL }));
-    return { ok: true, ...signInNext(u) };
+    return { ok: true, ...(madeHere ? await openFromLink(req, reply, u) : signInNext(u)) };
   });
 
   // ---------------------------------------------------------------- asking to join customs from a colleague's link

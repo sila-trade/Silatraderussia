@@ -30,6 +30,22 @@ export type ReviewCheck = { key: string; label: Bi; state: ReviewState; severity
  * the register's label stands before it (the extract prints 1127847498221; a registrant types ОГРН 1127847498221). */
 const norm = (x?: string) => (x ?? "").toUpperCase().replace(/^\s*(?:ОГРН(?:ИП)?|OGRN(?:IP)?|ИНН|INN|C\.?\s?R\.?|NO\.?|№)(?=[\s\-:#.№]*\d)/, "").replace(/[\s\-–./:#№]/g, "");
 const sameNumber = (a?: string, c?: string) => !!norm(a) && norm(a) === norm(c);
+/**
+ * The company already on Sila under the numbers another registers with: its state registration (ОГРН), a brokerage's
+ * register entry, a trading company's taxpayer number (ИНН). One company per number (129-ФЗ ст. 5; ТК ЕАЭС ст. 402):
+ * a second registration under it makes no company (registerCompany), and the reviewer sees it (registrationLines).
+ */
+export function twinOn(st: Pick<State, "orgs">, kind: Org["kind"], ids: Pick<Org["ids"], "cr" | "customsCode" | "brokerLicence">, except?: string): { org: Org; by: "cr" | "licence" | "inn" } | undefined {
+  const others = Object.values(st.orgs).filter((x) => x.id !== except && x.member && !x.removed);
+  const find = (pick: (x: Org) => string | undefined, mine?: string) => (mine ? others.find((x) => sameNumber(pick(x), mine)) : undefined);
+  const cr = find((x) => x.ids?.cr, ids.cr);
+  if (cr) return { org: cr, by: "cr" };
+  const lic = kind === "broker" ? find((x) => x.ids?.brokerLicence, ids.brokerLicence) : undefined;
+  if (lic) return { org: lic, by: "licence" };
+  // (a trading company's ИНН is its own as much as its ОГРН is: RA2, a second company by the same ИНН)
+  const inn = kind === "trading" ? find((x) => (x.kind === "trading" ? x.ids?.customsCode : undefined), ids.customsCode) : undefined;
+  return inn ? { org: inn, by: "inn" } : undefined;
+}
 const pass = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "pass", note, ...(doc ? { doc } : {}) });
 const issue = (key: string, label: Bi, severity: Severity, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "issue", severity, note, ...(doc ? { doc } : {}) });
 const waiting = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "waiting", note, ...(doc ? { doc } : {}) });
@@ -122,11 +138,8 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   }
 
   // the same registration or licence already on Sila, under another company
-  const others = Object.values(st.orgs).filter((x) => x.id !== o.id && x.member && !x.removed);
-  const twin = (pick: (x: Org) => string | undefined, mine?: string) => (mine ? others.find((x) => sameNumber(pick(x), mine)) : undefined);
-  const dupCr = twin((x) => x.ids.cr, o.ids.cr), dupLic = o.kind === "broker" ? twin((x) => x.ids.brokerLicence, o.ids.brokerLicence) : undefined;
-  // a trading company's taxpayer number (ИНН) is its own as much as its ОГРН is (RA2: a second company by the same ИНН)
-  const dupInn = o.kind === "trading" ? twin((x) => (x.kind === "trading" ? x.ids.customsCode : undefined), o.ids.customsCode) : undefined;
+  const tw = twinOn(st, o.kind, o.ids, o.id);
+  const dupCr = tw?.by === "cr" ? tw.org : undefined, dupLic = tw?.by === "licence" ? tw.org : undefined, dupInn = tw?.by === "inn" ? tw.org : undefined;
   const unique = b("Same number on Sila", "Совпадение номера в Sila");
   const named = sameNameOn(st, o);
   out.push(dupCr || dupLic || dupInn

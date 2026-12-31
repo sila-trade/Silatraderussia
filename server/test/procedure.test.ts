@@ -80,6 +80,8 @@ describe("a food import by land, step by step", () => {
     await run(IMP, "appointBroker", ["tpartner", true, FILE]);
     // and the broker takes the shipment on
     await run(LICENSED, "acceptShipment", [FILE]);
+    // and its administrator, who took it on, names its declarant on it: the file is hers to prepare (c106)
+    await run(LICENSED, "assignFile", [FILE, "p-kozlova"]);
     const s = await file();
     expect(s.checklist.map((i) => i.type)).not.toContain("FOOD");
     expect(s.checklist.map((i) => i.type)).not.toContain("PRE");
@@ -199,6 +201,7 @@ describe("going ahead past what is still open", () => {
       lines: [{ desc: { en: "Dried apricots, 5 kg cartons" }, hs: "0813100000", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 1600, origin: "TR" }] })])).result as string;
     await run(IMP, "appointBroker", ["tpartner", true, AHEAD]);
     await run(LICENSED, "acceptShipment", [AHEAD]);
+    await run(LICENSED, "assignFile", [AHEAD, "p-kozlova"]);
     const before = open(prepareBlockers(await dbState(pool), await ahead(), CLERK.actor));
     expect(before).toContain("missing");
     await run(CLERK, "prepareDeclaration", [AHEAD]);

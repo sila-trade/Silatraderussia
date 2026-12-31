@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { addPaper, registerCompany, screened } from "@core/actions";
+import { addPaper, registerCompany, registeredAgain, screened } from "@core/actions";
 import { resetEnv } from "@core/env";
 import { reviewOf, reviewSummary } from "@core/review";
 import type { State } from "@core/types";
@@ -42,13 +42,22 @@ describe("Sila's review of a brokerage's registration", () => {
     expect(lines(st, org).find((c) => c.key === "cr")?.note.en).toMatch(/Sila can't check it with the Federal Tax Service \(USRLE\): confirm the paper with the issuer$/);
   });
 
-  it("says when another company on Sila holds the same registration, licence or taxpayer number", () => {
-    const { org } = registerCompany(st, null, { ...brokerage, name: "Kolpino Clearing Again", email: "x@kolpino2.example", person: { ...brokerage.person, email: "y@kolpino2.example" } });
+  it("one company per ОГРН, ИНН or register entry: a second registration under them is refused, the company's administrators hear who; the reviewer sees a twin made otherwise", () => {
+    const first = Object.values(st.orgs).find((o) => o.name.en === "Kolpino Clearing")!;
+    const again = { ...brokerage, name: "Kolpino Clearing Again", email: "x@kolpino2.example", person: { ...brokerage.person, name: "Pyotr Again", email: "y@kolpino2.example" } };
+    expect(() => registerCompany(st, null, again)).toThrow(/already works on Sila/);
+    registeredAgain(st, null, again);
+    expect(st.notices.filter((n) => n.org === first.id && /y@kolpino2\.example/.test(n.body.en)).map((n) => n.title.en)).toEqual(["Someone registered your company again"]);
+    // (numbers changed after registration: the reviewer sees the twin)
+    const { org } = registerCompany(st, null, { ...again, cr: ogrnOf(4199), licence: "CB-2026-999" });
+    st.orgs[org].ids = { ...st.orgs[org].ids, cr: first.ids.cr, brokerLicence: first.ids.brokerLicence };
     expect(states(st, org).unique).toBe("high");
-    // two importers, each its own ОГРН, the second giving the first's ИНН (RA2)
+    // two importers, each its own ОГРН, the second giving the first's ИНН (RA2): refused; given later, the reviewer sees it
     const importer = (n: number, inn: string) => registerCompany(st, null, { kind: "trading", name: `Neva Import ${n === 1 ? "North" : "South"}`, cr: ogrnOf(4100 + n), customsCode: inn, city: "Moscow", email: `office@neva${n}.example`, person: { name: "Olga Petrova", role: "General director", email: `olga@neva${n}.example` } }).org;
     expect(states(st, importer(1, innOf(4101))).unique).toBe("pass");
-    const second = importer(2, innOf(4101));
+    expect(() => importer(2, innOf(4101))).toThrow(/already works on Sila/);
+    const second = importer(2, innOf(4102));
+    st.orgs[second].ids.customsCode = innOf(4101);
     expect(states(st, second).unique).toBe("high");
     expect(lines(st, second).find((c) => c.key === "unique")?.note.en).toMatch(/^Taxpayer number \(INN\) \d{10} is Neva Import North.s on Sila$/);
   });

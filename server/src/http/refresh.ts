@@ -17,16 +17,16 @@ const LISTS = new Set(["notices", "messages", "mails", "audit"]);
 export type Refresh = { files: string[] } | { all: true } | { none: true };
 
 /** A command's outcome as the change it publishes. */
-export const changeOf = (o: Change): Change => ({ orgs: o.orgs, shipments: o.shipments, tables: o.tables, gone: o.gone });
+export const changeOf = (o: Change): Change => ({ orgs: o.orgs, shipments: o.shipments, tables: o.tables, gone: o.gone, ...(o.scope ? { scope: true } : {}) });
 
 /**
  * The change's files the viewer reads, and its lists, when every table it wrote is one a screen merges, no row left
  * its lists, and the viewer reads every one of its files; everything when it changed a company or a person, names more
- * files than a screen fetches at once, or one the viewer doesn't read (a file it has just lost, or another's: its name
+ * files than a screen fetches at once, moved who sees which file, or one the viewer doesn't read (a file it has just lost, or another's: its name
  * isn't the viewer's to learn), or comes from a job that doesn't say what it changed.
  */
 export async function refreshFor(pool: Pool, v: Viewer, e: Change): Promise<Refresh> {
-  if (!e.tables || e.tables.some((t) => !MERGED.has(t)) || e.gone?.some((t) => LISTS.has(t)) || e.shipments.length > CHANGED_MAX || e.orgs.includes("*")) return { all: true };
+  if (e.scope || !e.tables || e.tables.some((t) => !MERGED.has(t)) || e.gone?.some((t) => LISTS.has(t)) || e.shipments.length > CHANGED_MAX || e.orgs.includes("*")) return { all: true };
   if (!e.shipments.length) return { files: [] };
   const seen = await visibleFiles(pool, v, e.shipments).catch(() => []);
   return seen.length === new Set(e.shipments).size ? { files: seen } : { all: true };

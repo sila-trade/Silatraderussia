@@ -23,6 +23,7 @@ function Inner() {
   const [moved, setMoved] = useState<string | null>(null);
   const [back, setBack] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<string | null>(null);
+  const [signedIn, setIn] = useState(false);
   const [busy, setBusy] = useState(false);
   const once = useRef(false);
   // the old address taking the account back: on a press, never by opening the link alone
@@ -45,8 +46,9 @@ function Inner() {
     }
     // confirmed: said so, then on to Keycloak's sign-in, the address filled in (a first-time run went straight to the
     // sign-in with nothing saying the address was confirmed, 7 November)
-    api<{ signIn: string }>("POST", "/api/auth/verify", { token })
-      .then((r) => { const to = withLang(r.signIn, lang); setConfirmed(to); setTimeout(() => window.location.assign(to), 2500); })
+    // (the link opens the session itself where it can: straight in, no second password; US-20)
+    api<{ signIn: string; signedIn?: boolean }>("POST", "/api/auth/verify", { token })
+      .then((r) => { const to = withLang(r.signIn, lang); setConfirmed(to); setIn(!!r.signedIn); setTimeout(() => window.location.assign(to), r.signedIn ? 1200 : 2500); })
       .catch((e) => setProblem(problemText(e, tx)));
   }, [token, change, tx, say, lang]);
   if (revert) return (
@@ -61,7 +63,7 @@ function Inner() {
   );
   return (
     <AuthPage title={say(A_VERIFY_EMAIL_UI.confirmingYourEMail)}>
-      {confirmed ? <><Done title={say(A_VERIFY_EMAIL_UI.yourEMailIsConfirmed)}><p className="mt-0.5 text-muted">{say(A_VERIFY_EMAIL_UI.signInToContinue)}</p></Done><a href={confirmed} className={cx(btn.primary, "mt-4")}>{say(UI.signIn)}</a></>
+      {confirmed ? <><Done title={say(A_VERIFY_EMAIL_UI.yourEMailIsConfirmed)}><p className="mt-0.5 text-muted">{say(signedIn ? A_VERIFY_EMAIL_UI.openingYourWorkspace : A_VERIFY_EMAIL_UI.signInToContinue)}</p></Done><a href={confirmed} className={cx(btn.primary, "mt-4")}>{say(signedIn ? A_VERIFY_EMAIL_UI.continueOn : UI.signIn)}</a></>
         : moved ? <><Done title={say(emailNowWords(moved))}><p className="mt-0.5 text-muted">{say(A_VERIFY_EMAIL_UI.signInWithItFrom)}</p></Done><p className="mt-4 text-[13px]"><Link href="/account/" className="font-medium text-accent-text">{say(A_VERIFY_EMAIL_UI.openYourAccount)}</Link></p></>
         : problem ? <><Problem text={problem} /><p className="mt-4 text-[13px]"><Link href="/login/" className="font-medium text-accent-text">{say(UI.signIn)}</Link></p></>
         : <p className="inline-flex items-center gap-2 text-[13px] text-muted"><Loader2 className="size-4 animate-spin" />{say(A_VERIFY_EMAIL_UI.oneMoment)}</p>}

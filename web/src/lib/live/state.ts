@@ -245,6 +245,13 @@ const SAID: Record<string, Bi> = {
 };
 const said = (e: ApiError): Bi => SAID[e.code] ?? { en: `Sila couldn't save this. Try again, or write to ${CONTACT}.`, ru: `Sila не удалось это сохранить. Попробуйте еще раз или напишите на ${CONTACT}.` };
 
+/**
+ * On a request link, an act that speaks for the company needs the code Sila e-mails it, once (policy.ts LINK_SPEAKS):
+ * the link's page asks for it (components/sila/link-code.tsx) and the act goes again once it is typed.
+ */
+let askLinkCode: ((name: CommandName, args: unknown[]) => Promise<boolean>) | null = null;
+export const onLinkCode = (f: typeof askLinkCode) => { askLinkCode = f; };
+
 /** the commands on their way to the server, in order */
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -264,9 +271,13 @@ export function ensureState(force = false): Promise<void> {
         // (taken as the screen makes the act, before it waits its turn)
         const key = keyFor(name, args);
         // one at a time, in the order the screen made them: a save and then a send must reach Sila in that order
+        const post = () => api<{ result: unknown; changed: boolean; refresh?: Refresh }>("POST", `/api/commands/${name}`, { args, key, ...(signature ? { signature } : {}) });
         const run = async () => {
           try {
-            const out = await api<{ result: unknown; changed: boolean; refresh?: Refresh }>("POST", `/api/commands/${name}`, { args, key, ...(signature ? { signature } : {}) });
+            const out = await post().catch(async (e) => {
+              if (!(e instanceof ApiError && e.code === "link_code_needed" && askLinkCode && (await askLinkCode(name, args)))) throw e;
+              return post();
+            });
             // done: what changed is fetched, and a fetch that fails after it (a link the act itself closed, a dropped
             // connection) leaves the act done, never reported as not done
             await refetchChanged(out.refresh ?? { all: true }).catch(() => {});

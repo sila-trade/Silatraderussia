@@ -64,6 +64,8 @@ export type Need = {
   invoices?: string[];
   /** the companies holding the same registration, taxpayer number or register entry as these (a registration review's duplicates) */
   twinsOf?: string[];
+  /** the companies holding any of these numbers as their registration, taxpayer number or register entry (a registration under them) */
+  twinsBy?: string[];
   /** the foreign suppliers Sila verifies (the daily round asks them, and refuses those that gave nothing by the day) */
   kybOrgs?: boolean;
   /** trading companies with this taxpayer number (ИНН): a client a brokerage records is recorded once */
@@ -142,6 +144,14 @@ export class Slice {
     if (want.length) await this.rows("orgs", "id = any($1)", [want]);
     const people = [...new Set(ids.filter(Boolean))];
     if (people.length) await this.rows("people", "org = any($1)", [people]);
+  }
+
+  /** The companies holding any of these numbers as their registration, taxpayer number or register entry, with their people. */
+  async twinsBy(numbers: string[]) {
+    const keys = numbers.map((x) => x.replace(/[\s\-–./]/g, "").toUpperCase()).filter(Boolean);
+    const norm = (f: string) => `upper(regexp_replace(coalesce(data->'ids'->>'${f}', ''), '[[:space:]./–-]', '', 'g'))`;
+    const found = await this.q.query<{ id: string }>(`select id from orgs where ${norm("cr")} = any($1) or ${norm("brokerLicence")} = any($1) or ${norm("customsCode")} = any($1)`, [keys]);
+    if (found.rows.length) await this.orgs(found.rows.map((r) => r.id));
   }
 
   /** The companies holding the same registration or register entry as this one, or a name that reads the same (review.ts nameKey). */
@@ -334,6 +344,7 @@ export class Slice {
     if (onFiles.length) await this.loadFiles([...new Set(onFiles)]);
     if (docRows.length) await this.orgs(docRows.flatMap((r) => { const d = r.data as { issuer?: string; submittedBy?: string; ebl?: { holder?: string; carrier?: string } }; return [d.issuer, d.submittedBy, d.ebl?.holder, d.ebl?.carrier].filter((x): x is string => !!x); }));
     for (const id of need.twinsOf ?? []) await this.twins(id);
+    if (need.twinsBy?.length) await this.twinsBy(need.twinsBy);
     if (need.orgsByInn) await this.orgs((await this.q.query<{ id: string }>("select id from orgs where kind = 'trading' and data->'ids'->>'customsCode' = $1", [need.orgsByInn])).rows.map((r) => r.id));
     if (need.kybOrgs) {
       const kyb = (await this.q.query<{ id: string }>("select id from orgs where data ? 'kyb'")).rows.map((r) => r.id);

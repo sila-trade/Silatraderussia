@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { seesOwn } from "./own-files";
 import { onImporterSide } from "@core/policy";
 import { plainAccount, usListsOnly, verifiedAccounts } from "@core/kyb";
 import { registeredDay } from "@core/declared";
@@ -37,9 +38,6 @@ async function rows<T>(q: Q, table: string, where: string, params: unknown[], ex
 const shared = (o?: Pick<Org, "kind">) => !!o && (o.kind === "customs" || o.kind === "agency" || o.kind === "operator");
 
 const RECENT = { notices: 300, messages: 1000, mails: 500, audit: 1000 };
-/** A seat's messages: its company's, but one written to a person only for them and whoever wrote it ($1 the company,
- * $2 the person) */
-const MESSAGES = "(from_org = $1 or to_org = $1) and (to_person is null or to_person = $2 or by_person = $2)";
 
 /**
  * The files a viewer's state carries: the ones still moving, and the ones finished (declared or cancelled) within the
@@ -89,16 +87,10 @@ export async function projectionSince(pool: Pool, v: Viewer, reach: Reach = {}):
 }
 
 /** The notices a person reads: their own, their desk's, and their post's. */
-/**
- * A file of the company's (parameter `o`) the person (parameter `p`) sees: theirs or no one's there, or every one for
- * its administrators (the owner, c106). The rules core's policy.ts seesOwnFile and handlerOf, as SQL on the row
- * `shipments`: the one named, or else the first who worked it, while on the team.
- */
-const seesOwn = (o: number, p: number) => {
-  const on = (x: string) => `(select id from people where id = ${x} and org = $${o} and data->>'left' is null)`;
-  const first = `(select w.id from jsonb_array_elements_text(coalesce(shipments.data->'workers'->$${o}, '[]'::jsonb)) with ordinality as t(id, i) join people w on w.id = t.id and w.org = $${o} and w.data->>'left' is null order by t.i limit 1)`;
-  return `(coalesce(${on(`shipments.data->'handler'->>$${o}`)}, ${first}, $${p}) = $${p} or exists (select 1 from people where id = $${p} and (data->>'admin')::boolean and data->>'left' is null))`;
-};
+/** A seat's messages: its company's, but one written to a person only for them and whoever wrote it ($1 the company,
+ * $2 the person), and one about a file of the company's only for whoever sees the file there (c106, BS-04) */
+const MESSAGES = `(from_org = $1 or to_org = $1) and (to_person is null or to_person = $2 or by_person = $2)
+  and (shipment is null or not exists (select 1 from shipments where shipments.id = messages.shipment and $1 = any(parties) and not ${seesOwn(1, 2)}))`;
 const NOTICES = `org = $1 and ws = $2 and (person is null or person = $3) and (post is null or $4::text is null or post = $4)
   and (shipment is null or not exists (select 1 from shipments where shipments.id = notices.shipment and not ${seesOwn(1, 3)}))`;
 const noticesOf = (v: Extract<Viewer, { kind: "seat" }>) => [v.org, v.ws, v.person, v.post ?? null];
@@ -458,7 +450,8 @@ export async function seesBlob(pool: Pool, v: Viewer, sha256: string, uploader: 
     const key = r.shipment ?? r.id;
     const files = v.kind === "link"
       ? await pool.query<{ data: Shipment }>(`select data from shipments where id = $2 and ${on}`, [key, v.shipment])
-      : await pool.query<{ data: Shipment }>(`select data from shipments where ${on} and ${v.ws === "customs" ? "shared" : v.ws === "agency" ? "$2 = any(agency_orgs)" : "$2 = any(parties)"}`, v.ws === "customs" ? [key] : [key, v.org]);
+      // (a party's people: only whoever sees the file there, c106; BS-04)
+      : await pool.query<{ data: Shipment }>(`select data from shipments where ${on} and ${v.ws === "customs" ? "shared" : v.ws === "agency" ? "$2 = any(agency_orgs)" : `$2 = any(parties) and ${seesOwn(2, 3)}`}`, v.ws === "customs" ? [key] : v.ws === "agency" ? [key, v.org] : [key, v.org, v.person]);
     for (const { data: s } of files.rows) {
       const mandates = (await pool.query<{ data: State["mandates"][number] }>("select data from mandates where importer = $1 and broker = $2", [s.importer, v.org])).rows.map((x) => x.data);
       if (seesDoc({ docs: { [r.id]: r.data }, orgs: org ? { [org.id]: org } : {}, mandates }, s, v.org, r.id)) return true;

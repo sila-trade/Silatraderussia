@@ -65,6 +65,8 @@ describe("signing a consequential act", () => {
     expect((await sokolova.signIdp(begun.id)).error).toBe("no_signature");
     // and someone else can't use a signature that isn't theirs
     const volkov = new Browser(); await volkov.login("d.volkov@gorizont-trade.ru");
+    // (the file is hers, who worked it: she names him on it, so it is the signature that stops him, not c106)
+    expect((await sokolova.send("assignFile", ["SF-26-0412", "p-volkov"])).json().changed).toBe(true);
     const other = await sokolova.begin();
     await sokolova.signIdp(other.id);
     expect((await volkov.send("addDocument", ADD("N-3"), other.id)).statusCode).toBe(428);
@@ -229,7 +231,7 @@ describe("signing a consequential act", () => {
     const signed = await holder.finish(begun.id, { method: "code", name: "Yuri Matveev", code: sent.data.code });
     expect(signed.json()).toEqual({ signature: begun.id, method: "code" });
     // the browser it was typed in keeps a cookie for the window, out of the page's reach
-    expect(String(signed.headers["set-cookie"])).toMatch(/^sila_sitting=[\w-]{43}; Max-Age=900; Path=\/api\/sign\/; HttpOnly; SameSite=Strict/);
+    expect(String(signed.headers["set-cookie"])).toMatch(/^sila_sitting=[\w-]{43}; Max-Age=43200; Path=\/api\/; HttpOnly; SameSite=Strict/);
     const first = (await pool.query("select evidence from signatures where id = $1", [begun.id])).rows[0].evidence;
     expect(first).toEqual({ name: "Yuri Matveev", mailbox: "tradefinance@vtb.ru", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
     // the code isn't in the bank's e-mails on the file, where the link shows them

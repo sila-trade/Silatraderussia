@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
-import { beginSigning, finishSigning, SIGNING_WINDOW, SITTING, type Proof } from "../auth/signing";
+import { beginSigning, finishSigning, LINK_SITTING_HOURS, SITTING, type Proof } from "../auth/signing";
 import type { Config } from "../config";
 import type { Bus } from "../http/bus";
 import { HttpError } from "../core/execute";
@@ -52,7 +52,9 @@ export function signRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     notByKey(w);
     const b = parse(z.object({ id: z.string().uuid(), proof }).strict(), req);
     const { sitting, ...done } = { sitting: undefined, ...(await finishSigning(pool, config, w, b.id, b.proof as Proof)) };
-    if (sitting) reply.setCookie(SITTING, sitting, { httpOnly: true, secure: config.secure, sameSite: "strict", path: "/api/sign/", maxAge: SIGNING_WINDOW * 60 });
+    // (the signing window is the server's: 15 minutes for the next signatures, LINK_SITTING_HOURS for the link's acts that
+    // speak for the company, policy.ts LINK_SPEAKS; the commands read it too)
+    if (sitting) reply.setCookie(SITTING, sitting, { httpOnly: true, secure: config.secure, sameSite: "strict", path: "/api/", maxAge: LINK_SITTING_HOURS * 3600 });
     return done;
   });
 

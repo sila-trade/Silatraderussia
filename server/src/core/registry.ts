@@ -172,7 +172,20 @@ export const TYPED = {
   registerCompany: spec(t(z.object({
     kind: z.enum(["trading", "broker"]), name: text(200), cr: text(60), city: text(80), email, licence: text(60).optional(), customsCode: text(40).optional(),
     person: z.object({ name: text(200), role: text(120), email }).strict(), consent: z.boolean().optional(),
-  }).strict(), id.optional()), (a) => (a[1] ? { orgs: [a[1] as string], mandatesOf: [a[1] as string], filesWhere: [{ where: "awaiting_broker = $1", params: [a[1] as string] }] } : {}), { system: true }),
+  }).strict(), id.optional()), (a) => {
+    const r = a[0] as { cr: string; customsCode?: string; licence?: string };
+    // (the companies already under its numbers: a second registration makes none, review.ts twinOn)
+    const twins = { twinsBy: [r.cr, r.customsCode, r.licence].filter((x): x is string => !!x) };
+    return a[1] ? { orgs: [a[1] as string], mandatesOf: [a[1] as string], filesWhere: [{ where: "awaiting_broker = $1", params: [a[1] as string] }], ...twins } : twins;
+  }, { system: true }),
+  // (a registration refused under another company's numbers: its administrators told, actions.ts registeredAgain)
+  registeredAgain: spec(t(z.object({
+    kind: z.enum(["trading", "broker"]), name: text(200), cr: text(60), city: text(80), email, licence: text(60).optional(), customsCode: text(40).optional(),
+    person: z.object({ name: text(200), role: text(120), email }).strict(), consent: z.boolean().optional(),
+  }).strict()), (a) => {
+    const r = a[0] as { cr: string; customsCode?: string; licence?: string };
+    return { twinsBy: [r.cr, r.customsCode, r.licence].filter((x): x is string => !!x) };
+  }, { system: true }),
 
   // ---- the importer's side opens and keeps the file
   createShipment: spec(t(z.object({

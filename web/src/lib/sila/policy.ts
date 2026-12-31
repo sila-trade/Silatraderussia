@@ -57,6 +57,16 @@ export const LINK_COMMANDS: ReadonlySet<string> = new Set([
   "transferEbl", "nameSellerBank", "answerSurrender", "endBlAmendment", "pickAccount", "sendMessage", "readMessages",
   "giveKyb",
 ]);
+/**
+ * The commands on a request link that speak for the company the link went to, and aren't signed: a message, its dates, a
+ * payment it confirms, its originals, a telex release, a handover, the carriage, its answer to an order. Whoever holds
+ * the link (the importer who forwarded it, too) doesn't say them for it: the browser proves the company's mailbox once,
+ * with the code Sila e-mails there, as a signed act does (server routes/api.ts; audit 29.12, BS-08; 63-ФЗ ст. 9).
+ */
+export const LINK_SPEAKS: ReadonlySet<string> = new Set([
+  "sendMessage", "updateDates", "confirmPayment", "markPaid", "sendOriginals", "sendSetOriginals", "receiveOriginals",
+  "releaseByTelex", "handOver", "takeBack", "setCarriage", "answerOrder", "answerOrderChange", "declineRequest",
+]);
 type St = Pick<State, "orgs" | "people" | "mandates" | "docs">;
 /** The desk a company works at, by its kind: the trade's companies (an importer, a supplier, a forwarder, a carrier, a
  * bank) all at the trade desk. One function: the server's sign-in and the rules read it. */

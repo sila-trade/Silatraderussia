@@ -9,6 +9,7 @@ import { buildBatch, listBatches, proofForEvent, proofsForFile } from "../ledger
 import { checkLedger } from "../ledger/check";
 import { anchoringFrom, anchorPending, lastAnchored } from "../ledger/anchor";
 import type { Viewer } from "../core/projection";
+import { seesOwn } from "../core/own-files";
 import type { ChainRecord, ChainRecords } from "@ledger/records";
 import type { Org } from "@core/types";
 
@@ -73,12 +74,14 @@ export function ledgerRoutes(app: FastifyInstance, pool: Pool, config: Config) {
     return { batches: await listBatches(pool, before) };
   });
 
-  /** Whether this viewer sees the file: one of its parties, the customs post or agency it is shared with, its link, or Sila. */
+  /** Whether this viewer sees the file: one of its parties (whoever sees it there, as the list: c106), the customs post
+   * or agency it is shared with, its link, or Sila. */
   async function seesFile(v: Viewer, id: string) {
     if (v.kind === "seat" && v.ws === "admin") return true;
     if (v.kind === "link") return v.shipment === id;
-    const where = v.ws === "customs" ? "shared and ($2::text is null or post = $2)" : v.ws === "agency" ? "$2 = any(agency_orgs)" : "$2 = any(parties)";
-    return !!(await pool.query(`select 1 from shipments where id = $1 and ${where}`, [id, v.ws === "customs" ? v.post ?? null : v.org])).rowCount;
+    if (v.ws === "customs") return !!(await pool.query("select 1 from shipments where id = $1 and shared and ($2::text is null or post = $2)", [id, v.post ?? null])).rowCount;
+    if (v.ws === "agency") return !!(await pool.query("select 1 from shipments where id = $1 and $2 = any(agency_orgs)", [id, v.org])).rowCount;
+    return !!(await pool.query(`select 1 from shipments where id = $1 and $2 = any(parties) and ${seesOwn(2, 3)}`, [id, v.org, v.person])).rowCount;
   }
 
   /**

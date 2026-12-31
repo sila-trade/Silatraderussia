@@ -21,6 +21,7 @@ import { HttpError } from "./http-error";
 import { takesSheet } from "@core/catalog";
 import { WORKBOOK_MIMES } from "../lib/workbook";
 import { Slice } from "./slice";
+import { seesOwn } from "./own-files";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
 import { brokerAwaited } from "@core/stage";
@@ -48,7 +49,7 @@ const refusedError = (code: string, reason: Bi) => new HttpError(409, "refused",
 
 /** `tables`: the tables the change wrote, and `gone` those it deleted rows from (a screen merges what it can: refresh.ts;
  * a command answered again from the log doesn't say) */
-export type Outcome = { result: unknown; changed: boolean; orgs: string[]; shipments: string[]; tables?: string[]; gone?: string[]; mails: string[]; quiet: boolean; replay?: boolean };
+export type Outcome = { result: unknown; changed: boolean; orgs: string[]; shipments: string[]; tables?: string[]; gone?: string[]; mails: string[]; quiet: boolean; replay?: boolean; scope?: boolean };
 
 const HOME_YEAR = () => Number(dateFormat("en-GB", { year: "2-digit", timeZone: HOME.timeZone }).format(new Date()));
 
@@ -94,6 +95,16 @@ function checkActor(st: State, caller: Caller) {
 function seesFile(st: State, a: Actor, s: State["shipments"][number]) {
   const k = st.orgs[a.org]?.kind;
   return k === "operator" || isParty(s, a.org) || brokerAwaited(s) === a.org || s.bank === a.org || customsSees(st, a, s) || agencySees(st, a, s);
+}
+
+/**
+ * A file of the caller's company that someone else there handles is not theirs to act on (the owner, c106; BS-04): as
+ * the list reads it (projection.ts seesOwn, the rules core's seesOwnFile), answered as a file that doesn't exist.
+ */
+async function checkOwnFiles(q: Q, caller: Caller, files: string[]) {
+  if (caller.kind !== "seat" || caller.ws === "admin" || caller.ws === "customs" || caller.ws === "agency" || !files.length) return;
+  const hidden = await q.query<{ id: string }>(`select id from shipments where id = any($1) and $2 = any(parties) and not ${seesOwn(2, 3)}`, [files, caller.actor.org, caller.actor.person]);
+  if (hidden.rowCount) throw new HttpError(404, "not_found", `${hidden.rows[0].id} not found`);
 }
 
 function checkLinkScope(slice: Slice, caller: Caller) {
@@ -150,6 +161,7 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         const slice = new Slice(q);
         await slice.load(need, caller.actor);
         checkActor(slice.st, caller);
+        await checkOwnFiles(q, caller, need.files ?? []);
         checkLinkScope(slice, caller);
         checkRegistered(slice, caller, name);
         const ref = name === "createShipment" ? await nextFileRef(q) : undefined;
@@ -241,7 +253,9 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         // arguments are erased past their days (core/blobs.ts sweepBlobs, core/command-log.ts; QA AR-11)
         const named = [...new Set(JSON.stringify(args).match(/\b[0-9a-f]{64}\b/g) ?? [])];
         if (named.length) await q.query("update blobs set named_at = now() where sha256 = any($1) and named_at is null", [named]);
-        return { result: result ?? null, changed: changes.length > 0, orgs: written.orgs, shipments: written.shipments, tables, gone, mails: written.mails, quiet: QUIET.includes(name) } as Outcome;
+        // (who answers for a file at a company changed: who there sees it, and its notices, changed with it, c106)
+        const handed = work!.shipments.some((s) => JSON.stringify(s.handler ?? {}) !== JSON.stringify(pristine.shipments.find((x) => x.id === s.id)?.handler ?? {}));
+        return { result: result ?? null, changed: changes.length > 0, orgs: written.orgs, shipments: written.shipments, tables, gone, mails: written.mails, quiet: QUIET.includes(name), ...(handed ? { scope: true } : {}) } as Outcome;
       });
       // (the command is saved whatever happens here: a recheck that fails waits for the files' next change or the restart's)
       if (twins.length && !out.replay) await execute(pool, systemCaller(), "recheckFiles", [twins], `recheck-twins:${cmdId}`).catch(() => undefined);

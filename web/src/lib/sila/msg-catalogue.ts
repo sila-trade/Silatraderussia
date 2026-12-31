@@ -2954,6 +2954,8 @@ export const MESSAGES = {
   "agency.agencyViewWords.2": { en: "Arrived on {d}", ru: "Товары прибыли {d}", p: { d: "text" }, moved: true },
   "agency.agencyViewWords.3": { en: "Arrives on {d}", ru: "Прибытие товаров {d}", p: { d: "text" }, moved: true },
   "agency.recordedByWords.1": { en: "recorded by {n}", ru: "отмечено: {n}", p: { n: "text" }, moved: true },
+  "notice.registeredAgain.1": { en: "Someone registered your company again", ru: "Повторная регистрация вашей компании" },
+  "notice.registeredAgain.2": { en: "{name} ({email}) registered your company on Sila. If they work with you, add them to your team.", ru: "{name} ({email}) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.", p: { name: "code", email: "code" } },
   "agency.refusalRecordWords.2": { en: "A refusal goes on {exp} record, shown on its next files.", ru: "Отказ заносится в историю экспортера {exp} и отображается в его следующих досье.", p: { exp: "text" }, moved: true },
   "agency.liftedWords.1": { en: "lifted {at}", ru: "снято {at}", p: { at: "date" } },
   "agency.backstopSetWords.1": { en: "Set to {days}. Clear it to go back to {dflt}.", ru: "Установлено: {days}. Очистите поле, чтобы вернуться к значению по умолчанию ({dflt}).", p: { days: "code", dflt: "code" }, moved: true },

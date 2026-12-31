@@ -83,6 +83,14 @@ async function mailboxOf(pool: Pool, org: string) {
   return email ? { email, name: o.name, country: o.country } : null;
 }
 const codeHash = (config: Config, id: string, code: string) => createHmac("sha256", config.APP_SECRET).update(`sila/sign-code/v1\n${id}\n${code}`).digest("hex");
+/** Hours a code typed on a link proves the company's mailbox for that browser's unsigned acts that speak for it (LINK_SPEAKS). */
+export const LINK_SITTING_HOURS = 12;
+/** Has this browser typed the code Sila e-mailed for this link, within LINK_SITTING_HOURS (policy.ts LINK_SPEAKS)? */
+export async function linkProved(pool: Pool, config: Config, request: string, sitting: string | undefined) {
+  if (!sitting) return false;
+  return !!(await pool.query(`select 1 from signatures where request = $1 and method = 'code' and state in ('signed', 'used') and evidence->>'sitting' = $2
+      and signed_at > now() - make_interval(hours => $3) limit 1`, [request, sittingHash(config, sitting), LINK_SITTING_HOURS])).rowCount;
+}
 const sittingHash = (config: Config, sitting: string) => createHmac("sha256", config.APP_SECRET).update(`sila/sign-sitting/v1\n${sitting}`).digest("hex");
 /** "tr•••@bank.com": enough for the signer to know which mailbox to look in */
 export const masked = (email: string) => { const [local, host] = email.split("@"); return `${local.slice(0, 2)}•••@${host}`; };

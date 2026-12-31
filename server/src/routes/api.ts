@@ -12,7 +12,8 @@ import { execute, HttpError, parseArgs, type Outcome } from "../core/execute";
 import { deleteAccount } from "../auth/account-deletion";
 import { isSigned, noNul, REGISTRY } from "../core/registry";
 import { sandboxOn } from "../auth/sandbox";
-import { awaitsVerification, canChangeEveryCompany, joinLinkOpen, mustRegister } from "@core/policy";
+import { awaitsVerification, canChangeEveryCompany, joinLinkOpen, LINK_SPEAKS, mustRegister } from "@core/policy";
+import { linkProved, SITTING } from "../auth/signing";
 import { joinToken } from "../auth/join";
 import { briefsSeen, capsOf, deskPosts, lookupFiles, FILES_PAGE, moreFiles, olderFiles, PAGES_MAX, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
 import type { BillingEntry, Brief, Doc, Org, Person, Shipment } from "@core/types";
@@ -286,6 +287,11 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       const ok = interop && (await pool.query("select 1 from docs d join dcsa_partners p on p.kind = 'carrier' and p.org = d.data->'ebl'->>'carrier' and p.base_url is not null and p.outbound_sealed is not null where d.id = $1", [args[1]])).rowCount;
       if (!ok) throw new HttpError(422, "unknown_carrier", "Sila can't reach this eBL's carrier");
     }
+    // on a request link, an act that speaks for the company is said by whoever can read its mailbox: the browser typed the
+    // code Sila e-mailed there, once in LINK_SITTING_HOURS (policy.ts LINK_SPEAKS; audit 29.12, BS-08). A sandbox's tester
+    // playing the party is recorded as such and isn't asked
+    if (w.kind === "link" && LINK_SPEAKS.has(name) && !w.caller.sandbox && !(await linkProved(pool, config, w.requestId, req.cookies[SITTING])))
+      throw new HttpError(428, "link_code_needed", "confirm it is you with the code Sila e-mails to your company first");
     // a consequential act goes only with the signature made for it, and that is made by its person in Sila
     if (isSigned(name) && w.kind === "seat" && w.key) throw new HttpError(403, "sign_in_sila", "An act that needs your signature is signed in Sila, not through an API key");
     if (isSigned(name) && !b.data.signature) throw new HttpError(428, "signature_required", "sign the act first");

@@ -49,6 +49,7 @@ export function problemText(e: unknown, tx: (en: string, ru?: string) => string)
     case "email_taken": return say(A_AUTH_UI.anAccountWithThisE);
     case "link_expired": case "invitation_expired": return say(A_AUTH_UI.thisLinkHasExpiredOr);
     case "licence_needed": return say(A_AUTH_UI.giveTheLicenceNumberThe);
+    case "company_exists": return say(A_AUTH_UI.companyAlreadyOnSila);
     case "customs_code_needed": return say(A_AUTH_UI.giveTheCompanySCustoms);
     case "invitation_kind": return say(A_AUTH_UI.thisInvitationIsForAnother);
     case "already_claimed": return say(A_AUTH_UI.thisCompanyAlreadyHasAn);

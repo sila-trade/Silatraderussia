@@ -160,7 +160,16 @@ export function browsers(app: () => FastifyInstance, defaults: { password: strin
           else if (confirmed || (await this.signIdp(id)).ok) signature = (await this.finish(id, { method: "idp" })).json().signature;
         }
       }
-      return this.call("POST", `/api/commands/${name}`, { args, key, ...(signature ? { signature } : {}) });
+      const r = await this.call("POST", `/api/commands/${name}`, { args, key, ...(signature ? { signature } : {}) });
+      // on a link, an act that speaks for the company asks for the e-mailed code once (policy.ts LINK_SPEAKS), as the screen does
+      if (r.statusCode === 428 && this.link && (r.json() as { error?: string }).error === "link_code_needed") {
+        const begun = await this.call("POST", "/api/sign/begin", { title: name, fields: [{ label: "Details", value: JSON.stringify(args).slice(0, 2000) }], act: { name, args } });
+        const { id, methods } = begun.json() as { id: string; methods?: string[] };
+        const code = methods?.includes("code") ? await defaults.code?.() : undefined;
+        await this.finish(id, code ? { method: "code", name: "Chen Wei", code } : { method: "name", name: "Chen Wei" });
+        return this.call("POST", `/api/commands/${name}`, { args, key });
+      }
+      return r;
     }
   };
 }
