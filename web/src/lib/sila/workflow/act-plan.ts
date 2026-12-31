@@ -43,7 +43,7 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   const base: Plan = { tone: w.tone, title: capital(say(w.title)), body: [w.body, ...(w.also ?? [])].map(say).filter(Boolean).join(" "), ...(w.offline ? { offline: true as const } : {}), ...(step ? { step } : {}) };
   // (a company the party can write to on the file, never itself)
   const message = (to?: string): Action | undefined => (to && to !== org && st.orgs[to] && reachable(st, st.orgs[to], s)
-    ? { kind: "message", org: to, label: label(msg("lead.planOf.3", { name: { code: words.L(partyLabel(st, s, to)) } })) } : undefined);
+    ? { kind: "message", org: to, label: label(msg("lead.planOf.3")) } : undefined);
   // (a company that works from its link and hasn't joined the file: the link is the party's to send it)
   const link = (to?: string): Action | undefined => {
     // (never its own link; a bank that has worked on the file has it already)
@@ -232,8 +232,8 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "ebl.pass": case "ebl.forward": case "ebl.amendAsk": return { primary: { kind: "link", href: "/trade/#titles", label: label(msg("lead.planOf.239")) } };
     case "ebl.surrender": { const doc = eblHeldDoc(st, s, me.org.id), e = eblOf(doc), to = e ? surrenderee(st, s, e) : undefined;
       const no = lastEblStep(doc, "surrendered");
-      if (doc && no?.code === "SREJ" && no.by) return { primary: { kind: "surrender", doc: doc.id, label: label(msg("lead.planOf.98", { by: { org: no.by } })) }, secondary: message(no.by) };
-      return doc ? { primary: { kind: "surrender", doc: doc.id, label: label(to ? msg("lead.planOf.100", { line: { code: words.L(partyLabel(st, s, to)) } }) : msg("lead.planOf.688")) } } : {}; }
+      if (doc && no?.code === "SREJ" && no.by) return { primary: { kind: "surrender", doc: doc.id, to: no.by, label: label(msg("lead.planOf.98")) }, secondary: message(no.by) };
+      return doc ? { primary: { kind: "surrender", doc: doc.id, ...(to ? { to } : {}), label: label(to ? msg("lead.planOf.100") : msg("lead.planOf.688")) } } : {}; }
     // (the agent's answer to a surrender names what it does: accept it, the owner, 18 December)
     case "ebl.issuePaper": case "ebl.accept": return { primary: { kind: "link", href: me.via ? `/request/?t=${me.via}#ebl` : "/trade/#asked", label: label(msg(id === "ebl.accept" ? "lead.planOf.893" : "lead.planOf.15")) } };
     // (the financing card on the bank's space for the file: its decision)

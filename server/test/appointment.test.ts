@@ -101,7 +101,7 @@ describe("a broker's appointment, answered by the broker", () => {
     expect(s.broker).toBeUndefined();
     expect(s.awaitingBroker).toBeUndefined();
     const notice = st.notices.find((n) => n.org === "yugstroy" && /declined your appointment/.test(n.title.en))!;
-    expect(notice.body.en).toMatch(new RegExp(`Choose another broker for shipment ${f2}`));
+    expect(notice.body.en).toMatch(new RegExp(`Choose a new broker for shipment ${f2}`));
     expect(notice.body.en).toMatch(/We don't clear furniture this season/);
   });
 

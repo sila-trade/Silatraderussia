@@ -1,7 +1,8 @@
 import { arrivalCome, arrivesWithin } from "./arrival";
 import { spellOut } from "./spell";
 import type { Bi } from "../i18n";
-import { termsOf } from "./incoterms";
+import { incotermOf, termsOf } from "./incoterms";
+import { msg, renderBi } from "./msg";
 import { buyerPays } from "./places";
 import type { DocType, Goods, Mode, Shipment } from "./types";
 import { declarationOf } from "./declared";
@@ -45,7 +46,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("EBL", "transport", "title", b("Electronic bill of lading (eBL)", "Электронный коносамент (eBL)"), b("eBL", "eBL"),
     b("A carrier-issued bill of lading that moves electronically: one holder at a time, endorsed and transferred, surrendered for delivery.", "Коносамент перевозчика в электронной форме: один держатель в каждый момент, индоссируется и передается, сдается для выдачи груза."),
     b("Surrendered to the carrier's agent in Russia, who issues the delivery order.", "Сдается агенту перевозчика в России, который выдает деливери-ордер.")),
-  E("HBL", "transport", "title", b("House bill of lading", "Домашний коносамент"), b("House B/L", "House B/L"),
+  E("HBL", "transport", "title", b("House bill of lading", "Коносамент экспедитора (House B/L)"), b("House B/L", "House B/L"),
     b("Issued by a forwarder or NVOCC to the shipper; paper or electronic.", "Выдается экспедитором или NVOCC грузоотправителю; бумажный или электронный."),
     b("Consolidated sea shipments through a forwarder.", "Сборные морские отправки через экспедитора.")),
   E("FBL", "transport", "title", b("FIATA multimodal bill of lading (FBL)", "Мультимодальный коносамент ФИАТА (FBL)"), b("FIATA FBL", "FIATA FBL"),
@@ -62,7 +63,7 @@ export const LIBRARY: LibraryEntry[] = [
   E("AWB", "transport", "checked", b("Air waybill", "Авиагрузовая накладная"), b("Air waybill", "Авиагрузовая накладная"),
     b("The airline's or its agent's receipt and contract for air freight, master or eAWB.", "Расписка и договор авиаперевозки авиакомпании или ее агента, основная или eAWB."),
     b("Required for air imports.", "Требуется при ввозе воздушным транспортом.")),
-  E("HAWB", "transport", "checked", b("House air waybill", "Домашняя авиагрузовая накладная"), b("House AWB", "House AWB"),
+  E("HAWB", "transport", "checked", b("House air waybill", "Авианакладная экспедитора (House AWB)"), b("House AWB", "House AWB"),
     b("Issued by the forwarder for each shipment inside a consolidation.", "Выдается экспедитором на каждую отправку в составе сборного груза.")),
   E("CMR", "transport", "checked", b("Road consignment note (CMR)", "Международная товарно-транспортная накладная (CMR)"), b("Road consignment note", "Накладная CMR"),
     b("The contract and receipt for road freight; truck plate and consignee.", "Договор и расписка при автомобильной перевозке; номер транспортного средства и грузополучатель."),
@@ -392,6 +393,18 @@ const FOR_GOODS: Partial<Record<DocType, Goods[]>> = {
 
 /** Documents anyone on a file can add: a covering letter, a note, a verified copy of a paper original. */
 export const GENERAL: DocType[] = ["COVER", "NOTE", "VCOPY", "OTHER"];
+
+/**
+ * The one line a file's window says of a document of this type, from the file itself, or none: who insures under the
+ * file's terms, who pays the freight (the owner, c108: never the library's general description in a file's window).
+ */
+export function fileLineOf(s: Pick<Shipment, "incoterm" | "termsCode">, t: DocType): Bi | undefined {
+  const rule = incotermOf(s.incoterm).rule;
+  if (!rule) return undefined;
+  if (t === "INSPOL" || t === "INSCERT") return renderBi(msg("library.fileLine.insures", { terms: { code: rule }, by: { key: termsOf(s.incoterm)?.insures === "seller" ? "seller" : "buyer" } }));
+  if (t === "FREIGHT") return renderBi(msg("library.fileLine.freight", { terms: { code: rule }, by: { key: buyerPays(s.incoterm, s.termsCode, "freight") ? "buyer" : "seller" } }));
+  return undefined;
+}
 
 /** Where the file stands decides some documents: customs papers once declared, damage and claims once the goods are in. */
 function inTime(t: DocType, s: Shipment, role: FileRole, now: number) {

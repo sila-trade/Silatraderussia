@@ -101,8 +101,7 @@ export const signalsStakeWords = (n: number): Bi => b(`Duty at stake: about ${fm
 export const signalStakeWords = (n: number): Bi => b(` · about ${fmtMoney(Math.round(n), HOME.currency.code, "en")}`, ` · около ${fmtMoney(Math.round(n), HOME.currency.code, "ru")}`);
 /** No signals: the checks still waiting for documents, or the head of what they note (the notes themselves listed
  * beneath it, one to a line, signalsCard: a run of them joined by semicolons read as one sentence, M1210 C-06). */
-export function noSignalsWords(waiting: number, checks: number, noted: number): Bi {
+export function noSignalsWords(waiting: number, checks: number): Bi {
   if (waiting) return b(`No signals so far. ${waiting} of the ${checks} checks ${waiting === 1 ? "is" : "are"} waiting for documents.`, `Сигналов пока нет. Ожидают документов проверок: ${waiting} из ${checks}.`);
-  if (noted) { const head = renderBi(msg("customs.checksNote", { n: { n: noted } })); return b(`No signals. ${head.en}:`, `Сигналов нет. ${ruOf(head)}:`); }
   return b("No signals. The checks pass.", "Сигналов нет. Проверки пройдены.");
 }

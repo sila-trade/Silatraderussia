@@ -25,7 +25,7 @@ function onboard(k) {
     if (typeof orgRow === "string" && await box.count()) { await box.fill(orgRow); await k.admin.waitForTimeout(600); }
     const row = k.admin.locator("tr").filter({ hasText: T(orgRow)}).filter({ has: k.admin.getByRole("button", { name: T("Add a person") }) }).first();
     await row.getByRole("button", { name: T("Add a person") }).click(); await k.admin.waitForTimeout(300);
-    await k.admin.fill("#m-name", who.name); await k.admin.fill("#m-email", who.email); await k.admin.fill("#m-title", who.title);
+    await k.admin.fill("#m-name", who.name); await k.admin.fill("#m-email", who.email); await require("../lib.cjs").fillTitle(k.admin, "#m-title", who.title);
     if (who.post !== undefined) await k.admin.selectOption("#m-post", who.post);
     await k.admin.getByRole("button", { name: T("Add and invite") }).click(); await k.admin.waitForTimeout(1500);
   };
@@ -90,7 +90,7 @@ function onboard(k) {
   const addColleague = async (p, base, who) => {
     await go(p, `${base}/${base === "/broker" ? "team" : "settings"}/`, 1500);
     await p.getByRole("button", { name: T(/Add a (colleague|person|member)|Add someone|Invite/) }).first().click(); await p.waitForTimeout(300);
-    await p.fill("#tm-name", who.name); await p.fill("#tm-email", who.email); await p.fill("#tm-title", who.title);
+    await p.fill("#tm-name", who.name); await p.fill("#tm-email", who.email); await require("../lib.cjs").fillTitle(p, "#tm-title", who.title);
     await p.getByRole("button", { name: T("Send the invitation") }).click(); await p.waitForTimeout(1500);
     return accept(who.email, new RegExp(`\\${base}\\/`));
   };

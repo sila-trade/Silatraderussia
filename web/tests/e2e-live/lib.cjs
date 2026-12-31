@@ -267,7 +267,7 @@ async function start() {
   const main = (p) => p.locator("main").innerText();
   const keycloak = keycloakImpl, signHere = signHereImpl, afterConfirm = afterConfirmImpl;
   const state = async (p) => (await (await p.request.get(`${B}/api/state`, { headers: p.link ? { "x-sila-link": p.link } : {} })).json()).state;
-  const until = async (p, f, ms = 15000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = await state(p); if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };
+  const until = async (p, f, ms = 15000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { await linkCodeImpl(p).catch(() => {}); last = await state(p); if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };
   /** the broker takes on a shipment its client asked it to clear, from its requests (nothing when it isn't asked) */
   /**
    * What the declaration states that no document gives, on the broker's sheet (the owner, 21 December 2026; filing.ts
@@ -485,7 +485,8 @@ async function start() {
     // each paper checked with its issuer first, as the reviewer does by hand
     for (let i = 0; i < 12 && await card.getByRole("button", { name: T("Checked with the issuer") }).count(); i++) { await card.getByRole("button", { name: T("Checked with the issuer") }).first().click(); await adm.waitForTimeout(1200); }
     await v.click(); await adm.waitForTimeout(300);
-    if (activity) await adm.selectOption("#v-activity", activity);
+    // (its extract bears out the company and its line of business: one mark, the owner c99)
+    if (await adm.getByRole("dialog").getByRole("checkbox").count()) await adm.getByRole("dialog").getByRole("checkbox").check();
     await adm.getByRole("dialog").locator("textarea").fill(note);
     await adm.getByRole("dialog").getByRole("button", { name: T("Verify", { exact: true }), exact: true }).click(); await adm.waitForTimeout(1200);
     return true;
@@ -764,4 +765,13 @@ async function layoutProblemsImpl(p) {
   });
 }
 
-module.exports = { start, innFor, layoutProblems: layoutProblemsImpl, longNameWidth, B, OUT, onPages: onPagesImpl, addBroker: addBrokerImpl, keycloak: keycloakImpl, afterConfirm: afterConfirmImpl, linkCode: linkCodeImpl, answerLinkCode: answerLinkCodeImpl, signHere: signHereImpl, signIn: signInImpl, enrol: enrolImpl, totpOf, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, setDates: setDatesImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, dotted, useMailedCode };
+
+// A person's title: a customs position is chosen from the Service's list (the owner, c42), any other is typed
+const POSITION = [[/^(Начальник|Head)/i, "head"], [/^(Заместител|Deputy)/i, "deputy"], [/^(Главн|Chief)/i, "chief"], [/^(Старш|Senior)/i, "senior"], [/./, "inspector"]];
+const fillTitleImpl = async (p, sel, v) => {
+  const el = p.locator(sel);
+  if ((await el.evaluate((e) => e.tagName)) === "SELECT") return el.selectOption(POSITION.find(([re]) => re.test(v))[1]);
+  return el.fill(v);
+};
+
+module.exports = { fillTitle: fillTitleImpl, start, innFor, layoutProblems: layoutProblemsImpl, longNameWidth, B, OUT, onPages: onPagesImpl, addBroker: addBrokerImpl, keycloak: keycloakImpl, afterConfirm: afterConfirmImpl, linkCode: linkCodeImpl, answerLinkCode: answerLinkCodeImpl, signHere: signHereImpl, signIn: signInImpl, enrol: enrolImpl, totpOf, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, setDates: setDatesImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, dotted, useMailedCode };

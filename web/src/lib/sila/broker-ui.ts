@@ -10,6 +10,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export const DTS1_LAW = cite("eec-board-83-2018");
 
 export const DECLARATION_UI = {
+  neededBeforeSigning: b("Needed before signing", "Что нужно до подписания"),
   downloadTheDocuments: b("Download the documents", "Скачать документы"),
   // (the sheet as a PDF until the FCS format is built; no reference export in another format: the owner, c25)
   sheetPdf: b("Save the declaration sheet as PDF", "Сохранить лист сведений в PDF"),
@@ -294,8 +295,8 @@ export const BROKER_CLIENTS_UI = {
   since: b("Since", "С"),
   soTheSameGoodsAre: b("So the same goods are declared the same way.", "Чтобы одни и те же товары декларировались одинаково."),
   usualSuppliers: b("Usual suppliers", "Постоянные поставщики"),
-  yourOffSilaClientSFiles: b("Your client isn't on Sila: its files that aren't declared yet leave your desk and wait until it registers and names another broker. Declared files stay as they are.", "Клиент не работает в Sila: его досье, по которым декларация еще не подана, уйдут с вашего стола и будут ждать, пока клиент не зарегистрируется и не выберет другого таможенного представителя. Досье с поданной декларацией остаются без изменений."),
-  yourClientSFilesThat: b("Your client's files that aren't declared yet go back to it, to name another broker. Declared files stay as they are.", "Досье клиента, по которым декларация еще не подана, возвращаются к нему для выбора другого таможенного представителя. Досье с поданной декларацией остаются без изменений."),
+  yourOffSilaClientSFiles: b("Your client isn't on Sila: its files that aren't declared yet leave your desk and wait until it registers and names a new broker. Declared files stay as they are.", "Клиент не работает в Sila: его досье, по которым декларация еще не подана, уйдут с вашего стола и будут ждать, пока клиент не зарегистрируется и не выберет нового таможенного представителя. Досье с поданной декларацией остаются без изменений."),
+  yourClientSFilesThat: b("Your client's files that aren't declared yet go back to it, to name a new broker. Declared files stay as they are.", "Досье клиента, по которым декларация еще не подана, возвращаются к нему для выбора нового таможенного представителя. Досье с поданной декларацией остаются без изменений."),
 } as const;
 
 export const BROKER_REQUESTS_UI = {
@@ -327,7 +328,7 @@ export const BROKER_TEAM_UI = {
   address: b("Address", "Адрес"),
   anyoneOnTheTeamPrepares: b("Anyone on the team prepares declarations. An authorised signatory approves them.", "Декларации готовит любой сотрудник, утверждает — уполномоченное лицо."),
   clients: b("Clients", "Клиенты"),
-  contact: b("Contact", "Контакты"),
+  contact: b("Company's shared e-mail", "Общий адрес компании"),
   declarationsByPerson: b("Declarations by person", "Декларации по сотрудникам"),
 } as const;
 

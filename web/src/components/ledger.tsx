@@ -10,7 +10,7 @@ import { fmtDate, short } from "@/lib/format";
 import { useT } from "./i18n-provider";
 import { useNow } from "./sila/bits";
 import { cx } from "./ui";
-import { keptByIssuerWords, linkUpWords, recomputedWords, stepsCheckedWords, stepsStampedWords, stepsWords } from "@/lib/sila/chain-words";
+import { keptByIssuerWords, stepsCheckedWords, stepsStampedWords, stepsWords, unchangedWords } from "@/lib/sila/chain-words";
 import { L_LEDGER_UI } from "@/lib/sila/library-ui";
 
 // Evidence ledger / chain of custody. Each event carries the hash of its predecessor, so the list
@@ -119,15 +119,10 @@ export function LedgerTimeline({ events, history }: { events: LedgerEvent[]; his
       </div>
 
       {phase === "ok" && real && found && (
+        // (one line: the records unchanged, and the day of the check; the owner, c28)
         <div className="rise flex items-start gap-2.5 border-b border-line bg-ok-soft px-5 py-3 text-[12.5px] text-ok">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" />
-          <div className="min-w-0">
-            <div className="font-semibold">{say(recomputedWords(found.shown))}</div>
-            <div className="mt-0.5 opacity-90">
-              {say(linkUpWords(found.recorded, found.anchored, found.waiting))}
-              {found.chain?.ok && found.tx && <> {say(L_LEDGER_UI.theChainItselfConfirmsThe)}{found.explorer ? <> · <a href={`${found.explorer.replace(/\/$/, "")}/tx/${found.tx}`} target="_blank" rel="noreferrer" className="underline">{say(L_LEDGER_UI.transaction)}</a></> : null}.</>}
-            </div>
-          </div>
+          <div className="min-w-0 font-semibold">{say(unchangedWords(new Date().toISOString()))}</div>
         </div>
       )}
       {phase === "ok" && !real && (

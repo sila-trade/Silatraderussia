@@ -67,6 +67,8 @@ const pages = {
   await adm.getByRole("tab", { name: T(/^Sources/) }).click(); await adm.waitForTimeout(400);
   await adm.getByRole("button", { name: T("Read them now") }).click();
   await adm.getByText(T(/^Nothing changed/)).waitFor({ timeout: 30000 }).catch(() => {});
+  // (the sources fold to one line; the list opens on demand, the owner, c13)
+  await adm.getByRole("button", { name: T("Show the sources") }).click(); await adm.waitForTimeout(300);
   let txt = await main(adm);
   ok(T(/Nothing changed/).test(txt) && Object.keys(pages).every((id) => served.includes(id)), `every source is read from its publisher (${[...new Set(served)].length} read)`);
   ok(T(/News and explanations for foreign trade participants/).test(txt) && T(/Federal Customs Service/).test(txt) && T(/every week/).test(txt) && !T(/Unreachable/).test(txt), `Rules › Sources: each source, who publishes it, the rules that cite it, read every week${T(/Unreachable/).test(txt) ? ` (${txt.split("\n").filter((l) => T(/Couldn't be read/).test(l)).join(" / ")})` : ""}`);

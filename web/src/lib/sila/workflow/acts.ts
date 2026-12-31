@@ -274,7 +274,7 @@ export const ACTS: Act[] = [
     by: "bank", stage: "payment", done: "short:in", entry: [], due: ["short:sent"], when: { payment: ["cad"] }, if: (st, s) => shortAdvised(st, s) },
   // (the importer's bank not working on Sila holds the documents: settled with in its own system, its release recorded
   // here under the bank's reference; complement the incumbent's system: policy.ts canRecordBankRelease)
-  { id: "bank.settle", fromRow: true, openByCommand: true, name: b("Settle with the bank to receive the documents", "Произвести расчет с банком для получения документов"), source: "UCP 600 Art. 7, 14; URC 522 Art. 10–11 (in the bank's own system)",
+  { id: "bank.settle", fromRow: true, openByCommand: true, name: b("Collect the originals at the bank", "Получить оригиналы в банке"), source: "UCP 600 Art. 7, 14; URC 522 Art. 10–11 (in the bank's own system)",
     by: "importer", stage: "payment", done: "bank:released|bank:accepted|importer:honoured", entry: [], when: { payment: BANKS },
     // (once the seller's own documents are all in: the bank releases what was presented to it, nothing still owed)
     if: (st, s) => !!st.orgs && !s.checklist.some((i) => i.owner === s.exporter && isOpen(i)) && bankSettlesOutside({ docs: st.docs, orgs: st.orgs, bankSets: st.bankSets }, s) },
@@ -436,7 +436,7 @@ export const ACTS: Act[] = [
   // (and never while a document it is made from is in but still with the importer to send on: its lead waits on that, as
   // the declaration sheet and the signing rule do; signingAheadBlockers, RA2 file 4)
   { id: "declaration.approve", tells: ["customs"], name: b("Approve the customs declaration", "Утвердить декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
-    by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "docs:with-broker|docs:sent-on", "decl:complete"], fromRow: true, quietOpen: true },
+    by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals", "docs:with-broker|docs:sent-on", "decl:complete", "decl:signable"], fromRow: true, quietOpen: true },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
     // (the broker running the file for its client off Sila marks it, as it does all the importer's part: actsNow, stands)

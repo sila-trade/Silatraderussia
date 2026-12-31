@@ -89,15 +89,6 @@ export const knownLaterWords = (m?: Mode): Bi => {
   return b(`Only what you know today. Dates, ${t.en}, the invoice number, weights and packages come later, from the booking and the supplier's own documents.`, `Укажите только то, что известно сейчас. Даты, ${ruOf(t)}, номер инвойса, вес и количество мест появятся позже — из бронирования и документов поставщика.`);
 };
 
-/** How the goods travel, the supplier's to change before they ship (party-cards.ts carriageCard): by sea in containers
- * or in bulk on a chartered vessel, by road under the truck's consignment note or under one multimodal bill from
- * origin. Each: how they go now, the change offered, and what the change means. */
-export const carriageWords = (sea: boolean, bulk: boolean, multimodal: boolean): { now: Bi; ask: Bi; then?: Bi } => sea
-  ? bulk ? { now: b("In bulk on a chartered vessel, under a charter party bill of lading.", "Навалом на зафрахтованном судне, по чартерному коносаменту."), ask: b("In containers after all?", "Все же в контейнерах?") }
-    : { now: b("In containers.", "В контейнерах."), ask: b("In bulk, on a chartered vessel?", "Навалом на зафрахтованном судне?"), then: b("The transport document becomes a charter party bill of lading, with a weight certificate in place of the packing list.", "Транспортным документом становится чартерный коносамент, а вместо упаковочного листа — сертификат веса.") }
-  : multimodal ? { now: b("Under one multimodal bill of lading from origin.", "По одному мультимодальному коносаменту от пункта отправления."), ask: b("The truck's consignment note instead?", "Или по накладной CMR?") }
-    : { now: b("By road, under the truck's consignment note.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от пункта отправления?"), then: b("By sea to a port abroad and on by truck, on one bill in place of the road consignment note.", "Морем до зарубежного порта и далее автомобилем — по одному коносаменту вместо накладной CMR.") };
-
 /** By sea to an EAEU port, then on by rail in customs transit to a station inland, declared there (catalog.ts onByRail): the
  * arrival step's title, and the rail leg after the arrival at the port (process.ts stepDetail). */
 export const ON_BY_RAIL = {

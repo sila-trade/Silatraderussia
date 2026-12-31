@@ -120,14 +120,33 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
     switch (r.widget) {
       case "text": return wrap(r, <>{head(r, id)}
         <input id={id} value={String(v ?? "")} onChange={(e) => put(r, e.target.value)} placeholder={r.placeholder} className={cx(field, r.ltr && "ltr", d(r.key))} /></>);
-      case "number": return wrap(r, <>{head(r, id)}
+      case "number": {
+        // (an amount and its currency on one line, [amount][currency], the currency the invoice's until the document says
+        // another: the owner, c102)
+        const money = r.key === "total" ? rows.find((x) => x.widget === "currency") : undefined;
+        if (money) {
+          const cur = String(value.currency ?? "").trim().toUpperCase(), list = currencies(), shown = cur || (s?.currency ?? "");
+          return <div key={r.key} className={cx(r.wide && "sm:col-span-2")}>{head(r, id)}
+            <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2">
+              <input id={id} type="number" min={0} step="any" value={v === undefined || v === null ? "" : String(v)} onChange={(e) => set({ total: e.target.value === "" ? undefined : Number(e.target.value), ...(!cur && shown ? { currency: shown } : {}) } as Partial<Entered>)} className={cx(field, "ltr", d(r.key))} />
+              <Select id={fieldId(money)} aria-label={say(money.label(ctx))} value={shown} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "ltr", d("currency"))}>
+                {!shown && <option value="" />}
+                {shown && !list.includes(shown) && <option value={shown}>{shown}</option>}
+                {list.map((c) => <option key={c}>{c}</option>)}
+              </Select>
+            </div><Check k={r.key} /><Check k="currency" /></div>;
+        }
+        return wrap(r, <>{head(r, id)}
         <input id={id} type="number" min={0} step="any" value={v === undefined || v === null ? "" : String(v)} onChange={(e) => put(r, e.target.value === "" ? undefined : Number(e.target.value))} className={cx(field, "ltr", d(r.key))} /></>);
+      }
       case "date": return wrap(r, <>{head(r, id)}
         <DayInput id={id} value={String(v ?? "").slice(0, 10)} onChange={(e) => put(r, e.target.value)} className={cx(field, "ltr", d(r.key))} /></>);
       case "list": return wrap(r, <>{head(r, id)}
         <ListInput id={id} value={v as string[] | undefined} onChange={(x) => put(r, x)} placeholder={r.placeholder} className={cx(field, "ltr", d(r.key))} />
         {r.hint && !(v as string[] | undefined)?.length && <p className="mt-1 text-[12px] text-muted">{say(r.hint)}</p>}</>);
       case "currency": {
+        // (beside the amount, when the document states one: drawn there)
+        if (rows.some((x) => x.key === "total" && x.widget === "number")) return null;
         // (the currencies with a rate, so the duty and the checks convert at a real one, and one read off the document as it is)
         const cur = String(v ?? "").trim().toUpperCase(), list = currencies();
         return wrap(r, <>{head(r, id)}

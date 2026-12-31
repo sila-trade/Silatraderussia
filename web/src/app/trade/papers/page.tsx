@@ -14,6 +14,11 @@ import type { DocType } from "@/lib/sila/types";
 import { T_PAPERS_UI } from "@/lib/sila/trade-ui";
 import { UI } from "@/lib/sila/ui-words";
 
+// (one row for every paper, given or still to add: the name, its state, and its buttons in a column of their own on the
+// right, the same width on every row and never wrapped, so they line up: the owner, c33)
+const ROW = "grid grid-cols-1 items-center gap-x-4 gap-y-2 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto_15rem]";
+const ACTIONS = "flex shrink-0 items-center gap-2 whitespace-nowrap sm:justify-end";
+
 /**
  * The company's papers: given when it registered, kept on its account, used by every shipment, its broker and
  * customs' checks from there; expiry is watched, and a renewed one replaces the old for the open shipments.
@@ -39,15 +44,17 @@ export default function Papers() {
           {page.papers.length === 0 && !page.missing.length ? <Empty icon="archive" title={say(page.empty)} /> : (
             <ul className="divide-y divide-line">
               {page.papers.map((p) => (
-                  <li key={p.data.doc} className="flex flex-wrap items-center gap-4 px-5 py-4">
-                    <div className="min-w-0 flex-1 basis-56">
+                  <li key={p.data.doc} className={ROW}>
+                    <div className="min-w-0">
                       <div className="text-[14px] font-semibold">{L(p.name)}</div>
                       <div className="mt-0.5 text-[12px] text-muted">{p.issuer ? <>{L(p.issuer)} · </> : null}<span className="ltr">{st.papers.find((x) => x.doc === p.data.doc)?.number}</span></div>
                       {p.upload && <div className="mt-0.5 text-[12px] text-warn">{say(p.upload)}</div>}
                     </div>
-                    {p.status && <Badge tone={p.data.tone}>{say(p.status)}</Badge>}
-                    {p.data.soon && p.data.until && <span className="text-[12px] text-warn">{rel(p.data.until, lang)}</span>}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                      {p.status && <Badge tone={p.data.tone}>{say(p.status)}</Badge>}
+                      {p.data.soon && p.data.until && <span className="text-[12px] text-warn">{rel(p.data.until, lang)}</span>}
+                    </div>
+                    <div className={ACTIONS}>
                       {!p.data.fileless && <button onClick={() => setView(p.data.doc)} aria-label={say(UI.view)} title={say(UI.view)} className={cx(btn.ghost, "px-2.5 py-1.5")}><Eye className="size-4" /></button>}
                       {p.data.fileless
                         ? <button onClick={() => setAdding(p.data.type)} className={cx(btn.primary, "px-3 py-1.5")}><FileUp className="size-4" />{say(T_PAPERS_UI.upload)}</button>
@@ -56,11 +63,12 @@ export default function Papers() {
                   </li>
               ))}
               {page.missing.map((m) => (
-                <li key={m.data.type} className="flex flex-wrap items-center gap-4 px-5 py-4">
-                  <div className="min-w-0 flex-1 basis-56"><div className="text-[14px] font-semibold">{L(m.name)}</div>{m.data.basis && <div className="mt-0.5 text-[12px] text-muted">{say(T_PAPERS_UI.askedUnder)} <Cites cs={m.data.basis} /></div>}</div>
-                  {m.data.verify
+                <li key={m.data.type} className={ROW}>
+                  <div className="min-w-0"><div className="text-[14px] font-semibold">{L(m.name)}</div>{m.data.basis && <div className="mt-0.5 text-[12px] text-muted">{say(T_PAPERS_UI.askedUnder)} <Cites cs={m.data.basis} /></div>}</div>
+                  <div />
+                  <div className={ACTIONS}>{m.data.verify
                     ? <Link href="/trade/settings" className={cx(btn.primary, "px-3 py-1.5")}><BadgeCheck className="size-4" />{say(T_PAPERS_UI.verifyCompany)}</Link>
-                    : <button onClick={() => setAdding(m.data.type)} className={cx(btn.primary, "px-3 py-1.5")}><FileUp className="size-4" />{say(T_PAPERS_UI.add)}</button>}
+                    : <button onClick={() => setAdding(m.data.type)} className={cx(btn.primary, "px-3 py-1.5")}><FileUp className="size-4" />{say(T_PAPERS_UI.add)}</button>}</div>
                 </li>
               ))}
             </ul>

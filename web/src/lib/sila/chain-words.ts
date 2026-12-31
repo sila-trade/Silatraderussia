@@ -15,6 +15,8 @@ export const stepsStampedWords = (n: number, stamped: number, waiting: number): 
 export const recomputedWords = (n: number): Bi => renderBi(msg("chain.recomputedWords.1", { count: counted("step", n) }));
 export const linkUpWords = (recorded: number, anchored: number, waiting: number): Bi => fragment(msg("chain.linkUpWords.1", { recorded: { code: `${recorded}` }, anchored: { code: `${anchored}` }, waiting: { code: waiting ? `${waiting}` : "" } }));
 export const stepsCheckedWords = (n: number): Bi => b(`Nothing changed or removed: ${countOf("step", n).en} checked`, `Ничего не изменено и не удалено: проверено ${ruOf(countOf("step", n))}`);
+/** The check in the browser passed, said in one line with its day (the owner, c28: no word of the chain on screen). */
+export const unchangedWords = (at: string): Bi => renderBi(msg("chain.unchangedWords", { at: { date: at } }));
 /** An eBL that came from another platform: its earlier steps are that platform's to keep. */
 export const keptByIssuerWords = (firstSeq: number): Bi => renderBi(msg("chain.keptByIssuerWords.1", { firstSeq: { code: `${firstSeq - 1}` } }));
 

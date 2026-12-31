@@ -12,7 +12,6 @@ import { useSearchParams } from "next/navigation";
 import { CheckCheck, ChevronRight, Eye } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { LedgerTimeline } from "@/components/ledger";
-import { OnChain } from "@/components/sila/on-chain";
 import { Parties, useNow, useSay, WithRefs } from "@/components/sila/bits";
 import { packFactsCard, signalsCard, standsCard } from "@/lib/sila/customs-card";
 import { Checklist } from "@/components/sila/checklist";
@@ -105,7 +104,6 @@ function Inner() {
                 <div className="px-5 py-4"><LedgerTimeline events={s.events} history={`file:${s.id}`} /></div>
               </Card>
       );
-      case "on the chain": return <OnChain s={s} st={me.st} />;
       case "the access log": return <AccessLog s={s} me={me} />;
       default: return null;
     }
@@ -169,10 +167,6 @@ function StandsCard({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }
         {said(c.preparing) && <p className="text-muted">{say(c.preparing!)}</p>}
         {c.rows.length > 0 && <dl className="divide-y divide-line rounded-xl border border-line">{c.rows.map((x) => <div key={x.label.en} className="flex justify-between gap-4 px-3.5 py-2"><dt className="shrink-0 text-muted">{say(x.label)}</dt><dd className="min-w-0 text-end">{say(x.value)}</dd></div>)}</dl>}
         {c.recordNote && <p className="text-faint">{say(c.recordNote)}</p>}
-        {c.past.length > 0 && <div>
-          <h3 className="font-medium text-fg">{say(PACK_UI.approvedWithTheseStillOpen)}</h3>
-          <ul className="mt-1.5 list-disc space-y-1 ps-5 text-muted">{c.past.map((x, i) => <li key={i}>{say(x)}</li>)}</ul>
-        </div>}
         {said(c.after) && <p className="text-muted">{say(c.after!)}</p>}
         {afterFilingOn() && <AfterFiling s={s} me={me} />}
       </div>
@@ -238,7 +232,6 @@ function SignalsCard({ s, me, onGo, block }: { s: Shipment; me: Me; onGo: (t: Ta
         </ul>
       ) : (block ? block.text?.[0] : c.none) ? <div className="px-5 py-4 text-[13px] text-muted">
         <p>{say((block ? block.text?.[0] : c.none)!)}</p>
-        {c.notes.length > 0 && <ul className="mt-1 list-disc space-y-0.5 ps-5">{c.notes.map((x) => <li key={x.en}>{say(x)}</li>)}</ul>}
       </div> : null}
     </Card></div>
   );

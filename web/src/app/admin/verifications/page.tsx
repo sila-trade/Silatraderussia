@@ -2,7 +2,7 @@
 import { AdminSections } from "@/components/sila/admin-sections";
 import { useState } from "react";
 import { CircleAlert, CircleCheck, CircleDashed, CircleX, Eye } from "lucide-react";
-import { Badge, btn, Card, CardHeader, cx, Empty, field, label, Modal, More, PageHeader, Select, Tabs } from "@/components/ui";
+import { Badge, btn, Card, CardHeader, cx, Empty, field, Modal, More, PageHeader, Tabs } from "@/components/ui";
 import { OrgLine, useSay } from "@/components/sila/bits";
 import { Matches } from "@/components/sila/kyb";
 import { fmtDate } from "@/lib/format";
@@ -39,6 +39,7 @@ export default function Verifications() {
   const [note, setNote] = useState("");
   // a foreign supplier: whether it makes the goods or only trades them (a duty-free EAEU origin needs a producer)
   const [activity, setActivity] = useState<"" | "maker" | "trader">("");
+  const [extractOk, setExtractOk] = useState(false);
   const [view, setView] = useState<string | null>(null);
   if (!me) return null;
   const st = me.st;
@@ -57,7 +58,7 @@ export default function Verifications() {
   // verifying what weighs high takes the reviewer's reason, on the record
   const high = target && decide?.approve ? highOn(st, target) : 0;
   const supplier = !!target && decide?.approve && !!st.orgs[target.org]?.kyb && st.orgs[target.org].profile !== "forwarder";
-  const open = (id: string, approve: boolean) => { setNote(""); setActivity(st.orgs[st.verifications.find((v) => v.id === id)?.org ?? ""]?.activity ?? ""); setDecide({ id, approve }); };
+  const open = (id: string, approve: boolean) => { setNote(""); setExtractOk(false); setActivity(st.orgs[st.verifications.find((v) => v.id === id)?.org ?? ""]?.activity ?? ""); setDecide({ id, approve }); };
   return (
     <>
       <PageHeader title={say(AD_VERIFICATIONS_UI.companyVerification)} />
@@ -124,15 +125,15 @@ export default function Verifications() {
       )}
       <DocModal docId={view} st={st} onClose={() => setView(null)} />
       <Modal open={!!decide} onClose={() => setDecide(null)} title={target?.person ? (decide?.approve ? say(AD_VERIFICATIONS_UI.confirmTheLicence) : say(AD_VERIFICATIONS_UI.donTConfirmTheLicence)) : decide?.approve ? say(AD_VERIFICATIONS_UI.verifyCompany) : say(AD_VERIFICATIONS_UI.rejectVerification)}
-        footer={<><button onClick={() => setDecide(null)} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={(!decide?.approve || high > 0) && !note.trim()} onClick={() => { if (decide) decideVerification(me.actor, decide.id, decide.approve, note, supplier && activity ? activity : undefined); setDecide(null); }} className={decide?.approve ? btn.primary : btn.danger}>{decide?.approve ? (target?.person ? say(AD_VERIFICATIONS_UI.confirm) : say(AD_VERIFICATIONS_UI.verify)) : say(AD_VERIFICATIONS_UI.reject)}</button></>}>
+        footer={<><button onClick={() => setDecide(null)} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={((!decide?.approve || high > 0) && !note.trim()) || (supplier && !extractOk)} onClick={() => { if (decide) decideVerification(me.actor, decide.id, decide.approve, note, supplier && activity ? activity : undefined); setDecide(null); }} className={decide?.approve ? btn.primary : btn.danger}>{decide?.approve ? (target?.person ? say(AD_VERIFICATIONS_UI.confirm) : say(AD_VERIFICATIONS_UI.verify)) : say(AD_VERIFICATIONS_UI.reject)}</button></>}>
         <p className="mb-3 text-[12.5px] text-muted">{high > 0 ? say(highFindingsWords(high))
           : target?.person ? (decide?.approve ? say(AD_VERIFICATIONS_UI.theyCanApproveDeclarationsFrom) : say(AD_VERIFICATIONS_UI.theyKeepWorkingOnFiles)) : decide?.approve ? say(AD_VERIFICATIONS_UI.everyDocumentThisCompanySigns) : say(AD_VERIFICATIONS_UI.theCompanySeesYourReason)}</p>
-        {supplier && <div className="mb-3"><label htmlFor="v-activity" className={label}>{say(AD_VERIFICATIONS_UI.itsRegistryExtractShowsIt)}</label>
-          <Select id="v-activity" value={activity} onChange={(e) => setActivity(e.target.value as typeof activity)} className={field}>
-            <option value="">{say(AD_VERIFICATIONS_UI.notStated)}</option>
-            <option value="maker">{say(AD_VERIFICATIONS_UI.makesTheGoodsAProducer)}</option>
-            <option value="trader">{say(AD_VERIFICATIONS_UI.tradesTheGoods)}</option>
-          </Select></div>}
+        {/* the company and the line of business it registered with, and one mark that its extract bears both out; a line
+            of business the extract doesn't show is a rejection, with its reason (the owner, c99) */}
+        {supplier && target && <div className="mb-3 space-y-2 text-[13px]">
+          <div><span className="text-muted">{say(AD_VERIFICATIONS_UI.lineOfBusiness)}: </span>{L(st.orgs[target.org]?.short ?? { en: "" })}{st.orgs[target.org]?.profile ? <> · {L(PROFILE[st.orgs[target.org].profile!])}</> : null}{activity === "maker" ? <> · {say(AD_VERIFICATIONS_UI.makesTheGoodsAProducer)}</> : activity === "trader" ? <> · {say(AD_VERIFICATIONS_UI.tradesTheGoods)}</> : null}</div>
+          <label className="flex cursor-pointer items-start gap-2"><input type="checkbox" checked={extractOk} onChange={(e) => setExtractOk(e.target.checked)} className="mt-0.5 size-4 accent-[#0e2a4f]" />{say(AD_VERIFICATIONS_UI.extractConfirms)}</label>
+        </div>}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} aria-label={decide?.approve ? say(AD_VERIFICATIONS_UI.note) : say(AD_VERIFICATIONS_UI.reason)} className={field} placeholder={decide?.approve ? say(AD_VERIFICATIONS_UI.optionalNote) : say(AD_VERIFICATIONS_UI.reasonTheCompanyWillSee)} />
       </Modal>
     </>

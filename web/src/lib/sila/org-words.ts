@@ -62,7 +62,6 @@ export const invitationSentWords = (to: string): Bi => renderBi(msg("orgWords.to
 
 // people and access
 /** A post's officers, as its head sees them; heads are the customs administration's to appoint. */
-export const officersAtWords = (post?: string, unplaced = false): Bi => b(`The officers at ${post ?? "your post"}${unplaced ? ", and those at no post" : ""}. Give or remove their access. Heads of post are appointed by the customs administration.`, `Должностные лица: ${post ?? "ваш пост"}${unplaced ? ", а также не закрепленные ни за одним постом" : ""}. Здесь вы предоставляете и отзываете их доступ. Начальников постов назначает вышестоящий таможенный орган.`);
 export const isAdminWords = (person: string): Bi => fragment(msg("orgWords.top.21", { person: { code: `${person}` } }));
 export const isLicensedWords = (person: string): Bi => fragment(msg("orgWords.top.22", { person: { code: `${person}` } }));
 /** Questions before acting on someone or a company. */

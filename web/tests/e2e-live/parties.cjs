@@ -20,7 +20,7 @@ async function parties(t) {
     await adm.getByPlaceholder(T("Search by name, e-mail or identifier")).fill(orgRow); await adm.waitForTimeout(300);
     // (the search leaves the one company: a row shows its short name)
     await adm.locator("tr").filter({ has: adm.getByRole("button", { name: T("Add a person") }) }).first().getByRole("button", { name: T("Add a person") }).click(); await adm.waitForTimeout(300);
-    await adm.fill("#m-name", name); await adm.fill("#m-email", email); await adm.fill("#m-title", title);
+    await adm.fill("#m-name", name); await adm.fill("#m-email", email); await require("./lib.cjs").fillTitle(adm, "#m-title", title);
     if (post !== undefined) await adm.selectOption("#m-post", post);
     await adm.getByRole("button", { name: T("Add and invite") }).click(); await adm.waitForTimeout(1500);
   };
@@ -34,7 +34,7 @@ async function parties(t) {
   // the head adds an officer at the post
   await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
   await head.getByRole("button", { name: T(/^Invite$/) }).click(); await head.waitForTimeout(300);
-  await head.fill("#tm-name", "Андрей Васильев"); await head.fill("#tm-email", "a.vasiliev@customs.example"); await head.fill("#tm-title", "Инспектор");
+  await head.fill("#tm-name", "Андрей Васильев"); await head.fill("#tm-email", "a.vasiliev@customs.example"); await require("./lib.cjs").fillTitle(head, "#tm-title", "Инспектор");
   await head.getByRole("button", { name: T("Send the invitation") }).click(); await head.waitForTimeout(1500);
   const officer = await accept("a.vasiliev@customs.example", PW.officer, /\/customs\//);
   ok(/\/customs\//.test(officer.url()), "the head adds an officer at the post, who accepts");
@@ -46,7 +46,7 @@ async function parties(t) {
   ok(await papers(brk, PW.broker, "/broker", { cr: "1127847518809", licence: "0417/00" }) === 3, "it finishes registering with its three papers: its state register record, its entry in the register of customs representatives, its signatory's authority");
   await brk.goto(`${B}/broker/team/`); await brk.waitForTimeout(1500);
   await brk.getByRole("button", { name: T(/Add a (colleague|person|member)|Add someone|Invite/) }).first().click(); await brk.waitForTimeout(300);
-  await brk.fill("#tm-name", "Марина Савельева"); await brk.fill("#tm-email", "kozlova@oazis.example"); await brk.fill("#tm-title", "Специалист по декларированию");
+  await brk.fill("#tm-name", "Марина Савельева"); await brk.fill("#tm-email", "kozlova@oazis.example"); await require("./lib.cjs").fillTitle(brk, "#tm-title", "Специалист по декларированию");
   await brk.getByRole("button", { name: T("Send the invitation") }).click(); await brk.waitForTimeout(1500);
   const clerk = await accept("kozlova@oazis.example", PW.clerk, /\/broker\//);
   ok(/\/broker\//.test(clerk.url()), "the broker adds a clerk, who accepts");
@@ -57,7 +57,7 @@ async function parties(t) {
   ok(await papers(imp, PW.imp, "/trade", { cr: "1127847412230", licence: "POA-2026-0112" }) === 2, "it finishes registering with its two papers: its state register record and its signatory's authority");
   await imp.goto(`${B}/trade/settings/`); await imp.waitForTimeout(1500);
   await imp.getByRole("button", { name: T(/Add a (colleague|person|member)|Add someone|Invite/) }).first().click(); await imp.waitForTimeout(300);
-  await imp.fill("#tm-name", "Фёдор Орехов"); await imp.fill("#tm-email", "ilebedev@baltikafoods.example"); await imp.fill("#tm-title", "Логистика");
+  await imp.fill("#tm-name", "Фёдор Орехов"); await imp.fill("#tm-email", "ilebedev@baltikafoods.example"); await require("./lib.cjs").fillTitle(imp, "#tm-title", "Логистика");
   await imp.getByRole("button", { name: T("Send the invitation") }).click(); await imp.waitForTimeout(1500);
   const col = await accept("ilebedev@baltikafoods.example", PW.colleague, /\/trade\//);
   ok(/\/trade\//.test(col.url()), "the importer adds a colleague, who accepts");

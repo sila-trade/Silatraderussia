@@ -1,6 +1,6 @@
 "use client";
 import { useSay } from "@/components/sila/bits";
-import { JoinCards } from "@/components/sila/join-link";
+import { JoinAsks } from "@/components/sila/join-link";
 import { TeamCard } from "@/components/sila/team";
 import { Card, CardHeader, PageHeader, TabBar, useHashTab } from "@/components/ui";
 import { useMe } from "@/lib/sila/me";
@@ -20,7 +20,7 @@ export default function Officers() {
   if (!me.admin) return (
     <>
       <PageHeader title={say(OFFICERS_UI.officers)} sub={L(me.org.short)} />
-      <div className="max-w-3xl"><JoinCards me={me} /><TeamCard me={me} /></div>
+      <div className="max-w-3xl"><JoinAsks me={me} /><TeamCard me={me} /></div>
     </>
   );
   // the page as its model has it (team-page.ts officersPage): each officer's activity on the post's files (no access-log tab: the owner, c3)
@@ -33,7 +33,7 @@ export default function Officers() {
         { value: "officers", label: say(OFFICERS_UI.officers), count: page.people },
         { value: "activity", label: say(OFFICERS_UI.activity) },
       ]} />
-      {tab === "officers" && <div className="max-w-3xl"><JoinCards me={me} /><TeamCard me={me} /></div>}
+      {tab === "officers" && <div className="max-w-3xl"><JoinAsks me={me} /><TeamCard me={me} /></div>}
       {tab === "activity" && (
         <Card className="max-w-3xl">
           <CardHeader title={say(OFFICERS_UI.activityByOfficer)} />

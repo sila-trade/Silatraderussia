@@ -2,7 +2,7 @@ import type { Bi } from "../i18n";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
-// Every source Sila's signals are fed by (QA RF-06): what each gives, and what reading it takes. The open ones Sila reads
+// Every source Sila's signals are fed by (QA RF-06; only Russia's and the Union's own, the owner c10): what each gives, and what reading it takes. The open ones Sila reads
 // by itself, and Sila's admin turns each on or off (server/src/ops/connections.ts); a source that answers only from
 // Russia is read once Sila runs there or through its gateway there (RU_PROXY); the others wait for an agreement, a
 // subscription, a personal account or a key. Sila's admin sees them all in one list, each with where it stands.
@@ -57,39 +57,6 @@ export const CONNECTIONS: Connection[] = [
       "Действует, прекращен или приостановлен сертификат или декларация о соответствии в досье, с датой сверки"),
     needs: b("Rosaccreditation's FGIS API, which it connects organisations to on request (as it does the marketplaces): the public site has no interface for programs, and its open data are monthly archives of the month's changes, not a register to look a number up in",
       "API ФГИС Росаккредитации, к которому служба подключает организации по заявке (как маркетплейсы): у публичного сайта нет интерфейса для программ, а открытые данные — ежемесячные архивы изменений, а не реестр для поиска по номеру") },
-  { id: "fts-statuses", access: "agreement",
-    name: b("Declaration statuses from the customs system (FCS)", "Статусы ДТ из информационной системы таможни (ФТС России)"),
-    gives: b("Each declaration's registration, decisions and release as customs records them", "Регистрация каждой ДТ, решения и выпуск так, как их фиксирует таможня"),
-    needs: b("An agreement with the Service, or a declaration software operator's connection", "Соглашение с ФТС или подключение через оператора программ декларирования") },
-  { id: "signatures", access: "agreement",
-    name: b("Qualified electronic signatures and machine-readable powers of attorney", "Квалифицированная электронная подпись и машиночитаемые доверенности"),
-    gives: b("The identity of whoever signs for a company, from their qualified certificate, and the power of attorney they sign under", "Личность подписанта по его квалифицированному сертификату и доверенность, по которой он подписывает (ФЗ № 63-ФЗ)"),
-    needs: b("A connection to an accredited certification centre's verification service and to the register of machine-readable powers of attorney", "Подключение к сервису проверки аккредитованного удостоверяющего центра и к реестру МЧД") },
-  { id: "foreign-registries", access: "subscription",
-    name: b("Company registries abroad", "Реестры компаний за рубежом"),
-    gives: b("A foreign supplier's registration number looked up at its country's registry (China's enterprise credit publicity system, Türkiye's MERSIS, India's MCA21)", "Регистрационный номер иностранного поставщика в реестре его страны (система публикации кредитной информации о предприятиях Китая, MERSIS в Турции, MCA21 в Индии)"),
-    needs: b("A subscription to each registry's service, or to a company-data provider covering the suppliers' countries", "Подписка на сервис каждого реестра или на поставщика корпоративных данных, охватывающего страны поставщиков") },
-  { id: "opensanctions", access: "subscription",
-    name: b("OpenSanctions: sanctions, politically exposed people and ownership", "OpenSanctions: санкции, публичные должностные лица и собственность"),
-    gives: b("More lists and spellings, politically exposed people with relatives and close associates, and companies a listed party controls", "Больше списков и вариантов написания, публичные должностные лица с родственниками и близкими лицами, компании под контролем лица из списка"),
-    needs: b("Pay per query (about €0.10 each), or a data licence to run it on Sila's own servers", "Оплата за запрос (около 0,10 € за каждый) или лицензия на данные для работы на собственных серверах Sila") },
-  { id: "dnb", access: "subscription",
-    name: b("Dun & Bradstreet (D-U-N-S)", "Dun & Bradstreet (D-U-N-S)"),
-    gives: b("A foreign supplier matched to one company record by its name, address, registration and tax number, with its payment record", "Иностранный поставщик сопоставляется с одной записью компании по наименованию, адресу, регистрационному и налоговому номеру, с его платежной историей"),
-    needs: b("A subscription", "Подписка") },
-  { id: "bank-accounts", access: "agreement",
-    name: b("Account ownership with the banks", "Принадлежность счетов по данным банков"),
-    gives: b("That the account on a supplier's invoices is the supplier's own, confirmed by its bank", "Что счет в инвойсах поставщика принадлежит самому поставщику, подтверждено его банком"),
-    needs: b("Bank partnerships, or a payment network's account confirmation service", "Партнерства с банками или сервис подтверждения счета платежной сети") },
-  { id: "woah", access: "agreement",
-    name: b("Animal disease outbreaks (WOAH)", "Вспышки болезней животных (ВОЗЖ)"),
-    gives: b("The outbreaks a country notifies to the World Organisation for Animal Health, shown to Sila's admin as an early signal against the open files with animal goods from that country; a ban counts only once Rosselkhoznadzor issues it",
-      "Вспышки, о которых страна уведомляет Всемирную организацию здравоохранения животных, — ранний сигнал администратору Sila по открытым досье с товарами животного происхождения из этой страны; запрет учитывается только после его издания Россельхознадзором"),
-    needs: b("A feed from WAHIS, the organisation's information system, or its agreement to reuse the notifications", "Поток данных из WAHIS, информационной системы организации, или ее согласие на повторное использование уведомлений") },
-  { id: "carriers", access: "subscription",
-    name: b("Where the goods are (carriers and vessels)", "Где находятся товары (перевозчики и суда)"),
-    gives: b("Sailings, arrivals and container events from the carriers, so dates move by themselves", "Отплытия, прибытия и события по контейнерам от перевозчиков, чтобы даты менялись сами"),
-    needs: b("The carriers' track-and-trace connections, or a vessel-position subscription", "Подключения к системам отслеживания перевозчиков или подписка на позиции судов") },
 ];
 
 /** What the admin can switch: a source Sila reads itself, or through its gateway in Russia. */

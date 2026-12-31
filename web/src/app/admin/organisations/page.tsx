@@ -90,15 +90,16 @@ export default function Organisations() {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={say(AD_ORGANISATIONS_UI.searchByNameEMail)} aria-label={say(AD_ORGANISATIONS_UI.searchByNameEMail)}
             className="w-full rounded-xl border border-line bg-surface py-2.5 pe-3 ps-10 text-[13px] outline-none placeholder:text-faint focus:border-sea-400" />
         </div>
-        <Tabs value={tab} onChange={setTab} items={[
-        { value: "all", label: say(AD_ORGANISATIONS_UI.all), count: orgs.length },
+        {/* (a tab with nothing in it isn't shown, «Все» aside: the owner, c11) */}
+        <Tabs value={tab} onChange={setTab} items={([
+        { value: "all" as const, label: say(AD_ORGANISATIONS_UI.all), count: orgs.length },
         { value: "trading", label: say(AD_ORGANISATIONS_UI.trading), count: orgs.filter((o) => o.kind === "trading").length },
         { value: "broker", label: say(AD_ORGANISATIONS_UI.brokers), count: orgs.filter((o) => o.kind === "broker").length },
         { value: "customs", label: say(AD_ORGANISATIONS_UI.customs), count: orgs.filter((o) => o.kind === "customs").length },
         ...(agenciesOn() ? [{ value: "agency" as const, label: say(AD_ORGANISATIONS_UI.agencies), count: orgs.filter((o) => o.kind === "agency").length }] : []),
         { value: "carrier", label: say(AD_ORGANISATIONS_UI.carriersAndAgents), count: orgs.filter((o) => o.kind === "carrier").length },
         { value: "bank", label: say(AD_ORGANISATIONS_UI.banks), count: orgs.filter((o) => o.kind === "bank").length },
-      ]} /></div>
+      ] as { value: typeof tab; label: string; count: number }[]).filter((t) => t.value === "all" || t.value === tab || t.count > 0)} /></div>
       <Card className="overflow-hidden"><div ref={top}>
         {all.length === 0 ? <Empty icon="verify" title={say(AD_ORGANISATIONS_UI.noOrganisationsFound)} /> : <>
         {/* on a phone, each organisation in two lines; only what isn't in order carries a badge */}

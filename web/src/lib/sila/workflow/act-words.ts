@@ -463,7 +463,7 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   // (the broker standing for its client off Sila names the client's bank, not its own: manual run RA-36)
   "collection.bank": (s, st) => ({ client: { key: forClient(st, s) } }),
   "proceeds.remit": (s) => ({ seller: { org: s.exporter } }),
-  "ebl.forward": (s) => ({ bank: bank(s) }),
+  "ebl.forward": (s) => ({ bank: bank(s), pay: { key: s.payment === "lc" ? "lc" : "other" } }),
   "set.present": (s) => ({ bank: bank(s), pay: { key: s.payment === "lc" ? "lc" : "other" } }),
   "set.again": (s) => ({ bank: bank(s) }),
   // (the applicant's answer on the refused documents, and the bank's decision on it)
@@ -1070,7 +1070,8 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
     { const no = brokerDeclinedOf(s), named = l.act.act.id === "broker.name", appoint = l.act.act.id === "broker.appoint" || (l.act.row && s.checklist.find((i) => i.key === l.act.row)?.type === "MANDATE");
       if (no && (named || (appoint && org === s.importer))) {
         const why = no.reason ? msg("lead.planOf.830", { reason: { code: sentences([no.reason]) } }) : undefined, next = named ? msg("lead.planOf.72", { name: { org: s.importer } }) : msg("lead.planOf.685");
-        return { tone: "do", title: msg(named ? "notice.brokerTurnedDown.1" : "notice.declineShipment.1", { org: { org: no.org, ...(named ? {} : { role: true }) }, file: { code: s.id } }),
+        // (who declined, and when, over the button that names another: the owner, c83)
+        return { tone: "do", title: msg("lead.brokerDeclinedOn", { org: { org: no.org, role: true }, at: { date: no.at } }),
           body: why ?? next, ...(why ? { also: [next] } : {}) };
       } }
     // (its last surrender refused, its charges unpaid or a hold: who refused it and why lead, then the surrender again, to

@@ -194,12 +194,13 @@ describe("an insurance certificate's voyage by land ends at a Russian border pos
 describe("Sila's reviewer opens the account of a bank named by e-mail, its contact named on the link (D516, M6 F68)", () => {
   it("the bank's link desk is given its seat, though it named itself when it signed", () => {
     const id = open({ payment: "lc" });
+    // (the credit is asked once the supplier's proforma is in: c49)
+    if (item(id, "PROFORMA") && !item(id, "PROFORMA")!.doc) send(id, "PROFORMA", { number: "PI-1", currency: "USD", total: 9000 });
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tf@silatestbank.example", country: "RU" }, [], [item(id, "LC")!.key]);
     const bank = file(id).bank!;
     const desk = Object.values(st.people).find((p) => p.org === bank)!;
     // (signing an act on its link it gave its name: no longer an unnamed mailbox)
     desk.name = { en: "Rania Haddad" }; delete desk.unnamed;
-    st.orgs[bank].member = true;
     expect(() => COMMANDS.addPersonAt(st, { org: "sila", person: "p-grigorieva" }, bank, { name: "Rania Haddad", email: "tf@silatestbank.example" } as never)).not.toThrow();
     expect(Object.values(st.people).filter((p) => p.org === bank && !p.left && p.email === "tf@silatestbank.example")).toHaveLength(1);
     expect(st.people[desk.id].invited).toBeTruthy();

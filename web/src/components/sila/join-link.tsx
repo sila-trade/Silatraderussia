@@ -21,7 +21,7 @@ const DAYS = [1, 3, 7, 14, 30];
  * a name and confirms their address; each ask then waits here for a head to approve (Sila invites them to set their
  * sign-in) or refuse. No post is assumed: who joins may work at headquarters. Nobody joins customs from a link alone.
  */
-export function JoinCards({ me }: { me: Me }) {
+export function JoinLinkBody({ me }: { me: Me }) {
   const { L, lang } = useT();
   const say = useSay();
   const [confirming, ask] = useConfirm();
@@ -36,8 +36,6 @@ export function JoinCards({ me }: { me: Me }) {
   const where = L(me.org.short);
   const link = me.org.joins?.links.find((l) => l.by === me.person.id && joinLinkOpen(l));
   const linkId = link?.id;
-  const asks = joinAsksFor(me.st, me.actor);
-  const inviter = (id: string) => { const by = me.org.joins?.links.find((l) => l.id === id)?.by; return by ? (by === me.person.id ? say(A_JOIN_LINK_UI.you) : L(me.st.people[by]?.name ?? { en: "", ru: "" })) : ""; };
   // the link's address, made again by the server whenever it's asked for (never stored); in the demo, its id
   useEffect(() => {
     let on = true;
@@ -61,33 +59,11 @@ export function JoinCards({ me }: { me: Me }) {
     setSending(false);
   };
   const make = async () => { setMaking(true); try { await openJoinLink(me.actor, { days, ...(domain.trim() ? { domain: domain.trim() } : {}) }); } finally { setMaking(false); } };
+  // (the link's own words open its body: who it is for and how long, once a link is open: c24 moved it under «Пригласить»)
   return (
     <>
-      {asks.length > 0 && (
-        <Card className="mb-6">
-          <CardHeader title={say(A_JOIN_LINK_UI.askingToJoin)} count={asks.length} sub={say(A_JOIN_LINK_UI.fromLinksYourColleaguesSent)} />
-          <ul className="divide-y divide-line">
-            {asks.map((x) => (
-              <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-                <div className="min-w-0 flex-1 basis-56">
-                  <div className="text-[13.5px] font-medium">{x.name}{x.title ? <span className="font-normal text-muted"> · {x.title}</span> : null}</div>
-                  <div className="text-[12.5px] text-muted"><span className="ltr">{x.email}</span> · {say(askedJoinWords(x.at, me.org.joins?.links.find((l) => l.id === x.link)?.by === me.person.id ? "you" : inviter(x.link) || undefined))}</div>
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => decideJoin(me.actor, x.id, true)} className={btn.primary}>{say(A_JOIN_LINK_UI.approve)}</button>
-                  <button onClick={() => ask({ title: say(refuseWho(x.name)), body: say(A_JOIN_LINK_UI.silaTellsThemByE), confirm: say(A_JOIN_LINK_UI.refuse), danger: true, run: () => decideJoin(me.actor, x.id, false) })}
-                    className={btn.ghost}>{say(A_JOIN_LINK_UI.refuse)}</button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-      <Card className="mb-6">
-        <CardHeader title={say(A_JOIN_LINK_UI.inviteColleagues)} sub={link
-          ? say(joinLinkWords(where, link))
-          : say(joinLinkWords(where))} />
-        <div className="px-5 py-4">
+      <p className="mb-3 text-[12.5px] text-muted">{link ? say(joinLinkWords(where, link)) : say(joinLinkWords(where))}</p>
+        <div>
           {link ? (<>
             <div className="flex flex-wrap items-center gap-3">
               {url && <ShareLink url={url} title={say(joinShareWords(where, url).title)} chat={say(joinShareWords(where, url).chat)} />}
@@ -118,7 +94,39 @@ export function JoinCards({ me }: { me: Me }) {
             </div>
           )}
         </div>
-      </Card>
+      {confirming}
+    </>
+  );
+}
+
+/** The asks waiting on a head: each row the name, the address and the day, then approve or refuse (the owner, c91). */
+export function JoinAsks({ me }: { me: Me }) {
+  const say = useSay();
+  const [confirming, ask] = useConfirm();
+  if (!canOpenJoinLink(me.st, me.actor)) return null;
+  const asks = joinAsksFor(me.st, me.actor);
+  return (
+    <>
+      {asks.length > 0 && (
+        <Card className="mb-6">
+          <CardHeader title={say(A_JOIN_LINK_UI.askingToJoin)} count={asks.length} />
+          <ul className="divide-y divide-line">
+            {asks.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
+                <div className="min-w-0 flex-1 basis-56">
+                  <div className="text-[13.5px] font-medium">{x.name}</div>
+                  <div className="text-[12.5px] text-muted"><span className="ltr">{x.email}</span> · {say(askedJoinWords(x.at))}</div>
+                </div>
+                <div className="flex gap-2">
+                  <button onClick={() => decideJoin(me.actor, x.id, true)} className={btn.primary}>{say(A_JOIN_LINK_UI.approve)}</button>
+                  <button onClick={() => ask({ title: say(refuseWho(x.name)), body: say(A_JOIN_LINK_UI.silaTellsThemByE), confirm: say(A_JOIN_LINK_UI.refuse), danger: true, run: () => decideJoin(me.actor, x.id, false) })}
+                    className={btn.ghost}>{say(A_JOIN_LINK_UI.refuse)}</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       {confirming}
     </>
   );

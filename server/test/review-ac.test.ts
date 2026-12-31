@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { FORM } from "./form";
+import { FORM, saleIn } from "./form";
 import { standsCard } from "@core/customs-card";
 import { resetEnv, setEnv } from "@core/env";
 import { stepsOf } from "@core/process";
@@ -99,6 +99,7 @@ describe("review after batch AC, run A", () => {
   it("a credit its bank sent in names that bank as the bank names itself, not as the credit printed it (run B, D318)", () => {
     const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: [SHELVES.hs], share: true, broker: "tpartner", payment: "lc", billKind: "paper" })) as string;
+    saleIn(st, id);
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
     const bank = file(id).bank!;
     st.orgs[bank].verified = "verified";

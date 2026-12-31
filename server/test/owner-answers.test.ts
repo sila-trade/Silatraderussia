@@ -33,7 +33,13 @@ const planOf = (org: string, id: string) => {
   const me = { ws: o.kind === "broker" ? "broker" : "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
   return planFor(s, me, now, words as never)!;
 };
+/** the supplier's proforma invoice, which the credit is applied for with (bank.ts creditWaitsForSale) */
+const piIn = (id: string) => {
+  const pi = st.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "PROFORMA");
+  if (pi && !pi.doc) FORM.submitDocument(st, { org: pi.owner, person: Object.values(st.people).find((p) => p.org === pi.owner)!.id }, id, pi.key, { name: "pi.pdf", size: 1000 }, "link");
+};
 const bankOn = (id: string) => {
+  piIn(id);
   COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
   const bank = file(id).bank!;
   return { bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
@@ -74,9 +80,10 @@ describe("5. the supplier's banner under a credit names its latest shipment date
   it("ship by, and the credit's expiry; no day to present before the goods ship", () => {
     setEnv({ sandbox: true, fabricate: false, now: () => now });
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
+    // (the supplier confirms the order with its proforma invoice; the credit is applied for with it)
+    COMMANDS.answerOrder(st, supplier, id, true);
     const { bank, desk } = bankOn(id);
     st.orgs[bank].verified = "verified";
-    COMMANDS.answerOrder(st, supplier, id, true);
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number: "STB-ILC-5", currency: "USD", total: 9000, latestShipment: "2026-10-20", validUntil: "2026-11-30" } as never);
     const body = planOf("ningbo", id).body;
     expect(body).toMatch(/Under credit STB-ILC-5, ship by 20 Oct 2026\. It expires on 30 Nov 2026\./);

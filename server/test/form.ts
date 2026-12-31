@@ -151,3 +151,14 @@ export function formOf(commands: Docs) {
   };
 }
 export const FORM = formOf(COMMANDS);
+
+/** The seller's proforma invoice (or the contract) sent in where the file's credit waits for it: a credit is asked of the
+ * bank once the sale is agreed (the owner, c49; bank.ts creditWaitsForSale). */
+export function saleIn(st: Parameters<typeof COMMANDS.shareWithBank>[0], id: string) {
+  const s = st.shipments.find((x) => x.id === id)!;
+  const i = s.checklist.find((x) => (x.type === "PROFORMA" || x.type === "CONTRACT") && !x.doc);
+  if (!i || s.checklist.some((x) => (x.type === "PROFORMA" || x.type === "CONTRACT") && x.doc)) return;
+  const by = Object.values(st.people).find((p) => p.org === i.owner && !p.left)!;
+  FORM.submitDocument(st, { org: i.owner, person: by.id }, id, i.key, { name: "pi.pdf", size: 1000, sha256: "9".repeat(64) }, "link", undefined,
+    { number: "PI-1", currency: s.currency ?? "USD", total: 9000 } as never);
+}

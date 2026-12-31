@@ -3,7 +3,6 @@ import { atAgency } from "@/lib/sila/policy";
 import { Fragment, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { LedgerTimeline } from "@/components/ledger";
-import { OnChain } from "@/components/sila/on-chain";
 import { AgencyGoods, AgencyConformity, AgencyReview, AgencySteps, AgencyViews, SupplierRecord } from "@/components/sila/agency";
 import { agenciesAct } from "@/lib/sila/env";
 import { Parties, useNow, useSay } from "@/components/sila/bits";
@@ -75,7 +74,6 @@ function Inner() {
           <div className="px-5 py-4"><LedgerTimeline events={s.events} history={`file:${s.id}`} /></div>
         </Card>
       );
-      case "on the chain": return <OnChain s={s} st={me.st} />;
       case "who viewed it": return <AgencyViews s={s} me={me} />;
     }
   };

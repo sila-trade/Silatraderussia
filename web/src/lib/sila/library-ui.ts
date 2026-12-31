@@ -7,12 +7,8 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export const L_CIRCULARS_UI = {
   addACountry: b("Add a country", "Добавить страну"),
-  approve: b("Approve", "Утвердить"),
-  checkACircular: b("Check a circular", "Проверить письмо"),
   circularNumber: b("Circular number", "Номер письма"),
-  close: b("Close", "Закрыть"),
   codes: b("Codes", "Коды"),
-  correctIt: b("Correct it", "Исправить"),
   countries: b("Countries", "Страны"),
   countriesItNames: b("Countries it names", "Указанные в нем страны"),
   dated: b("Dated", "Дата"),
@@ -31,7 +27,6 @@ export const L_CIRCULARS_UI = {
   noneInForce: b("None in force.", "Действующих мер нет."),
   noneItCoversTheGoods: b("None: it covers the goods from any country.", "Нет: распространяется на товары из любой страны."),
   openFiles: b("Open files", "Открытые досье"),
-  recordAMeasureFromIt: b("Record a measure from it", "Зафиксировать меру по нему"),
   recordIt: b("Record it", "Сохранить"),
   recordTheBodySMeasure: b("Record the body's measure", "Зафиксировать меру ведомства"),
   recordTheLift: b("Record the lift", "Зафиксировать отмену меры"),
@@ -42,7 +37,6 @@ export const L_CIRCULARS_UI = {
   testedForInEnglish: b("Tested for, in English", "Что проверяется (на английском)"),
   text: b(", ", ", "),
   theBodyLiftedIt: b("The body lifted it", "Ведомство отменило меру"),
-  theCircularSText: b("The circular's text", "Текст акта"),
   theMeasuresItLifts: b("The measures it lifts", "Отменяемые меры"),
   whatItOrders: b("What it orders", "Что предписывает"),
   whereItIsPublished: b("Where it is published", "Где опубликовано"),
@@ -110,6 +104,8 @@ export const L_LAW_UI = {
 } as const;
 
 export const L_REGULATION_UI = {
+  showTheSources: b("Show the sources", "Показать источники"),
+  hideTheSources: b("Hide the sources", "Скрыть источники"),
   answersOnlyFromRussiaRead: b("Answers only from Russia: read once Sila runs there", "Доступен только из России: будет прочитан, когда Sila заработает в России"),
   approve: b("Approve", "Утвердить"),
   changesAtTheSources: b("Changes at the sources", "Изменения в источниках"),

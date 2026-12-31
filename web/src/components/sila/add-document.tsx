@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronRight, FileUp, Sparkles } from "lucide-react";
 import { fmtDate, fmtMoney } from "@/lib/format";
 import { docOn, pickerAccept } from "@/lib/sila/catalog";
 import { cmpDate, dueOf, isOpen, formParties } from "@/lib/sila/engine";
-import { extrasFor, fileRoleOf, GENERAL, LIBRARY } from "@/lib/sila/library";
+import { extrasFor, fileLineOf, fileRoleOf, GENERAL, LIBRARY } from "@/lib/sila/library";
 import type { Me } from "@/lib/sila/me";
 import { signedAct, runSigned, type SignedAct } from "@/lib/sila/store";
 import type { Doc, DocType, Shipment } from "@/lib/sila/types";
@@ -108,7 +108,6 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
                       <button onClick={() => setType(e.type)} className="flex w-full items-center gap-3 px-3.5 py-2.5 text-start hover:bg-surface-2">
                         <span className="min-w-0 flex-1">
                           <span className="block text-[13px] font-medium">{L(e.name)}</span>
-                          <span className="line-clamp-1 block text-[12px] text-muted">{L(e.desc)}</span>
                         </span>
                         <ChevronRight className="size-4 shrink-0 text-faint" />
                       </button>
@@ -129,8 +128,8 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
             {!replace && !send && <button onClick={back} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent-text"><ArrowLeft className="size-3.5" />{say(ADD_DOC_UI.allDocuments)}</button>}
             <div>
               <h3 className="text-[15px] font-semibold">{send?.name ?? L(entry.name)}</h3>
-              <p className="mt-1 text-[12.5px] text-muted">{replace ? say(replacesWords(replace.number, replace.version)) : send?.about ?? L(entry.desc)}</p>
-              {entry.here && <p className="mt-1 text-[12.5px] text-muted">{L(entry.here)}</p>}
+              {/* (never the library's general description in a file's window: one line from the file, or none; the owner, c108) */}
+              {(replace || send?.about || fileLineOf(s, entry.type)) && <p className="mt-1 text-[12.5px] text-muted">{replace ? say(replacesWords(replace.number, replace.version)) : send?.about ?? L(fileLineOf(s, entry.type)!)}</p>}
             </div>
             {ready && LIVE && entered ? (
               <AutofillForm a={auto} type={entry.type} value={entered} onChange={setEntered} s={s} st={me.st} law={law} by={me.org.id} parties={formParties(me.st, s)} />

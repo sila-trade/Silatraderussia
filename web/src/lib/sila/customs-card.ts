@@ -13,7 +13,6 @@ import { type Actor, canMarkReviewed, canUndoReview } from "./policy";
 import { attentionOf, dutyAtStake, signalsOf } from "./signals";
 import type { DocType, Shipment, State, Me } from "./types";
 import { fromQuestion } from "./rows";
-import { wentAheadOf } from "./stage";
 
 // Customs' cards on a shared file (customs.tsx, customs/pack/page.tsx), each as customs reads it: whether it shows, what
 // it holds and what it says. The screens lay them out and decide nothing; the walks read the same with the page that draws it (page.ts), so
@@ -125,8 +124,6 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
     canReview: canMarkReviewed(st, a, s), canUndo: !!r && canUndoReview(s, a),
     preparing: declStage(s) === "not_ready" ? pw.preparing : undefined,
     rows,
-    // what the authorised signatory signed it past: what to weigh against the declaration in the customs system
-    past: wentAheadOf(s).filter((w) => w.step === "approve" && !w.settled).flatMap((w) => w.open).map((x) => x.reason),
     // (in the MVP the file's part ends at the filing: what customs decides after it is the customs system's)
     // (and once released, nothing more: the title says it, with customs' reference)
     after: declared && !releaseOf(s) && (!d.tempNo || afterFilingOn()) ? (d.tempNo ? b("Customs decides in its own system and the agencies in theirs. What they decide can be recorded here, by choice, for the importer and its broker to see.", "Таможня принимает решения в своей системе, контролирующие органы — в своих. Их решения при желании можно записать здесь, чтобы их видели импортер и его таможенный представитель.") : pw.files) : undefined,
@@ -173,7 +170,8 @@ export const askableDocs = (s: Pick<Shipment, "checklist">): DocType[] =>
 export function signalsCard(st: State, s: Shipment) {
   const sig = signalsOf(st, s), checks = govChecks(s), stake = dutyAtStake(sig);
   const staked = sig.filter((y) => y.stake).length;
-  const waiting = checks.filter((c) => c.state === "pending").length, noted = checks.filter((c) => c.state === "warn").map((c) => c.detail);
+  // (no level below a signal: a check that is not a signal isn't said to customs, c6, c27, c96)
+  const waiting = checks.filter((c) => c.state === "pending").length;
   // where the evidence for each signal is: the tab, and the link's words
   const where = (key: string) =>
     key === "check-origin" || key === "check-export" || /^antidumping-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "Посмотреть товары") }
@@ -190,9 +188,7 @@ export function signalsCard(st: State, s: Shipment) {
       text: x.text, stake: x.stake && staked > 1 ? signalStakeWords(x.stake) : undefined, more: x.more, why: x.why, go: where(x.key),
     })),
     // a check that only flags (not a signal): said rather than "the checks pass"
-    none: sig.length ? undefined : noSignalsWords(waiting, checks.length, noted.length),
-    // (what the checks note, one to a line beneath it)
-    notes: sig.length || waiting ? [] : noted,
+    none: sig.length ? undefined : noSignalsWords(waiting, checks.length),
   };
 }
 

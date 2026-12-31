@@ -2,15 +2,16 @@
 import { useState } from "react";
 import { initialsOf } from "@/lib/i18n";
 import { UserPlus } from "lucide-react";
-import { POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
-import { ACCESS, isAdmin, powerOfAttorney, titleOf } from "@/lib/sila/roles";
+import { ACCESS, CUSTOMS_POSITIONS, isAdmin, powerOfAttorney, titleOf } from "@/lib/sila/roles";
+import { AD_DESKS_UI } from "@/lib/sila/admin-ui";
+import { JoinLinkBody } from "./join-link";
 import { addMember, removeMember, setAccess } from "@/lib/sila/store";
-import { changesAccess, isTeamAdmin } from "@/lib/sila/policy";
+import { canOpenJoinLink, changesAccess, isTeamAdmin } from "@/lib/sila/policy";
 import { useT } from "../i18n-provider";
-import { Badge, btn, Card, CardHeader, cx, field, label, useConfirm } from "../ui";
+import { Badge, btn, Card, CardHeader, cx, field, label, Select, useConfirm } from "../ui";
 import { useSay, WithRefs } from "./bits";
-import { invitationSentWords, isAdminWords, isLicensedWords, officersAtWords, removeWho } from "@/lib/sila/org-words";
+import { invitationSentWords, isAdminWords, isLicensedWords, removeWho } from "@/lib/sila/org-words";
 
 export { teamShown } from "@/lib/sila/roles";
 import { teamShown } from "@/lib/sila/roles";
@@ -27,15 +28,14 @@ export function TeamCard({ me }: { me: Me }) {
   const say = useSay();
   const access = ACCESS[me.ws];
   const customs = me.ws === "customs", broker = me.ws === "broker";
-  // (a head at a post also sees, and may remove, the officers at no post: those who joined from a colleague's link, who
-  // may work at headquarters; Sila doesn't place them)
-  const unplaced = teamShown(me).filter((x) => !x.post);
   const people = teamShown(me).sort((a, b) => Number(!!b.admin) - Number(!!a.admin) || Number(!!b.licence) - Number(!!a.licence));
-  const post = customs && me.person.post ? POSTS[me.person.post] : undefined;
 
   const blank = { name: "", email: "", title: "", admin: false, licensed: false, licence: "" };
   const [f, setF] = useState(blank);
   const [adding, setAdding] = useState(false);
+  // at customs one «Пригласить» opens a choice: one person by e-mail (a head), or a link for several (anyone: c24)
+  const byMail = isTeamAdmin(me.st, me.actor), byLink = customs && canOpenJoinLink(me.st, me.actor);
+  const [how, setHow] = useState<"mail" | "link">(byMail ? "mail" : "link");
   const [confirming, ask] = useConfirm();
   const [sent, setSent] = useState("");
   const [licence, setLicence] = useState<{ id: string; value: string } | null>(null);
@@ -47,9 +47,8 @@ export function TeamCard({ me }: { me: Me }) {
     setAdding(false);
   };
 
-  const sub = customs
-    ? me.admin ? say(officersAtWords(post ? L(post.customs) : undefined, unplaced.length > 0))
-      : say(A_TEAM_UI.theOfficersAtYourPost)
+  // (no line under «Должностные лица»: the owner, c91)
+  const sub = customs ? undefined
     : me.admin ? say(A_TEAM_UI.everyoneWorksAllOfThe)
       : say(A_TEAM_UI.everyoneWorksAllOfThe2);
 
@@ -64,14 +63,36 @@ export function TeamCard({ me }: { me: Me }) {
     <Card>
       {confirming}
       <CardHeader title={customs ? say(A_TEAM_UI.officers) : say(A_TEAM_UI.team)} count={people.length} sub={sub}
-        action={isTeamAdmin(me.st, me.actor) && !adding ? <button onClick={() => { setAdding(true); setSent(""); }} className={cx(btn.secondary, "shrink-0 whitespace-nowrap px-3 py-1.5")}><UserPlus className="size-4" />{say(A_TEAM_UI.invite)}</button> : undefined} />
+        action={(byMail || byLink) && !adding ? <button onClick={() => { setAdding(true); setSent(""); setHow(byMail ? "mail" : "link"); }} className={cx(btn.secondary, "shrink-0 whitespace-nowrap px-3 py-1.5")}><UserPlus className="size-4" />{say(A_TEAM_UI.invite)}</button> : undefined} />
 
-      {adding && (
+      {adding && byMail && byLink && (
+        <div role="radiogroup" aria-label={say(A_TEAM_UI.invite)} className="flex flex-wrap gap-2 border-b border-line bg-ice-50/60 px-5 pt-4 pb-1">
+          {(["mail", "link"] as const).map((h) => (
+            <button key={h} role="radio" aria-checked={how === h} onClick={() => setHow(h)}
+              className={cx("rounded-lg border px-3 py-1.5 text-[12.5px] font-medium", how === h ? "border-sea-500 bg-white text-fg" : "border-line text-muted hover:text-fg")}>
+              {h === "mail" ? say(A_TEAM_UI.oneByEMail) : say(A_TEAM_UI.severalByLink)}</button>
+          ))}
+        </div>
+      )}
+      {adding && how === "link" && (
+        <div className="space-y-3 border-b border-line bg-ice-50/60 px-5 py-4">
+          <JoinLinkBody me={me} />
+          <button onClick={() => setAdding(false)} className={btn.ghost}>{say(UI.cancel)}</button>
+        </div>
+      )}
+      {adding && how === "mail" && (
         <div className="space-y-3 border-b border-line bg-ice-50/60 px-5 py-4">
           <div className="grid gap-3 sm:grid-cols-3">
             <div><label className={label} htmlFor="tm-name">{say(A_TEAM_UI.fullName)}</label><input id="tm-name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} /></div>
             <div><label className={label} htmlFor="tm-email">{customs ? say(A_TEAM_UI.governmentEMail) : say(A_TEAM_UI.workEMail)}</label><input id="tm-email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={cx(field, "ltr")} /></div>
-            <div><label className={label} htmlFor="tm-title">{say(A_TEAM_UI.jobTitleIfYouLike)}</label><input id="tm-title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={field} /></div>
+            {customs
+              // (an officer's position from the Service's own list: c42)
+              ? <div><label className={label} htmlFor="tm-title">{say(AD_DESKS_UI.position)}</label>
+                  <Select id="tm-title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={field}>
+                    <option value="" disabled>{say(AD_DESKS_UI.choosePosition)}</option>
+                    {Object.entries(CUSTOMS_POSITIONS).map(([k, x]) => <option key={k} value={k}>{L(x)}</option>)}
+                  </Select></div>
+              : <div><label className={label} htmlFor="tm-title">{say(A_TEAM_UI.jobTitleIfYouLike)}</label><input id="tm-title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className={field} /></div>}
           </div>
           {!customs && (
             <div className="grid gap-3 sm:grid-cols-2">

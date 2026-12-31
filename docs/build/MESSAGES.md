@@ -71,7 +71,7 @@ for the file's particulars.
 | {name} declined the delivery order · {file} | {name}: отказ — деливери-ордер · {file} | declined |
 | {name} declined the order · {file} | Компания {name} отклонила заказ · {file} | decision, declined |
 | {name} declined the sea waybill · {file} | {name}: отказ — морская накладная · {file} | declined |
-| {name} gave the shipment to another broker · {file} | Компания {name} передала поставку другому таможенному представителю · {file} | appointment_answered |
+| {name} gave the shipment to a new broker · {file} | Компания {name} передала поставку новому таможенному представителю · {file} | appointment_answered |
 | {name} had the bill of lading released by telex · {file} | Компания {name} оформила телекс-релиз: коносамент · {file} | update |
 | {name} is active on {name} again · {file} | Доступ компании {name} к {name} восстановлен · {file} | update |
 | {name} is on UN Security Council list · {file} | {name} — в списке Список Совета Безопасности ООН · {file} | update |

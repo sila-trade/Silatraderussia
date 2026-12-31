@@ -26,7 +26,7 @@ export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock())
     // (where the file stands for customs and the one thing to do: the review leads it)
     { id: "where it stands", shown: true, title: c.title, line: c.sub, act: c.canReview || c.canUndo || undefined,
       text: [c.preparing, c.after].filter((t): t is Bi => !!t),
-      rows: [...c.rows.map((r) => ({ heading: r.label, line: r.value })), ...c.past.map((x) => ({ heading: x, sentence: true as const }))] },
+      rows: c.rows.map((r) => ({ heading: r.label, line: r.value })) },
     { id: "the signals", shown: true, title: b("Signals", "Сигналы"), text: sig.none ? [sig.none] : undefined, card: sig,
       rows: sig.rows.map((x) => ({ heading: x.text, sentence: true as const, more: [x.more].filter((t): t is Bi => !!t) })) },
     card("the agencies"),
@@ -43,6 +43,6 @@ export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock())
     // (the tests and inspections the bodies at the border still make on the goods, as a note: conformity.ts)
     tests: once([(() => { const m = testsRequired(st, s); return card("the tests", m.length > 0, m); })()]),
     questions: once([card("the questions", true, questionsCard(st, s, a.org, "customs"))]),
-    history: once([card("the timeline"), card("on the chain"), card("the access log")]),
+    history: once([card("the timeline"), card("the access log")]),
   };
 }

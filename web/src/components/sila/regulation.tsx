@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { useSay } from "@/components/sila/bits";
-import { btn, Card, CardHeader, cx, field, label, Modal } from "@/components/ui";
+import { btn, Card, CardHeader, cx, field, label, Modal, More } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { api } from "@/lib/live/api";
 import { DOC } from "@/lib/sila/catalog";
@@ -12,7 +12,7 @@ import { decideRegChange, reviewRegAnalysis } from "@/lib/sila/store";
 import { canReviewRegulation, canSayNoChange } from "@/lib/sila/policy";
 import type { RegChange, State } from "@/lib/sila/types";
 import { approveReading, BanFormFor, ImpactOf, LiftForm, ReadingOf } from "./circulars";
-import { changeDecidedWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords, staleRegimeWords } from "@/lib/sila/watch-words";
+import { changeDecidedWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords, sourcesSummaryWords, staleRegimeWords } from "@/lib/sila/watch-words";
 import { L_REGULATION_UI } from "@/lib/sila/library-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { listIn } from "@/lib/i18n";
@@ -147,7 +147,10 @@ export function RegSources({ st }: { st: State }) {
           action={<button onClick={run} disabled={busy} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{busy ? say(L_REGULATION_UI.reading) : say(L_REGULATION_UI.readThemNow)}</button>} />
         {problem && <p role="alert" className="px-5 pt-3 text-[12.5px] text-bad">{problem}</p>}
         {ran && <p role="status" className="px-5 pt-3 text-[12.5px] text-muted">{say(readFoundWords(ran.changed.length, ran.failed.length))}</p>}
-        <ul className="divide-y divide-line">
+        {/* (one line: how many, when last read, how many couldn't be read; the list on demand: the owner, c13) */}
+        <p className="px-5 py-3 text-[12.5px] text-muted">{say(sourcesSummaryWords(r?.sources.length ?? 0, (r?.sources ?? []).map((x) => x.checked).filter((x): x is string => !!x).sort().at(-1), (r?.sources ?? []).filter((x) => !!x.error).length))}</p>
+        {!!r?.sources.length && <div className="border-t border-line px-5 py-2"><More show={say(L_REGULATION_UI.showTheSources)} hide={say(L_REGULATION_UI.hideTheSources)}>
+        <ul className="-mx-5 divide-y divide-line">
           {(r?.sources ?? []).map((s) => (
             <li key={s.id} className="flex flex-wrap items-start gap-x-4 gap-y-1 px-5 py-3.5">
               <div className="min-w-0 flex-1 basis-72">
@@ -164,7 +167,7 @@ export function RegSources({ st }: { st: State }) {
               </div>
             </li>
           ))}
-        </ul>
+        </ul></More></div>}
       </Card>
       {!!r?.stale?.length && (
         <Card>

@@ -169,6 +169,15 @@ export const heldForAdvance = (s: Shipment, i: { owner: string; type: string }) 
  */
 export const proformaPending = (s: Shipment) => s.proformaPending
   ?? ((s.payment === "cad" || s.payment === "open") && !isDeclared(s) && !s.shippedAtOpening && s.checklist.some((x) => x.rule === "P-PROFORMA" && !x.doc));
+/**
+ * The credit is applied for with the supplier's proforma invoice or the contract, signed by it: until one is in, the
+ * importer's request to its bank waits, and its bank card says so in one line (the owner, c49; TRADE-FLOWS P4.2). A file
+ * that asks neither isn't held.
+ */
+export const creditWaitsForSale = (s: Shipment) => {
+  const sale = s.checklist.filter((i) => i.type === "PROFORMA" || i.type === "CONTRACT");
+  return sale.length > 0 && !sale.some((i) => !!i.doc);
+};
 export const heldForProforma = (s: Shipment, i: { owner: string; type: string }) =>
   ((i.owner === s.exporter && i.type !== "PROFORMA") || (!!s.forwarder && s.forwarder !== s.exporter && i.owner === s.forwarder) || buyersCarriage(s, i)) && proformaPending(s);
 /**

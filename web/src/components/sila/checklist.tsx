@@ -8,7 +8,7 @@ import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef, picksName } from "@/lib/sila/conformity-words";
 import { ProductChoice } from "./product-choice";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, declareWithoutPreference, chooseProducts, listedAgain, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, declareWithoutPreference, chooseProducts, listedAgain, notListed, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -565,26 +565,19 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
   const { asking, said } = rowsAsking(me.st, s, it.type);
   if (!asking.length && !said.length) return null;
   const may = !readOnly && canAnswerListed(me.st, s, me.actor);
-  const row = (x: { hs: string; row: ListedRow }) => (
-    <details className="text-[12.5px]">
-      <summary className="cursor-pointer text-muted"><span className="ltr font-mono text-[12px] text-fg">{dotted(x.hs)}</span> · {say(listedRowRef(x.row))}</summary>
-      <p className="mt-1 text-[12px] text-muted">{say(CHECKLIST_UI.theWholeRow)}: {x.row.name}</p>
-    </details>
-  );
+  // (what is needed, said once, with the list rows that ask it under the "?", and one answer: the goods aren't these
+  // products; the owner, c53, c63, c107)
+  const rows = (xs: { hs: string; row: ListedRow }[]) => xs.flatMap((x) => [listedRowRef(x.row), { en: `${dotted(x.hs)}: ${x.row.name}` }]);
   return (
-    <div className="mt-2 space-y-1.5 rounded-lg bg-surface-2 px-3 py-2.5">
-      <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.listedRows)}</div>
-      {asking.map((x) => (
-        <div key={`${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 flex-1 basis-64">{row(x)}</div>
-        </div>
-      ))}
-      {said.map((x) => (
-        <div key={`said${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2 text-muted">
-          <div className="min-w-0 flex-1 basis-64">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
-          {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
-        </div>
-      ))}
+    <div className="mt-2 space-y-1.5 text-[12.5px]">
+      {asking.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-muted">{say(CHECKLIST_UI.neededByTheList)}<Explain title={CHECKLIST_UI.listedRows} body={rows(asking)} /></span>
+        {may && <button onClick={() => asking.forEach((x) => notListed(me.actor, s.id, x.hs, x.row.key))} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
+      </div>}
+      {said.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2 text-muted">
+        <span className="inline-flex items-center gap-1">{say(CHECKLIST_UI.saidNotListed)}<Explain title={CHECKLIST_UI.listedRows} body={rows(said)} /></span>
+        {may && <button onClick={() => said.forEach((x) => listedAgain(me.actor, s.id, x.hs, x.row.key))} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
+      </div>}
     </div>
   );
 }

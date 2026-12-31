@@ -1,32 +1,21 @@
 "use client";
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { btn, Card, CardHeader, cx, field, label, Modal, PageHeader, Select, TabBar, Tabs } from "@/components/ui";
+import { btn, Card, CardHeader, cx, field, label, Modal, PageHeader, Select, Tabs } from "@/components/ui";
 import { RegChanges, RegSources } from "@/components/sila/regulation";
 import { Circulars } from "@/components/sila/circulars";
 import { LawCorpus } from "@/components/sila/law-corpus";
 import { LIVE } from "@/lib/mode";
 import { useSay } from "@/components/sila/bits";
-import { DOC, GOODS, GOODS_ORDER, LAYER, MILESTONE, MILESTONES, MODE, PROFILE, tariffCodes } from "@/lib/sila/catalog";
+import { COUNTRY, DOC, GOODS, GOODS_ORDER, LAYER, MILESTONE, MILESTONES, MODE, PROFILE, tariffCodes } from "@/lib/sila/catalog";
+import { requirementsFor } from "@/lib/sila/engine";
 import { useMe } from "@/lib/sila/me";
-import { whenOf } from "@/lib/sila/process";
-import { addRule, toggleRule } from "@/lib/sila/store";
-import { DOC_TYPES, type DocType, type Goods, type Layer, type Milestone, type Mode, type OriginGroup, type Rule } from "@/lib/sila/types";
+import { addRule } from "@/lib/sila/store";
+import { DOC_TYPES, type DocType, type Goods, type Layer, type Milestone, type Mode, type OriginGroup, type Rule, type State } from "@/lib/sila/types";
 import { useT } from "@/components/i18n-provider";
-import { filesWords } from "@/lib/sila/count-words";
 import { AD_RULES_UI } from "@/lib/sila/admin-ui";
 import { UI } from "@/lib/sila/ui-words";
 
-const LAYERS: Layer[] = ["baseline", "origin", "mode", "goods", "terms", "payment"];
-/** What each layer adds to a file's checklist. */
-const LAYER_HINT: Record<Layer, { en: string; ru?: string }> = {
-  baseline: { en: "Every import, whatever the goods or the route.", ru: "Любой импорт, независимо от товаров и маршрута." },
-  origin: { en: "By where the goods come from: a developing or least developed country using the EAEU's tariff preferences, or another.", ru: "По происхождению товаров: развивающаяся или наименее развитая страна — пользователь системы тарифных преференций ЕАЭС или иная страна." },
-  mode: { en: "By how the goods travel: sea, air or road.", ru: "По виду транспорта: море, воздух или автодорога." },
-  goods: { en: "By the agencies the ТН ВЭД names for each line; by the type of goods until the codes are known.", ru: "По контролирующим органам, которые тариф отмечает для каждой позиции; по виду товаров, пока коды не известны." },
-  terms: { en: "By the terms of sale on the invoice.", ru: "По условиям поставки в инвойсе." },
-  payment: { en: "By how the importer pays: the parties' own documents, which no customs post turns off.", ru: "По форме оплаты импортером: документы самих сторон, которые не отключает ни один таможенный пост." },
-};
 
 /** Russia's document rules: the source of every checklist (07 §5.2). In the pilot, the FCS approves them for its lane. */
 export default function Rules() {
@@ -34,7 +23,6 @@ export default function Rules() {
   const { L } = useT();
   const say = useSay();
   const [adding, setAdding] = useState(false);
-  const [layer, setLayer] = useState<Layer>("baseline");
   const [view, setView] = useState<"rules" | "sources" | "law">("rules");
   const blank = { type: "HEALTH" as DocType, layer: "goods" as Layer, mode: "sea" as Mode, origin: "other" as OriginGroup, goods: "food" as Goods, owner: "exporter" as Rule["owner"], due: "before_arrival" as Milestone, note: "", source: "", hs: "" };
   const [f, setF] = useState(blank);
@@ -45,15 +33,13 @@ export default function Rules() {
     const codes = tariffCodes(f.hs);
     const when: Rule["when"] = f.layer === "mode" ? { modes: [f.mode] } : f.layer === "origin" ? { origin: f.origin } : f.layer === "goods" ? (codes.length ? { hs: codes } : { goods: [f.goods] }) : {};
     addRule(me.actor, { layer: f.layer, type: f.type, owner: f.owner, due: f.due, when, note: { en: f.note.trim() }, source: { en: f.source.trim() } });
-    setLayer(f.layer); setF(blank); setAdding(false);
+    setF(blank); setAdding(false);
   };
   const sel = (id: string, lab: string, value: string, on: (v: string) => void, opts: { v: string; l: string }[]) => (
     <div><label className={label} htmlFor={id}>{lab}</label><Select id={id} value={value} onChange={(e) => on(e.target.value)} className={field}>{opts.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</Select></div>
   );
   const owners: Rule["owner"][] = ["exporter", "forwarder", "importer", "broker", "agent", "freight", "carriage"];
   const ownerName = (o: Rule["owner"]) => (o === "broker" ? say(AD_RULES_UI.broker) : o === "agent" ? say(AD_RULES_UI.shippingAgent) : o === "freight" ? say(AD_RULES_UI.forwarderElseImporter) : o === "carriage" ? say(AD_RULES_UI.forwarderElseCarriage) : L(PROFILE[o]));
-  const used = (id: string) => st.shipments.filter((s) => s.checklist.some((i) => i.rule === id)).length;
-  const when = (r: (typeof st.rules)[number]) => L(whenOf(r));
   return (
     <>
       <PageHeader title={say(AD_RULES_UI.documentRules)}
@@ -77,40 +63,52 @@ export default function Rules() {
       </Modal>
       <RegChanges st={st} />
       <div className="mb-4"><Tabs value={view} onChange={setView} label={say(AD_RULES_UI.documentRules)}
-        items={[{ value: "rules", label: say(AD_RULES_UI.rules), count: st.rules.length }, { value: "law", label: say(AD_RULES_UI.law) },
+        items={[{ value: "rules", label: say(AD_RULES_UI.whichDocuments) }, { value: "law", label: say(AD_RULES_UI.law) },
           { value: "sources" as const, label: say(AD_RULES_UI.sources), count: st.regulation?.sources.length ?? 0 }]} /></div>
       {view === "sources" && <div className="space-y-6"><Circulars st={st} />{LIVE && <RegSources st={st} />}</div>}
       {view === "law" && <LawCorpus />}
-      {view === "rules" && <>
-      <TabBar label={say(AD_RULES_UI.rulesByLayer)} value={layer} onChange={setLayer}
-        items={LAYERS.map((x) => ({ value: x, label: L(LAYER[x]), count: st.rules.filter((r) => r.layer === x).length }))} />
-      <div className="space-y-6">
-        {[layer].map((layer) => {
-          const rules = st.rules.filter((r) => r.layer === layer);
-          return (
-            <Card key={layer}>
-              <CardHeader title={L(LAYER[layer])} count={rules.length} sub={L(LAYER_HINT[layer])} />
-              <ul className="divide-y divide-line">
-                {rules.map((r) => (
-                  <li key={r.id} className={cx("flex flex-wrap items-start gap-x-5 gap-y-2 px-5 py-3.5", !r.active && "opacity-55")}>
-                    <div className="min-w-0 flex-1 basis-72">
-                      <div className="text-[13.5px] font-semibold">{L(r.label ?? DOC[r.type].name)}</div>
-                      <div className="mt-0.5 text-[12px] text-muted">{L(r.note)}</div>
-                      <div className="mt-0.5 text-[12px] text-faint">{L(r.source)}</div>
-                    </div>
-                    <div className="w-56 text-[12px] text-muted"><div>{when(r)}</div><div className="text-faint">{ownerName(r.owner)} · {L(MILESTONE[r.due].label)}</div></div>
-                    <span className="w-16 text-[12.5px] tabular-nums text-muted">{say(filesWords(used(r.id)))}</span>
-                    <label className="flex cursor-pointer items-center gap-2 text-[12px] text-muted">
-                      <input type="checkbox" checked={r.active} onChange={() => toggleRule(me.actor, r.id)} className="size-4 accent-[#0e2a4f]" />{r.active ? say(AD_RULES_UI.on) : say(AD_RULES_UI.off)}
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          );
-        })}
-      </div>
-      </>}
+      {view === "rules" && <Lookup st={st} />}
     </>
+  );
+}
+
+/**
+ * Which documents an import needs, by its tariff code, the country of origin and the transport: the operations desk's
+ * look-up for its clients, in place of the full tables of rules (the owner, c19). The rules core builds it as a file
+ * opened on them would ask (engine.ts requirementsFor).
+ */
+function Lookup({ st }: { st: State }) {
+  const { L, lang } = useT();
+  const say = useSay();
+  const [q, setQ] = useState({ hs: "", country: "", mode: "sea" as Mode });
+  const codes = tariffCodes(q.hs);
+  const found = codes.length && q.country ? requirementsFor(st, { hs: codes[0], country: q.country, mode: q.mode }) : undefined;
+  const countries = Object.entries(COUNTRY).sort((a, b) => L(a[1]).localeCompare(L(b[1]), lang));
+  return (
+    <Card>
+      <CardHeader title={say(AD_RULES_UI.whichDocuments)} />
+      <div className="grid gap-3 px-5 py-4 sm:grid-cols-3">
+        <div><label className={label} htmlFor="lk-hs">{say(AD_RULES_UI.tariffCode)}</label><input id="lk-hs" value={q.hs} onChange={(e) => setQ({ ...q, hs: e.target.value })} placeholder="0406" className={cx(field, "ltr")} /></div>
+        <div><label className={label} htmlFor="lk-country">{say(AD_RULES_UI.origin)}</label>
+          <Select id="lk-country" value={q.country} onChange={(e) => setQ({ ...q, country: e.target.value })} className={field}>
+            <option value="" disabled>{say(AD_RULES_UI.chooseCountry)}</option>
+            {countries.map(([k, x]) => <option key={k} value={k}>{L(x)}</option>)}
+          </Select></div>
+        <div><label className={label} htmlFor="lk-mode">{say(AD_RULES_UI.transport)}</label>
+          <Select id="lk-mode" value={q.mode} onChange={(e) => setQ({ ...q, mode: e.target.value as Mode })} className={field}>
+            {(["sea", "air", "land", "rail"] as Mode[]).map((m) => <option key={m} value={m}>{L(MODE[m])}</option>)}
+          </Select></div>
+      </div>
+      {found && (found.length ? (
+        <ul className="divide-y divide-line border-t border-line">
+          {found.map((i) => (
+            <li key={i.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3">
+              <span className="text-[13.5px] font-medium">{L(i.label)}</span>
+              <span className="text-[12px] text-muted">{L(MILESTONE[i.due].label)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="border-t border-line px-5 py-3 text-[12.5px] text-muted">{say(AD_RULES_UI.noSuchCode)}</p>)}
+    </Card>
   );
 }

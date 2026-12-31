@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { FORM } from "./form";
+import { FORM, saleIn } from "./form";
 import { creditOf, importerAsk, nextActs, unpaidInstruction } from "@core/bank";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -26,6 +26,7 @@ const open = (more: Record<string, unknown> = {}) => COMMANDS.createShipment(st,
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb", ...more,
 })) as string;
 const bankOn = (id: string) => {
+  saleIn(st, id);
   COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC")!.key]);
   const bank = file(id).bank!;
   st.orgs[bank].verified = "verified";

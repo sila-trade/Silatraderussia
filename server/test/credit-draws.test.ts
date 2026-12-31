@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
-import { FORM } from "./form";
+import { FORM, saleIn } from "./form";
 import { againstTerms, creditOf } from "@core/bank";
 import { presentCard } from "@core/bank-card";
 import { drawnElsewhere, runChecks } from "@core/engine";
@@ -32,6 +32,7 @@ const open = (more: Partial<NewShipment> = {}) => COMMANDS.createShipment(st, im
 /** the first file: its credit issued by the importer's bank, on its link */
 const first = (credit: Record<string, unknown> = {}) => {
   const id = open();
+  saleIn(st, id);
   COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key]);
   const bank = file(id).bank!, desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
   FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc-1"), "link", undefined,

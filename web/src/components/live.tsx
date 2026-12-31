@@ -16,12 +16,22 @@ export function useLiveReady() {
 }
 const noop = () => () => {};
 
-/** While the slice loads. */
+/** How long a page waits for Sila before it says so (the owner, c23: never a loading that runs for ever). */
+export const NO_ANSWER_MS = 15_000;
+
+/** While the slice loads; after NO_ANSWER_MS without it, the error and «Повторить». */
 export function Loading() {
   const { lang } = useT();
+  const [late, setLate] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setLate(true), NO_ANSWER_MS); return () => clearTimeout(t); }, []);
   return (
     <div className="grid min-h-screen place-items-center bg-ice text-muted">
-      <span className="inline-flex items-center gap-2 text-[13px]"><LoaderCircle className="size-4 animate-spin" />{said(lang, "shell.loading")}</span>
+      {late
+        ? <div role="alert" className="flex flex-col items-center gap-3 text-[13px]">
+            <span className="inline-flex items-center gap-2 text-fg"><CircleAlert className="size-4 text-bad" />{said(lang, "shell.noAnswer")}</span>
+            <button onClick={() => window.location.reload()} className="rounded-lg border border-line-strong bg-white px-3 py-1.5 font-medium text-fg hover:bg-ice-50">{said(lang, "shell.retry")}</button>
+          </div>
+        : <span className="inline-flex items-center gap-2 text-[13px]"><LoaderCircle className="size-4 animate-spin" />{said(lang, "shell.loading")}</span>}
     </div>
   );
 }

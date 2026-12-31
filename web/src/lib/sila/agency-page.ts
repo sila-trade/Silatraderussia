@@ -92,7 +92,7 @@ export function agencyFilePage(st: State, s: Shipment, org: Org, now: number, pl
     documents: one([{ id: "the checklist", shown: true }]),
     goods: one([{ id: "its conformity", shown: true }, { id: "the goods", shown: true }]),
     questions: one([{ id: "the questions", shown: acts }]),
-    history: one([{ id: "the timeline", shown: true, title: b("Timeline", "Хронология") }, { id: "on the chain", shown: true }, { id: "who viewed it", shown: true }]),
+    history: one([{ id: "the timeline", shown: true, title: b("Timeline", "Хронология") }, { id: "who viewed it", shown: true }]),
   };
 }
 

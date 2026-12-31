@@ -36,14 +36,14 @@ import { type Sheet } from "@/lib/sila/guide";
 import type { Me } from "@/lib/sila/me";
 import type { Doc, Org, Shipment } from "@/lib/sila/types";
 import { onDay } from "@/components/sila/sailing";
-import { answerBl, answerOrder, answerOrderChange, askLine, claimAccount, declineRequest, nameForwarder, openAsked, openedLink, releaseByTelex, sendOriginals, setCarriage, updateDates, useSila, withdrawAsk } from "@/lib/sila/store";
+import { answerBl, answerOrder, answerOrderChange, askLine, claimAccount, declineRequest, nameForwarder, openAsked, openedLink, releaseByTelex, sendOriginals, updateDates, useSila, withdrawAsk } from "@/lib/sila/store";
 import { BlPaper } from "@/components/sila/bill";
 import { TitlePass } from "@/components/sila/title-pass";
 import { SurrenderAnswer } from "@/components/sila/surrender";
 import { ComingToBank, PresentToBank } from "@/components/sila/bank-present";
 import { CreditTerms } from "@/components/sila/credit-request";
 import { SUBMIT_UI } from "@/lib/sila/doc-ui";
-import { accountLineCard, type AccountLineCard, carriageCard, type CarriageCard, eblAccountCard, type EblAccountCard, messagesCard, type MessagesCard, orderAnswerCard, type OrderAnswerCard, orderChangeCard, type OrderChangeCard } from "@/lib/sila/party-cards";
+import { accountLineCard, type AccountLineCard, eblAccountCard, type EblAccountCard, messagesCard, type MessagesCard, orderAnswerCard, type OrderAnswerCard, orderChangeCard, type OrderChangeCard } from "@/lib/sila/party-cards";
 import { AdvancePayment } from "@/components/sila/advance-payment";
 import { AmendmentAnswer, CollectionSteps, CollectionTerms, DeclineAmendment, DeclineCredit, GoodsAtBank, PresentedToYou } from "@/components/sila/bank-acts";
 import { inSandbox } from "@/lib/sila/env";
@@ -244,7 +244,6 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       // (another company may send this party's documents for it)
       case "who sends its documents": return <HandOver s={s} me={me} className="mt-6" back={handedBackShown(s, org.id)} block={b} />;
       // (how the goods travel, for the seller contracting the carriage or the forwarder issuing the transport document)
-      case "how the goods travel": return <CarriageLine s={s} me={me} card={b.card} />;
       case "what it is asked for": return (
       <Card className="mt-6">
         <BlockHeader title={b.title} sub={b.line} action={bank ? undefined : <button onClick={() => setAdding(true)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Plus className="size-4" />{L(ASKED_ADD)}</button>} />
@@ -898,30 +897,6 @@ function DraftCheck({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }
         </div>}
       </div>
     </Card>
-  );
-}
-
-/**
- * How the goods travel, stated by the seller contracting the carriage or the forwarder issuing the transport document,
- * while that document is still to come: by sea on a paper bill, in containers or in bulk on a chartered vessel; by road,
- * under the truck's consignment note or one multimodal bill from origin.
- */
-function CarriageLine({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) {
-  const tx = useTx(), say = useSay();
-  const [err, setErr] = useState("");
-  // (the card as the page model has it: party-cards.ts carriageCard)
-  const c = (card as CarriageCard | undefined) ?? carriageCard(me.st, s);
-  if (!c) return null;
-  const set = (x: { bulk?: boolean; multimodal?: boolean }) => { try { setErr(""); setCarriage(me.actor, s.id, x); } catch (e) { setErr(problemText(e, tx)); } };
-  return (
-    <div id="carriage" className="mt-6 rounded-lg bg-ice-50 px-4 py-3 text-[12.5px]">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="text-muted">{say(c.now)}</span>
-        <button onClick={() => set(c.data.next)} className="font-medium text-accent-text">{say(c.ask)}</button>
-      </div>
-      {c.then && <p className="mt-1 text-faint">{say(c.then)}</p>}
-      {err && <p className="mt-1 text-bad">{err}</p>}
-    </div>
   );
 }
 

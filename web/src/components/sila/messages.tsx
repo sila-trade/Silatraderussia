@@ -299,7 +299,8 @@ export function Thread({ me, other, person: asked, shipment, files, types, class
 // ------------------------------------------------------------------ the inbox
 
 // the companies this organisation can write to, and its folders of conversations (inbox.ts)
-import { contactsOf, foldersOf, partyOpen, roleIn, unreadIn, type Folder } from "@/lib/sila/inbox";
+import { contactsOf, foldersFound, foldersOf, partyOpen, roleIn, unreadIn, type Folder } from "@/lib/sila/inbox";
+import { usePages } from "./pages";
 import { MESSAGES_UI } from "@/lib/sila/messages-ui";
 export { contactsOf, foldersOf };
 
@@ -341,8 +342,12 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
   const [writing, setWriting] = useState(false);
   const folders = foldersOf(me, file === GENERAL ? other : undefined, file);
   const sel = folders.find((f) => f.id === file);
-  const shown = folders.filter((f) => !q.trim() || `${f.id} ${f.s ? `${f.s.goods.en} ${f.s.goods.ru ?? ""}` : say(MESSAGES_UI.general)} ${f.parties.map((o) => `${o.short.en} ${o.short.ru ?? ""}`).join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const mine = me.org.id;
+  // found by the file, the goods, a company in it or a message's text; the unread alone on demand; in pages (inbox.ts
+  // foldersFound, the owner, c34)
+  const found = foldersFound(me.st, mine, folders, q, unreadOnly, MESSAGES_UI.general);
+  const { shown, top, pager } = usePages(found, `${q}|${unreadOnly}`);
   const unreadFrom = (f: Folder, org: string) => unreadIn(me.st, mine, f, org);
   // the party open in the folder, and what each party is (inbox.ts partyOpen, roleIn)
   const party = sel && partyOpen(me, sel, other);
@@ -363,10 +368,15 @@ export function Inbox({ me, base, file, other, person }: { me: Me; base: string;
           </label>
           {contacts.length > 0 && <button onClick={() => setWriting(true)} className={cx(btn.secondary, "shrink-0 px-3 py-2 text-[13px]")}><MessageSquarePlus className="size-4" />{say(MESSAGES_UI.newMessage)}</button>}
         </div>
-        <nav aria-label={say(MESSAGES_UI.folders)} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-2">
-          {shown.map((f) => <FolderRow key={f.id} f={f} me={me} active={f.id === file} href={`${base}?file=${f.id}`} />)}
-          {shown.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-muted">{q.trim() ? say(MESSAGES_UI.noMatches) : say(MESSAGES_UI.noConversationsYet)}</p>}
+        <div role="radiogroup" aria-label={say(MESSAGES_UI.show)} className="flex gap-1 px-3 pb-2 text-[12.5px]">
+          {([false, true] as const).map((u) => <button key={String(u)} role="radio" aria-checked={unreadOnly === u} onClick={() => setUnreadOnly(u)}
+            className={cx("rounded-lg px-2.5 py-1 font-medium", unreadOnly === u ? "bg-ice-100 text-fg" : "text-muted hover:bg-surface-2")}>{say(u ? MESSAGES_UI.unread : MESSAGES_UI.all)}</button>)}
+        </div>
+        <nav ref={top} aria-label={say(MESSAGES_UI.folders)} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-1.5 pb-2">
+          {shown.map((f) => <div key={f.id} data-row><FolderRow f={f} me={me} active={f.id === file} href={`${base}?file=${f.id}`} /></div>)}
+          {shown.length === 0 && <p className="px-3 py-6 text-center text-[13px] text-muted">{q.trim() || unreadOnly ? say(MESSAGES_UI.noMatches) : say(MESSAGES_UI.noConversationsYet)}</p>}
         </nav>
+        {pager}
       </aside>
       {sel && party ? (
         <section className="flex min-h-0 flex-col">

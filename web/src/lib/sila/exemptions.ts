@@ -37,7 +37,8 @@ export const DUTY_BASIS: Record<DutyBasis, { name: Bi; row: Bi; body: Bi; ref: B
   repaired: { name: b("Goods returned after processing abroad", "Товары после переработки вне таможенной территории"), row: b("Returned after processing abroad", "Возвращено после ремонта за рубежом"),
     body: b("customs, on the export declaration", "таможня, по экспортной декларации"), ref: b("The export declaration's number", "Номер экспортной декларации"),
     law: b("EAEU Customs Code, Chapter 25, Arts. 176–187 (processing outside the customs territory)", "ТК ЕАЭС, гл. 25, ст. 176–187 (переработка вне таможенной территории)"),
-    hint: b("Goods exported for repair or processing: duty only on the value the processing added.", "Товары, вывезенные для ремонта или переработки: пошлина только на стоимость операций по переработке.") },
+    // (the owner, c86: what happened, what it costs and what to give, in the words of the trade)
+    hint: b("The goods went abroad for repair: duty is charged only on the cost of the repair. Give the number and date of the export declaration (export for processing).", "Товар вывозили на ремонт: пошлина — только со стоимости ремонта. Укажите номер и дату экспортной декларации (вывоз на переработку).") },
 };
 /** A basis's name inside a sentence ("the military exemption", "goods returned"); one led by a body's initials stays. */
 export const inSentence = (x: string) => (/^[A-Z]{2,}/.test(x) ? x : `${x.charAt(0).toLowerCase()}${x.slice(1)}`);

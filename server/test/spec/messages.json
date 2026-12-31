@@ -750,14 +750,14 @@
    "ru": "{name} дал перевозчику разрешение на выдачу груза компании Kolos Foods, Russia · {file}"
   },
   {
-   "en": "{name} gave the shipment to another broker · {file}",
+   "en": "{name} gave the shipment to a new broker · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "appointment_answered"
    ],
-   "ru": "Компания {name} передала поставку другому таможенному представителю · {file}"
+   "ru": "Компания {name} передала поставку новому таможенному представителю · {file}"
   },
   {
    "en": "{name} grants the financing · {file}",

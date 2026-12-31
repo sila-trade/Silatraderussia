@@ -78,6 +78,8 @@ export function customsSwitchWords(st: Pick<State, "orgs" | "docs">, s: Shipment
   const one = all.length === 1, see = one ? "sees" : "see", they = one ? "it uses" : "they use", them = one ? "it" : "them";
   return {
     pending,
+    // (one line with the switch, naming the post; what it means opens under the "?": the owner, c71)
+    title: renderBi(msg("fileWords.postSees", { arrived: { key: arrived ? "yes" : "no" }, post: { text: customsAt(s.post) } })),
     state: sharedWithCustoms(s) && !atCustoms(s)
       // (documents the importer sends itself reach them when it sends them, not as they come in)
       ? s.autoRelease ? b(`${who.en} ${see} it from the supplier's invoice, with the documents ${they}. Turn off to stop.`, `${ruOf(who)} ${one ? "видит" : "видят"} досье с момента поступления инвойса поставщика, вместе с документами, нужными для проверки. Чтобы закрыть доступ, выключите переключатель.`)

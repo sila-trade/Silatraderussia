@@ -967,7 +967,7 @@ describe("declining a shipment says whom it tells (manual run E2)", () => {
       expect(brokerDeclineLine(st, shipment)[lang]).toContain(gorizont[lang]);
       expect(brokerDeclineTitle(st, appointment)[lang]).toContain(gorizont[lang]);
     }
-    expect(brokerDeclineLine(st, shipment).en).toBe(`${gorizont.en} is told, and chooses another broker for it.`);
+    expect(brokerDeclineLine(st, shipment).en).toBe(`${gorizont.en} is told, and chooses a new broker for it.`);
   });
 });
 

@@ -148,11 +148,15 @@ export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, o
             className={cx(btn.primary, "w-full justify-center sm:w-auto")}><Check className="size-4" />{say(T_NEXT_STEP_UI.confirm)}</button>
         </div>
       </>) : (plan.primary || plan.secondary) && (
-        <div className="mt-3.5 flex flex-col gap-2 sm:mt-0 sm:ms-auto sm:shrink-0 sm:flex-row">
+        <div className="mt-3.5 sm:mt-0 sm:ms-auto sm:shrink-0">
+        {/* (the company the buttons go to, in the line above them, never inside a button: the owner, c103) */}
+        {(() => { const to = [plan.secondary, plan.primary].map((a) => a?.kind === "message" ? a.org : a?.kind === "surrender" ? a.to : undefined).filter((x, i, xs): x is string => !!x && xs.indexOf(x) === i);
+          return to.length ? <p className="mb-1.5 text-[12.5px] text-muted sm:text-end">{to.map((o) => L(me.st.orgs[o]?.short ?? me.st.orgs[o]?.name ?? { en: o })).join(" · ")}</p> : null; })()}
+        <div className="flex flex-col gap-2 sm:flex-row">
           {plan.secondary && (plan.secondary.kind !== "sheet" || onOpen) && button(plan.secondary, false)}
           {/* (a message is never the step's act, and a finished step has none: nothing more is needed of the reader) */}
           {plan.primary && button(plan.primary, plan.primary.kind !== "message" && plan.tone !== "done")}
-        </div>
+        </div></div>
       )}
       {sharing && (() => {
         const r = me.st.requests.find((x) => x.id === (plan.primary?.kind === "share" ? plan.primary.request : plan.secondary?.kind === "share" ? plan.secondary.request : ""));

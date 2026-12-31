@@ -140,8 +140,7 @@ function Inner() {
       <div className="mx-auto max-w-[880px] px-4 pb-16 pt-8 sm:px-8">
         <Link href={LIVE ? "/login/" : "/workspaces/"} className="-mt-2 mb-2 inline-flex items-center gap-1.5 py-2 text-[13px] text-muted hover:text-fg"><ArrowLeft className="size-4" />{LIVE ? say(UI.signIn) : say(A_REGISTER_UI.workspaces)}</Link>
         <h1 className="title text-[24px] sm:text-[28px]">{fixed === "broker" ? say(A_REGISTER_UI.registerYourBrokerage) : say(A_REGISTER_UI.registerYourCompany)}</h1>
-        {/* (no line for who registers when nobody invited: the owner, c44 and c95) */}
-        {(fixed === "broker" || fixed === "trading") && <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted">{fixed === "broker" ? say(A_REGISTER_UI.yourCompanySPapersCome) : say(A_REGISTER_UI.yourCompanySPapersCome2)}</p>}
+        {/* (no line under the title at all: the owner, c44 and c95) */}
 
         {inv && by && inv.kind !== "broker" && <p className="mt-4 rounded-xl border border-sea-200 bg-white px-4 py-3 text-[13.5px] leading-relaxed">{say(invitedToAppointWords(L(by.name)))}</p>}
         {inv && by && inv.kind === "broker" && <p className="mt-4 rounded-xl border border-sea-200 bg-white px-4 py-3 text-[13.5px] leading-relaxed">{say(invitedBrokerageWords(L(by.name), L(inv.name), L(by.short)))}</p>}

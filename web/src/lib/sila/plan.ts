@@ -91,10 +91,11 @@ export type Action =
   | { kind: "passOn"; keys: string[]; label: string }
   /** under a credit, the broker's request on a document presented to the bank: the importer asks the seller for it */
   | { kind: "askSeller"; key: string; label: string }
+  /** (a button holds the act alone; the company it goes to is the line above the buttons: the owner, c103) */
   | { kind: "message"; org: string; label: string }
   | { kind: "link"; href: string; label: string; external?: boolean }
   | { kind: "sheet"; key: string; label: string }
-  | { kind: "surrender"; doc: string; label: string }
+  | { kind: "surrender"; doc: string; label: string; to?: string }
   | { kind: "details"; label: string; only?: "forwarder" }
   /** the file's departure and arrival dates, once the carriage is booked */
   | { kind: "dates"; label: string }
@@ -372,7 +373,7 @@ export function planFor(s: Shipment, me: Me, now: number, words: Words): Plan {
   else if (asks.length) {
     const [first, ...rest] = asks;
     const write = first.with && first.with !== me.org.id && me.st.orgs[first.with] && reachable(me.st, me.st.orgs[first.with], s)
-      ? { kind: "message" as const, org: first.with, label: inLang(words.tx, msg("lead.planOf.3", { name: { code: `${words.L(me.st.orgs[first.with].short)}` } })) } : undefined;
+      ? { kind: "message" as const, org: first.with, label: inLang(words.tx, msg("lead.planOf.3")) } : undefined;
     p = { tone: "wait", title: first.title, body: first.body, ...(write ? { primary: write } : p.primary ? { primary: p.primary } : {}), ...(p.auto ? { auto: true as const } : {}),
       also: [...rest.map((x) => read(x.line)), ...(p.tone === "wait" ? [read(p.title)] : [])] };
   }

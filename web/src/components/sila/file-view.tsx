@@ -148,27 +148,23 @@ export function CustomsCard({ s, me, card }: { s: Shipment; me: Me; card?: unkno
     <Card>
       {/* whoever has the switch reads where things stand on it; anyone else in the header and the card */}
       <CardHeader title={say(FILE_UI.customs)} sub={<>{w.status && <>{say(w.status)} · </>}{say(w.post)}</>} action={atCustoms(s) ? <ShieldCheck className="size-5 text-sea-500" /> : <ShieldOff className="size-5 text-faint" />} />
-      <div className="space-y-2.5 px-5 py-4 text-[12.5px] empty:hidden">
-        {canShare ? null : atCustoms(s) ? (
-          <p className="text-muted">{hasArrived(s) ? (agenciesOn() ? say(FILE_UI.customsAndTheAgenciesThat)
-            : say(FILE_UI.customsSeesThisFileWith))
-            : agenciesOn() ? say(FILE_UI.customsAndTheAgenciesThat2)
-            : say(FILE_UI.customsSeesThisFileBefore)}</p>
-        ) : sharedWithCustoms(s) ? (
-          <p className="text-muted">{commercialSet(s).many ? say(FILE_UI.thePostSeesItBefore)
-            : say(FILE_UI.thePostSeesItBefore2)}</p>
-        ) : isLive(s) ? (
-          // (the switch is there while the file is open: once filed, nobody decides it any more)
-          <p className="text-muted">{say(FILE_UI.theImporterDecidesWhetherThe)}</p>
-        ) : null}
-        {atCustoms(s) && <div className="text-muted">{say(FILE_UI.viewedByCustoms)}: {say(w.viewed)}</div>}
-        {/* an agency gets the file at its own milestone, later than the post: when, for each one it hasn't reached */}
-        {w.agencyWhen.map((x) => <p key={x.en} className="text-muted">{say(x)}</p>)}
-        {w.alsoSeen && <div className="text-muted">{say(w.alsoSeen)}</div>}
-        {customsQuestions(s).length > 0 && <div className="text-muted">{say(FILE_UI.questions)}: {customsQuestions(s).filter((q) => questionOpen(q)).length} {say(FILE_UI.open)} / {customsQuestions(s).length}</div>}
-        {/* what goes with it: the documents in now that the post and the agencies use */}
-        {w.theySee && <p className="text-[12px] text-muted">{say(w.theySee)}</p>}
-      </div>
+      {/* what is seen, and when: one line, with what it means under the "?" (the owner, c71) */}
+      {(() => {
+        const status = canShare ? undefined : atCustoms(s) ? (hasArrived(s) ? (agenciesOn() ? FILE_UI.customsAndTheAgenciesThat : FILE_UI.customsSeesThisFileWith)
+          : agenciesOn() ? FILE_UI.customsAndTheAgenciesThat2 : FILE_UI.customsSeesThisFileBefore)
+          : sharedWithCustoms(s) ? (commercialSet(s).many ? FILE_UI.thePostSeesItBefore : FILE_UI.thePostSeesItBefore2)
+          : isLive(s) ? FILE_UI.theImporterDecidesWhetherThe : undefined;
+        const why = [...w.agencyWhen, ...(w.alsoSeen ? [w.alsoSeen] : []), ...(w.theySee ? [w.theySee] : [])];
+        const open = customsQuestions(s).filter((q) => questionOpen(q)).length;
+        if (!status && !atCustoms(s) && !customsQuestions(s).length) return null;
+        return (
+          <div className="space-y-1.5 px-5 py-3.5 text-[12.5px] text-muted">
+            {status && <p className="inline-flex items-center gap-1">{say(status)}{why.length > 0 && <Explain title={FILE_UI.customs} body={why} />}</p>}
+            {atCustoms(s) && <div>{say(FILE_UI.viewedByCustoms)}: {say(w.viewed)}</div>}
+            {customsQuestions(s).length > 0 && <div>{say(FILE_UI.questions)}: {open} {say(FILE_UI.open)} / {customsQuestions(s).length}</div>}
+          </div>
+        );
+      })()}
       <CustomsSwitch s={s} me={me} />
     </Card>
   );
@@ -190,11 +186,8 @@ export function CustomsSwitch({ s, me }: { s: Shipment; me: Me }) {
   };
   return (
     <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-3 text-[12.5px]">
-      <div className="min-w-0">
-        <div className="font-medium text-fg">{hasArrived(s) ? say(FILE_UI.customsSeesThisFile) : say(FILE_UI.customsSeesThisFileBefore2)}</div>
-        <div className="text-muted">{say(w.state)}</div>
-      </div>
-      <Switch checked={sharedWithCustoms(s) || pending} onChange={(on) => (on ? turnOn() : setAsking(true))} label={hasArrived(s) ? say(FILE_UI.customsSeesThisFile) : say(FILE_UI.customsSeesThisFileBefore2)} />
+      <div className="inline-flex min-w-0 items-center gap-1 font-medium text-fg">{say(w.title)}<Explain title={w.title} body={[w.state]} /></div>
+      <Switch checked={sharedWithCustoms(s) || pending} onChange={(on) => (on ? turnOn() : setAsking(true))} label={say(w.title)} />
       <Modal open={asking} onClose={() => setAsking(false)} title={say(FILE_UI.stopCustomsSeeingThisFile)}
         footer={<>
           <button onClick={() => setAsking(false)} className={btn.ghost}>{say(FILE_UI.keepItOn)}</button>

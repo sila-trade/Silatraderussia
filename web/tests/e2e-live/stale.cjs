@@ -38,7 +38,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   // ---- Dmitry's window hasn't heard, and acts on what it shows
   await volkov.waitForTimeout(2000);
   ok(await volkov.getByRole("button", { name: T("Cancel the shipment") }).count() === 1, "Dmitry's window, its live updates cut, still shows the file open");
-  await volkov.getByRole("switch", { name: T(/Customs sees this file/) }).click(); await volkov.waitForTimeout(600);
+  await volkov.getByRole("switch", { name: T(/sees the file/) }).click(); await volkov.waitForTimeout(600);
   const ask = volkov.getByRole("dialog");
   ok(T(/Stop customs seeing this file/).test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);

@@ -213,7 +213,7 @@ describe("a refused surrender: the holder reads who refused it and why, and surr
     const after = impStep(), who = st.orgs[agent].short.en;
     expect(after.title).toBe(`${who} refused the eBL's surrender`);
     expect(after.body).toBe(`"Our local charges are unpaid: invoice ASCL-KW-LC-26-5152." Put it right, then surrender the eBL again for the delivery order.`);
-    expect(after.primary).toBe(`Surrender again to ${who}`);
+    expect(after.primary).toBe("Surrender again");
     COMMANDS.surrenderEbl(st, imp, id, e.id);
     // (the delivery order's row: to the agent accepting the surrender, its own act; to the importer, the agent's)
     const doRow = (org: string) => submitBlockers(st, file(id), actor(org), item(id, "DO")).find((x) => x.code === "ebl_not_surrendered")?.reason.en;

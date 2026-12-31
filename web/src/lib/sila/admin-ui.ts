@@ -9,6 +9,11 @@ export const AD_AUDIT_UI = {
   agencies: b("Agencies", "Контролирующие органы"),
   all: b("All", "Все"),
   auditLog: b("Audit log", "Журнал аудита"),
+  organisation: b("Company", "Организация"),
+  allCompanies: b("All companies", "Все организации"),
+  fromDay: b("From", "С"),
+  toDay: b("To", "По"),
+  downloadCsv: b("Download CSV", "Выгрузить CSV"),
   broker: b("Broker", "Таможенный представитель"),
   customs: b("Customs", "Таможня"),
   everyConsequentialActionByWhom: b("Every consequential action, by whom and where.", "Каждое значимое действие — кем и где."),
@@ -30,6 +35,10 @@ export const AD_DESKS_UI = {
   noCustomsOfficersOnSila: b("No customs officers on Sila yet", "В Sila пока нет должностных лиц таможни"),
   noCustomsOrAgencyOfficers: b("No customs or agency officers on Sila yet", "В Sila пока нет должностных лиц таможни и контролирующих органов"),
   addCustomsOfficer: b("Add a customs officer", "Добавить сотрудника таможни"),
+  position: b("Position", "Должность"),
+  choosePosition: b("Choose the position", "Выберите должность"),
+  managesPostAccess: b("Manages the post's access", "Управляет доступом поста"),
+  managesPostAccessHint: b("Gives and removes the post's officers' access", "Предоставляет и прекращает доступ должностных лиц поста"),
   addOfficer: b("Add an officer", "Добавить сотрудника"),
   theDesksCouldnTBe: b("The desks couldn't be loaded", "Не удалось загрузить рабочие места"),
 } as const;
@@ -188,6 +197,10 @@ export const AD_REVIEWS_UI = {
 } as const;
 
 export const AD_RULES_UI = {
+  whichDocuments: b("Which documents are needed", "Какие документы нужны"),
+  tariffCode: b("Tariff code", "Код ТН ВЭД"),
+  chooseCountry: b("Choose the country", "Выберите страну"),
+  noSuchCode: b("No such code in the tariff", "Такого кода нет в ТН ВЭД"),
   aBaselineForEveryImport: b("A baseline for every import, then layers for origin, transport and goods type, each written from the law it cites and the same at every post. Changes apply to new files and to open ones, where the document isn't in yet.", "Базовые правила для любого импорта, затем уровни по происхождению, транспорту и виду товаров; каждое правило основано на указанной в нем норме и действует одинаково на всех постах. Изменения применяются к новым досье и к открытым, если документ в них еще не поступил."),
   addARule: b("Add a rule", "Добавить правило"),
   addTheRule: b("Add the rule", "Добавить"),
@@ -246,7 +259,8 @@ export const AD_VERIFICATIONS_UI = {
   hide: b("Hide", "Скрыть"),
   high: b("High", "Высокая"),
   invitedBy: b("Invited by", "Кем приглашен"),
-  itsRegistryExtractShowsIt: b("Its registry extract shows it", "Подтверждается выпиской из реестра"),
+  extractConfirms: b("The extract confirms the company and its line of business", "Выписка подтверждает компанию и ее вид деятельности"),
+  lineOfBusiness: b("Line of business", "Вид деятельности"),
   makesTheGoodsAProducer: b("Makes the goods (a producer)", "Производит товары (производитель)"),
   medium: b("Medium", "Средняя"),
   notOnSilaAlready: b("Same number on Sila", "Совпадение номера в Sila"),

@@ -28,27 +28,17 @@ stage("dairy", async (k) => {
   const adm = k.admin;
 
   // ---------------------------------------------------------------- Rospotrebnadzor's precautionary measure, from a EAEU rapid alert
-  // Rospotrebnadzor publishes its circular; Sila's reviewer records it with the circular's number (a measure comes onto Sila only
-  // from the body's circular), and Rospotrebnadzor's desk shows it
-  const circular = async (title, fill) => {
-    await go(adm, "/admin/rules/", 1800);
-    await adm.getByRole("tab", { name: T(/^Sources/) }).click().catch(() => adm.getByRole("button", { name: T(/^Sources/) }).click());
-    await adm.waitForTimeout(800);
-    await adm.getByRole("button", { name: T("Check a circular") }).click(); await adm.waitForTimeout(300);
-    await adm.fill("#circ-text", title);
-    await adm.getByRole("button", { name: T("Record a measure from it") }).click(); await adm.waitForTimeout(500);
-    await fill();
-    await adm.getByRole("dialog").getByRole("button", { name: T("Record it") }).click(); await adm.waitForTimeout(1500);
-  };
-  await circular("Rospotrebnadzor Circular RPN-PM-26-044: every consignment of processed cheese (HS 0406) from Türkiye sampled, EAEU rapid alert 2026/118, Listeria monocytogenes", async () => {
-    const pafnOrg = Object.values((await k.state(adm)).orgs).find((o) => o.kind === "agency" && o.short?.en === "Rospotrebnadzor");
-    await adm.selectOption("#ban-body", pafnOrg.id);
-    await adm.fill("#ban-ref", "RPN-PM-26-044");
-    await adm.locator("label").filter({ hasText: T("Every consignment sampled") }).click();
-    await adm.fill("#ban-product", "Processed cheese"); await adm.fill("#ban-product-ru", "Плавленый сыр");
-    await adm.fill("#ban-hazard", "Listeria monocytogenes: EAEU rapid alert 2026/118"); await adm.fill("#ban-hazard-ru", "Listeria monocytogenes: оперативное оповещение ЕАЭС 2026/118");
-    await adm.fill("#ban-hs", "0406");
-  });
+  // Rospotrebnadzor publishes its circular; Sila's reviewer records it with the circular's number, as the regulation
+  // watcher brings it from the body's official source (no pasted circular is checked on the screen: the owner, c20), and
+  // Rospotrebnadzor's desk shows it
+  const pafnOrg = Object.values((await k.state(adm)).orgs).find((o) => o.kind === "agency" && o.short?.en === "Rospotrebnadzor");
+  const recorded = await adm.evaluate(async (x) => {
+    const me = await (await fetch("/api/auth/me")).json();
+    const r = await fetch("/api/commands/publishBan", { method: "POST", headers: { "x-sila-csrf": me.csrf, "content-type": "application/json" }, body: JSON.stringify({ args: [x], key: `scenario-ban-${x.ref}` }) });
+    return r.status;
+  }, { body: pafnOrg.id, ref: "RPN-PM-26-044", issued: `${new Date().toISOString().slice(0, 10)}T09:00:00+03:00`, action: "test", hs: ["0406"], countries: [],
+    product: { en: "Processed cheese", ru: "Плавленый сыр" }, hazard: { en: "Listeria monocytogenes: EAEU rapid alert 2026/118", ru: "Listeria monocytogenes: оперативное оповещение ЕАЭС 2026/118" } });
+  ok(recorded === 200, "Sila's reviewer records Rospotrebnadzor's circular RPN-PM-26-044");
   const measured = await until(adm, (st) => (st.measures ?? []).some((m) => m.ref === "RPN-PM-26-044"));
   ok((measured.measures ?? []).some((m) => m.ref === "RPN-PM-26-044" && !m.lifted && m.action === "test" && m.circular), "Sila records Rospotrebnadzor's circular on processed cheese: every consignment sampled");
 

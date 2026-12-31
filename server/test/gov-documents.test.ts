@@ -29,9 +29,15 @@ const supplier = { org: "ningbo", person: "p-chen" };
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
+/** the supplier's proforma invoice, which the credit is applied for with (bank.ts creditWaitsForSale) */
+const piIn = (id: string) => {
+  const pi = st.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "PROFORMA");
+  if (pi && !pi.doc) FORM.submitDocument(st, { org: pi.owner, person: Object.values(st.people).find((p) => p.org === pi.owner)!.id }, id, pi.key, { name: "pi.pdf", size: 1000 }, "link");
+};
 function opened(types = ["INV", "PL", "PHYTO"]) {
   const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, share: false, broker: "tpartner", forwarder: "severput" })) as string);
   const lc = file(id).checklist.find((i) => i.type === "LC")!;
+  piIn(id);
   COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
   const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
   FORM.submitDocument(st, { org: bank.id, person: `p-${bank.id}` }, id, lc.key, { name: "lc.pdf", size: 1000 }, "link");

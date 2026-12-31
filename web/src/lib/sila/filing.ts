@@ -758,7 +758,7 @@ export function tnvedHint(l: Pick<Line, "hs">): Bi | undefined {
  * the declaration instead. Signing waits for it (procedure.ts approveBlockers), and every walk holds every sheet that
  * can be signed to it (manual runs M1 and M10, 12-13 November: sheets ready to sign at 0 kg, with no packages).
  */
-export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost" | "preNo" | "wagons"; line?: number };
+export type DeclarationGap = { field: "hs" | "desc" | "origin" | "qty" | "value" | "packages" | "grossKg" | "netKg" | "invoiceNo" | "transportNo" | "entryPost" | "preNo" | "wagons" | "method"; line?: number };
 const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
   hs: { en: "10-digit TN VED code", ru: "10-значный код ТН ВЭД ЕАЭС" }, desc: { en: "description", ru: "описание" }, origin: { en: "origin", ru: "происхождение" },
   qty: { en: "quantity", ru: "количество" }, value: { en: "value", ru: "стоимость" }, packages: { en: "number of packages", ru: "количество мест" },
@@ -767,6 +767,7 @@ const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
   entryPost: { en: "the customs office of entry (box 29)", ru: "орган въезда (гр. 29)" },
   preNo: { en: "the preliminary information's number (box 44)", ru: "номер предварительной информации (гр. 44)" },
   wagons: { en: "the wagons after the transfer at the break of gauge (box 18)", ru: "вагоны после перегруза на станции смены колеи (гр. 18)" },
+  method: { en: "the valuation method (box 43)", ru: "метод определения таможенной стоимости (гр. 43)" },
 };
 export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): DeclarationGap[] {
   const inv = docOf(st, s, "INV");
@@ -804,6 +805,9 @@ export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "p
   // the СМГС note is corrected with the new wagons: box 18 names those, as the broker states them from the corrected
   // note; audit 3 TF-04)
   if (changesGauge(s) && tr && !statedBoxes(s).wagons) out.push({ field: "wagons" });
+  // (goods with no sale have no transaction value: the declaration states the method its preparer chooses, as the signing
+  // waits for it; ТК ЕАЭС ст. 39 п. 1, Решение КТС № 257, графа 43; WL-10)
+  if (valuationMethod(s) === undefined) out.push({ field: "method" });
   return out;
 }
 /** The railways of the 1520 mm gauge (and Finland's 1524 mm, which runs through to them): a train from anywhere else

@@ -73,7 +73,7 @@ let t;
     await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
     await adm.getByPlaceholder(T("Search by name, e-mail or identifier")).fill(row); await adm.waitForTimeout(300);
     await adm.locator("tr").filter({ hasText: T(row)}).filter({ has: adm.getByRole("button", { name: T("Add a person") }) }).first().getByRole("button", { name: T("Add a person") }).click(); await adm.waitForTimeout(300);
-    await adm.fill("#m-name", name); await adm.fill("#m-email", email); await adm.fill("#m-title", "Торговое финансирование");
+    await adm.fill("#m-name", name); await adm.fill("#m-email", email); await require("./lib.cjs").fillTitle(adm, "#m-title", "Торговое финансирование");
     await adm.getByRole("button", { name: T("Add and invite") }).click(); await adm.waitForTimeout(1500);
     const seat = await t.accept(email, pw, /\/trade\//);
     ok(/\/trade\//.test(seat.url()), `Sila's team opens ${owns(who)} account: ${name} accepts the invitation`);
@@ -288,7 +288,7 @@ let t;
   // the eBL is surrendered to the agent for the delivery order: it registers from its link first
   await t.registerOnLink(ag, agentReq?.token, "Konstantin Vasiliev", "gorizont-gateway-2026-q", "do@nevagateway.example", "the shipping agent");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  const surrender = col.getByRole("button", { name: T(/^Surrender to Baltic Gateway/) });
+  const surrender = col.getByRole("button", { name: T(/^Surrender to the carrier/) });
   await surrender.first().waitFor({ timeout: 10000 }).catch(() => {});
   ok(await surrender.count() > 0, "the importer's next step: surrender the eBL to the agent for delivery");
   if (await surrender.count()) { await surrender.first().click(); await col.waitForTimeout(400); await signHere(col, PW.colleague, "Surrender for delivery"); await col.waitForTimeout(1500); }

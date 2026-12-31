@@ -28,10 +28,10 @@ import { handChecks, highOn, reviewOf, reviewSummary, twinOn } from "./review";
 import { PERIODS } from "./periods";
 import { changesGauge, consignments, declDay, declItems, dutyOnFiling, litresToState, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
-import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
+import { actName, actTo, honourOf, advancePending, creditWaitsForSale, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
-import { hasJoined, isAdmin, isLicensed } from "./roles";
+import { hasJoined, isAdmin, isLicensed, roleOfTitle } from "./roles";
 import { partyNames, shortNameOf } from "./legal-forms";
 import { lapseWords, placementDue, preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
@@ -4105,7 +4105,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   // (a change of truck is the importer's and its broker's to mark, policy.ts canMarkHandover)
   const onlyHandover = c.handover !== undefined && [c.mode, c.post, c.bulk, c.multimodal].every((x) => x === undefined);
   if (onlyHandover) need(canMarkHandover(st, s, a), "not_yours", "The importer or its customs broker marks a change of truck on the way", "Перецепку в пути отмечает импортер или его таможенный представитель");
-  else need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выдающий транспортный документ");
+  else need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "Whoever opened the file states how the goods travel: the importer, or the broker that opened it for its client", "Вид перевозки указывает тот, кто открыл досье: импортер или таможенный представитель, открывший его для клиента");
   // (the transport document in, the goods travel as it says: only the post changes, by the importer, until they arrive, where the
   // consignee re-forwards them within the country, SMGS Art. 25, or a carrier diverts a sea consignment to another port)
   const inDoc = shipped(s) || s.bl?.state === "issued";
@@ -4454,6 +4454,9 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   need(items.every((i) => i && i.owner === s.importer && (isOpen(i) || (i.type === "LC" && !creditConfirmed(st, s))) && BANK_DOCS.includes(i.type)), "not_askable",
     "Ask the bank only for what a bank issues and you still owe on the file", "Запрашивайте у банка только то, что выдает банк и что вы еще должны по досье");
   licensedBank(st, a, bank);
+  // a credit is applied for once the supplier's proforma invoice or the contract is in (bank.ts creditWaitsForSale)
+  need(!items.some((i) => i!.type === "LC") || !creditWaitsForSale(s), "wait_for_proforma",
+    "Ask for the credit once the supplier's proforma invoice is in", "Аккредитив запрашивается после поступления проформы-инвойса поставщика");
   // a credit is applied for with the supplier's proforma invoice: asked without it, the file says so (the bank decides)
   const proforma = ids.map((d) => st.docs[d]).find((d) => d?.type === "PROFORMA");
   const lcAsk = items.some((i) => i!.type === "LC");
@@ -5855,6 +5858,7 @@ export function appointBrokerByEmail(st: State, a: Actor, email: string, shareWi
   const id = known && st.mandates.some((m) => m.importer === a.org && m.broker === known.id && m.state === "active") ? known.id : inviteBroker(st, a, "", email);
   need(id, "no_broker", "Give the brokerage's e-mail", "Укажите электронную почту таможенного представителя");
   const state = appointBroker(st, a, id!, shareWithCustoms, file);
+  handToAddressee(st, file ? ship(st, file) : undefined, id!, email);
   // not on Sila yet: the invitation says the appointment is signed and waits for its answer
   const inv = st.mails[0];
   if (!st.orgs[id!].member && inv?.to === id && inv.kind === "invite_broker")
@@ -5936,7 +5940,7 @@ export function declineAppointment(st: State, a: Actor, importer: string, reason
   audit(st, a, "broker", renderBi(msg("audit.declineAppointment.1", { importer: { org: importer, owns: true } }), { st }));
   const ids = listIn(files.map((s) => s.id), "en", { and: false });
   notify(st, "trade", importer, msg("notice.declineAppointment.1", { org: { org: a.org } }),
-    files.length ? renderBi(msg("act.declineAppointment.1", { length: { key: (files.length === 1) ? "yes" : "no" }, ids: { code: `${ids}` } })) : b("Choose another broker when you need one.", "Выберите другого таможенного представителя, когда понадобится."),
+    files.length ? renderBi(msg("act.declineAppointment.1", { length: { key: (files.length === 1) ? "yes" : "no" }, ids: { code: `${ids}` } })) : b("Choose a new broker when you need one.", "Выберите нового таможенного представителя, когда понадобится."),
     files.length === 1 ? `/trade/shipment/?id=${files[0].id}` : "/trade/partners/", { mail: "appointment_answered", lines: why ? [renderBi(msg("act.brokerTurnedDown.1", { why: { code: `${why}` } }))] : undefined });
 }
 
@@ -5993,7 +5997,7 @@ export function declineShipment(st: State, a: Actor, shipId: string, reason?: st
   addEvent(s, now(), renderBi(why ? msg("history.declineShipment.why", { org: { org: a.org, role: true }, why: { code: why } }) : msg("history.declineShipment.1", { org: { org: a.org, role: true } }), { st, s }), nameOf(st, a));
   recheck(st, s);
   audit(st, a, "broker", renderBi(msg("audit.declineShipment.1", { id: { code: `${s.id}` }, importer: { org: s.importer } }), { st }));
-  tellImporter(st, s, msg("notice.declineShipment.1", { org: { org: a.org, role: true }, file: { code: `${s.id}` } }), arranger ? msg("notice.declineShipment.2", { arranger: { org: arranger } }) : b("Choose another broker for it.", "Выберите для нее другого таможенного представителя."), { mail: "appointment_answered", lines: why ? [renderBi(msg("act.brokerTurnedDown.1", { why: { code: `${why}` } }))] : undefined });
+  tellImporter(st, s, msg("notice.declineShipment.1", { org: { org: a.org, role: true }, file: { code: `${s.id}` } }), arranger ? msg("notice.declineShipment.2", { arranger: { org: arranger } }) : b("Choose a new broker for it.", "Выберите для нее нового таможенного представителя."), { mail: "appointment_answered", lines: why ? [renderBi(msg("act.brokerTurnedDown.1", { why: { code: `${why}` } }))] : undefined });
 }
 
 /**
@@ -6420,6 +6424,14 @@ export function recordClient(st: State, a: Actor, c: { name: string; inn?: strin
 }
 
 /** The brokerage at an e-mail: its own address, or (on Sila) the address of someone working there. */
+/** A file sent to a company by the address of someone working there goes to that person at once, whether or not the
+ * company has an administrator (the owner, c46: «Сотрудник сразу должен назначаться по мэйлу совпадению»). */
+function handToAddressee(st: State, s: Shipment | undefined, org: string, email: string) {
+  const mail = email.trim().toLowerCase();
+  const p = s && Object.values(st.people).find((x) => x.org === org && !x.left && x.email?.trim().toLowerCase() === mail);
+  if (s && p && st.orgs[org]?.email.trim().toLowerCase() !== mail) s.handler = { ...s.handler, [org]: p.id };
+}
+
 export function brokerageAt(st: Pick<State, "orgs" | "people">, email: string): Org | undefined {
   const mail = email.trim().toLowerCase();
   const staff = new Set(Object.values(st.people).filter((p) => !p.left && p.email?.trim().toLowerCase() === mail).map((p) => p.org));
@@ -6448,6 +6460,7 @@ export function inviteBroker(st: State, a: Actor, name: string, email: string, f
     audit(st, a, "trade", renderBi(msg("audit.inviteBroker.1", { name: { text: known.name } })));
     if (s) {
       s.awaitingBroker = known.id;
+      handToAddressee(st, s, known.id, email);
       delete s.brokerAskedAt;
       addEvent(s, now(), renderBi(msg("history.inviteBroker.1", { short: { text: known.short } })), nameOf(st, a));
     }
@@ -6879,7 +6892,7 @@ export function addMember(st: State, a: Actor, m: NewMember): string | undefined
     const licence = ws === "broker" ? m.licence?.trim() || undefined : undefined;
     const title = m.title?.trim();
     const p: Person = { id, org: a.org, name, email: m.email.trim(), invited: now(),
-      role: title ? { en: title } : ws === "customs" && by.post ? b(`Officer · ${POSTS[by.post].customs.en}`, `Должностное лицо · ${ruOf(POSTS[by.post].customs)}`) : b(""),
+      role: title ? roleOfTitle(title, ws === "customs") : ws === "customs" && by.post ? b(`Officer · ${POSTS[by.post].customs.en}`, `Должностное лицо · ${ruOf(POSTS[by.post].customs)}`) : b(""),
       admin: ws === "customs" ? undefined : m.admin || undefined, licence, post: ws === "customs" ? by.post : undefined };
     st.people[id] = p;
     if (licence) checkLicence(st, p);
@@ -6996,8 +7009,9 @@ export function addPersonAt(st: State, a: Actor, org: string, m: NewMember & { p
   const title = m.title?.trim();
   // (another seat on a company's own team is no one's head: the title it is given, if any)
   const team = o.kind === "trading" || o.kind === "broker";
-  st.people[id] = { ...(desk ?? {}), id, org, name, email: m.email.trim(), invited: now(), admin: true,
-    role: title ? { en: title } : team ? b("") : o.kind === "customs" ? (m.post ? b(`Head of post · ${POSTS[m.post].customs.en}`, `Начальник поста · ${ruOf(POSTS[m.post].customs)}`) : b("Head · Pre-arrival desk, all posts", "Начальник · Отдел предварительного контроля, все посты")) : b("Head", "Начальник"),
+  // (at customs, whether the person manages the post's access is Sila's mark beside the position: the owner, c42)
+  st.people[id] = { ...(desk ?? {}), id, org, name, email: m.email.trim(), invited: now(), admin: o.kind === "customs" ? m.admin !== false : true,
+    role: title ? roleOfTitle(title, o.kind === "customs") : team ? b("") : o.kind === "customs" ? (m.post ? b(`Head of post · ${POSTS[m.post].customs.en}`, `Начальник поста · ${ruOf(POSTS[m.post].customs)}`) : b("Head · Pre-arrival desk, all posts", "Начальник · Отдел предварительного контроля, все посты")) : b("Head", "Начальник"),
     post: o.kind === "customs" ? m.post : undefined };
   delete st.people[id].unnamed;
   // the company hears that someone was added to its team other than by its own admins

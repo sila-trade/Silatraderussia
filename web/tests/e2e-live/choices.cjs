@@ -64,15 +64,13 @@ let t;
   const sup = Object.values(st.orgs).find((o) => (o.name.en.startsWith("Kohinoor") || (o.name.ru ?? "").startsWith("Kohinoor")));
   const sp = await page("supplier"); sp.link = st.requests.find((r) => r.shipment === rice && r.to === sup?.id)?.token;
   await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  { const card = await sp.locator("#carriage").innerText().catch(() => "");
-    ok(T(/In containers\./).test(card) && T(/In bulk, on a chartered vessel\?/).test(card), `under CFR the supplier's link asks how the goods travel (${card.split("\n").join(" / ")})`); }
-  await sp.locator("#carriage").getByRole("button", { name: T(/In bulk, on a chartered vessel/) }).click(); await sp.waitForTimeout(1200);
+  // (how the goods travel is chosen at setup and corrected by the importer, never asked on the supplier's link: c72)
+  ok(!(await sp.locator("#carriage").count()) && !T(/In bulk, on a chartered vessel\?/).test(await main(sp)), "the supplier's link doesn't ask how the goods travel");
+  await details(rice, async () => { await col.selectOption("#cd-bulk", "bulk"); });
   st = await until(col, (x) => !!fileOf(x, rice)?.bulk);
   { const s = fileOf(st, rice);
     ok(s?.bulk === true && s.checklist.find((i) => i.type === "BL")?.label.en === "Charter party bill of lading" && s.checklist.some((i) => i.type === "WEIGHT") && !s.checklist.some((i) => i.type === "PL"),
-      `the supplier says the rice goes in bulk: a charter party bill of lading and a weight certificate, no packing list (${s?.checklist.map((i) => i.label.en).join(", ")})`); }
-  await sp.screenshot({ path: `${t.OUT}/choices-1-supplier-bulk.png`, fullPage: true });
-  ok(st.notices.some((n) => /How the goods travel/.test(n.title.en)) || /In bulk on a chartered vessel/.test(JSON.stringify(fileOf(st, rice)?.events.at(-1) ?? {})), "the importer hears how the goods now travel");
+      `the importer corrects the rice to go in bulk: a charter party bill of lading and a weight certificate, no packing list (${s?.checklist.map((i) => i.label.en).join(", ")})`); }
 
   // the importer: the rice is Thai, shipped from India; the originals surrendered at origin, as agreed with the supplier
   await details(rice, async () => {

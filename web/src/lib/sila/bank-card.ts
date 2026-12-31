@@ -103,7 +103,10 @@ export function comingCard(st: State, s: Shipment, org: string) {
 export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor) {
   if (org !== s.importer || isCancelled(s)) return undefined;
   // the importer's own banks: the seller's bank has its link from the seller, never the importer's to manage
-  const banks = [...new Set(st.requests.filter((r) => r.shipment === s.id && r.from === s.importer && st.orgs[r.to]?.kind === "bank").map((r) => r.to))];
+  // (a bank whose request the importer withdrew, asking another for the credit, is one line in the file's history, never a
+  // row here: the owner, c80)
+  const asked = st.requests.filter((r) => r.shipment === s.id && r.from === s.importer && st.orgs[r.to]?.kind === "bank");
+  const banks = [...new Set(asked.map((r) => r.to))].filter((bank) => bank === s.bank || !asked.filter((r) => r.to === bank).every((r) => !!r.withdrawn));
   if (!banks.length && !throughBanks(s)) return undefined;
   // paid through the banks: the bank the credit or the collection goes through, named first
   const unnamed = canNameBank(st, s, a) && !s.bank;

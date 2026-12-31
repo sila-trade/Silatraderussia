@@ -8,7 +8,8 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, ChevronDown, Copy, Download, FileCheck2, FileUp, PenLine, Printer } from "lucide-react";
 import { btn, Card, CardHeader, cx, Empty, field, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
-import { Cites } from "@/components/sila/law";
+import { Explain } from "@/components/sila/explain";
+import { citeText } from "@/lib/sila/law";
 import { OrgLine, RouteLine, useSay, useTx } from "@/components/sila/bits";
 import { dutyEstWords, printoutWords, usedBeforeWords } from "@/lib/sila/broker-words";
 import { approveTitle } from "@/lib/sila/broker-words";
@@ -142,7 +143,10 @@ function Inner() {
     sign: c.licensed
       ? <>{c.sign && <p className="text-muted">{say(c.sign.lead)}</p>}
         {/* the arrival comes with the transport document, from whoever books the carriage: until then, not approvable */}
-        {c.sign && c.sign.held.length > 0 && <ul className="space-y-1.5 rounded-xl bg-warn-soft px-3 py-2.5 text-[12.5px] text-fg">{c.sign.held.map((x, i) => <li key={i}>{say(x)}</li>)}</ul>}
+        {/* (what holds the signing, said once, here: the owner, c85) */}
+        {c.sign && c.sign.held.length > 0 && <div className="rounded-xl bg-warn-soft px-3 py-2.5 text-[12.5px] text-fg">
+          <div className="mb-1 font-medium">{say(DECLARATION_UI.neededBeforeSigning)}</div>
+          <ul className="space-y-1.5">{c.sign.held.map((x, i) => <li key={i}>{say(x)}</li>)}</ul></div>}
         {c.sign && c.sign.fix.length > 0 && <ToFix rows={c.sign.fix} s={s} actor={me.actor} consignor={one} />}
         {c.sign?.orderFirst && <p className="text-muted">{say(c.sign.orderFirst)}</p>}
         {/* (the one thing to do first; one column in the sheet's narrow side column, where two cut the package's label to three lines) */}
@@ -250,7 +254,8 @@ function Inner() {
           {/* the declaration of customs value by the first method, by item, in roubles (DT-09) */}
           {valuation && (
             <Card>
-              <CardHeader title={say(DECLARATION_UI.dts1)} sub={<>{say(DECLARATION_UI.dts1Sub)} <Cites cs={DTS1_LAW} /></>} />
+              {/* (the form's boxes and their values only; how they are worked out and the act, under the "?": the owner, c36) */}
+              <CardHeader title={<span className="inline-flex items-center gap-1">{say(DECLARATION_UI.dts1)}<Explain title={DECLARATION_UI.dts1} body={[DECLARATION_UI.dts1Sub, citeText(DTS1_LAW)]} /></span>} />
               <div className="overflow-x-auto">
                 {/* (the boxes down, the items across, as the form ДТС-1 itself has them: nine columns across the sheet's
                     narrow column hid the customs value behind a scroll) */}

@@ -288,8 +288,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("phyto-control", "ru-rsn", { agency: [2, 3, 14] }, "inspection", ru("Plant quarantine control at a border post equipped for quarantined products, and the decision on the import",
     "Карантинный фитосанитарный контроль в пункте пропуска, предназначенном для ввоза подкарантинной продукции, и решение о ввозе"),
     "on-arrival", [...cite("cu-318-2010"), ...plantLaw("5")], "text", { by: "agency" }),
-  R("phyto-certificate", "ru-rsn", { agency: [2] }, "document", ru("A phytosanitary certificate from the exporting country's plant protection organisation, for products of high phytosanitary risk",
-    "Фитосанитарный сертификат национальной организации по карантину и защите растений страны-экспортера — для подкарантинной продукции высокого фитосанитарного риска"),
+  R("phyto-certificate", "ru-rsn", { agency: [2] }, "document", ru("A phytosanitary certificate of the exporting country is needed", "Нужен фитосанитарный сертификат страны вывоза"), // (the owner, c100)
     "with-documents", phyto("A1-6"), "text", { doc: "PHYTO", by: "exporter", unmet: { what: ru("The consignment is not allowed in", "Партия не допускается к ввозу"), cite: phyto("A1-6") },
       ask: { rule: "G-PHYTO", owner: "exporter", due: "before_shipping", goods: ["agri"], note: ru("Issued by the exporting country's plant protection organisation", "Выдается органом по карантину растений страны-экспортера") } }),
 

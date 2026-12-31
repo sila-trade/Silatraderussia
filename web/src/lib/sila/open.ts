@@ -1,3 +1,4 @@
+import { DOC_GROUPS } from "./catalog";
 import { asksCorrected, CHECK, isDeclared, plainError } from "./engine";
 import { rowDocId, sentBack } from "./rows";
 import type { Check, Shipment, State } from "./types";
@@ -36,10 +37,19 @@ const senderOf = (s: Pick<Shipment, "checklist">, c: Check) => s.checklist.find(
  */
 const awaitsCorrection = (s: Pick<Shipment, "checklist">, c: Check) => s.checklist.some((it) => sentBack(it) && !!rowDocId(it) && c.docs.includes(rowDocId(it)!));
 
+/**
+ * A failed check on a document a body's decision rests on (the veterinary, phytosanitary or health certificate, the
+ * import permit, the certificate of conformity: DOC_GROUPS.coversGoods): it is the document the body checks the goods
+ * against, so the step that uses it, the declaration's signing, waits until it is put right (the owner, c66). A bar on
+ * the goods is never one (plainError).
+ */
+const onBodysDocument = (st: Pick<State, "docs">, c: Check) => c.state === "fail" && !c.bars
+  && c.docs.some((id) => (DOC_GROUPS.coversGoods as readonly string[]).includes(st.docs[id]?.type ?? ""));
+
 /** What the file's checks leave open, in the order a reader says them: what holds first, then the importer's decisions. */
 export function flagsOnFile(st: Pick<State, "docs">, s: Pick<Shipment, "checks" | "checklist" | "importer" | "declaration">): Flag[] {
   const out: Flag[] = [];
-  for (const c of s.checks) if (plainError(c)) out.push({ check: c, kind: "error", holds: true, settles: senderOf(s, c) ?? s.importer });
+  for (const c of s.checks) if (plainError(c) || onBodysDocument(st, c)) out.push({ check: c, kind: "error", holds: true, settles: senderOf(s, c) ?? s.importer });
   // (a decision on a document back with its sender waits for the corrected version: awaitsCorrection)
   const open = s.checks.filter((c) => !awaitsCorrection(s, c));
   for (const c of open) if (c.key === CHECK.proforma && c.state === "warn") out.push({ check: c, kind: "price", holds: false, settles: s.importer });

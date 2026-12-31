@@ -142,7 +142,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     COMMANDS.acceptShipment(st, deklarant, a);
     const told = st.mails.slice(0, st.mails.length - n).filter((m) => m.to === "tpartner");
     expect(told.length).toBeGreaterThan(0);
-    expect(told.every((m) => m.shipment === a && m.href === "/broker/" && m.kind === "appointment_answered" && /gave the shipment to another broker · /.test(m.subject.en))).toBe(true);
+    expect(told.every((m) => m.shipment === a && m.href === "/broker/" && m.kind === "appointment_answered" && /gave the shipment to a new broker · /.test(m.subject.en))).toBe(true);
   });
 
   it("a broker named by the party arranging the clearance that is the importer's broker already is asked at once", () => {
@@ -291,7 +291,7 @@ describe("the words around a standing appointment (the runs of 8 November)", () 
     COMMANDS.nameBroker(st, { org: "severput", person: "p-smirnov" }, id, "tpartner");
     COMMANDS.declineShipment(st, broker, id, "No capacity that week.");
     const after = planOf("severput", "p-smirnov", id);
-    expect(after.body).toMatch(/^"No capacity that week\." Name another brokerage\./);
+    expect(after.body).toMatch(/^"No capacity that week\." Name a new brokerage\./);
     const notice = st.notices.find((n) => n.org === "gorizont" && /declined shipment/.test(n.title.en))!;
     expect(notice.body.en).toMatch(/Their reason: No capacity that week\.$/);
     // the importer, waiting on the arranger: nothing said of signing for a broker it appointed

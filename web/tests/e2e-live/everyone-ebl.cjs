@@ -228,7 +228,7 @@ let t;
   ok(moscowDay(moved.shipments.find((x) => x.id === fileId)?.eta) === day(0), "the forwarder updates the arrival date: the vessel berths today");
   // the importer holds the eBL: it surrenders it to the agent at Saint Petersburg for the delivery order
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
-  const surrender = col.getByRole("button", { name: T(/^Surrender to Baltic Gateway/) });
+  const surrender = col.getByRole("button", { name: T(/^Surrender to the carrier/) });
   await surrender.first().waitFor({ timeout: 10000 }).catch(() => {});
   ok(await surrender.count() > 0, `the importer's next step: surrender the eBL for delivery (${(await main(col)).split("\n").slice(8, 20).join(" / ")})`);
   if (await surrender.count()) { await surrender.first().click(); await col.waitForTimeout(400); await signHere(col, PW.colleague, "Surrender for delivery"); await col.waitForTimeout(1500); }

@@ -90,8 +90,6 @@ export const A_REGISTER_UI = {
   workspaces: b("Workspaces", "Рабочие пространства"),
   youClearGoodsForClients: b("You clear goods for clients: each shipment's documents in one file, checked as they come in, and the declaration sheet drawn from them.", "Вы оформляете товары клиентов: документы каждой поставки в одном досье, проверенные по мере поступления, и проект декларации, составленный по ним."),
   youImportGoodsOpenShipments: b("You import goods: open shipments, get your suppliers' documents, appoint a broker.", "Вы импортируете товары: открываете поставки, получаете документы поставщиков, назначаете таможенного представителя."),
-  yourCompanySPapersCome: b("Your company's papers come next, once; Sila checks them before your first shipment.", "Следующий шаг — однократная загрузка документов компании; Sila проверит их до вашей первой поставки."),
-  yourCompanySPapersCome2: b("Your company's papers come next, once; Sila checks them before your first shipment.", "Следующий шаг — однократная загрузка документов компании; Sila проверит их до вашей первой поставки."),
   yourCustomsBrokerInvitedYou: b("Your customs broker invited you to Sila. Register, then sign the appointment.", "Ваш таможенный представитель пригласил вас в Sila. Зарегистрируйтесь, затем подпишите назначение."),
   yourPassword: b("Your password", "Пароль"),
 } as const;
@@ -225,6 +223,8 @@ export const A_FINISH_REGISTERING_UI = {
 export const A_TEAM_UI = {
   // (one button to bring a colleague in, at every kind of company and at customs: the owner, c24)
   invite: b("Invite", "Пригласить"),
+  oneByEMail: b("One person by e-mail", "Одного по почте"),
+  severalByLink: b("Several by a link", "Нескольких по ссылке"),
   // (what everyone may do is the list below the people, "What people can do": the line says only what it doesn't)
   everyoneWorksAllOfThe: b("Each person gets an e-mail to set their sign-in.", "Каждый сотрудник получит письмо для настройки входа."),
   everyoneWorksAllOfThe2: b("Ask an admin to add or remove people.", "Попросите администратора добавить или удалить сотрудников."),
@@ -239,7 +239,6 @@ export const A_TEAM_UI = {
   sendForChecking: b("Send for checking", "Направить на проверку"),
   sendTheInvitation: b("Send the invitation", "Направить приглашение"),
   team: b("Team", "Команда"),
-  theOfficersAtYourPost: b("The officers at your post. The head of the post gives and removes access.", "Должностные лица вашего поста. Доступ предоставляет и отзывает начальник поста."),
   theirAccessEndsNowTheir: b("Their access ends now. Their name stays on what they did.", "Доступ прекращается немедленно. Имя сотрудника сохраняется в записях о совершенных им действиях."),
   theirCustomsBrokerLicenceNumber: b("Their power of attorney number (machine-readable)", "Номер машиночитаемой доверенности"),
   whatPeopleCanDo: b("What people can do", "Что могут делать сотрудники"),
@@ -253,7 +252,6 @@ export const A_JOIN_LINK_UI = {
   alreadyAtCustoms: b("already at customs", "уже работает в таможне"),
   approve: b("Approve", "Одобрить"),
   askingToJoin: b("Asking to join", "Запросы на доступ"),
-  fromLinksYourColleaguesSent: b("From links your colleagues sent. Approve to give officer access: Sila e-mails them to set their sign-in.", "По ссылкам, которые отправили ваши коллеги. Одобрите, чтобы предоставить доступ должностного лица: Sila пришлет им письмо для настройки входа."),
   inviteColleagues: b("Invite by link", "Пригласить по ссылке"),
   itStopsOpeningAsksAlready: b("It stops opening. Asks already made still wait for a head.", "Ссылка перестанет открываться. Уже отправленные запросы по-прежнему ожидают решения руководителя."),
   makeTheLink: b("Make the link", "Создать ссылку"),

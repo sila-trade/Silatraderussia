@@ -4,6 +4,17 @@ import type { Me, Person, State, Ws } from "./types";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
+/** A customs officer's position, chosen from the Service's own positions rather than typed (the owner, c42). */
+export const CUSTOMS_POSITIONS: Record<string, Bi> = {
+  head: b("Head of the customs post", "Начальник таможенного поста"),
+  deputy: b("Deputy head of the customs post", "Заместитель начальника таможенного поста"),
+  chief: b("Chief state customs inspector", "Главный государственный таможенный инспектор"),
+  senior: b("Senior state customs inspector", "Старший государственный таможенный инспектор"),
+  inspector: b("State customs inspector", "Государственный таможенный инспектор"),
+};
+/** The role a person is given: a customs position from its list, or the title as typed. */
+export const roleOfTitle = (title: string, customs: boolean): Bi => (customs && CUSTOMS_POSITIONS[title]) || { en: title };
+
 /**
  * What people can do. Sila is business to business: every account belongs to a registered company (or, for
  * customs, to a post), and everyone in it works all of its files. Two switches add to that: an admin adds and removes

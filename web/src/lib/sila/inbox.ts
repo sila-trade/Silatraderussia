@@ -78,3 +78,15 @@ export function roleIn(st: State, mine: string, s: Shipment | undefined, id: str
     : o?.kind === "customs" ? bi("Customs", "Таможня") : o?.kind === "agency" ? bi("Government agency", "Государственный орган") : o?.kind === "carrier" ? bi("Shipping line or agent", "Судоходная линия или агент")
     : o?.profile ? PROFILE[o.profile] : bi("Trading company", "Торговая компания");
 }
+
+/**
+ * The folders a search and the unread filter leave (the owner, c34): a folder is found by its file's number or goods,
+ * the companies in it, or the text of any message in it; "unread" leaves those with a message to this company not read.
+ */
+export function foldersFound(st: Pick<State, "messages">, mine: string, folders: Folder[], q: string, unreadOnly: boolean, general: Bi): Folder[] {
+  const words = q.trim().toLowerCase();
+  const of = (f: Folder) => st.messages.filter((m) => (m.from === mine || m.to === mine) && (f.s ? m.shipment === f.s.id : !m.shipment));
+  const text = (f: Folder) => [f.id, f.s ? `${f.s.goods.en} ${f.s.goods.ru ?? ""}` : `${general.en} ${general.ru ?? ""}`, ...f.parties.map((o) => `${o.short.en} ${o.short.ru ?? ""} ${o.name.en} ${o.name.ru ?? ""}`),
+    ...of(f).map((m) => `${m.text.en} ${m.text.ru ?? ""}`)].join(" ").toLowerCase();
+  return folders.filter((f) => (!unreadOnly || f.unread > 0) && (!words || text(f).includes(words)));
+}

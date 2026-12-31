@@ -1,7 +1,7 @@
 import { msg, renderBi, fragment } from "./msg";
 import { listBi, type Bi, ruOf } from "../i18n";
 import { pageOpens } from "./page-opens";
-import { accountLineCard, carriageCard, collectionInstructionCard, eblAccountCard, messagesCard, orderAnswerCard, orderChangeCard, ownChecksCard, partyAdvanceCard, verifyCard } from "./party-cards";
+import { accountLineCard, collectionInstructionCard, eblAccountCard, messagesCard, orderAnswerCard, orderChangeCard, ownChecksCard, partyAdvanceCard, verifyCard } from "./party-cards";
 import { creditConfirmed, creditOf, heldBack, heldOn } from "./bank";
 import { creditCancelWords, financingWords } from "./acts-words";
 import { kybStatus } from "./kyb";
@@ -15,7 +15,7 @@ import { clock } from "./env";
 import { arrivedWords, brokerWaitsWords, dutyExemptWords, guideItemLine, paymentStepWords } from "./guide-words";
 import { onePage, pageNames, pageThings, type PageBlock, type PageStep } from "./page";
 export { pageNames, pageThings };
-import { sentForSeller, canAcceptOrder, canAnswerOrderChange, canDate, movesArrival, canHandOver, canOpenAsked, canSendOriginals, canRecordGuarantee, canNameForwarder, canSetCarriage, declinedOrder, mustRegister, type Actor } from "./policy";
+import { sentForSeller, canAcceptOrder, canAnswerOrderChange, canDate, movesArrival, canHandOver, canOpenAsked, canSendOriginals, canRecordGuarantee, canNameForwarder, declinedOrder, mustRegister, type Actor } from "./policy";
 import { byDue, stepTitle, UNNAMED_AGENT, type Step } from "./process";
 import { creditNote, ownWarnings } from "./doc-words";
 import { askedByWords, askedDueWords, askedItemLine, askedWords, cameInWords, handedRowWords, declineAskedWords, handOverAskWords, draftCheckWords, lineIssuesWords, linkHeadWords, originalsCardWords } from "./link-words";
@@ -140,7 +140,6 @@ export function partyFilePage(st: State, s: Shipment, org: string, a: Actor, lea
     handOverBlock(st, s, org, a),
     // (its links to a set's documents, as the page reads them: the step leading it already opens them)
     { id: "how this import goes", shown: own, steps: own ? guideStepList(st, s, org, a, now, lead) : undefined },
-    only("how the goods travel", !own && canSetCarriage(st, s, a), () => carriageCard(st, s)),
     askedBlock(st, s, org, a, now, asked),
     creditTermsBlock(st, s, org),
     { id: "the dates it moves", shown: !!datesCard(s, org, a), title: datesCard(s, org, a)?.title, act: true },

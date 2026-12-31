@@ -230,7 +230,7 @@ const photo = (shade) => {
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
   await adm.getByPlaceholder(T("Search by name, e-mail or identifier")).fill("Federal Customs Service"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: T("Customs") }).filter({ has: adm.getByRole("button", { name: T("Add a person") }) }).first().getByRole("button", { name: T("Add a person") }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#m-name", "Степан Гусев"); await adm.fill("#m-email", "s.gusev@customs.example"); await adm.fill("#m-title", "Начальник поста");
+  await adm.fill("#m-name", "Степан Гусев"); await adm.fill("#m-email", "s.gusev@customs.example"); await require("./lib.cjs").fillTitle(adm, "#m-title", "Начальник поста");
   await adm.selectOption("#m-post", { index: 1 });
   await adm.getByRole("button", { name: T("Add and invite") }).click(); await adm.waitForTimeout(1500);
   const invMail = await (await fetch(`${B}/api/test/mail?to=s.gusev@customs.example`)).json();

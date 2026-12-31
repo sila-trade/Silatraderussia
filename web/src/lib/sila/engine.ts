@@ -10,8 +10,8 @@ import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { carriageBooker } from "./incoterms";
 import { invoiceIsProforma, onByRail, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, type OnFile, TRANSIT_OPTIONAL, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
-import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, freeInEtt, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
-import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
+import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, freeInEtt, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, goodsName, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, Layer, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
@@ -679,13 +679,16 @@ const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the good
  * proforma's, by how the file is paid for. */
 // (closed with its stop, as a sentence: the notes are kept without one, and shown alone the upload form's line read "…,
 // or to order and endorsed" with none; manual run 7, M106. A sentence that goes on after it drops it: plan.ts sentence)
-type NoteFile = Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind" | "originals">>;
+type NoteFile = Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind" | "originals" | "incoterm">>;
 export function ruleNote(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: NoteFile, st?: Pick<State, "docs"> & Partial<Pick<State, "orgs">>): Bi {
   const n = noteOf(r, s, st), stop = (x: string) => (/[.!?]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
   return { en: stop(n.en), ru: stop(ruOf(n)), ...(n.ru ? { ru: stop(n.ru) } : {}) };
 }
 function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: NoteFile, st?: Pick<State, "docs"> & Partial<Pick<State, "orgs">>): Bi {
   if (r.id === "P-PROFORMA" && s?.payment && PROFORMA_NOTE[s.payment]) return PROFORMA_NOTE[s.payment]!;
+  // the freight invoice: why the file asks it, in one line, the rule of the sale that has the buyer pay the carriage
+  // (the owner, c60)
+  if (r.id === "T-FREIGHT" && incotermOf(s?.incoterm).rule) return renderBi(msg("rule.note.freight", { terms: { code: incotermOf(s?.incoterm).rule! } }));
   // a multimodal bill's originals as this file sends them: through the banks, by courier, or surrendered at origin
   if ((r.id === "M-FBL" || r.id === "M-FBL-RAIL") && s) return renderBi(msg("rule.note.originals", { note: { text: r.note }, how: { key: originalsHow({ payment: s.payment, originals: s.originals }) }, telex: { docType: "TELEX" } }));
   // the line's release by sea against the bill this file has (guide.ts RELEASE), never "the bill of lading or the sea
@@ -4118,4 +4121,22 @@ export function docNumber(s: Shipment, type: DocType) {
 export function addEvent(s: Shipment, at: string, action: Bi, actor: Bi & { org?: string }, audience?: LedgerEvent["audience"], docType?: DocType) {
   const prev = s.events[s.events.length - 1]?.hash ?? "0".repeat(64);
   s.events.push({ seq: s.events.length + 1, at, action, actor: { en: actor.en, ru: ruOf(actor) }, ...(actor.org ? { by: actor.org } : {}), hash: digest(prev + at + action.en), anchored: false, ...(audience ? { audience } : {}), ...(docType ? { docType } : {}) });
+}
+
+/**
+ * Which documents an import needs, by the tariff code, the country the goods come from and the transport: the
+ * checklist a file opened on them would ask, before payment, terms and parties are chosen (the operations desk's look-up
+ * for its clients, the owner, c19). Built as the opening's preview builds it, on a stand-in file.
+ */
+export function requirementsFor(st: Pick<State, "rules">, q: { hs: string; country: string; mode: Mode }): ChecklistItem[] {
+  const kw = tariffLines([{ hs: q.hs }]);
+  if (!kw || !q.country) return [];
+  const goods = goodsName(kw);
+  const draft = {
+    id: "lookup", goods, category: goodsOf(kw), mode: q.mode, origin: { country: q.country }, post: "", importer: "x", exporter: "x",
+    currency: "RUB", incoterm: "", lines: standInLines("lookup", goods, q.country, [q.hs]), refs: {}, checklist: [], docs: [], checks: [],
+    declaration: { state: "not_ready" }, customs: { shared: false, questions: [], notes: [], views: [] }, events: [], createdAt: "", createdBy: "x", asked: [],
+  } as unknown as Shipment;
+  const known: Layer[] = ["baseline", "origin", "goods", "mode"];
+  return buildChecklist(draft, rulesAt(st)).filter((i) => !i.layer || known.includes(i.layer));
 }

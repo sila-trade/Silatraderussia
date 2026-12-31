@@ -37,6 +37,9 @@ const correct = (id: string, stated: boolean) => { COMMANDS.returnItem(st, imp, 
 /** the issuing bank's credit, calling for these documents */
 const credit = (id: string, calls: string[], amendment?: string) => {
   const key = item(id, "LC")!.key;
+  // (the credit is applied for with the supplier's proforma invoice: bank.ts creditWaitsForSale)
+  const pi = item(id, "PROFORMA");
+  if (pi && !pi.doc) FORM.submitDocument(st, seller, id, pi.key, pdf("pi"), "link", undefined, { number: "PI-1" } as Entered);
   if (!file(id).bank) COMMANDS.shareWithBank(st, imp, id, "severny", [], [key]);
   FORM.submitDocument(st, as(file(id).bank!), id, key, pdf("lc"), "link", undefined,
     { number: "ILC-7", currency: "USD", total: 10000, validUntil: "2027-04-30", latestShipment: "2026-12-31", availableWith: "Any bank", calls, ...(amendment ? { amendment } : {}) } as Entered);

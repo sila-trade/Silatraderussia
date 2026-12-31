@@ -37,6 +37,12 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 // (the agencies' own acts, built for when they act on Sila: env.ts agenciesAct; the MVP has them view only)
 beforeEach(() => { resetEnv(); setEnv({ agenciesAct: true }); st = seed(AT); });
 
+/** the supplier's proforma invoice, which the credit is applied for with (bank.ts creditWaitsForSale) */
+const piIn = (id: string) => {
+  const pi = st.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "PROFORMA");
+  if (pi && !pi.doc) FORM.submitDocument(st, { org: pi.owner, person: Object.values(st.people).find((p) => p.org === pi.owner)!.id }, id, pi.key, { name: "pi.pdf", size: 1000 }, "link");
+};
+
 describe("the walkthrough's file", () => {
   it("consent to share with customs, given as the file opens, holds until the broker accepts; Rosselkhoznadzor's permit stays the importer's", () => {
     expect(COMMANDS.appointBroker(st, imp, "deklarant", true)).toBe("requested");
@@ -70,6 +76,7 @@ describe("the walkthrough's file", () => {
     const food = s.checklist.find((i) => i.type === "IMPPERMIT")!;
     const lc = s.checklist.find((i) => i.type === "LC")!;
     expect(() => COMMANDS.shareWithBank(st, imp, id, BANK, [], [food.key])).toThrow(expect.objectContaining({ code: "not_askable" }));
+    piIn(id);
     COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
     FORM.submitDocument(st, { org: bank.id, person: `p-${bank.id}` }, id, lc.key, { name: "lc.pdf", size: 1000 }, "link");
@@ -97,6 +104,7 @@ describe("the walkthrough's file", () => {
     setEnv({ agencies: true, afterFiling: true });
     const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...RICE, ...SAILS, share: false, broker: "tpartner", forwarder: "severput" })) as string);
     const lc = file(id).checklist.find((i) => i.type === "LC")!, inv = file(id).checklist.find((i) => i.type === "INV")!;
+    piIn(id);
     COMMANDS.shareWithBank(st, imp, id, BANK, [], [lc.key]);
     const bank = Object.values(st.orgs).find((o) => o.kind === "bank" && o.email === BANK.email)!;
     FORM.submitDocument(st, { org: bank.id, person: `p-${bank.id}` }, id, lc.key, { name: "lc.pdf", size: 1000 }, "link");

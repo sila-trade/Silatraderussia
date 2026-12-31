@@ -41,7 +41,7 @@ const out = [];
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
   await adm.getByPlaceholder(T("Search by name, e-mail or identifier")).fill("Federal Customs Service"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: T("Customs") }).filter({ has: adm.getByRole("button", { name: T("Add a person") }) }).first().getByRole("button", { name: T("Add a person") }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#m-name", "Степан Гусев"); await adm.fill("#m-email", "s.gusev@customs.example"); await adm.fill("#m-title", "Начальник поста");
+  await adm.fill("#m-name", "Степан Гусев"); await adm.fill("#m-email", "s.gusev@customs.example"); await require("./lib.cjs").fillTitle(adm, "#m-title", "Начальник поста");
   const post = "spb";
   await adm.selectOption("#m-post", post);
   await adm.getByRole("button", { name: T("Add and invite") }).click(); await adm.waitForTimeout(1500);
@@ -337,7 +337,7 @@ const out = [];
   // ---- the importer shares the file with customs; the head of the post sees it before the goods are cleared
   await imp.goto(`${B}/trade/shipment/?id=${fileId}#customs`); await imp.waitForTimeout(1800);
   // the appointment shares the importer's files with customs; otherwise it shares this one here
-  const share = imp.getByRole("switch", { name: T(/^Customs sees this file/) }).first();
+  const share = imp.getByRole("switch", { name: T(/sees the file/) }).first();
   // one step: the documents in now that customs uses go with it
   let sharedHere = false;
   if (await share.count() && (await share.getAttribute("aria-checked")) !== "true") { await share.click(); await imp.waitForTimeout(2300); sharedHere = true; }

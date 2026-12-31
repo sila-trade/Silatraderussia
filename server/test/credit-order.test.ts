@@ -35,14 +35,18 @@ const open = () => COMMANDS.createShipment(st, imp, withProducts({
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
 })) as string;
+/** the supplier's proforma invoice, which the importer applies for the credit with (bank.ts creditWaitsForSale) */
+const proformaIn = (id: string) => { const pi = item(id, "PROFORMA"); if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, pdf("pi"), "link", undefined, { number: "PI-1" }); };
 /** the importer's bank, from the seed, sends the credit in on its link */
 const fromBank = (id: string, number: string) => {
+  proformaIn(id);
   COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key]);
   const bank = file(id).bank!, desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
   FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number, currency: "USD", total: 30000 });
 };
 /** the importer's bank, on its link, asked for the credit */
 const bankOn = (id: string) => {
+  proformaIn(id);
   COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
   const bank = file(id).bank!;
   return { bank, desk: { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id } };
@@ -69,10 +73,12 @@ describe("under a letter of credit", () => {
     expect(broker.wentAhead?.some((w) => w.step === "credit:early")).toBeFalsy();
   });
 
-  it("once the credit counts the proforma is no longer asked for, and the supplier is asked for the rest", () => {
+  it("the credit is applied for with the proforma, and once it counts the supplier is asked for the rest", () => {
     const id = open();
+    // (before the proforma is in, the importer's bank isn't asked for the credit: c49)
+    expect(() => COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key])).toThrow(expect.objectContaining({ code: "wait_for_proforma" }));
     fromBank(id, "ILC-26-9");
-    expect(file(id).checklist.some((i) => i.type === "PROFORMA")).toBe(false);
+    expect(item(id, "PROFORMA").doc).toBeDefined();
     expect(file(id).creditAskedAt).toBeDefined();
     expect(asked(id)!.keys).toEqual(expect.arrayContaining([item(id, "INV").key]));
   });

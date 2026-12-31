@@ -4,10 +4,8 @@ import { COMPANY_NUMBER, orderedAs, orgPlace, paymentOf, termsWords } from "./ca
 import { dotted, lineName, lineOf } from "./tariff";
 import { UI } from "./ui-words";
 import { advanceWords } from "./acts-words";
-import { creditOf } from "./bank";
 import { collectionTermsWords } from "./bank-words";
-import { isOpen, shipped, verifyAsk } from "./engine";
-import { carriageWords } from "./mode-words";
+import { isOpen, verifyAsk } from "./engine";
 import { KYB_NAME, KYB_STATUS, kybKeysOf, kybStatus, verifyOfferWords } from "./kyb";
 import { eblRegisterWords, orderAnswerWords, orderChangeWords } from "./link-words";
 import { givenOnWords } from "./screening-words";
@@ -39,17 +37,6 @@ export function partyAdvanceCard(st: State, s: Shipment, a: Actor, inStep: boole
   return { title: w.title, line: w.where, ask: w.askReceived };
 }
 export type PartyAdvanceCard = NonNullable<ReturnType<typeof partyAdvanceCard>>;
-
-/** How the goods travel, the supplier's to change before they ship (party-screen.tsx CarriageLine): in containers or in
- * bulk on a chartered vessel by sea, by road or under one multimodal bill from origin. */
-export function carriageCard(st: State, s: Shipment) {
-  const sea = s.mode === "sea" && (s.billKind ?? "paper") === "paper";
-  if (shipped(s) || (s.payment === "lc" && creditOf(st, s)) || (!sea && s.mode !== "land")) return undefined;
-  const w = carriageWords(sea, !!s.bulk, !!s.multimodal);
-  const next: { bulk?: boolean; multimodal?: boolean } = sea ? { bulk: !s.bulk } : { multimodal: !s.multimodal };
-  return { data: { next }, now: w.now, ask: w.ask, then: w.then };
-}
-export type CarriageCard = NonNullable<ReturnType<typeof carriageCard>>;
 
 /** The seller's collection instruction to its collecting bank (bank-acts.tsx CollectionTerms), as it reads before it is
  * opened for a change: where it stands, and the instruction once given. */

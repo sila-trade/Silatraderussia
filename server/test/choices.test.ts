@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
-import { FORM } from "./form";
+import { FORM, saleIn } from "./form";
 import { proformaPending } from "@core/bank";
 import { docOf, fileParties, momentPassed, namedParties, rowDueWords, stage } from "@core/engine";
 import { askableOf, askRefusal, handTargets, paymentFixed, releaseTargets, shareTargets } from "@core/policy";
@@ -43,19 +43,20 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); st.orgs.severny = { ...st.orgs.severny, member: true }; });
 
 describe("how the goods travel, after opening", () => {
-  it("bulk: under C terms the seller charters, and says so from its link; the bill and the weight certificate follow, its request with them", () => {
+  it("bulk: whoever opened the file says so, never the seller; the bill and the weight certificate follow, the seller's request with them", () => {
     const id = open();
     proforma(id);
     // (goods in packages: the packing list asked with the invoice, графы 31, 35 и 38 ДТ, Решение КТС № 257)
     expect(item(id, "PL")).toMatchObject({ owner: "ningbo" });
-    COMMANDS.setCarriage(st, sup, id, { bulk: true });
+    // (how the goods travel is the file's setup: the seller, even chartering under C terms, doesn't change it, c72)
+    expect(refusal(() => COMMANDS.setCarriage(st, sup, id, { bulk: true }))).toBe("not_yours");
+    COMMANDS.setCarriage(st, imp, id, { bulk: true });
     expect(file(id).bulk).toBe(true);
     expect(item(id, "BL")?.label.en).toBe("Charter party bill of lading");
     expect(item(id, "PL")).toBeUndefined();
     expect(item(id, "WEIGHT")).toMatchObject({ owner: "ningbo" });
     expect(asked(id, "ningbo")).toContain(keyOf(id, "WEIGHT"));
     expect(asked(id, "ningbo")).not.toContain("PL");
-    expect(told("gorizont", /In bulk on a chartered vessel/)).toBe(true);
     // (on its desk, and in the day's e-mail: what was added and dropped is the file's list itself)
     expect(st.mails.filter((m) => m.to === "gorizont" && m.shipment === id)).toEqual([]);
     // and back into containers, by the importer
@@ -94,10 +95,11 @@ describe("how the goods travel, after opening", () => {
     expect(file(id).post).toBe("novorossiysk");
   });
 
-  it("one multimodal bill: the forwarder that issues the transport document says so from its link", () => {
+  it("one multimodal bill: whoever opened the file says so, never the forwarder issuing the transport document", () => {
     const id = open({ mode: "land", post: "pogranichny", incoterm: "FCA Ningbo", forwarder: "severput", billKind: undefined });
     expect(item(id, "CMR")).toMatchObject({ owner: "severput" });
-    COMMANDS.setCarriage(st, as("severput"), id, { multimodal: true });
+    expect(refusal(() => COMMANDS.setCarriage(st, as("severput"), id, { multimodal: true }))).toBe("not_yours");
+    COMMANDS.setCarriage(st, imp, id, { multimodal: true });
     expect(file(id).multimodal).toBe(true);
     expect(item(id, "CMR")).toBeUndefined();
     expect(item(id, "FBL")).toMatchObject({ owner: "severput" });
@@ -130,6 +132,7 @@ describe("how the goods travel, after opening", () => {
 
   it("under a credit already in, the transport document is the credit's: it changes by an amendment", () => {
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
+    saleIn(st, id);
     COMMANDS.shareWithBank(st, imp, id, "severny", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc"), "link", undefined, { number: "ILC-1", currency: "USD", total: 9000, validUntil: "2027-04-30" });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { bulk: true }))).toBe("credit_in");
@@ -177,6 +180,7 @@ describe("the telex release, after opening", () => {
 describe("drawing under a credit already issued, after opening", () => {
   const first = () => {
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
+    saleIn(st, id);
     COMMANDS.shareWithBank(st, imp, id, "severny", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc-1"), "link", undefined,
       { number: "ILC-26-9", currency: "USD", total: 30000, latestShipment: "2027-03-31", validUntil: "2027-04-30" });
@@ -578,6 +582,7 @@ describe("documents beyond the law's", () => {
     const lc = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
     expect(paymentFixed(st, file(lc))).toBeUndefined();
     expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, lc, { payment: "open" }))).toBeNull();
+    saleIn(st, lc);
     COMMANDS.shareWithBank(st, imp, lc, "severny", [], [keyOf(lc, "LC")]);
     FORM.submitDocument(st, as(file(lc).bank!), lc, keyOf(lc, "LC"), pdf("lc"), "link", undefined,
       { number: "ILC-8", currency: "USD", total: 9000, validUntil: "2027-04-30", calls: ["INV", "PL", "BL", "COO", "INSCERT"] });
@@ -602,6 +607,7 @@ describe("documents beyond the law's", () => {
 
   it("a credit calling for the beneficiary's certificate and the shipping advice asks the seller for them", () => {
     const id = open({ payment: "lc", incoterm: "CIF Saint Petersburg" });
+    saleIn(st, id);
     COMMANDS.shareWithBank(st, imp, id, "severny", [], [keyOf(id, "LC")]);
     FORM.submitDocument(st, as(file(id).bank!), id, keyOf(id, "LC"), pdf("lc"), "link", undefined,
       { number: "ILC-7", currency: "USD", total: 9000, validUntil: "2027-04-30", calls: ["INV", "PL", "BL", "COO", "INSCERT", "BENCERT", "SHIPADV"] });

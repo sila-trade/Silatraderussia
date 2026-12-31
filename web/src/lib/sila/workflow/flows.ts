@@ -297,6 +297,7 @@ export const EVENTS: Record<string, string> = {
   "told:ready": "the broker is told the file is ready to declare",
   "decl:draft": "the declaration is prepared",
   "decl:complete": "the declaration states everything the law asks of it: the documents give it, or the broker filled it in",
+  "decl:signable": "nothing the declaration's signing waits on, as its sheet holds it (the signatory's licence aside)",
   "decl:approved": "the authorised signatory approves the declaration",
   "decl:filed": "the declaration is filed in the customs system",
   "amend:asked": "the importer asks its bank to amend the credit",

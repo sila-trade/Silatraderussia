@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Children, createElement, Fragment, isValidElement, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  Archive, BarChart3, Building2, CalendarClock, FilePlus2, Files, House, Inbox, LayoutDashboard, type LucideIcon,
+  Archive, BarChart3, Building2, CalendarClock, CalendarDays, FilePlus2, Files, House, Inbox, LayoutDashboard, type LucideIcon,
   ArrowLeft, ChevronDown, MessageSquareText, Package, Send, ShieldCheck, Users, X,
 } from "lucide-react";
 import type { Tone } from "@/lib/labels";
@@ -154,15 +154,27 @@ export function DayInput({ value, onChange, className, ...rest }: Omit<InputHTML
   // (a typed day has no picker to hold it to its bounds: one before `min` or after `max` is marked, as a date field marks it)
   const out = !!day && ((!!rest.min && day < String(rest.min).slice(0, 10)) || (!!rest.max && day > String(rest.max).slice(0, 10)));
   const bad = (draft !== null && draft.trim() !== "" && !dayRead(draft)) || out;
+  // (typed as ДД.ММ.ГГГГ, or chosen on the calendar beside it: the browser's own, kept out of sight, gives the day; the
+  // owner, c58, c73)
+  const pick = useRef<HTMLInputElement>(null);
+  const inline = /(^|\s)w-(auto|\d)/.test(className ?? "");
   return (
+    <span className={cx("relative", inline ? "inline-block" : "block")}>
     <input {...rest} type="text" data-day="" inputMode="numeric" autoComplete="off" maxLength={10} value={text} placeholder={said(lang, "shell.dayFormat")} aria-invalid={bad || undefined}
-      className={cx(className, bad && "border-bad!")}
+      className={cx(className, "pe-9", bad && "border-bad!")}
       onChange={(e) => {
         const t = e.target.value, next = t.length > text.length && /^\d\d(\.\d\d)?$/.test(t) ? `${t}.` : t;
         setDraft(next);
         onChange({ target: { value: dayRead(next) } });
       }}
       onBlur={(e) => { if (draft !== null && dayRead(draft)) setDraft(null); rest.onBlur?.(e); }} />
+    <input ref={pick} type="date" tabIndex={-1} aria-hidden value={day} min={rest.min} max={rest.max} disabled={rest.disabled}
+      onChange={(e) => { setDraft(null); onChange({ target: { value: e.target.value } }); }}
+      className="pointer-events-none absolute bottom-0 end-0 size-px opacity-0" />
+    {!rest.disabled && !rest.readOnly && <button type="button" tabIndex={-1} aria-label={said(lang, "shell.openCalendar")} title={said(lang, "shell.openCalendar")}
+      onClick={() => { try { pick.current?.showPicker(); } catch { pick.current?.focus(); } }}
+      className="absolute inset-y-0 end-1 my-auto grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg"><CalendarDays className="size-4" /></button>}
+    </span>
   );
 }
 

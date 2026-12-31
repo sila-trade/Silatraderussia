@@ -172,7 +172,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     const m = st.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner" && x.state === "active")!;
     COMMANDS.endMandate(st, actor("tpartner"), m.id);
     expect(file(id).broker).toBeUndefined();
-    expect(st.notices.some((x) => x.org === "gorizont" && /ended its appointment as your customs broker/.test(x.title.en) && /Name another broker/.test(x.body.en))).toBe(true);
+    expect(st.notices.some((x) => x.org === "gorizont" && /ended its appointment as your customs broker/.test(x.title.en) && /Name a new broker/.test(x.body.en))).toBe(true);
   });
 
   it("nothing to decline once it has sent a document, and only for what it was asked", () => {
@@ -199,9 +199,9 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(s.clearance?.named).toBeUndefined();
     expect(canNameBroker(s, severput)).toBe(true);
     expect(st.notices.some((x) => x.org === "severput" && /declined to clear shipment/.test(x.title.en))).toBe(true);
-    expect(st.notices.some((x) => x.org === "gorizont" && /declined shipment/.test(x.title.en) && /names another broker, or choose one yourself/.test(x.body.en))).toBe(true);
+    expect(st.notices.some((x) => x.org === "gorizont" && /declined shipment/.test(x.title.en) && /names a new broker, or choose one yourself/.test(x.body.en))).toBe(true);
     const p = planOf(id, "severput");
-    expect(p.title).toMatch(/declined to clear shipment/);
+    expect(p.title).toMatch(/declined the appointment on /);
     expect(p.body).toMatch(/We do not clear furniture this month/);
     // it names another; once a broker has the file, the decline is history
     COMMANDS.nameBroker(st, severput, id, "deklarant");
@@ -213,7 +213,7 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     COMMANDS.appointBroker(st, imp, "tpartner", false, id);
     COMMANDS.declineShipment(st, actor("tpartner"), id, "No capacity this week");
     const p = planOf(id, "gorizont");
-    expect(p.title).toMatch(/declined shipment/);
+    expect(p.title).toMatch(/declined the appointment on /);
     expect(p.body).toMatch(/No capacity this week/);
     expect(p.primary?.kind).toBe("broker");
   });

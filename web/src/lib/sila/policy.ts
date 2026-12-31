@@ -618,12 +618,12 @@ export const handTargets = (st: St, s: Shipment, a: Actor) =>
 export const canNameForwarder = (s: Shipment, a: Actor) => isLive(s) && a.org === s.exporter && !declinedOrder(s, a) && !s.forwarder && sellerCarries(s.incoterm)
   && s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === s.exporter && !docIn(i) && (toSend(i) || sentBack(i)));
 /**
- * Who states how the goods travel after opening, while the transport document is still to come: the importer's side
- * (the mode and the post too), the seller where it contracts the carriage (C and D terms), the forwarder or the line
- * issuing the transport document.
+ * Who states how the goods travel (the mode, the post, containers or bulk, one multimodal bill), while the transport
+ * document is still to come: whoever opened the file and corrects it, the importer or the broker that opened it for its
+ * client (amends). It is part of the file's setup, never asked of the supplier, the forwarder or the line (the owner,
+ * c72 and 31 December).
  */
-export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
-  && (amends(st, s, a) || (a.org === s.exporter && sellerCarries(s.incoterm)) || (a.org !== s.exporter && (a.org === s.line || s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === a.org && !docIn(i)))));
+export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a) && amends(st, s, a);
 /** Marks a change of truck on the way (перецепка), or takes the mark back: the importer and its customs broker, by road
  *  under one consignment note, until the declaration (the owner, 22 December: the client and the broker both). */
 export const canMarkHandover = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
@@ -1270,10 +1270,12 @@ const staffedBySila = (st: St, org: string) => !!st.orgs[org] && st.orgs[org].ki
  * brokerage, which hears of it (the owner, 30 October and 3 November).
  */
 export const canAddPersonAt = (st: St, a: Actor, org: string) =>
-  isSila(st, a) && !!st.orgs[org] && !st.orgs[org].removed && (staffedBySila(st, org) || !!st.orgs[org].member);
+  isSila(st, a) && !!st.orgs[org] && !st.orgs[org].removed && (staffedBySila(st, org) || !!st.orgs[org].member)
+  // (a bank: only its first administrator; its admin runs its team after that, and Sila keeps suspending it: the owner, c18)
+  && (st.orgs[org].kind !== "bank" || !st.orgs[org].member);
 /** ...and removes someone it added at a company it staffs (Sila's own staff are managed apart). */
 export const canRemovePersonAt = (st: St, a: Actor, org: string, person: string) =>
-  isSila(st, a) && staffedBySila(st, org) && st.orgs[org].kind !== "operator" && st.people[person]?.org === org && !st.people[person].left;
+  isSila(st, a) && staffedBySila(st, org) && st.orgs[org].kind !== "operator" && st.orgs[org].kind !== "bank" && st.people[person]?.org === org && !st.people[person].left;
 /** ...and corrects the name of anyone there, one who has left included (the history names them). */
 export const canRenamePersonAt = (st: St, a: Actor, org: string, person: string) =>
   isSila(st, a) && staffedBySila(st, org) && st.orgs[org].kind !== "operator" && st.people[person]?.org === org;

@@ -10,6 +10,7 @@ import { DUTY_BASES, type DutyBasis, type Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { btn, cx, DayInput, field, label, Modal, Select } from "../ui";
 import { useSay } from "./bits";
+import { Explain } from "./explain";
 import { bodyDecidesWords } from "@/lib/sila/watch-words";
 import { A_INDUSTRY_UI } from "@/lib/sila/account-ui";
 import { UI } from "@/lib/sila/ui-words";
@@ -50,9 +51,10 @@ export function RecordIndustry({ s, me, open, onClose }: { s: Shipment; me: Me; 
             <option value="" disabled>{say(UI.choose)}</option>
             {DUTY_BASES.filter((b) => exemptLines(me.st, s, b).length > 0).map((b) => <option key={b} value={b}>{L(DUTY_BASIS[b].row)}</option>)}
           </Select></div>
-        {x && <p className="text-[13px] text-muted">{L(x.hint)} {returned
+        {/* (what it is and what to give; the law under the "?": the owner, c86) */}
+        {x && <p className="text-[13px] text-muted">{L(x.hint)}{k !== "repaired" && <> {returned
             ? say(A_INDUSTRY_UI.customsDecidesItOnThe)
-            : say(bodyDecidesWords(x.body))} <span className="text-faint">{L(x.law)}</span></p>}
+            : say(bodyDecidesWords(x.body))}</>} <Explain title={x.name} body={[x.law]} /></p>}
         {k && <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={label} htmlFor="ie-ref">{L(x!.ref)}</label><input id="ie-ref" value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
           <div><label className={label} htmlFor="ie-on">{returned ? say(A_INDUSTRY_UI.exportedOn) : say(A_INDUSTRY_UI.issuedOn)}</label><DayInput id="ie-on" value={on} min={from} max={today} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr")} /></div>

@@ -669,13 +669,15 @@ function Wizard({ client }: { client: string }) {
 
         <div className="xl:sticky xl:top-24 xl:self-start">
           <Card>
-            <CardHeader title={say(WIZARD_UI.whatThisShipmentWillNeed)} count={checklist.length}
+            <CardHeader title={say(WIZARD_UI.whatThisShipmentWillNeed)} count={checklist.filter((i) => !optional.some((r) => r.id === i.rule)).length}
               action={<button onClick={() => setNeeds(!needs)} aria-expanded={needs} className={cx(btn.ghost, "-my-1 px-2 py-1 text-[12.5px] xl:hidden")}>{needs ? say(WIZARD_UI.hide) : say(WIZARD_UI.show)}<ChevronDown className={cx("size-4 transition", needs && "rotate-180")} /></button>} />
             <div className={cx(!needs && "max-xl:hidden")}>
             {/* grouped by why each document is needed, so each answer shows what it changes */}
             {sections.map((sec) => {
               const items = checklist.filter((i) => i.layer === sec.key && !optional.some((r) => r.id === i.rule));
-              const extras = optional.filter((r) => r.layer === sec.key);
+              // (only what this setup requires: a document good to add is added on the file later, «Добавить документ»;
+              // the owner, c87)
+              const extras: typeof optional = [];
               if (!items.length && !extras.length && !sec.empty) return null;
               return (
                 <div key={sec.key}>

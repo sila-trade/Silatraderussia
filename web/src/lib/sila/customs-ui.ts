@@ -72,7 +72,6 @@ export const BRIEF_UI = {
 
 export const PACK_UI = {
   accessLog: b("Access log", "Журнал просмотров"),
-  approvedWithTheseStillOpen: b("Approved with these still open", "Утверждена при незакрытых пунктах"),
   checks: b("Checks", "Проверки"),
   customsOnlySeesFilesThe: b("Customs only sees files the trader sends. A document can still be verified on its own by its number.", "Таможне видны только досье, которые направил участник ВЭД. Отдельный документ по-прежнему можно проверить по его номеру."),
   documents: b("Documents", "Документы"),

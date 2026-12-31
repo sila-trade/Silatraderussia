@@ -12,6 +12,8 @@ import { readyTitle } from "../titles";
 import { usersOf, withImporterFor } from "../view";
 import { customsReview, releasedEarly } from "../declared";
 import { declarationGaps } from "../filing";
+import { approveBlockers, prepareBlockers, signingAheadBlockers } from "../procedure";
+import { refusals } from "../refuse";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
 import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
 import { bankReleasedAt, betweenTheSale, billsOut, DAY, declaredFromRow, declStage, fromFiling, gateOf, isOpen, isReleased, preparable } from "../engine";
@@ -280,6 +282,17 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // (the declaration states everything the law asks of it that the documents in give, and what the broker preparing it
   // fills in itself: signed only then, as its sheet says; filing.ts declarationGaps, procedure.ts approveBlockers; R2-105)
   if (d === "approved" || d === "filed" || !declarationGaps(st, s).length) e.add("decl:complete");
+  // (the declaration as its sheet holds it for signing: nothing the approval waits on but the signatory's own licence,
+  // as signing would find it; the broker is told to approve only then, as the sheet and the signing rule say: a missing
+  // freight invoice, a document back for correction, a collection refused hold the lead too; procedure.ts
+  // signingAheadBlockers, the walks' "its sheet holds it")
+  if (d === "approved" || d === "filed") e.add("decl:signable");
+  else if (s.broker && st.orgs && "people" in st) {
+    const full = { mandates: {}, ...st } as Parameters<typeof approveBlockers>[0], a = { org: s.broker, person: "" };
+    const held = d === "not_ready" ? [...prepareBlockers(full, s, a), ...signingAheadBlockers(full, s, a)] : approveBlockers(full, s, a);
+    // (the signatory's licence and the Bank of Russia's table of the day are no part of the file: the sheet says them)
+    if (!refusals(held).some((x) => x.code !== "not_licensed" && x.code !== "not_prepared" && x.code !== "no_rate")) e.add("decl:signable");
+  }
   if (d === "approved" || d === "filed") e.add("decl:approved");
   if (d === "filed") e.add("decl:filed");
   // the bank holds what it examines or presents: the originals on paper once it records them received, or none owed to it

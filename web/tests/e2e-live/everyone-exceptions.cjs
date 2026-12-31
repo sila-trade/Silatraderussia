@@ -163,7 +163,7 @@ let t;
   // ================================================================ customs asks the broker a question before arrival
   await imp.goto("about:blank"); await imp.goto(`${B}/trade/shipment/?id=${fileId}#customs`); await imp.waitForTimeout(1800);
   // (shared already when the importer's appointment of the broker says so)
-  const share = imp.getByRole("switch", { name: T(/^Customs sees this file/) }).first();
+  const share = imp.getByRole("switch", { name: T(/sees the file/) }).first();
   if (await share.count() && (await share.getAttribute("aria-checked")) !== "true") {
     // the documents in now that customs uses go with the consent
     await share.click(); await imp.waitForTimeout(1800);

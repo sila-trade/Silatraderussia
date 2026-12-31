@@ -93,6 +93,9 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/analytics/", "/platform/
     await head.goto(`${B}/login/`); await keycloak(head, "m.petrov@customs.gov.ru", PW);
     await head.waitForURL(/\/customs\//, { timeout: 20000 }); await head.waitForTimeout(800);
     await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
+    // (one «Пригласить», then the link for several: the owner, c24)
+    await head.getByRole("button", { name: T("Invite"), exact: true }).click(); await head.waitForTimeout(300);
+    await head.getByRole("radio", { name: T("Several by a link") }).click(); await head.waitForTimeout(300);
     await head.getByRole("button", { name: T("Make the link") }).click(); await head.waitForTimeout(1500);
     const url = (await (await head.request.get(`${B}/api/customs/join-link`)).json()).url?.replace(/^https?:\/\/[^/]+/, B);
     ok(/\/join\/\?t=/.test(url ?? ""), "the head makes a link for colleagues to ask to join");
