@@ -57,8 +57,12 @@ types() {
   node server/scripts/check-home.mjs > "$log/home" 2>&1 & h=$!
   # (what the owner took out of the screens stays out: docs/build/SCREENS-LOCK.md)
   node server/scripts/check-screens.mjs > "$log/screens" 2>&1 & k=$!
-  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $j || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1; wait $k || r=1
-  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint" "$log/eslint-server"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home" "$log/screens"; return $r
+  # (the live suites name a screen's words by the catalogue's sentences: a reworded or removed one fails here, not in CI)
+  node server/scripts/check-live-words.mjs > "$log/live-words" 2>&1 & lw=$!
+  # (a query's row has the types the pool returns: a timestamp is a string, never a Date)
+  node server/scripts/check-db-rows.mjs > "$log/db-rows" 2>&1 & dr=$!
+  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $j || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1; wait $k || r=1; wait $lw || r=1; wait $dr || r=1
+  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint" "$log/eslint-server"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home" "$log/screens" "$log/live-words" "$log/db-rows"; return $r
 }
 tests() {
   case $lane in

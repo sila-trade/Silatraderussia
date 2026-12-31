@@ -345,9 +345,9 @@ const out = [];
   if (!sharedHere) await release([/^Customs/]);
   await head.goto(`${B}/customs/pack/?id=${fileId}`); await head.waitForTimeout(2200);
   const pack = await main(head);
-  ok(/LED panel lights|Светильники|Светодиодные панели/.test(pack) && T(/ООО «Балтика Фудс Трейдинг»/).test(pack) && T(/Ningbo Brightway/).test(pack), "customs at the post sees the shared file, its parties and its goods");
+  ok(/LED panel lights|Светильники|Светодиодные панели/.test(pack) && T(/ООО «Балтика Фудс Трейдинг»/).test(pack) && /Ningbo Brightway/.test(pack), "customs at the post sees the shared file, its parties and its goods");
   await head.goto(`${B}/customs/pack/?id=${fileId}#documents`); await head.waitForTimeout(1500);
-  ok(T(/BW-INV-26-0117/).test(await main(head)), "and the documents the importer released to it");
+  ok(/BW-INV-26-0117/.test(await main(head)), "and the documents the importer released to it");
   await head.screenshot({ path: `${OUT}/empty-8-customs.png`, fullPage: true });
 
   // ---- every document in and checked: the broker prepares the declaration sheet and approves it, signed
@@ -360,7 +360,7 @@ const out = [];
   // (an authorised signatory approves and signs the sheet as Sila fills it in: nothing to prepare; the owner, 2 November)
   { const send = brk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }); if (await send.count()) { await send.click(); await brk.waitForTimeout(1500); } }
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
-  { const anyway = brk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await brk.waitForTimeout(1500); } }
+  { const anyway = brk.getByRole("button", { name: T(/Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await brk.waitForTimeout(1500); } }
   await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
   await signHere(brk, BRK, /Approve declaration/); await brk.waitForTimeout(1500);
   const approved = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
@@ -371,4 +371,4 @@ const out = [];
   console.log(out.join("\n"));
   if (process.env.SHOTS) await require("./shots.cjs").done();
   await browser.close();
-})().catch((e) => { console.log(out.join("\n")); console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log(out.join("\n")); console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

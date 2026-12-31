@@ -79,4 +79,4 @@ const GAPS = /undefined|NaN|\[object |\$\{|null\b/;
   // (each write stopped is a "Not done" on the screen, by design here: the run's own check on those doesn't apply)
   console.log(t.out.join("\n"));
   await t.browser.close();
-})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

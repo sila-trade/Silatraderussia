@@ -61,4 +61,4 @@ let t;
   ok(done.shipments.find((x) => x.id === fileId)?.broker === brokerOrg.id, "the broker takes the shipment: the file is its to declare");
 
   await t.finish();
-})().catch(async (e) => { console.log("ERROR " + e.message); if (t) await t.finish().catch(() => {}); process.exit(1); });
+})().catch(async (e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); if (t) await t.finish().catch(() => {}); process.exit(1); });

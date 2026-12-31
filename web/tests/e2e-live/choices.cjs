@@ -65,7 +65,7 @@ let t;
   const sp = await page("supplier"); sp.link = st.requests.find((r) => r.shipment === rice && r.to === sup?.id)?.token;
   await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   // (how the goods travel is chosen at setup and corrected by the importer, never asked on the supplier's link: c72)
-  ok(!(await sp.locator("#carriage").count()) && !T(/In bulk, on a chartered vessel\?/).test(await main(sp)), "the supplier's link doesn't ask how the goods travel");
+  ok(!(await sp.locator("#carriage").count()) && !T(/In bulk, on a chartered vessel/).test(await main(sp)), "the supplier's link doesn't ask how the goods travel");
   await details(rice, async () => { await col.selectOption("#cd-bulk", "bulk"); });
   st = await until(col, (x) => !!fileOf(x, rice)?.bulk);
   { const s = fileOf(st, rice);
@@ -149,4 +149,4 @@ let t;
   await col.screenshot({ path: `${t.OUT}/choices-4-arranges.png`, fullPage: true });
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

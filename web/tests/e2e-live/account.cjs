@@ -135,14 +135,14 @@ const PW2 = "dalprodukt-compass-2026-r";
     if (await p.locator("#registerWebAuthn").count()) await p.locator("#registerWebAuthn").click().catch(() => {});
     await p.waitForURL(/\/account\/\?done=1/, { timeout: 15000 }).catch(() => {});
   }
-  await p.locator("main").getByText(T("Office laptop")).first().waitFor({ timeout: 20000 }).catch(() => {});
-  ok(T(/Office laptop/).test(await main(p)), "a passkey added, under the name typed");
+  await p.locator("main").getByText("Office laptop").first().waitFor({ timeout: 20000 }).catch(() => {});
+  ok(/Office laptop/.test(await main(p)), "a passkey added, under the name typed");
   await p.getByRole("link", { name: T("Remove Office laptop") }).click();
   await p.waitForTimeout(1500); await again(p, PW2);
   await p.locator("#kc-accept").waitFor({ timeout: 20000 }).catch(() => {});
   if (await p.locator("#kc-accept").count()) await p.locator("#kc-accept").click();
   await backHome(p);
-  ok(!T(/Office laptop/).test(await main(p)), "and removed");
+  ok(!/Office laptop/.test(await main(p)), "and removed");
 
   // ---- what Sila holds, in one file
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 20000 }), p.locator("main").getByRole("link", { name: T("Download") }).click()]);
@@ -201,4 +201,4 @@ const PW2 = "dalprodukt-compass-2026-r";
   console.log(out.join("\n"));
   if (process.env.SHOTS) await require("./shots.cjs").done();
   await browser.close();
-})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

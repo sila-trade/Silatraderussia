@@ -303,7 +303,6 @@ function matrix(k) {
     await go2.first().click(); await p.waitForTimeout(600);
     if (await p.locator("#tp-ref").count() && who.key === "bank") await p.fill("#tp-ref", `${R.f.key.toUpperCase()}-REL-${R.n}`);
     if (await p.locator("#tp-mat").count()) await p.fill("#tp-mat", day(90));
-    { const terms = p.getByText(T("We accept Sila's eBL terms"), { exact: false }); if (await terms.count()) await terms.first().click(); }
     const sign = p.getByRole("button", { name: T(/^Sign$/) });
     if (await sign.count() && await sign.first().isEnabled()) { await sign.first().click(); await p.waitForTimeout(400); }
     await signIfAsked(p, who); await p.waitForTimeout(800);

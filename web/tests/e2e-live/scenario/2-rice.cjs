@@ -135,8 +135,6 @@ stage("rice", async (k) => {
   await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", f.agent.name); await fw.fill("#bl-agent-email", f.agent.email);
-  const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false });
-  if (await terms.count()) await terms.first().click();
   await fw.getByRole("button", { name: T(/Sign and issue/) }).click(); await fw.waitForTimeout(400);
   await F.sign(fw, f.forwarder.contact);
   const issued = await until(col, (st) => Object.values(st.docs).some((d) => d.ebl && d.number === f.bl), 20000);
@@ -145,8 +143,6 @@ stage("rice", async (k) => {
   await shot(fw, "rice-ebl-issued");
   // paid by transfer: the supplier endorses the eBL to the importer
   await go(sp, `/request/?t=${supTok}`);
-  const sTerms = sp.getByText(T("We accept Sila's eBL terms"), { exact: false });
-  if (await sTerms.count()) await sTerms.first().click();
   await sp.getByRole("button", { name: T(/^(Endorse|Hand over) to Колос/) }).click(); await sp.waitForTimeout(400);
   await F.sign(sp, f.supplier.contact);
   const endorsed = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.holder === F.fileOf(st, id)?.importer, 20000);

@@ -171,7 +171,9 @@ export function DayInput({ value, onChange, className, ...rest }: Omit<InputHTML
     <input ref={pick} type="date" tabIndex={-1} aria-hidden value={day} min={rest.min} max={rest.max} disabled={rest.disabled}
       onChange={(e) => { setDraft(null); onChange({ target: { value: e.target.value } }); }}
       className="pointer-events-none absolute bottom-0 end-0 size-px opacity-0" />
-    {!rest.disabled && !rest.readOnly && <button type="button" tabIndex={-1} aria-label={said(lang, "shell.openCalendar")} title={said(lang, "shell.openCalendar")}
+    {/* (the calendar is a pointer's shortcut: the day is typed in the field, which is what a keyboard, a screen reader
+        and a form's own buttons know; out of the accessibility tree, so it is never taken for the form's button) */}
+    {!rest.disabled && !rest.readOnly && <button type="button" tabIndex={-1} aria-hidden title={said(lang, "shell.openCalendar")}
       onClick={() => { try { pick.current?.showPicker(); } catch { pick.current?.focus(); } }}
       className="absolute inset-y-0 end-1 my-auto grid h-7 w-7 place-items-center rounded-md text-faint hover:bg-surface-2 hover:text-fg"><CalendarDays className="size-4" /></button>}
     </span>

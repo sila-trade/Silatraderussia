@@ -68,7 +68,7 @@ let t;
   const openBank = async (who, token, row, name, email, pw) => {
     const p = await page(`${who}, on its link`);
     await p.goto(`${B}/request/?t=${token}`); await p.waitForTimeout(1800);
-    ok(T(/team@sila\.example/).test(await main(p)) && !(await p.getByRole("button", { name: T(/^(Register|Create my account)$/) }).count()),
+    ok(/team@sila\.example/.test(await main(p)) && !(await p.getByRole("button", { name: T(/^(Register|Create my account)$/) }).count()),
       `${who}'s link says to get in touch with Sila's team for its account, and has nothing to register with`);
     await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
     await adm.getByPlaceholder(T("Search by name, e-mail or identifier")).fill(row); await adm.waitForTimeout(300);
@@ -185,7 +185,6 @@ let t;
   await fw.goto("about:blank"); await fw.goto(blPage); await fw.waitForTimeout(1800);
   await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Baltic Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway.example");
-  { const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false }); if (await terms.count()) await terms.first().click(); }
   await fw.getByRole("button", { name: T(/Sign and issue/) }).click(); await fw.waitForTimeout(400);
   await sign(fw, FWD_PW);
   const issued = await until(col, (st) => Object.values(st.docs).some((d) => d.ebl && d.number === "SPRF2610412"), 20000);
@@ -196,7 +195,6 @@ let t;
   // the supplier's next step is its own bank: one click, its signature with the code Sila e-mails it
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   ok(T(/Pass it to the bank with the documents/).test(await main(sp)), "the supplier's file says the eBL goes to the bank with the documents");
-  { const terms = sp.getByText(T("We accept Sila's eBL terms"), { exact: false }); if (await terms.count()) await terms.first().click(); }
   await sp.screenshot({ path: `${t.OUT}/credit-3-supplier-holds.png`, fullPage: true });
   await sp.getByRole("button", { name: T(/^(Endorse|Hand over) to Bank of China/) }).click(); await sp.waitForTimeout(400);
   await sign(sp, SUP_PW);
@@ -210,7 +208,6 @@ let t;
     await p.getByRole("button", { name: T(new RegExp(`^${reasons ? "Return" : "(Endorse|Hand over)"} to ${to}`))}).first().click(); await p.waitForTimeout(400);
     await p.fill("#tp-ref", ref);
     if (reasons) await p.fill("#tp-note", reasons);
-    { const terms = p.getByText(T("We accept Sila's eBL terms"), { exact: false }); if (await terms.count()) await terms.first().click(); }
     await p.getByRole("button", { name: T(/^Sign$/) }).click(); await p.waitForTimeout(400);
     await sign(p, pw);
   };
@@ -313,9 +310,9 @@ let t;
   await handToClerk(t, brk, fileId);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
-  { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
+  { const anyway = clerk.getByRole("button", { name: T(/Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
+  await t.approveDeclaration(brk);
   await signHere(brk, PW.broker, /Approve declaration/);
   const done = await until(brk, (st) => fileOf(st)?.declaration.state === "approved");
   ok(fileOf(done)?.declaration.state === "approved" && fileOf(done)?.broker === brokerOrg.id, "the authorised signatory approves the declaration, signed: Sila's last step");
@@ -323,4 +320,4 @@ let t;
   await col.screenshot({ path: `${t.OUT}/credit-6-done.png`, fullPage: true });
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

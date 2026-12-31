@@ -163,8 +163,6 @@ let t;
   await fw.locator("label").filter({ hasText: T("Electronic bill of lading (eBL)") }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", "Baltic Gateway Shipping Agencies"); await fw.fill("#bl-agent-email", "do@nevagateway.example");
-  const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false });
-  if (await terms.count()) await terms.first().click();
   await fw.getByRole("button", { name: T(/Sign and issue/) }).click(); await fw.waitForTimeout(400);
   await sign(fw, FWD_PW);
   const issued = await until(col, (st) => Object.values(st.docs).some((d) => d.ebl && d.number === "NSCM2609881"), 20000);
@@ -174,8 +172,6 @@ let t;
 
   // paid on open account: the supplier endorses the eBL to the importer from its link
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  const sTerms = sp.getByText(T("We accept Sila's eBL terms"), { exact: false });
-  if (await sTerms.count()) await sTerms.first().click();
   // (the eBL it holds opens as issued, with what its holder may ask of the issuer: D160)
   { await sp.locator("#ebl").getByRole("button", { name: T(/^View the eBL$/) }).click(); await sp.waitForTimeout(600);
     const dlg = sp.getByRole("dialog").last();
@@ -254,9 +250,9 @@ let t;
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
-  { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
+  { const anyway = clerk.getByRole("button", { name: T(/Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
+  await t.approveDeclaration(brk);
   await signHere(brk, PW.broker, /Approve declaration/);
   await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
@@ -272,4 +268,4 @@ let t;
   await t.filed(brk, fileId, "10228020/DDMMYY/0000731", imp);
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { eblActWords, linkUpWords, stepsStampedWords, stepsWords } from "@core/chain-words";
+import { eblActWords, linkUpWords, stepsStampedWords, stepsWords, unchangedWords } from "@core/chain-words";
 import { changedItsWords, unmatchedWords } from "@core/screening-words";
-import { changeDecidedWords, linesChangedWords, readEveryWords, readFoundWords } from "@core/watch-words";
+import { changeDecidedWords, linesChangedWords, readEveryWords, readFoundWords, sourcesSummaryWords } from "@core/watch-words";
 import { fmtDate } from "../../web/src/lib/format";
 
 // What the rules library, a file's record and a supplier's verification say, from the rules core (watch-words.ts,
@@ -19,10 +19,16 @@ describe("the rules library's and the record's words", () => {
     expect(linesChangedWords(1).en).toBe("1 line changed");
     expect(changeDecidedWords("measure", "Imports suspended").en).toBe("ban recorded: Imports suspended");
     expect(changeDecidedWords("rules", undefined, ["R12", "R14"]).en).toBe("rules R12, R14");
+    // (the sources in one line, the list on demand: the owner, c13)
+    const at = "2026-11-01T09:00:00Z";
+    expect(sourcesSummaryWords(12, at, 1).en).toBe(`12 sources, last read ${fmtDate(at, "en")}; read errors: 1`);
+    expect(sourcesSummaryWords(12, undefined, 0).en).toBe("12 sources, not read yet");
   });
 
   it("say the record's steps and anchors, and an eBL's act on the chain", () => {
     expect(stepsWords(1).en).toBe("1 step");
+    // (the check in the browser in one line with its day, no word of the chain: the owner, c28)
+    expect(unchangedWords("2026-11-01T09:00:00Z").en).toBe(`Records unchanged · checked ${fmtDate("2026-11-01T09:00:00Z", "en")}`);
     expect(stepsStampedWords(5, 3, 2).en).toBe("5 steps · 3 time-stamped · 2 waiting");
     expect(stepsStampedWords(5, 5, 0).en).toBe("5 steps · 5 time-stamped");
     expect(linkUpWords(9, 7, 2).en).toBe("9 recorded events link up, and 7 of them are anchored in the public distributed ledger, 2 waiting for the next anchor.");

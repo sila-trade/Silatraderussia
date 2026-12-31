@@ -111,7 +111,7 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
   route("GET", "/api/admin/mail/recent", async (req) => {
     await admin(req);
     const to = String((req.query as { to?: string }).to ?? "").trim().toLowerCase().slice(0, 200);
-    const { rows } = await pool.query<{ id: number; kind: string; status: string; at: Date; sent: Date | null; error: string | null; to: string | null; subject: string | null; text: string | null; held: string | null; seen: boolean | null; into: string | null; together: number | null }>(
+    const { rows } = await pool.query<{ id: number; kind: string; status: string; at: string; sent: string | null; error: string | null; to: string | null; subject: string | null; text: string | null; held: string | null; seen: boolean | null; into: string | null; together: number | null }>(
       `select o.id, o.kind, o.status, o.created_at as at, o.sent_at as sent, o.last_error as error,
           coalesce(o.payload->'rendered'->>'to', o.payload->>'to', m.data->>'email') as "to",
           coalesce(o.payload->'rendered'->>'subject', m.data->'subject'->>'en', o.payload->>'template') as subject,
@@ -127,7 +127,7 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
 
   // the audit log in pages of fifty from the database, found by words, company, workspace and days, and the same
   // selection as CSV (the owner, c7: the window held only the recent thousand and overflowed); a day left empty is
-  // no bound (nullif: Postgres doesn't skip the cast of '' to a date for the `or` before it)
+  // no bound, and no bound reaches the query as null, never as '' (a cast of '' to a date fails whatever the `or`)
   route("GET", "/api/admin/audit", async (req, reply) => {
     await admin(req);
     const q = z.object({ page: z.coerce.number().int().min(1).max(100000).default(1), q: z.string().max(200).default(""), ws: z.enum(["all", "trade", "broker", "customs", "agency", "admin"]).default("all"),
@@ -136,23 +136,23 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
     if (!q.success) throw new HttpError(400, "bad_query");
     const { page, ws, org, from, to, format } = q.data;
     const words = q.data.q.trim().toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`);
-    const where = `($1 = 'all' or ws = $1) and ($2 = '' or org = $2) and ($3 = '' or at >= (nullif($3, '')::date::timestamp at time zone 'Europe/Moscow'))
-      and ($4 = '' or at < ((nullif($4, '')::date + 1)::timestamp at time zone 'Europe/Moscow'))
+    const where = `($1 = 'all' or ws = $1) and ($2 = '' or org = $2) and ($3::date is null or at >= ($3::date::timestamp at time zone 'Europe/Moscow'))
+      and ($4::date is null or at < (($4::date + 1)::timestamp at time zone 'Europe/Moscow'))
       and ($5 = '' or lower(coalesce(data->'who'->>'en', '') || ' ' || coalesce(data->'who'->>'ru', '') || ' ' || coalesce(data->'what'->>'en', '') || ' ' || coalesce(data->'what'->>'ru', '')) like '%' || $5 || '%')`;
-    const args = [ws, org, from, to, words];
+    const args = [ws, org, from || null, to || null, words];
     if (format === "csv") {
-      const { rows } = await pool.query<{ at: Date; ws: string; org: string | null; data: { who: { en: string; ru?: string }; what: { en: string; ru?: string } } }>(
+      const { rows } = await pool.query<{ at: string; ws: string; org: string | null; data: { who: { en: string; ru?: string }; what: { en: string; ru?: string } } }>(
         `select at, ws, org, data from audit where ${where} order by at desc limit 100000`, args);
       const cell = (v: string) => /[",\n;]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-      const csv = ["at,workspace,organisation,who,what", ...rows.map((r) => [r.at.toISOString(), r.ws, r.org ?? "", ruOf(r.data.who), ruOf(r.data.what)].map(cell).join(","))].join("\r\n");
+      const csv = ["at,workspace,organisation,who,what", ...rows.map((r) => [r.at, r.ws, r.org ?? "", ruOf(r.data.who), ruOf(r.data.what)].map(cell).join(","))].join("\r\n");
       return reply.header("content-type", "text/csv; charset=utf-8").header("content-disposition", 'attachment; filename="sila-audit.csv"').send("\ufeff" + csv);
     }
     const [{ rows }, count] = await Promise.all([
-      pool.query<{ id: string; at: Date; ws: string; org: string | null; data: { who: { en: string; ru?: string }; what: { en: string; ru?: string } } }>(
+      pool.query<{ id: string; at: string; ws: string; org: string | null; data: { who: { en: string; ru?: string }; what: { en: string; ru?: string } } }>(
         `select id, at, ws, org, data from audit where ${where} order by at desc limit 50 offset $6`, [...args, (page - 1) * 50]),
       pool.query<{ n: number }>(`select count(*)::int as n from audit where ${where}`, args),
     ]);
-    return { total: count.rows[0]?.n ?? 0, page, per: 50, rows: rows.map((r) => ({ id: r.id, at: r.at.toISOString(), ws: r.ws, org: r.org ?? undefined, who: r.data.who, what: r.data.what })) };
+    return { total: count.rows[0]?.n ?? 0, page, per: 50, rows: rows.map((r) => ({ id: r.id, at: r.at, ws: r.ws, org: r.org ?? undefined, who: r.data.who, what: r.data.what })) };
   });
 
   // the public chain (docs/adr/0022): the network planned or connected, what is recorded and what is on chain, the

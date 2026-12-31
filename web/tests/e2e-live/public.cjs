@@ -110,7 +110,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/analytics/", "/platform/
     await officer.goto(confirm); await officer.waitForTimeout(1500);
     ok(T(/Your ask is sent/).test(await officer.locator("main").innerText()), "the address confirmed, the ask waits for a head");
     await head.reload(); await head.waitForTimeout(1500);
-    const row = head.locator("li").filter({ hasText: T("Sergey Ivanov") });
+    const row = head.locator("li").filter({ hasText: "Sergey Ivanov" });
     ok(await row.count() > 0, "the head sees the ask");
     await row.getByRole("button", { name: T("Approve") }).click(); await head.waitForTimeout(2000);
     const invite = await mailTo("s.ivanov@customs.gov.ru");
@@ -127,4 +127,4 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/analytics/", "/platform/
   console.log(out.join("\n"));
   if (process.env.SHOTS) await require("./shots.cjs").done();
   await browser.close();
-})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

@@ -73,7 +73,7 @@ let t;
   // (the supplier confirms the money arrived, with the day, and nothing more: no figure, no balance)
   { const b = sp.getByRole("button", { name: T(/^Confirm the payment arrived$/) });
     if (await b.count()) { await b.click(); await sp.waitForTimeout(300);
-      ok(!T(/still owed|whole price|balance/i).test(await sp.locator("#payment").innerText()), "the supplier is asked only the day the money arrived");
+      ok(!T(/balance/i).test(await sp.locator("#payment").innerText()), "the supplier is asked only the day the money arrived");
       await sp.locator("#payment").getByRole("button", { name: T(/^Confirm$/) }).click(); await sp.waitForTimeout(1200); } }
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.advanceReceived);
   ok(!!st.shipments.find((x) => x.id === fileId)?.advanceReceived, "the supplier confirms the payment arrived");
@@ -181,4 +181,4 @@ let t;
   ok(T(/You confirmed .* payment arrived, on /).test(await sp.locator("#payment").innerText().catch(() => "")), "the supplier's payment card closes to one line, with the day");
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

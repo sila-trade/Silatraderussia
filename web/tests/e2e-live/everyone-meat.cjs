@@ -98,7 +98,7 @@ let t;
     // (no Russian rule requires them on a packing list: they are offered, as the veterinary certificate is matched to them)
     ok(await sp.locator("#l0-batch").count() > 0 && await sp.locator("#l0-produced").count() > 0 && await sp.locator("#l0-expires").count() > 0,
       "the packing list offers each item's batch, production and expiry date, which the veterinary certificate is matched to");
-    ok(!T(/can seize|what follows/i).test(form), "no warning about what follows: only what the law requires, where it is required");
+    ok(!T(/what follows/i).test(form), "no warning about what follows: only what the law requires, where it is required");
     await sp.screenshot({ path: `${t.OUT}/meat-0-supplier-form.png`, fullPage: true });
     await sp.fill("#l0-batch", "HYS-B-2610-07"); await sp.fill("#l0-produced", day(-10)); await sp.fill("#l0-expires", day(360));
     await sp.waitForTimeout(300);
@@ -121,9 +121,9 @@ let t;
   });
   await sp.screenshot({ path: `${t.OUT}/meat-1-supplier.png`, fullPage: true });
   // nothing said in advance on either side: no warnings before anyone asks
-  ok(!T(/can seize|what follows/i).test(await main(sp)), "the supplier's link carries no warnings once the documents are sent");
+  ok(!T(/what follows/i).test(await main(sp)), "the supplier's link carries no warnings once the documents are sent");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(2200);
-  { const docs = await main(col); ok(!T(/can seize/i).test(docs) && !T(/(^|\n)To note(\n|$)/).test(docs), "nor does the importer's file"); }
+  { const docs = await main(col); ok(!T(/what follows/i).test(docs), "nor does the importer's file"); }
 
   // ================================================================ Sila's check sends the veterinary certificate back: the wrong batch
   const back = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "VET")?.state === "needs_correction");
@@ -156,4 +156,4 @@ let t;
   await until(col, (st) => !st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held));
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

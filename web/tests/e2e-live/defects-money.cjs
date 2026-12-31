@@ -197,12 +197,12 @@ let t;
     if (await col.locator("#e-currency").count()) await col.selectOption("#e-currency", "RUB");
     ok(await send(col, PW.colleague, "the transfer confirmation"), "the importer uploads its bank's transfer confirmation: to another account");
   } else ok(false, `the importer has no transfer confirmation to upload: ${(await main(col)).split("\n").slice(0, 24).join(" / ")}`);
-  st = await until(col, (x) => fileOf(x, adv)?.checks.some((c) => c.key === "transfer"), 20000);
-  const tc = fileOf(st, adv)?.checks.find((c) => c.key === "transfer");
-  ok(tc?.state === "warn" && tc?.detail.en.includes(OTHER) && tc?.detail.en.includes(ACCOUNT), `Sila shows the transfer went to another account than the proforma's, without holding anything (${tc?.state}: ${tc?.detail.en})`);
+  // (Sila checks no transfer: who paid, from which account and in which currency are the parties' and their banks'
+  // business, and an agent's payment is no fraud: TF-01, audit 3)
+  st = await until(col, (x) => fileOf(x, adv)?.checklist.some((i) => i.type === "SETTLE" && !!i.doc), 20000);
+  ok(!fileOf(st, adv)?.checks.some((c) => c.key === "transfer"), "Sila checks nothing on the transfer: it holds nothing and calls nothing a fraud");
   await shot("transfer-account-importer", col, advUrl, colAr);
   await shot("transfer-account-supplier", sp2, sup2Url, supAr);
-  ok((await main(sp2)).includes(OTHER), "the supplier is shown the account the transfer went to, before it confirms what reached it");
   // the supplier confirms what reached it: the payment, as it stands
   { const b = sp2.getByRole("button", { name: T(/^Confirm the payment arrived$/) });
     if (await b.count()) { await b.click(); await sp2.waitForTimeout(300); await sp2.locator("#payment").getByRole("button", { name: T(/^Confirm$/) }).click(); await sp2.waitForTimeout(1200); }
@@ -231,4 +231,4 @@ let t;
       `the importer's file shows what is late, and from whom, apart from what is due later (${x.split("\n").slice(9, 14).join(" / ")})`); }
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

@@ -115,4 +115,4 @@ const pages = {
 
   mirror.close();
   await t.finish();
-})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

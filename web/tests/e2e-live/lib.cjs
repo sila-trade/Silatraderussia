@@ -103,7 +103,12 @@ let mailedCodeFrom = null;
 const useMailedCode = (fn) => { mailedCodeFrom = fn; };
 async function mailedCode(p) {
   if (mailedCodeFrom) return mailedCodeFrom(p);
-  const r = await (await p.request.get(`${B}/api/state`, { headers: { "x-sila-link": p.link } })).json();
+  // (the link is the one the page is on, however the suite opened it: set by openOnLink, or read from its address)
+  const link = p.link ?? new URL(p.url()).searchParams.get("t");
+  const res = await p.request.get(`${B}/api/state`, { headers: link ? { "x-sila-link": link } : {} });
+  const body = await res.text();
+  let r; try { r = JSON.parse(body); } catch {}
+  if (!r?.state) throw new Error(`the link's state, for the code Sila mailed: ${res.status()} ${body.slice(0, 160)}`);
   const to = r.state.orgs[r.me.org]?.email;
   for (let i = 0; i < 20; i++) {
     const m = (await (await fetch(`${B}/api/test/mail?to=${encodeURIComponent(to)}`)).json())?.payload;
@@ -266,8 +271,18 @@ async function start() {
   const file = (name, tag = name) => { const f = path.join(OUT, name.replace(/[^\w.-]+/g, "-")); fs.writeFileSync(f, PDF(tag)); return f; };
   const main = (p) => p.locator("main").innerText();
   const keycloak = keycloakImpl, signHere = signHereImpl, afterConfirm = afterConfirmImpl;
-  const state = async (p) => (await (await p.request.get(`${B}/api/state`, { headers: p.link ? { "x-sila-link": p.link } : {} })).json()).state;
-  const until = async (p, f, ms = 15000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { await linkCodeImpl(p).catch(() => {}); last = await state(p); if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };
+  // (a state the server didn't give says why, with its status and answer, where a suite reads it: never `undefined`
+  // read on as if it were a state; run 53046524572, "reading 'orgs'")
+  let stateMiss = "";
+  const state = async (p) => {
+    const link = p.link ?? (/\/request\//.test(p.url()) ? new URL(p.url()).searchParams.get("t") : null);
+    const r = await p.request.get(`${B}/api/state`, { headers: link ? { "x-sila-link": link } : {} });
+    const body = await r.text();
+    try { const st = JSON.parse(body).state; if (st) return st; } catch {}
+    stateMiss = `${r.status()} ${body.slice(0, 160)} (on ${p.url()})`;
+    return undefined;
+  };
+  const until = async (p, f, ms = 15000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { await linkCodeImpl(p).catch(() => {}); last = await state(p); if (last && f(last)) return last; await p.waitForTimeout(400); } if (!last) throw new Error(`no state from /api/state: ${stateMiss}`); return last; };
   /** the broker takes on a shipment its client asked it to clear, from its requests (nothing when it isn't asked) */
   /**
    * What the declaration states that no document gives, on the broker's sheet (the owner, 21 December 2026; filing.ts
@@ -285,6 +300,12 @@ async function start() {
     const save = p.locator("form").filter({ has: p.locator("#decl-entry-post, #decl-pre-no, #decl-wagons") }).getByRole("button", { name: T(/^Save$/) });
     if (await save.count() && await save.first().isEnabled()) { await save.first().click(); await p.waitForTimeout(1500); }
     return true;
+  };
+  /** the signatory approves the declaration, stating first what its sheet asks that no document gives (one step for
+   * every suite: a suite that approved without it waited on a button the sheet held, rail's wagons in run 53046524572) */
+  const approveDeclaration = async (p) => {
+    await fillDeclarationBoxes(p);
+    await p.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
   };
   const takeShipment = async (brk, fileId) => {
     const s = await until(brk, (st) => (st.asked ?? []).some((x) => x.id === fileId) || st.shipments.some((x) => x.id === fileId && x.broker), 20000);
@@ -412,6 +433,8 @@ async function start() {
   const send = async (p, secret, what, button = /Sign and (send into the file|add)/) => {
     await bankIfAsked(p);
     const b = p.getByRole("button", { name: T(button)});
+    // (a button that isn't there is said with what the screen shows, never waited on until the suite stops)
+    if (!(await b.count())) return ok(false, `${what}: no button to sign it: ${(await main(p)).split("\n").slice(0, 16).join(" / ")}`);
     if (await b.isDisabled()) return ok(false, `${what}: can't be signed: ${(await p.locator("[role=dialog]").innerText()).split("\n").slice(-4).join(" / ")}`);
     await b.click(); await p.waitForTimeout(400);
     await signHere(p, secret);
@@ -536,7 +559,7 @@ async function start() {
     await open.click(); await p.getByRole("dialog").waitFor(); await p.waitForTimeout(1200);
     const dlg = p.getByRole("dialog");
     const next = dlg.getByRole("button", { name: T(/^Send$/) });
-    if (await next.isDisabled()) { await dlg.getByRole("button", { name: T(/^Cancel$/) }).click(); return true; }
+    if (!(await next.count()) || await next.isDisabled()) { await dlg.getByRole("button", { name: T(/^Cancel$/) }).click(); return true; }
     await next.click(); await p.waitForTimeout(1500);
     return true;
   };
@@ -624,7 +647,7 @@ async function start() {
       if (want !== (await box.isChecked())) await box.setChecked(want);
     }
     const next = dlg.getByRole("button", { name: T(/^Send$/) });
-    if (await next.isDisabled()) return ok(false, `share with the bank on ${fileId}: nothing to share (${(await dlg.innerText()).split("\n").slice(0, 12).join(" / ")})`);
+    if (!(await next.count()) || await next.isDisabled()) return ok(false, `share with the bank on ${fileId}: nothing to share (${(await dlg.innerText()).split("\n").slice(0, 12).join(" / ")})`);
     await next.click(); await p.waitForTimeout(1500);
     return true;
   };
@@ -691,7 +714,7 @@ async function start() {
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);
     ok(!!done?.shipments.find((x) => x.id === fileId)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
   };
-  return { fillDeclarationBoxes, bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, afterConfirm, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
+  return { fillDeclarationBoxes, approveDeclaration, bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, afterConfirm, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, sayProducts: sayProductsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl, terms: termsImpl };
 }
 
 /**

@@ -130,7 +130,7 @@ let t;
     ok(ex?.basis === "industry" && ex?.codes.join(",") === "8441800000", `the colleague records Minpromtorg's conclusion for the shipment, on its equipment line (${JSON.stringify(ex ?? null)})`); }
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(2000);
   const sheet = await main(brk);
-  ok(T(/VAT exemption for process equipment/).test(sheet) && T(/MPT-ZK-2026-0417/).test(sheet), `the broker's sheet cites the VAT exemption for process equipment under its reference (${sheet.split("\n").filter((l) => /VAT|exempt/i.test(l)).slice(0, 4).join(" / ")})`);
+  ok(T(/VAT exemption for process equipment/).test(sheet) && /MPT-ZK-2026-0417/.test(sheet), `the broker's sheet cites the VAT exemption for process equipment under its reference (${sheet.split("\n").filter((l) => /VAT|exempt/i.test(l)).slice(0, 4).join(" / ")})`);
   await brk.screenshot({ path: `${t.OUT}/plant-1-sheet.png`, fullPage: true });
 
   // ---- the goods in, the originals still with the bank: the importer records the bank's shipping guarantee
@@ -220,4 +220,4 @@ let t;
   ok(T(/Банк «Санкт-Петербург» cancelled shipping guarantee BB-SG-26-0417 on /).test(await main(col)), "the importer's file says the bank cancelled the guarantee");
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

@@ -130,7 +130,7 @@ let t;
     await openBankFile();
     const bt = await main(bk);
     ok(T(/You agreed to handle the collection/).test(bt) && T(/Sila sent them for/).test(bt) && T(/Commercial invoice/).test(bt) && T(/Record them received/).test(bt), `taken on, the documents are presented to it with the instruction, in the seller's name, for the originals to be checked against (${bt.split("\n").slice(0, 16).join(" / ")})`);
-    ok(!T(/The documents comply|Record the discrepancies/).test(bt), "a collection: the bank only sees the documents, it examines nothing in Sila");
+    ok(!T(/The documents comply/).test(bt), "a collection: the bank only sees the documents, it examines nothing in Sila");
     await bk.screenshot({ path: `${t.OUT}/air-bank.png`, fullPage: true });
 
     // the originals reach it by courier: it records them received, under its collection number, before it presents
@@ -161,7 +161,7 @@ let t;
     await col.getByRole("link", { name: T(/^Open the request$|^Open$/) }).first().click(); await col.waitForTimeout(1800);
     const set2 = await main(col);
     ok(T(/presented \{x\} to you/).test(set2) && /\b3\s/.test(set2) && T(/Commercial invoice/).test(set2), "the importer opens the documents presented to it");
-    ok(T(/request for payment/i).test(set2) && T(/BB-P-1/).test(set2) && money("RUB", 3696000).test(set2) && T(/through \w/).test(set2) && !T(/IBAN|debit authorisation/i).test(set2), `the importer reads the bank's request for payment: its number and what it asks, paid through the bank (${set2.split("\n").filter((l) => money("RUB", 3696000).test(l)).slice(0, 4).join(" / ")})`);
+    ok(T(/request for payment/i).test(set2) && T(/BB-P-1/).test(set2) && money("RUB", 3696000).test(set2) && T(/through \w/).test(set2) && !T(/IBAN/i).test(set2), `the importer reads the bank's request for payment: its number and what it asks, paid through the bank (${set2.split("\n").filter((l) => money("RUB", 3696000).test(l)).slice(0, 4).join(" / ")})`);
     // (it pays through the bank, outside Sila, and marks the advice paid here)
     await col.getByRole("button", { name: T(/^Mark it paid$/) }).click();
     await col.getByRole("button", { name: T(/^Confirm$/) }).click();
@@ -207,7 +207,7 @@ let t;
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
-  { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
+  { const anyway = clerk.getByRole("button", { name: T(/Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   const prepared = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "draft");
   ok(prepared.shipments.find((x) => x.id === fileId)?.declaration.state === "draft", "the clerk prepares the declaration before the goods land");
   // ================================================================ the goods land: the delivery order, then the declaration is approved against it
@@ -218,7 +218,7 @@ let t;
   const landed = await until(brk, (st) => !!st.shipments.find((x) => x.id === fileId));
   ok(!!landed && !landed.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "DO"), "the goods landed: nothing to collect from the terminal before the declaration, which is filed without a delivery order");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
+  await t.approveDeclaration(brk);
   await signHere(brk, PW.broker, /Approve declaration/);
   await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
@@ -238,4 +238,4 @@ let t;
   await t.filed(brk, fileId, "10005020/DDMMYY/0088214", imp);
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

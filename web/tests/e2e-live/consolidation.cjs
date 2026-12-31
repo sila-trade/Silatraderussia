@@ -63,7 +63,7 @@ let t;
   const sp2 = await page("second supplier"); sp2.link = link2;
   await sp2.goto(`${B}/request/?t=${link2}`); await sp2.waitForTimeout(1800);
   const seen2 = await main(sp2);
-  ok(T(/Commercial invoice 2|commercial invoice/i).test(seen2) && !T(/Foshan Desk Works/).test(seen2.split("\n").slice(0, 3).join(" ")), `its link asks its own invoice (${seen2.split("\n").slice(0, 4).join(" / ")})`);
+  ok(T(/commercial invoice/i).test(seen2) && !/Foshan Desk Works/.test(seen2.split("\n").slice(0, 3).join(" ")), `its link asks its own invoice (${seen2.split("\n").slice(0, 4).join(" / ")})`);
   const v2 = await t.state(sp2);
   ok((fileOf(v2, two)?.lines ?? []).every((l) => l.part === 2), `the second supplier sees only its own goods (${JSON.stringify(fileOf(v2, two)?.lines?.map((l) => [l.hs, l.part]))})`);
   await sp2.screenshot({ path: `${t.OUT}/consolidation-2-second-link.png`, fullPage: true });
@@ -119,4 +119,4 @@ let t;
   }
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

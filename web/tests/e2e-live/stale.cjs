@@ -54,4 +54,4 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));
   await browser.close();
-})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

@@ -196,4 +196,4 @@ let t;
   ok(T(/once the proforma invoice is in/).test(after) && !T(/payment is confirmed/).test(after), "on open account the bill of lading waits for the proforma invoice, not a payment");
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

@@ -45,7 +45,7 @@ async function parties(t) {
   ok(/\/broker\//.test(brk.url()), "a brokerage registers and confirms its e-mail");
   ok(await papers(brk, PW.broker, "/broker", { cr: "1127847518809", licence: "0417/00" }) === 3, "it finishes registering with its three papers: its state register record, its entry in the register of customs representatives, its signatory's authority");
   await brk.goto(`${B}/broker/team/`); await brk.waitForTimeout(1500);
-  await brk.getByRole("button", { name: T(/Add a (colleague|person|member)|Add someone|Invite/) }).first().click(); await brk.waitForTimeout(300);
+  await brk.getByRole("button", { name: T(/Add a (colleague|person|member)|Invite/) }).first().click(); await brk.waitForTimeout(300);
   await brk.fill("#tm-name", "Марина Савельева"); await brk.fill("#tm-email", "kozlova@oazis.example"); await require("./lib.cjs").fillTitle(brk, "#tm-title", "Специалист по декларированию");
   await brk.getByRole("button", { name: T("Send the invitation") }).click(); await brk.waitForTimeout(1500);
   const clerk = await accept("kozlova@oazis.example", PW.clerk, /\/broker\//);
@@ -56,7 +56,7 @@ async function parties(t) {
   ok(/\/trade\//.test(imp.url()), "an importer registers and confirms its e-mail");
   ok(await papers(imp, PW.imp, "/trade", { cr: "1127847412230", licence: "POA-2026-0112" }) === 2, "it finishes registering with its two papers: its state register record and its signatory's authority");
   await imp.goto(`${B}/trade/settings/`); await imp.waitForTimeout(1500);
-  await imp.getByRole("button", { name: T(/Add a (colleague|person|member)|Add someone|Invite/) }).first().click(); await imp.waitForTimeout(300);
+  await imp.getByRole("button", { name: T(/Add a (colleague|person|member)|Invite/) }).first().click(); await imp.waitForTimeout(300);
   await imp.fill("#tm-name", "Фёдор Орехов"); await imp.fill("#tm-email", "ilebedev@baltikafoods.example"); await require("./lib.cjs").fillTitle(imp, "#tm-title", "Логистика");
   await imp.getByRole("button", { name: T("Send the invitation") }).click(); await imp.waitForTimeout(1500);
   const col = await accept("ilebedev@baltikafoods.example", PW.colleague, /\/trade\//);

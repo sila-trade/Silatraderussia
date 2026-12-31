@@ -79,7 +79,7 @@ let t;
   };
   // one invoice per supplier (the owner, c64): the link offers no second invoice of the supplier's own
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  ok(!(await sp.getByRole("button", { name: T("Add an invoice") }).count()), "the supplier's link offers no second invoice of its own (c64)");
+  ok(!(await sp.getByRole("button", { name: /^(Add an invoice|Добавить инвойс)/ }).count()), "the supplier's link offers no second invoice of its own (c64)");
   await docOnLink(sp, tok(sup), "Wang Lei", "Commercial invoice", async () => {
     await sp.fill("#e-number", "JSF-INV-26-0814"); await sp.fill("#e-date", day(0));
     // a Chinese supplier invoices in yuan, whatever currency the importer opened the file in
@@ -127,9 +127,9 @@ let t;
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
   await clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
-  { const anyway = clerk.getByRole("button", { name: T(/Prepare it anyway|Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
+  { const anyway = clerk.getByRole("button", { name: T(/Send it anyway/) }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: T(/^Approve the declaration$/) }).click();
+  await t.approveDeclaration(brk);
   await signHere(brk, PW.broker, /Approve declaration/);
   await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
@@ -150,4 +150,4 @@ let t;
   await col.screenshot({ path: `${t.OUT}/rail-1-file.png`, fullPage: true });
 
   await t.finish();
-})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });
+})().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });

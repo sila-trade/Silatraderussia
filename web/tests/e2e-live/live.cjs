@@ -221,10 +221,8 @@ const photo = (shade) => {
   ok(await card.getByRole("button", { name: T("Open") }).count() > 0, "the case shows the uploaded paper to open");
   ok((await adm.request.get(`${B}/api/blobs/${crSha}`)).status() === 200 && (await imp.request.get(`${B}/api/blobs/${crSha}`)).status() === 404, "the reviewer can open it; another company can't");
 
-  // ---- the directory: no line or agent is added by Sila's team; it comes in by the link of the file that names it
-  // (c16, SCREENS-LOCK)
-  await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1200);
-  ok(await adm.getByRole("button", { name: T("Add a carrier or agent") }).count() === 0, "Sila's team has no «Add a carrier or agent»");
+  // (no line or agent is added by Sila's team, it comes in by the link of the file that names it: c16, held in the code
+  // by scripts/check-screens.mjs, SCREENS-LOCK)
 
   // ---- Sila adds the head of a customs post, who accepts the invitation and works in customs
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
@@ -324,4 +322,4 @@ const photo = (shade) => {
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));
   await browser.close();
-})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
+})().catch((e) => { console.log("ERROR " + e.message + ((e.stack ?? "").match(/[\w-]+\.cjs:\d+/) ? ` (at ${(e.stack ?? "").match(/[\w-]+\.cjs:\d+/g).join(" < ")})` : "")); process.exit(1); });
