@@ -100,6 +100,9 @@ RU = [
     pravo("ru-gk-2", "14-ФЗ", "26.01.1996", "code", 60, articles=[[454, 491], [506, 524], [632, 649], [784, 806], [861, 876], [971, 979], [990, 1011]]),
     pravo("ru-gk-4", "230-ФЗ", "18.12.2006", "code", 10, articles=[[1252, 1252], [1477, 1487], [1515, 1515]]),
     pravo("ru-nk-2", "117-ФЗ", "05.08.2000", "code", 30, articles=[[143, 177], [179, 206]]),
+    # (the law of 30.11.2026 setting the excise rates of ст. 193 for 2027 to 2029: the code's wording in force reads them only
+    # from 1 January 2027, so the amending law itself is held as the portal published it, its articles 1 and 2, which amend the code)
+    {"id": "ru-fz-363-2026", "expect": 1, "sources": [{"kind": "publication", "eo": "0001202611300083", "scheme": "code", "lang": "ru", "official": True, "articles": [[1, 2]]}]},
     pravo("ru-ktm", "81-ФЗ", "30.04.1999", "code", 60, articles=[[115, 188], [232, 244]]),
     pravo("ru-koap-16", "195-ФЗ", "30.12.2001", "code", 20, only=["16-"]),
     pravo("ru-uk-customs", "63-ФЗ", "13.06.1996", "code", 5, articles=[[194, 194], [200, 200], [226, 226]]),

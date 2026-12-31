@@ -1,7 +1,7 @@
 import { msg, renderBi, fragment } from "./msg";
 import { spellOut, spelled } from "./spell";
 import type { Bi } from "../i18n";
-import { agencyLines, lineRisk, measuresFor } from "./agency";
+import { agencyLines, measuresFor } from "./agency";
 import { authority, BODY, type BodyId, bodyName, bodyShort, citeText, DESKS, INSTRUMENT } from "./law";
 import { DOC, docRef } from "./catalog";
 import { docOf, factsOf } from "./engine";
@@ -18,8 +18,8 @@ import { HOME } from "./home";
 // - Россельхознадзор (Решение КТС № 317 and its Regulation on veterinary control; Решение КТС № 318 and Решение
 //   Совета ЕЭК № 157 on plant quarantine): food of animal origin comes with the exporting country's veterinary
 //   certificate, and the import permit where the goods need one; the officer checks the documents and the goods at the
-//   point of entry and samples for the laboratory as the risk calls for. A supplier whose consignments it refused is
-//   under enhanced laboratory control: its consignments are sampled and held until the results. What the laboratory
+//   point of entry and samples for the laboratory as the risk calls for; a control it sets on a supplier or a product
+//   (enhanced laboratory control among them) is its measure, recorded with its reference. What the laboratory
 //   looks for is what the technical regulations set limits for (ТР ТС 021/2011, 033/2013, 034/2013).
 // - Any other body: what its law asks of the goods (requirements.ts), the documents first.
 //
@@ -151,17 +151,13 @@ export function standingOf(st: State, s: Shipment, o: Org): Conformity {
     missing.push(...more.missing); onFile.push(...more.onFile);
     const coa = docOf(st, s, "COA");
     if (coa && !onFile.some((p) => p.doc === "COA")) onFile.push({ doc: "COA", what: spelled(renderBi(msg("conformity.standingOf.8", { number: { code: `${coa.number}` } }))) });
-    const risks = lines.map((l) => lineRisk(st, s, l, o));
-    const top = risks.find((r) => r.risk === "high") ?? risks[0];
     const every = measuresFor(st, s, o.id).find((m) => m.action !== "ban");
-    // as the plan's rules read (desk.ts): a measure, or enhanced laboratory control on the supplier, has the goods sampled
-    // and held; otherwise documentary and physical control, with samples as the body's risk management system calls for
+    // as the plan's rules read (desk.ts): a measure of the body's has the goods sampled and held; otherwise documentary and physical control, with samples as the body's risk management system calls for
     const either = b("documentary and physical control at the point of entry, with samples for the laboratory as the risk calls for.", "документарный и физический контроль в пункте пропуска, пробы в лабораторию — по риску.");
     const who = o.short;
     const testing = every ? b(`Samples from every shipment (a measure of ${who.en} on these goods); the goods held until the results.`, `Пробы от каждой поставки (мера ${ruOf(who)} в отношении этих товаров); товары задерживаются до получения результатов.`)
-      : top.risk === "high" ? b(`Enhanced laboratory control: samples for the lab; the goods held until the results. ${sentence(top.reason.en)}`, `Усиленный лабораторный контроль: пробы в лабораторию; товары задерживаются до получения результатов. ${sentence(ruOf(top.reason))}`)
-        : spelled(renderBi(msg("conformity.standingOf.9", { who: { text: who }, either: { text: either } })));
-    return { group, lines, missing, onFile, testing, tests: "if-sampled" as const, ...(every || top.risk === "high" ? { held: true as const } : {}) };
+      : spelled(renderBi(msg("conformity.standingOf.9", { who: { text: who }, either: { text: either } })));
+    return { group, lines, missing, onFile, testing, tests: "if-sampled" as const, ...(every ? { held: true as const } : {}) };
   });
   return { groups };
 }
@@ -201,8 +197,3 @@ export function testsRequired(st: State, s: Shipment): TestsList {
   return [...new Map(out.map((x) => [`${x.line.en}|${x.goods.en}`, x])).values()];
 }
 
-// a reason as its own sentence: capital first, one full stop
-function sentence(t: string): string {
-  const x = t.charAt(0).toUpperCase() + t.slice(1);
-  return /[.!?]$/.test(x) ? x : `${x}.`;
-}

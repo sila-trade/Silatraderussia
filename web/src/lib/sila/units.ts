@@ -54,3 +54,24 @@ export const REC20: Record<string, string> = {
   "1000 кВт·ч": "MWH", "г": "GRM", "кар": "CTM", "Ки": "CUR", "г Д/И": "GFI", "кг 90% с/в": "KSD", "кг N": "KNI",
   "кг P2O5": "KPP", "кг KOH": "KPH", "кг K2O": "KPO", "кг H2O2": "KHY", "кг U": "KUR",
 };
+
+/** The volume each piece of a line holds, as its confirmed description states it ("0,75 л", "750 ml", "0.75L"), in litres;
+ * none where it states none, or two different ones. */
+const perPiece = (desc?: { en?: string; ru?: string }): number | undefined => {
+  const found = [desc?.en, desc?.ru].flatMap((x) => [...(x ?? "").matchAll(/(\d+(?:[.,]\d+)?)\s*(ml|мл|l|л|ltr|lt|литр\p{L}*)(?![\p{L}])/giu)])
+    .map((m) => Number(m[1].replace(",", ".")) / (/^(ml|мл)$/i.test(m[2]) ? 1000 : 1)).filter((v) => v > 0 && v <= 1000);
+  return found.length && found.every((v) => v === found[0]) ? found[0] : undefined;
+};
+/**
+ * A line's quantity in litres, the excise's base on alcohol (НК РФ ст. 193, the declaration's additional unit «л», box 41):
+ * the quantity itself where the line counts litres, else the pieces (bottles) times the volume of each its confirmed
+ * description states (1 000 bottles of 0,75 л: 750 л; the owner, 21 December 2026, audit Obs-18j); none otherwise, which
+ * the broker enters.
+ */
+export const litresOf = (l: { qty: number; unit?: string } & { desc?: { en?: string; ru?: string } }): number | undefined => {
+  const u = unitKey(l.unit);
+  if (!(l.qty > 0)) return undefined;
+  if (COUNTS.litre.test(u)) return l.qty;
+  const each = COUNTS.unit.test(u) ? perPiece(l.desc) : undefined;
+  return each ? Math.round(l.qty * each * 1000) / 1000 : undefined;
+};

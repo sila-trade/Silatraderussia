@@ -93,7 +93,7 @@ describe("the agency's plan and its record", () => {
     const note = agencyNoteWords(st.orgs.rsn, { views: [], booked: { kind: "sample", on, place: { en: "Inspection yard, Big Port of Saint Petersburg" }, by: "p-pkuznetsov", at: AT }, checked: { by: "p-pkuznetsov", at: AT } });
     expect(note?.en).toBe(`Sampling expected ${fmtDate(on, "en")}, Inspection yard, Big Port of Saint Petersburg · Rosselkhoznadzor checked the documents`);
     expect(agencyNoteWords(st.orgs.rsn, { views: [] })).toBeUndefined();
-    expect(refusalRecordWords(st.orgs.rsn, st.orgs.ningbo.short).en).toBe(`A refusal goes on ${st.orgs.ningbo.short.en}'s record: its next consignments come under enhanced laboratory control.`.replace(/s's record/, "s' record"));
+    expect(refusalRecordWords(st.orgs.rsn, st.orgs.ningbo.short).en).toBe(`A refusal goes on ${st.orgs.ningbo.short.en}'s record, shown on its next files.`.replace(/s's record/, "s' record"));
     expect(refusalRecordWords(st.orgs.rpn).en).toBe("A refusal goes on the supplier's record, shown on its next files.");
     expect(refusedTimesWords(1).en).toBe("Refused by you once");
     expect(refusedTimesWords(3)).toEqual({ en: "Refused by you 3 times" });

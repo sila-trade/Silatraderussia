@@ -638,7 +638,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       ...(HOME.country === "RU" ? [
         // (the VAT base takes the excise too, НК РФ ст. 160 п. 1: where Sila can't estimate the excise, the VAT is without it)
         { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})${excise && !exciseEst?.whole ? inLang(tx, msg("filing.vatWithoutExcise")) : ""}` : "—" },
-        { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(valueInDt(st, s), goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
+        { k: tx("Customs fee, Sila's estimate", "Таможенный сбор, оценка Sila (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(valueInDt(st, s), goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
         // excise where the goods carry it: Sila's estimate at the Tax Code's rates, or what a line still has to say for it,
         // or said where the rates aren't Sila's to work out (payments.ts); the recycling fee is said, not estimated: its payer
         // works it out by the decree's list and customs checks it

@@ -104,8 +104,6 @@ export const DESK: Record<string, Desk> = {
       { if: "germplasm", path: "sample", set: true, required: SAMPLED,
         rule: rule(b("Semen, embryos and hatching eggs", "Сперма, эмбрионы и инкубационные яйца"), SAMPLED, cite("cu-317-2010")) },
       everyStep(b("Rosselkhoznadzor", "Россельхознадзора"), cite("cu-317-2010")),
-      { if: "enhanced", path: "sample", set: true, required: SAMPLED,
-        rule: rule(b("Rosselkhoznadzor refused a consignment of the supplier's before: its goods are under enhanced laboratory control", "Россельхознадзор ранее не допустил партию поставщика: его товары под усиленным лабораторным контролем"), SAMPLED, cite("cu-317-2010")) },
       { if: "default", path: "inspection", alt: "sample", required: b("Documentary and physical control at the point of entry, laboratory control where the risk calls for it", "Документарный и физический контроль в пункте пропуска, лабораторный — по риску"),
         altWhen: { text: b("where the control finds a pest or a sign of disease", "если контроль выявляет карантинный объект или признак болезни"), cite: [...cite("cu-317-2010"), ...cite("eec-157-2016", "A1-21")] },
         rule: rule(b("Any other good under veterinary or plant quarantine control", "Любой другой подконтрольный или подкарантинный товар"), b("Inspected at the point of entry", "Досмотр в пункте пропуска"), [...cite("cu-317-2010"), ...cite("cu-318-2010")]) },

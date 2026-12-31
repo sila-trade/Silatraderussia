@@ -51,7 +51,7 @@ describe("the customs value and the duty, worked out by hand", () => {
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s80,000\.00/);
     // НДС 22 % of the value with the duty: (800,000 + 80,000) × 22 % = 193,600; the fee for a value of 450,000–1,200,000: 4,924 (ПП РФ № 1637 as amended by № 1638, from 1 January 2026)
     expect(sheet(id)["Import VAT, Sila's estimate"]).toMatch(/^RUB\s193,600\.00 \(22 %\)/);
-    expect(sheet(id)["Customs fee"]).toMatch(/^RUB\s4,924\.00/);
+    expect(sheet(id)["Customs fee, Sila's estimate"]).toMatch(/^RUB\s4,924\.00/);
   });
 
   it("CFR: no insurance the buyer took adds nothing: RUB 800,000.00; duty RUB 80,000.00", () => {

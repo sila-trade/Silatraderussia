@@ -75,8 +75,10 @@ describe("excise and the recycling fee, said where the goods carry them (НК Р
     expect(exciseLine(L("2204210600", 6000, "L"), "2026-12-05")).toEqual({ need: "kind" });
     expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2026-12-05"))).toBe(888_000);
     expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "fortified" }), "2026-12-05"))).toBe(990_000);
-    expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2027-03-01"))).toBe(924_000);
-    expect(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2029-01-01")).toBeUndefined();
+    // (2027 to 2029 at 363-ФЗ's rates: wine 158, 164, 171 ₽ a litre; none rated from 2030)
+    expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2027-03-01"))).toBe(948_000);
+    expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2029-01-01"))).toBe(1_026_000);
+    expect(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2030-01-01")).toBeUndefined();
     // (in bottles, not litres: the quantity in litres is what it still needs)
     expect(exciseLine(L("2204210600", 8000, "PCE", { excise: "wine" }), "2026-12-05")).toEqual({ need: "litres" });
     // (bottles whose confirmed description states each one's volume: bottles times volume; the litres the broker states
@@ -103,10 +105,17 @@ describe("excise and the recycling fee, said where the goods carry them (НК Р
     expect(exciseLine(L("9403301100", 10, "PCE"), "2026-12-05")).toBeUndefined();
   });
 
-  it("each excise rate is ст. 193 п. 1's as the corpus has it (ru-nk-2.json, the wording from 01.10.2026)", () => {
-    const text = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-nk-2.json"), "utf8")).provisions as { id: string; text: { ru: string } }[]).find((p) => p.id === "193")!.text.ru.replace(/(\d) (?=\d{3}\b)/g, "$1");
+  it("each excise rate is the law's: 2026 ст. 193 п. 1's in the code's wording in force (ru-nk-2.json), 2027 to 2029 363-ФЗ's (ru-fz-363-2026.json)", () => {
+    const law = (id: string) => (JSON.parse(fs.readFileSync(path.join(__dirname, `../../web/public/law/${id}.json`), "utf8")).provisions as { id: string; text: { ru: string } }[]);
+    const text = law("ru-nk-2").find((p) => p.id === "193")!.text.ru.replace(/(\d) (?=\d{3}\b)/g, "$1");
     const sub = (n: string) => text.split(/\n(?=\d+(?:\.\d+)?\) )/).find((b) => b.startsWith(`${n}) `)) ?? "";
-    for (const [key, k] of Object.entries(EXCISE_KINDS)) for (const r of k.rates) expect(sub(k.sub), `${key} ${r}`).toMatch(new RegExp(`(- |отношение )${r} рубл`));
+    // (363-ФЗ as the portal published it, read by OCR: its amendment of ст. 193, each year's rate said against the year)
+    const amended = law("ru-fz-363-2026").map((p) => p.text.ru).join("\n").replace(/(\d) (?=\d{3}\b)/g, "$1");
+    const at193 = amended.slice(amended.indexOf("статье 193"), amended.indexOf("статье 194"));
+    for (const [key, k] of Object.entries(EXCISE_KINDS)) {
+      expect(sub(k.sub), `${key} 2026 ${k.rates[0]}`).toMatch(new RegExp(`2026 года включительно - ${k.rates[0]} рубл|(- |отношение )${k.rates[0]} рубл`));
+      k.rates.slice(1).forEach((r, i) => { if (r) expect(at193, `${key} ${2027 + i} ${r}`).toMatch(new RegExp(`${2027 + i} года включительно (- ${r} рубл|определяется как отношение ${r} рубл)`)); });
+    }
   });
 
   // (QA RG-11: an excavator, a loader, a tractor and a combine came in without a word of the fee, ПП № 81's machines)

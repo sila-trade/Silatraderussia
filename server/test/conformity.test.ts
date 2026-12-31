@@ -72,16 +72,4 @@ describe("on the files", () => {
     expect(groups[0].group.sources.map((x) => x.url).join(" ")).toMatch(/docs\.eaeunion\.org\/documents\//);
   });
 
-  it("says why a consignment is under enhanced laboratory control as a sentence of its own: a capital first, one full stop", () => {
-    const st: State = seed(AT);
-    st.measures = [];
-    const s = beef(st);
-    // a supplier whose company name ends in a full stop, with a consignment the body refused before
-    st.orgs[s.exporter] = { ...st.orgs[s.exporter], short: { en: "Frigorifico S.A.", ru: "Frigorifico S.A." },
-      refused: [{ org: "rsn", at: "2026-08-01T09:00:00.000Z", ref: "R-1", outcome: "reexport", goods: { en: "Beef", ru: "Говядина" } }] } as never;
-    const [g] = standingOf(st, s, st.orgs.rsn).groups;
-    expect(g.held).toBe(true);
-    expect(g.testing.en).toMatch(/^Enhanced laboratory control: samples for the lab; the goods held until the results\. [0-9A-Z]/);
-    for (const t of [g.testing.en, g.testing.ru!]) expect(t).not.toMatch(/\.\.$/);
-  });
 });

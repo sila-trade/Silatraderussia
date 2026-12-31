@@ -50,11 +50,11 @@ describe("L2 defects on the declaration sheet", () => {
     expect(sheetDuty(st, file(id)).each[0].rub).toBe(113_000);
   });
 
-  it("L2-03 (excise) wine registered 05.01.2027 pays 2027's 154 ₽/l, not 2026's 148 ₽/l", () => {
+  it("L2-03 (excise) wine registered 05.01.2027 pays 2027's 158 ₽/l (363-ФЗ), not 2026's 148 ₽/l", () => {
     at("2027-01-06T09:00:00.000Z", { USD: 80, EUR: 100 });
     const id = open("2204219800", "2026-12-28"); invoice(id, { hs: "2204219800", value: 12_500, qty: 1000, unit: "l", excise: "wine", desc: { en: "Red wine" } });
     file(id).declaration.filedAt = "2027-01-05T09:00:00.000Z";
-    expect(sheetExcise(st, file(id)).rub).toBe(154_000);
+    expect(sheetExcise(st, file(id)).rub).toBe(158_000);
   });
 
 });

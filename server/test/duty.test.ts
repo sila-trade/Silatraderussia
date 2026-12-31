@@ -64,6 +64,9 @@ describe("the ЕТТ's specific and combined duties", () => {
     expect(dutyLine(line(shoes, { unit: "pcs" }), RUB)).toMatchObject({ estimated: false, open: "qty" });
     expect(dutyLine(line(shoes, { unit: "pairs", qty: 300 }), RUB)).toMatchObject({ estimated: true, qty: 300 });
     expect(specificQty({ qty: 2, unit: "t", netKg: 0 }, "kg")).toBe(2000);
+    // (a duty per litre on bottles: their litres as the excise counts them, the bottles times the volume each holds; LM-04)
+    expect(specificQty({ qty: 12_000, unit: "bottles", netKg: 0, desc: { en: "Bordeaux red wine, 0,75 l" } }, "litre")).toBe(9000);
+    expect(specificQty({ qty: 12_000, unit: "bottles", netKg: 0 }, "litre")).toBeUndefined();
   });
 
   it("gives a code the tariff doesn't hold no rate of its own: it stays out of the estimate", () => {

@@ -2954,7 +2954,6 @@ export const MESSAGES = {
   "agency.agencyViewWords.2": { en: "Arrived on {d}", ru: "Товары прибыли {d}", p: { d: "text" }, moved: true },
   "agency.agencyViewWords.3": { en: "Arrives on {d}", ru: "Прибытие товаров {d}", p: { d: "text" }, moved: true },
   "agency.recordedByWords.1": { en: "recorded by {n}", ru: "отмечено: {n}", p: { n: "text" }, moved: true },
-  "agency.refusalRecordWords.1": { en: "A refusal goes on {exp} record: its next consignments come under enhanced laboratory control.", ru: "Отказ заносится в историю экспортера {exp}: его следующие партии попадут под усиленный лабораторный контроль.", p: { exp: "text" } },
   "agency.refusalRecordWords.2": { en: "A refusal goes on {exp} record, shown on its next files.", ru: "Отказ заносится в историю экспортера {exp} и отображается в его следующих досье.", p: { exp: "text" }, moved: true },
   "agency.liftedWords.1": { en: "lifted {at}", ru: "снято {at}", p: { at: "date" } },
   "agency.backstopSetWords.1": { en: "Set to {days}. Clear it to go back to {dflt}.", ru: "Установлено: {days}. Очистите поле, чтобы вернуться к значению по умолчанию ({dflt}).", p: { days: "code", dflt: "code" }, moved: true },

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { CalendarCheck, CheckCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, FileText, ShieldBan, TriangleAlert } from "lucide-react";
 import { fmtDate, fmtNum, homeAt, homeDayOf } from "@/lib/format";
-import { decisionOf, agencyScope, agencyChecks, agencyItems, agencyLines, deciders, forAgency, BOOKING, checkSummary, isRefusal, lineRisk, measuresFor, measureText, needsBooking, outcomesOf, regimeOf, outcomeDetail, outcomeName, pathName, PLAN_RULES, planMeaning, refusals, RISK, sidesFor, suggestPath, type AgencyCheck } from "@/lib/sila/agency";
+import { decisionOf, agencyScope, agencyChecks, agencyItems, agencyLines, deciders, forAgency, BOOKING, checkSummary, isRefusal, measuresFor, measureText, needsBooking, outcomesOf, regimeOf, outcomeDetail, outcomeName, pathName, PLAN_RULES, planMeaning, refusals, sidesFor, suggestPath, type AgencyCheck } from "@/lib/sila/agency";
 import { docOn, postName } from "@/lib/sila/catalog";
 import { seesDoc } from "@/lib/sila/view";
 import { hasArrived } from "@/lib/sila/engine";
@@ -389,7 +389,7 @@ export function AgencyReview({ s, me }: { s: Shipment; me: Me }) {
   );
 }
 
-/** The goods lines that need the agency, with their risk (food), as ТН ВЭД ЕАЭС names them. */
+/** The goods lines that need the agency, as ТН ВЭД ЕАЭС names them. */
 export function AgencyGoods({ s, me }: { s: Shipment; me: Me }) {
   const { L, lang } = useT();
   const say = useSay();
@@ -403,17 +403,12 @@ export function AgencyGoods({ s, me }: { s: Shipment; me: Me }) {
         <ul className="divide-y divide-line">
           {lines.map((l, i) => {
             const kw = lineOf(l.hs);
-            // (a badge only for enhanced laboratory control: otherwise the body's own system sets the risk)
-            const r = regimeOf(me.org)?.scheme === "quarantine" ? lineRisk(me.st, s, l, me.org) : undefined, risk = r?.risk === "high" ? r : undefined;
             const packed = plLines.find((x) => x.hs === l.hs);
             return (
               <li key={i} className="px-5 py-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"><span className="text-[13.5px] font-medium">{L(l.desc)}</span><span className="ltr font-mono text-[12px] text-muted">{l.hs}</span></div>
                 <div className="mt-0.5 text-[12px] text-muted"><Flag cc={l.origin ?? s.origin.country} /> {fmtNum(l.qty, lang)} {unitIn(l.unit, lang)}{l.grossKg > 0 ? ` · ${kgIn(fmtNum(l.grossKg, lang), lang)}` : ""}{l.model ? ` · ${l.model}` : ""}{kw && kw.agencies.length ? ` · ${agencyNames(kw.agencies).map(L).join(say(AG_SCREEN_UI.text))}` : ""}</div>
                 {packed?.batch && <div className="text-[12px] text-muted">{say(AG_SCREEN_UI.batch)} <span className="ltr font-mono">{packed.batch}</span>{packed.produced ? ` · ${say(AG_SCREEN_UI.made)} ${fmtDate(packed.produced, lang)}` : ""}{packed.expires ? ` · ${say(AG_SCREEN_UI.expires)} ${fmtDate(packed.expires, lang)}` : ""}</div>}
-                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px]">{risk
-                  ? <><Badge tone={risk.risk === "high" ? "bad" : risk.risk === "medium" ? "warn" : "neutral"}>{L(RISK[risk.risk])}</Badge><span className="text-muted first-letter:uppercase">{L(risk.reason)}</span></>
-                  : null}</div>
               </li>
             );
           })}
@@ -646,7 +641,7 @@ function OutcomeForm({ s, me, open = [] }: { s: Shipment; me: Me; open?: Blocker
   );
 }
 
-/** The supplier's consignments this agency refused (its record, which raises the risk), as lines. */
+/** The supplier's consignments this agency refused (its record), as lines. */
 export function SupplierRecord({ s, me }: { s: Shipment; me: Me }) {
   const { L, lang } = useT();
   const say = useSay();

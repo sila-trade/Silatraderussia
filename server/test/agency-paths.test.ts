@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { agencyLive, agencyPlans, bookingKind, deciders, deskTab, lineRisk, needsBooking, planMeaning, refusals, suggestPath } from "@core/agency";
+import { agencyLive, agencyPlans, bookingKind, deciders, deskTab, needsBooking, planMeaning, refusals, suggestPath } from "@core/agency";
 import { resetEnv, setEnv } from "@core/env";
 import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
@@ -9,8 +9,8 @@ import type { Measure, Org, State } from "@core/types";
 
 // The plans Россельхознадзор's rules suggest on a file, each as its law sets it (desk.ts: Решение КТС № 317 and its
 // Regulation, Решение КТС № 318), and the body's own part on the file (the files it still acts on): a measure on the
-// goods, enhanced laboratory control on a supplier it refused before, live animals to quarantine, samples of
-// germplasm, inspection at the border post otherwise. The body decides in its own system; these are the suggestions its
+// goods, live animals to quarantine, samples of germplasm, inspection at the border post otherwise; a refusal before
+// goes on the supplier's record and sets no control of Sila's (BC-01: any control on a supplier is the body's measure). The body decides in its own system; these are the suggestions its
 // officer starts from.
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -32,20 +32,16 @@ describe("Rosselkhoznadzor: the plan for the goods", () => {
     // (no measure on the goods, and nothing of the supplier's refused before: the seed's refusal taken off)
     st.measures = [];
     st.orgs[s.exporter].refused = [];
-    expect(lineRisk(st, s, s.lines[0], rsn()).risk).toBe("unset");
     expect(suggestPath(st, s, rsn())).toMatchObject({ path: "inspection", alt: "sample", set: false });
   });
 
-  it("a supplier it refused before: enhanced laboratory control, every consignment sampled, the latest refusal named", () => {
+  it("a supplier it refused before: on its record, the latest first; the plan stays its risk system's, no control of Sila's", () => {
     const s = file(SPICES);
     st.measures = [];
     const refused = (at: string, ref: string) => ({ org: "rsn", at, ref, outcome: "reexport" as const, goods: { en: "Spices", ru: "Пряности" } });
     st.orgs[s.exporter].refused = [refused("2026-06-01T09:00:00.000Z", "R-1"), refused("2026-08-01T09:00:00.000Z", "R-2"), { ...refused("2026-09-01T09:00:00.000Z", "R-3"), org: "rpn" }];
     expect(refusals(st, s.exporter, "rsn").map((r) => r.ref)).toEqual(["R-2", "R-1"]);
-    expect(lineRisk(st, s, s.lines[0], rsn())).toMatchObject({ risk: "high", reason: { en: expect.stringMatching(/2 shipments from .* refused, the last on/) } });
-    const p = suggestPath(st, s, rsn())!;
-    expect(p).toMatchObject({ path: "sample", set: true });
-    expect(p.basis.ru).toMatch(/№ 317/);
+    expect(suggestPath(st, s, rsn())).toMatchObject({ path: "inspection", alt: "sample", set: false });
   });
 
   it("a measure on the goods decides the plan: a ban has them taken out, a test samples every consignment", () => {

@@ -3,9 +3,9 @@
 // sheet reads these. Excise (НК РФ гл. 22) is estimated where ст. 193 gives a rate a line's quantity works out
 // (exciseLine), and said where it doesn't (exciseOn); the recycling fee on vehicles and self-propelled machines is said
 // (recyclingFeeBy): the payer works it out and customs checks its calculation.
-import { EXCISE_KINDS, exciseRule, type ExciseChoice, type ExciseKey, type ExciseKind } from "./regulation/excise";
+import { EXCISE_KINDS, EXCISE_YEARS, exciseRule, type ExciseChoice, type ExciseKey, type ExciseKind } from "./regulation/excise";
 import { onList, RADIO_FEE, RECYCLING_FEE } from "./regulation/lists";
-import { COUNTS, kgPer, unitKey } from "./units";
+import { COUNTS, kgPer, litresOf, unitKey } from "./units";
 import type { Line, State } from "./types";
 import { balanceMove, feeOn } from "./finance";
 import { toRub } from "./tariff";
@@ -53,13 +53,13 @@ export const exciseOn = (codes: (string | undefined)[]): "due" | "maybe" | undef
 export type ExciseNeed = "kind" | "abv" | "hp" | "litres" | "kg" | "pieces";
 /**
  * The excise on an invoice line at import (НК РФ ст. 193 п. 1; regulation/excise.ts), in roubles to the kopeck, at the
- * rate of the year of `on` (the rates run 2026 to 2028): the subparagraph its code gives, or the line's stated kind where
+ * rate of the year of `on` (the rates run 2026 to 2029): the subparagraph its code gives, or the line's stated kind where
  * the code leaves several, its strength or engine power picking the rest. What it still needs instead, where the line
  * doesn't say it; undefined for goods the table doesn't rate (none due, or said only: exciseOn).
  */
 export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv" | "hp" | "excise"> & { desc?: Line["desc"] }, on: string, stated?: number): { kind: ExciseKind; rub: number } | { need: ExciseNeed } | undefined {
   const rule = exciseRule(l.hs), year = Number(on.slice(0, 4)) - 2026;
-  if (!rule || year < 0 || year > 2) return undefined;
+  if (!rule || year < 0 || year >= EXCISE_YEARS) return undefined;
   const abv = l.abv && l.abv > 0 && l.abv <= 100 ? l.abv : undefined, hp = l.hp && l.hp > 0 ? l.hp : undefined;
   const byAbv = (k: (a: number) => ExciseKey) => (abv ? k(abv) : "abv" as const);
   const alcohol = (a: number): ExciseKey => (a <= 9 ? "light" : a <= 18 ? "strong18" : "strong");
@@ -82,26 +82,7 @@ export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv"
     : kind.per === "pc" ? pieces ?? "pieces" : kind.per === "1000pc" ? (pieces ? pieces / 1000 : "pieces") : pieces ? pieces * hp! : "pieces";
   return typeof base === "string" ? { need: base } : { kind, rub: Math.round(base * rate * 100) / 100 };
 }
-/** The volume each piece of a line holds, as its confirmed description states it ("0,75 л", "750 ml", "0.75L"), in litres;
- * none where it states none, or two different ones. */
-const perPiece = (desc?: Line["desc"]): number | undefined => {
-  const found = [desc?.en, desc?.ru].flatMap((x) => [...(x ?? "").matchAll(/(\d+(?:[.,]\d+)?)\s*(ml|мл|l|л|ltr|lt|литр\p{L}*)(?![\p{L}])/giu)])
-    .map((m) => Number(m[1].replace(",", ".")) / (/^(ml|мл)$/i.test(m[2]) ? 1000 : 1)).filter((v) => v > 0 && v <= 1000);
-  return found.length && found.every((v) => v === found[0]) ? found[0] : undefined;
-};
-/**
- * A line's quantity in litres, the excise's base on alcohol (НК РФ ст. 193, the declaration's additional unit «л», box 41):
- * the quantity itself where the line counts litres, else the pieces (bottles) times the volume of each its confirmed
- * description states (1 000 bottles of 0,75 л: 750 л; the owner, 21 December 2026, audit Obs-18j); none otherwise, which
- * the broker enters.
- */
-export const litresOf = (l: Pick<Line, "qty" | "unit"> & { desc?: Line["desc"] }): number | undefined => {
-  const u = unitKey(l.unit);
-  if (!(l.qty > 0)) return undefined;
-  if (COUNTS.litre.test(u)) return l.qty;
-  const each = COUNTS.unit.test(u) ? perPiece(l.desc) : undefined;
-  return each ? Math.round(l.qty * each * 1000) / 1000 : undefined;
-};
+export { litresOf } from "./units";
 /**
  * The decrees whose recycling fee a file's goods are due by their codes (regulation/lists.ts RECYCLING_FEE), paid to
  * customs before release; none where the goods are no decree's. A code both lists name (a road tractor, a trailer, a

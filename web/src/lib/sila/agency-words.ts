@@ -1,7 +1,7 @@
 import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { type Bi, inLangOf, lowerFirst, listIn, ruOf, ruN } from "../i18n";
 import { fmtDate } from "../format";
-import { agencyChecks, agencyScope, BOOKING, checkSummary, finalFor, outcomeName, pathName, PLACES, regimeOf, releaseOf, type AgencyCheck } from "./agency";
+import { agencyChecks, agencyScope, BOOKING, checkSummary, finalFor, outcomeName, pathName, PLACES, releaseOf, type AgencyCheck } from "./agency";
 import { againName, DOC, postName, reissuedByIssuer } from "./catalog";
 import { hasArrived, isOpen } from "./engine";
 import { agencyDecides, outcomeBlockers } from "./procedure";
@@ -159,12 +159,10 @@ export function agencyNoteWords(o: Pick<Org, "id" | "agencies" | "short">, side:
   return parts.length ? b(parts.map((x) => x.en).join(" · "), parts.map((x) => ruOf(x)).join(" · ")) : undefined;
 }
 
-/** What a refusal does to the supplier: it goes on its record; at a desk that controls the goods at the border, its next consignments come under enhanced laboratory control (agency.ts lineRisk). */
-export function refusalRecordWords(org: Pick<Org, "id" | "agencies">, supplier?: Bi): Bi {
+/** What a refusal does to the supplier: it goes on its record, shown on its next files (what control follows is the body's own measure). */
+export function refusalRecordWords(_org: Pick<Org, "id" | "agencies">, supplier?: Bi): Bi {
   const exp = supplier ?? b("the supplier", "поставщик");
-  return regimeOf(org)?.scheme === "quarantine"
-    ? renderBi(msg("agency.refusalRecordWords.1", { exp: { text: exp, owns: true } }))
-    : renderBi(msg("agency.refusalRecordWords.2", { exp: { text: exp, owns: true } }));
+  return renderBi(msg("agency.refusalRecordWords.2", { exp: { text: exp, owns: true } }));
 }
 /** How often the agency refused the supplier's consignments. */
 export const refusedTimesWords = (n: number): Bi => b(`Refused by you ${n === 1 ? "once" : `${countOf("time", n).en}`}`, `Отклонено вами ${n === 1 ? "один раз" : `${n} ${ruN(n, ["раз", "раза", "раз"])}`}`);

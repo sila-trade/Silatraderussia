@@ -1,6 +1,6 @@
-import { countOf, msg, renderBi, fragment, counted } from "./msg";
+import { msg, renderBi, fragment, counted } from "./msg";
 import { spellOut, spelled } from "./spell";
-import { fmtDate, homeDay, homeDays } from "../format";
+import { homeDay, homeDays } from "../format";
 import { agenciesAct, agenciesOn, clock } from "./env";
 import { type Bi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
 import { docOf, hasArrived, isFoodLine, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
@@ -235,30 +235,12 @@ export function sidesFor(st: Pick<State, "orgs">, s: Shipment, it: ChecklistItem
   });
 }
 
-// ------------------------------------------------------------------ the risk on the goods
-
-/**
- * Whether the body samples the goods whatever else: "high" where the supplier is under its enhanced laboratory control
- * (it refused a consignment of the supplier's before: the body's record, as Sila holds it), "unset" otherwise: the
- * body's risk management system sets the control on the consignment.
- */
-export type Risk = "high" | "medium" | "low" | "unset";
-export const RISK: Record<Risk, Bi> = { high: b("Enhanced laboratory control", "Усиленный лабораторный контроль"), medium: b("Medium risk", "Средний риск"), low: b("Low risk", "Низкий риск"), unset: b("Risk set in the body's risk management system", "Риск определяет система управления рисками органа") };
-
-/** A line's risk at the body: enhanced laboratory control where it refused the supplier's goods before; else its system's. */
-export function lineRisk(st: Pick<State, "orgs" | "shipments" | "docs">, s: Shipment, _l: Line, o: Pick<Org, "id">): { risk: Risk; reason: Bi } {
-  const exp = st.orgs[s.exporter];
-  const failed = refusals(st, s.exporter, o.id);
-  return failed.length
-    ? { risk: "high", reason: b(`${countOf("shipment", failed.length).en} from ${exp?.short.en ?? "the supplier"} refused, the last on ${de(failed[0].at)}`, `Отклонено партий от ${exp ? ruOf(exp.short) : "поставщика"}: ${failed.length}, последняя — ${dr(failed[0].at)}`) }
-    : { risk: "unset", reason: RISK.unset };
-}
-
 // ------------------------------------------------------------------ measures and outcomes
 
 /**
- * A supplier's consignments the agency refused, newest first: its whole record on Sila, which puts the supplier's goods
- * under the body's enhanced laboratory control.
+ * A supplier's consignments the agency refused, newest first: its record on Sila, said to the agency. What control the
+ * supplier's next consignments come under is the body's own decision (a measure, recorded with its reference: measuresFor),
+ * never Sila's from this record (the owner, 31 December 2026, BC-01: nothing without its basis in law).
  */
 export const refusals = (st: Pick<State, "orgs">, exporter: string, org: string) =>
   (st.orgs[exporter]?.refused ?? []).filter((r) => r.org === org).sort((x, y) => y.at.localeCompare(x.at));
@@ -307,7 +289,6 @@ export const measuresFor = (st: Pick<State, "docs" | "measures">, s: Shipment, o
 /** `fixed`: a corrected document can put it right (not so for the goods themselves, such as their shelf life). */
 export type AgencyCheck = { key: string; label: Bi; state: "pass" | "warn" | "fail" | "pending"; detail: Bi; rule: Bi; cite: Cite[]; doc?: DocType; fixed?: false };
 
-const de = (iso?: string) => (iso ? fmtDate(iso, "en") : ""), dr = (iso?: string) => (iso ? fmtDate(iso, "ru") : "");
 /** a check's legal basis: the citations, and the same in words */
 const by = (cs: Cite[]) => ({ cite: cs, rule: citeText(cs) });
 const waiting = (d: Bi): Bi => b(`Waiting for the ${d.en.toLowerCase()}`, `Ожидается: ${lowerFirstRu(ruOf(d))}`);
@@ -427,8 +408,6 @@ const STEPS: Record<string, (x: Ctx, step: Step) => PlanCall | undefined> = {
   ban: (x, step) => { const m = measuresFor(x.st, x.s, x.o.id).find((y) => y.action === "ban"); return m ? stepCall(x, step, [measureReason(x.st, m, step.rule.cite)]) : undefined; },
   "every-sampled": (x, step) => { const m = measuresFor(x.st, x.s, x.o.id).find((y) => y.action !== "ban"); return m ? stepCall(x, step, [measureReason(x.st, m, step.rule.cite)]) : undefined; },
   default: (x, step) => stepCall(x, step, x.lines.map((l) => ({ text: lineAs(l, step.rule.when), cite: step.rule.cite }))),
-  // the supplier's record: a consignment refused before puts its goods under enhanced laboratory control
-  enhanced: (x, step) => { const r = x.lines.map((l) => lineRisk(x.st, x.s, l, x.o)).find((y) => y.risk === "high"); return r ? stepCall(x, step, [{ text: r.reason, cite: step.rule.cite }]) : undefined; },
   // ---- Россельхознадзор: live animals to quarantine; semen, embryos and hatching eggs sampled
   "live-animals": (x, step) => { const ls = x.lines.filter((l) => onList(LIVE_ANIMALS, l.hs)); return ls.length ? stepCall(x, step, ls.map((l) => ({ text: lineAs(l, step.rule.when), cite: step.rule.cite }))) : undefined; },
   germplasm: (x, step) => { const ls = x.lines.filter((l) => GERMPLASM.includes(hs6(l.hs))); return ls.length ? stepCall(x, step, ls.map((l) => ({ text: lineAs(l, step.rule.when), cite: step.rule.cite }))) : undefined; },

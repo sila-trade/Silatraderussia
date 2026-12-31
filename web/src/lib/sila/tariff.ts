@@ -9,7 +9,7 @@ import { antiDumping } from "./regulation/antidumping";
 import { citesOf } from "./regulation/cites";
 import { builtInRadio } from "./regulation/radio";
 import { nationalRate } from "./regulation/national";
-import { COUNTS, kgPer, unitKey } from "./units";
+import { COUNTS, kgPer, litresOf, unitKey } from "./units";
 import type { Line, Shipment } from "./types";
 
 /**
@@ -1309,12 +1309,15 @@ export function specificOf(rate: number | null, note: string): Specific | undefi
 }
 /**
  * A line's quantity in a specific duty's unit: its net weight for a duty per kilogram (or its quantity, where the invoice
- * counts it in kilos or tonnes), its quantity where the invoice counts it in the duty's unit. None for a duty per cubic
+ * counts it in kilos or tonnes), its litres for a duty per litre (litresOf: litres counted, or bottles of a stated volume),
+ * its quantity where the invoice counts it in the duty's unit. None for a duty per cubic
  * centimetre of an engine's volume (the file doesn't record it) or where the invoice counts the goods another way.
  */
-export function specificQty(l: Pick<Line, "qty" | "unit" | "netKg">, unit: SpecificUnit): number | undefined {
+export function specificQty(l: Pick<Line, "qty" | "unit" | "netKg"> & { desc?: Line["desc"] }, unit: SpecificUnit): number | undefined {
   if (unit === "kg") return l.netKg || (kgPer(l.unit) && l.qty ? l.qty * kgPer(l.unit)! : undefined);
   if (unit === "cm3") return undefined;
+  // (litres as the excise counts them: the bottles times the volume each holds; LM-04, ПП № 2240's "не менее … за 1 л")
+  if (unit === "litre") return litresOf(l);
   return COUNTS[unit]?.test(unitKey(l.unit)) && l.qty ? l.qty : undefined;
 }
 /** Why a line's specific duty can't be estimated: no engine volume, no quantity in its unit, no Bank of Russia rate for its currency. */

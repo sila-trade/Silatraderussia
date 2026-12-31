@@ -50,6 +50,6 @@ describe("L2 defects on the declaration sheet", () => {
     at("2026-12-01T09:00:00.000Z", { USD: 80.0397, EUR: 100 });
     const id = open("8516101100", "2026-12-20"); invoice(id, { hs: "8516101100", value: 2_498.76, desc: { en: "Water heaters" } });
     expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s200,000\.00/);
-    expect(sheet(id)["Customs fee"]).toMatch(/^RUB\s1,231\.00/);
+    expect(sheet(id)["Customs fee, Sila's estimate"]).toMatch(/^RUB\s1,231\.00/);
   });
 });
