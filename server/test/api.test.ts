@@ -981,7 +981,7 @@ describe("asking to join customs from a head's link", () => {
     const seen = await v.call("GET", `/api/join?t=${encodeURIComponent(t)}`);
     expect(seen.json()).toMatchObject({ org: { en: "FTS of Russia" }, domain: "customs.gov.ru" });
     expect((await v.call("POST", "/api/join", { t, name: "Semyon Antonov", email: "salem@gmail.com" })).json().error).toBe("join_domain_only");
-    expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "d.volkov@customs.gov.ru", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
+    expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "d.volkov@customs.gov.ru", title: "inspector", lang: "en" })).json()).toEqual({ sent: true });
     // nothing reaches the head until the address is confirmed from Sila's e-mail
     expect((await head.call("GET", "/api/state")).json().state.orgs.fts.joins.asks).toEqual([]);
     const token = confirmIn(await lastLink("d.volkov@customs.gov.ru"));

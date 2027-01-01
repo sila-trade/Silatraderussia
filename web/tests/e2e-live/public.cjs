@@ -103,7 +103,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/analytics/", "/platform/
     await officer.goto(url); await officer.waitForTimeout(1200);
     const joinText = await officer.locator("main").innerText();
     ok(T(/Ask to join .+ on Sila/).test(joinText) && !T(/^On Sila\./m).test(joinText), "the colleague opens it: asking to join customs on Sila, in one heading");
-    await officer.fill("#name", "Sergey Ivanov"); await officer.fill("#email", "s.ivanov@customs.gov.ru"); await officer.fill("#title", "Officer · inspection");
+    await officer.fill("#name", "Sergey Ivanov"); await officer.fill("#email", "s.ivanov@customs.gov.ru"); await officer.selectOption("#title", "inspector");
     await officer.getByRole("button", { name: T("Send the ask") }).click(); await officer.waitForTimeout(1500);
     ok(T(/Check your e-mail/).test(await officer.locator("main").innerText()), "and is asked to confirm the address");
     const confirm = await mailTo("s.ivanov@customs.gov.ru");

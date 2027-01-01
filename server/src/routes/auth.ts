@@ -6,6 +6,7 @@ import { langOfCountry } from "@core/countries";
 import { HOME } from "@core/home";
 import { keySeat } from "@core/account-page";
 import { roleOf } from "@core/parties";
+import { CUSTOMS_POSITIONS } from "@core/roles";
 import { claimsAccount } from "@core/policy";
 import type { Org, Person } from "@core/types";
 import { confirmEmail, createAccount, giveSignIn, keycloakOn, moveEmail, setPassword } from "../auth/accounts";
@@ -31,6 +32,8 @@ import { queueMail } from "../mail/outbox";
 import { systemCaller } from "../core/execute";
 
 import { ruOf } from "../../../web/src/lib/i18n";
+/** an officer asking to join customs names the position from the Service's own list, or none (c42) */
+const POSITION = z.enum(Object.keys(CUSTOMS_POSITIONS) as [string, ...string[]]);
 // Accounts (docs/adr/0015). People sign in at Keycloak (routes/oidc.ts); what stays here is Sila's side: registering a
 // company, confirming an address, a new password, invitations, sign-up from a request link, the session's seat, signing
 // out. Every answer about an e-mail address that might not exist is the same whether it exists or not.
@@ -605,7 +608,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
    * (holding the link proves nothing about the mailbox; links get passed on).
    */
   route("POST", "/api/join", async (req) => {
-    const b = body(z.object({ t: z.string().max(100), name: z.string().trim().min(2).max(200), email, title: z.string().trim().max(120).optional(), lang }), req);
+    const b = body(z.object({ t: z.string().max(100), name: z.string().trim().min(2).max(200), email, title: POSITION.optional(), lang }), req);
     await limited(LIMITS.register(ipOf(req)));
     const link = linkOfToken(config.APP_SECRET, b.t);
     if (!link) throw new HttpError(404, "link_not_found");
@@ -633,7 +636,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
 
   /** ...and the ask from it: the mailbox is proven by the e-mail, so it goes to the heads at once (askToJoin), once. */
   route("POST", "/api/join/invited", async (req) => {
-    const b = body(z.object({ token: z.string().max(100), name: z.string().trim().min(2).max(200), title: z.string().trim().max(120).optional(), lang }), req);
+    const b = body(z.object({ token: z.string().max(100), name: z.string().trim().min(2).max(200), title: POSITION.optional(), lang }), req);
     const t = await peekAuthToken(pool, "join-invite", b.token);
     if (!t?.data) throw new HttpError(410, "join_expired");
     const d = t.data as { link: string; email: string };
