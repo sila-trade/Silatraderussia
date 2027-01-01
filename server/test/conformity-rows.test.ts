@@ -6,7 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { canAnswerListed } from "@core/policy";
 import { seed } from "@core/seed";
 import { DEVICE_ROW, lineOf } from "@core/tariff";
-import { CHOICE_WORDS, choiceName, listedRowRef, picksName } from "@core/conformity-words";
+import { CHOICE_WORDS, choiceName, listedRowRef, neededByWords, picksName } from "@core/conformity-words";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -43,6 +43,9 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(rows.map((r) => `${r.reg}#${r.item}`)).toEqual(expect.arrayContaining(["017/2011#7", "043/2017#72"]));
     expect(rows.find((r) => r.reg === "043/2017")!.name).toBe("Средства индивидуальной защиты ног пожарного");
     expect(listedRowRef(rows.find((r) => r.reg === "017/2011")!).ru).toMatch(/^перечень ТР ТС 017\/2011, п\. 7: «Обувь/);
+    // a row without an item is named by its regulation's list alone; what asks the document names each regulation once (c53)
+    expect(listedRowRef({ reg: "017/2011", name: "Обувь" }).ru).not.toMatch(/п\. /);
+    expect(neededByWords([...rows, ...rows]).ru).toBe("Нужен по ТР ТС 017/2011, ТР ТС 019/2011, ТР ЕАЭС 043/2017 и ТР ЕАЭС 050/2021");
   });
 
   // a certificate to one regulation never stands for another's declaration (QA RG-07)

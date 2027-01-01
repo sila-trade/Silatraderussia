@@ -3842,7 +3842,7 @@ export const MESSAGES = {
   "ops.fetchError.noHost": { en: "{host} wasn't found", ru: "адрес {host} не найден", p: { host: "code" } },
   "ops.fetchError.status": { en: "the source answered {code}", ru: "источник ответил кодом {code}", p: { code: "code" } },
   "ops.fetchError.cut": { en: "only {n} listed (was {was})", ru: "в списке только {n} (было {was})", p: { n: "n", was: "n" } },
-  "ops.fetchError.other": { en: "the file couldn't be read", ru: "файл не удалось прочитать" },
+  "ops.fetchError.other": { en: "its answer wasn't in the form Sila reads", ru: "ответ источника не в том виде, который читает Sila" },
   "ops.fetchError.noAct": { en: "the source listed no act", ru: "источник не показал ни одного акта" },
   "ops.fetchError.layout": { en: "the page's layout changed", ru: "изменилась разметка страницы" },
   "ops.fetchError.empty": { en: "the page was empty", ru: "страница пуста" },

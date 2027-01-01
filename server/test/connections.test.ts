@@ -22,6 +22,9 @@ describe("a connection's state", () => {
     expect(at("egrul", { on: false })).toBe("waiting-russia");
     expect(at("egrul", { on: false, inRussia: true })).toBe("off");
     expect(at("fsa", { inRussia: true, keyed: true })).toBe("needs-access");
+    // a source read with a key waits for it, then reads as any other
+    const keyed = (keyedNow: boolean) => connectionState({ ...c("regulation"), access: "key" }, { on: true, inRussia: true, keyed: keyedNow, checks: [] });
+    expect([keyed(false), keyed(true)]).toEqual(["needs-access", "reading"]);
     // only what Sila reads itself is the admin's to switch
     expect(CONNECTIONS.filter(switchable).map((x) => x.id)).toEqual(["regulation", "fx", "rosfinmonitoring", "egrul", "fts-representatives"]);
   });

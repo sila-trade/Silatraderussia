@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { eblActWords, linkUpWords, stepsStampedWords, stepsWords, unchangedWords } from "@core/chain-words";
 import { changedItsWords, unmatchedWords } from "@core/screening-words";
-import { changeDecidedWords, linesChangedWords, readEveryWords, readFoundWords, sourcesSummaryWords } from "@core/watch-words";
+import { changeDecidedWords, citingRulesWords, couldntBeReadWords, linesChangedWords, readEveryWords, readFoundWords, sourcesSummaryWords } from "@core/watch-words";
+import { RULES } from "@core/catalog";
 import { fmtDate } from "../../web/src/lib/format";
 
 // What the rules library, a file's record and a supplier's verification say, from the rules core (watch-words.ts,
@@ -40,5 +41,24 @@ describe("the rules library's and the record's words", () => {
     expect(changedItsWords({ en: "bank account" }, at, true, true).en).toBe(`Changed its bank account on ${fmtDate(at, "en")} from its request link. Sila is checking the new details.`);
     expect(changedItsWords({ en: "signatory" }, at, false, false).en).toBe(`Changed its signatory on ${fmtDate(at, "en")} in its workspace.`);
     expect(unmatchedWords(["Trading"], ["LLC"]).en).toBe("Trading (ours) · LLC (listed)");
+  });
+});
+
+describe("why a source couldn't be read, and the rules that cite it", () => {
+  // (the rules page read «404 from 127.0.0.1:8096» and «ntm-bans, B-INV»: the network's text and the rules' ids)
+  it("says who didn't answer or what came back, never the network's own text", () => {
+    const why = (e: string) => couldntBeReadWords(e).ru;
+    expect([why("404 from 127.0.0.1"), why("HTTP 500"), why("egrul.nalog.ru answered 503")]).toEqual(Array(3).fill(0).map((_, i) => `Не удалось прочитать: источник ответил кодом ${["404", "500", "503"][i]}`));
+    expect(why("only 12 listed (was 4000)")).toMatch(/^Не удалось прочитать: в списке только 12 \(было/);
+    expect(why("getaddrinfo ENOTFOUND www.fedsfm.ru")).toBe("Не удалось прочитать: адрес www.fedsfm.ru не найден");
+    expect(why("connect ETIMEDOUT www.fedsfm.ru")).toBe("Не удалось прочитать: www.fedsfm.ru не ответил вовремя");
+    expect(why("connect ECONNREFUSED www.fedsfm.ru")).toBe("Не удалось прочитать: www.fedsfm.ru не отвечает");
+    expect([why("the source listed no act"), why("the page's layout changed"), why("the content was empty"), why("unexpected token")])
+      .toEqual(["источник не показал ни одного акта", "изменилась разметка страницы", "страница пуста", "ответ источника не в том виде, который читает Sila"].map((x) => `Не удалось прочитать: ${x}`));
+  });
+  it("names each rule by its document or the body that applies it, each once, and no id", () => {
+    const names = citingRulesWords(["B-INV", "B-INV", "phyto-certificate", "ntm-bans", "no-such-rule"], RULES).ru!;
+    expect(names).not.toMatch(/B-INV|phyto|ntm|no-such/);
+    expect(names.split(", ").length).toBe(3);
   });
 });

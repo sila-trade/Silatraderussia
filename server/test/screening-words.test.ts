@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastScreenedWords, listingMeansWords, screenedWords, screeningActWords } from "@core/screening-words";
+import { lastScreenedWords, listingMeansWords, screenedWords, screeningActWords, showMatchesWords } from "@core/screening-words";
 import type { KybAlert } from "@core/types";
 import { screenAgainstLists } from "@core/kyb";
 
@@ -11,6 +11,9 @@ describe("the screening page's words", () => {
     const org = { en: "Ningbo" };
     expect(screeningActWords("clear", org).en).toBe("Clear the alert: Ningbo");
     expect(screeningActWords("listing", org).en).toBe("Confirm the listing: Ningbo");
+    expect(screeningActWords({ review: "egrul" }, org).ru).toBe("ЕГРЮЛ: Ningbo");
+    expect(screeningActWords({ review: "egrul" }).ru).toBe("ЕГРЮЛ: ");
+    expect([showMatchesWords(1).ru, showMatchesWords(3).en]).toEqual(["Показать совпадение", "Show the 3 matches"]);
     // (Russia's lists connected, RC-10: the screening is only yet to run; with none, it says so)
     expect(lastScreenedWords(null).en).toBe("Not screened yet");
     screenAgainstLists([]);
