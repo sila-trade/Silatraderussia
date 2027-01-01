@@ -5,7 +5,7 @@ import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
 import { dueOf, exemptible, preferenceRows, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, choicesPicked, codeChoices, goodsLines, validPicks, ruleNote, ruleOptional, rowsAsking } from "@/lib/sila/engine";
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
-import { listedRowRef, picksName } from "@/lib/sila/conformity-words";
+import { listedRowRef, neededByWords, picksName } from "@/lib/sila/conformity-words";
 import { ProductChoice } from "./product-choice";
 import type { Me } from "@/lib/sila/me";
 import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, declareWithoutPreference, chooseProducts, listedAgain, notListed, setProformaServes, setPurpose, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
@@ -571,7 +571,7 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
   return (
     <div className="mt-2 space-y-1.5 text-[12.5px]">
       {asking.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1 text-muted">{say(CHECKLIST_UI.neededByTheList)}<Explain title={CHECKLIST_UI.listedRows} body={rows(asking)} /></span>
+        <span className="inline-flex items-center gap-1 text-muted">{say(neededByWords(asking.map((x) => x.row)))}<Explain title={CHECKLIST_UI.listedRows} body={rows(asking)} /></span>
         {may && <button onClick={() => asking.forEach((x) => notListed(me.actor, s.id, x.hs, x.row.key))} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
       </div>}
       {said.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2 text-muted">

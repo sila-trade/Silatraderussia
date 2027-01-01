@@ -37,6 +37,13 @@ export const listedRowRef = (r: Pick<ListedRow, "reg" | "item" | "name">): Bi =>
     : msg("conformity.row.2", { reg: { text: regName(r.reg) }, name: { text: { en: name, ru: name } } }));
 };
 
+/** What asks a certificate or declaration of conformity: the technical regulations whose lists name the goods' code, each
+ * once; the rows themselves open under the "?" (the owner, c53, c63, c107: "know what is needed, not argue it"). */
+export const neededByWords = (rows: Pick<ListedRow, "reg">[]): Bi => {
+  const regs = [...new Set(rows.map((r) => r.reg))].map(regName);
+  return fragment(msg("conformity.neededBy", { regs: { text: { en: regs.map((r) => r.en).join(", "), ru: regs.map((r) => r.ru ?? r.en).join(", ") } } }));
+};
+
 /** What the goods are imported for where point 6 of Решение Совета ЕЭК № 130 lifts the proof of conformity, by its subpoint. */
 export const PURPOSE_NAME: Record<Purpose, Bi> = {
   tests: { en: "samples for research and tests (а)", ru: "образцы для исследований и испытаний (пп. «а»)" },
