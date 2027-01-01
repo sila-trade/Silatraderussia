@@ -65,6 +65,14 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(held(ID)).toBe("The declaration doesn't state item 2's gross weight yet, which customs requires. Approve it once it states it");
   });
 
+  it("an importer without its ИНН on its card holds signing (boxes 8 and 14)", () => {
+    const imp = st.orgs[file(ID).importer], was = imp.ids.customsCode;
+    imp.ids.customsCode = undefined;
+    expect(declarationGaps(st, file(ID))).toEqual([{ field: "declarantNo" }]);
+    expect(held(ID)).toBe("The declaration doesn't state the importer's taxpayer number, INN (boxes 8 and 14) yet, which customs requires. Approve it once it states it");
+    imp.ids.customsCode = was;
+  });
+
   it("a field every item lacks is said once, and one item's several fields together", () => {
     weigh(0, { netKg: 0, grossKg: 0 });
     weigh(1, { netKg: 0 });
