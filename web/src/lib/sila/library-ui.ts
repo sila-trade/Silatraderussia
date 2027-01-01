@@ -111,7 +111,6 @@ export const L_REGULATION_UI = {
   changesAtTheSources: b("Changes at the sources", "Изменения в источниках"),
   completeIt: b("Complete it", "Дополнить"),
   correctIt: b("Correct it", "Исправить"),
-  couldnTBeRead: b("Couldn't be read", "Не удалось прочитать"),
   found: b("found", "найдено"),
   itsDocumentChanged: b("Its document changed.", "Документ источника изменился."),
   lastChanged: b("Last changed", "Последнее изменение"),

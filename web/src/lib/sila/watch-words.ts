@@ -1,4 +1,7 @@
-import { countOf, msg, renderBi, fragment } from "./msg";
+import { countOf, msg, renderBi, fragment, type RefOf } from "./msg";
+import { DOC } from "./catalog";
+import { bodyName } from "./law";
+import { REQUIREMENT } from "./regulation/requirements";
 import { type Bi, upperFirst, listIn, ruOf } from "../i18n";
 
 
@@ -67,3 +70,33 @@ export const rateDutyWords = (rate: number): Bi => fragment(msg("watch.rateDutyW
 export const removeCodeWords = (code: string): Bi => renderBi(msg("watch.removeCodeWords.1", { code: { code: `${code}` } }));
 /** A duty exemption: the industrial certificate's lines, or the body that decides it, sending it to the customs system. */
 export const bodyDecidesWords = (body: Bi): Bi => b(`${upperFirst(body.en)} decides it and sends it to the customs system. Give its reference: your broker claims it on the declaration.`, `${upperFirst(ruOf(body))} принимает решение и направляет его в таможенную систему. Укажите номер решения, и таможенный представитель заявит освобождение в декларации.`);
+
+/** why a source's last download failed, in words (lib/get.ts and screening.ts say it for the log): who didn't answer,
+ * or what came back; never the network library's own code */
+export function fetchErrorWords(e: string): RefOf["msg"] {
+  const n = (v: number) => ({ n: v });
+  const host = /(?:from|after \d+ ms:) ([\w.-]+)|(?:ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN|ETIMEDOUT) ([\w.-]+)/.exec(e), h = { code: host?.[1] ?? host?.[2] ?? "—" };
+  const cut = /only (\d+) listed \(was (\d+)\)/.exec(e), status = /^(\d{3}) from |^HTTP (\d{3})| answered (\d{3})/.exec(e);
+  if (cut) return { msg: msg("ops.fetchError.cut", { n: n(Number(cut[1])), was: n(Number(cut[2])) }) };
+  if (status) return { msg: msg("ops.fetchError.status", { code: { code: status[1] ?? status[2] ?? status[3] } }) };
+  if (/ENOTFOUND|EAI_AGAIN/.test(e)) return { msg: msg("ops.fetchError.noHost", { host: h }) };
+  if (/ETIMEDOUT|timed out/.test(e)) return { msg: msg("ops.fetchError.timeout", { host: h }) };
+  if (/ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|socket hang up/.test(e)) return { msg: msg("ops.fetchError.noAnswer", { host: h }) };
+  if (/listed no /.test(e)) return { msg: msg("ops.fetchError.noAct") };
+  if (/layout changed/.test(e)) return { msg: msg("ops.fetchError.layout") };
+  if (/content was empty/.test(e)) return { msg: msg("ops.fetchError.empty") };
+  return { msg: msg("ops.fetchError.other") };
+}
+/** A source that couldn't be read, and why, in words (the rules page, a due diligence check): never the network's own text. */
+export const couldntBeReadWords = (e: string): Bi => renderBi(msg("watch.couldntBeRead", { why: fetchErrorWords(e) }));
+/** The rules of Sila that cite a source, by the names a reviewer knows them by: a checklist rule by its document, a
+ * requirement by the document that meets it, or else by the body that applies it; each name once. */
+export const citingRulesWords = (ids: readonly string[], rules: readonly { id: string; type: keyof typeof DOC; label?: Bi }[]): Bi => {
+  const names = new Map<string, Bi>();
+  for (const id of ids) {
+    const r = rules.find((x) => x.id === id), q = REQUIREMENT[id];
+    const name = r ? r.label ?? DOC[r.type].name : q ? (q.doc ? DOC[q.doc].name : bodyName(q.body)) : undefined;
+    if (name && !names.has(name.en)) names.set(name.en, name);
+  }
+  return list([...names.values()]);
+};

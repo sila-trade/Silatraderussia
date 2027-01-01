@@ -4,6 +4,7 @@ import type { Diligenced } from "@core/actions";
 import { DD_KINDS, domainOf, FREE_MAIL } from "@core/diligence";
 import type { DdCheck, DdItem, Doc, DocType, Org } from "@core/types";
 import { DOC } from "@core/catalog";
+import { couldntBeReadWords } from "@core/watch-words";
 import type { Config } from "../config";
 import { execute, systemCaller } from "../core/execute";
 import type { Change } from "../http/bus";
@@ -114,7 +115,7 @@ const why = (e: unknown) => {
   return x.message || [...new Set((x.errors ?? []).map((y) => y.code).filter(Boolean))].join(", ") || x.code || x.name || "no answer";
 };
 const failed = (key: DdCheck["key"], source: { en: string; ru?: string }, e: unknown): Omit<DdCheck, "review"> =>
-  ({ key, state: "failed", at: new Date().toISOString(), source, note: b(`Couldn't be read: ${why(e)}`.slice(0, 300), `Не удалось прочитать: ${why(e)}`.slice(0, 300)) });
+  ({ key, state: "failed", at: new Date().toISOString(), source, note: couldntBeReadWords(why(e)) });
 const DOMAIN_SRC = b("The company's e-mail address", "Адрес электронной почты компании");
 /** Domains reserved for examples and tests (RFC 2606, RFC 6761): no company can hold one. */
 const RESERVED = /(^|\.)(example|test|invalid|localhost)$|(^|\.)example\.(com|net|org)$/i;

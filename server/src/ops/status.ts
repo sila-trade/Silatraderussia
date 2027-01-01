@@ -7,6 +7,7 @@ import { DD_NAME as REGISTER } from "../../../web/src/lib/sila/diligence";
 
 import type { Bi } from "../../../web/src/lib/i18n";
 import { isMessage, msg, renderBi, type Msg, type Ref, type RefOf } from "../../../web/src/lib/sila/msg";
+import { fetchErrorWords } from "../../../web/src/lib/sila/watch-words";
 import { applicationComplete } from "../../../web/src/lib/sila/policy";
 import { screenedLists } from "../../../web/src/lib/sila/kyb";
 import type { Doc, Org, Paper, Verification } from "../../../web/src/lib/sila/types";
@@ -28,21 +29,6 @@ const ago = (iso: string | null | undefined) => (iso ? Math.round((Date.now() - 
 const mins = (m: number | null): RefOf["msg"] => ({ msg: msg("ops.ago", m === null ? { unit: { key: "never" }, n: { n: 0 } } : m < 90 ? { unit: { key: "min" }, n: { n: Math.max(0, m) } }
   : m < 2880 ? { unit: { key: "h" }, n: { n: Math.round(m / 60) } } : { unit: { key: "days" }, n: { n: Math.round(m / 1440) } }) });
 const n = (v: number) => ({ n: v });
-/** why a source's last download failed, in words (lib/get.ts and screening.ts say it for the log): who didn't answer,
- * or what came back; never the network library's own code */
-export function fetchErrorWords(e: string): RefOf["msg"] {
-  const host = /(?:from|after \d+ ms:) ([\w.-]+)|(?:ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN|ETIMEDOUT) ([\w.-]+)/.exec(e), h = { code: host?.[1] ?? host?.[2] ?? "—" };
-  const cut = /only (\d+) listed \(was (\d+)\)/.exec(e), status = /^(\d{3}) from |^HTTP (\d{3})/.exec(e);
-  if (cut) return { msg: msg("ops.fetchError.cut", { n: n(Number(cut[1])), was: n(Number(cut[2])) }) };
-  if (status) return { msg: msg("ops.fetchError.status", { code: { code: status[1] ?? status[2] } }) };
-  if (/ENOTFOUND|EAI_AGAIN/.test(e)) return { msg: msg("ops.fetchError.noHost", { host: h }) };
-  if (/ETIMEDOUT|timed out/.test(e)) return { msg: msg("ops.fetchError.timeout", { host: h }) };
-  if (/ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|socket hang up/.test(e)) return { msg: msg("ops.fetchError.noAnswer", { host: h }) };
-  if (/listed no /.test(e)) return { msg: msg("ops.fetchError.noAct") };
-  if (/layout changed/.test(e)) return { msg: msg("ops.fetchError.layout") };
-  if (/content was empty/.test(e)) return { msg: msg("ops.fetchError.empty") };
-  return { msg: msg("ops.fetchError.other") };
-}
 type Part = Msg | Ref | false | null | undefined | 0 | "";
 /** parts joined as each language joins them ("bare": A, B; "semi": A; B; "stop": A. B), the empty ones left out */
 const join = (j: "bare" | "semi" | "stop", ...parts: Part[]): RefOf["list"] =>

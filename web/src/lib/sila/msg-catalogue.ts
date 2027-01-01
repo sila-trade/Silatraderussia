@@ -3835,6 +3835,7 @@ export const MESSAGES = {
     p: { unit: "key", n: "n" }, note: "How long ago a job last did its work: minutes under an hour and a half, hours under two days, then days." },
   "ops.read": { en: "read {ago}", ru: "прочитано: {ago}", p: { ago: "msg" } },
   "ops.checked": { en: "checked {ago}", ru: "проверено: {ago}", p: { ago: "msg" } },
+  "watch.couldntBeRead": { en: "Couldn't be read: {why}", ru: "Не удалось прочитать: {why}", p: { why: "msg" } },
   "ops.fetchFailed": { en: "last fetch failed: {error}", ru: "последняя загрузка не удалась: {error}", p: { error: "msg" } },
   "ops.fetchError.noAnswer": { en: "{host} didn't answer", ru: "{host} не отвечает", p: { host: "code" } },
   "ops.fetchError.timeout": { en: "{host} didn't answer in time", ru: "{host} не ответил вовремя", p: { host: "code" } },

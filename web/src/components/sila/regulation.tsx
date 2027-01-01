@@ -12,10 +12,9 @@ import { decideRegChange, reviewRegAnalysis } from "@/lib/sila/store";
 import { canReviewRegulation, canSayNoChange } from "@/lib/sila/policy";
 import type { RegChange, State } from "@/lib/sila/types";
 import { approveReading, BanFormFor, ImpactOf, LiftForm, ReadingOf } from "./circulars";
-import { changeDecidedWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords, sourcesSummaryWords, staleRegimeWords } from "@/lib/sila/watch-words";
+import { changeDecidedWords, citingRulesWords, couldntBeReadWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords, sourcesSummaryWords, staleRegimeWords } from "@/lib/sila/watch-words";
 import { L_REGULATION_UI } from "@/lib/sila/library-ui";
 import { UI } from "@/lib/sila/ui-words";
-import { listIn } from "@/lib/i18n";
 
 // The regulation watcher on Sila's rules page (ADR 0016): what changed at the government sources the rules rest on,
 // for a reviewer to say what it means for Sila's rules; and the sources it reads, with how each last went.
@@ -71,7 +70,7 @@ export function RegChanges({ st }: { st: State }) {
               <div className="min-w-0 flex-1 basis-72">
                 <div className="text-[13.5px] font-semibold">{L(c.title)}</div>
                 <div className="mt-0.5 text-[12px] text-muted">{L(c.publisher)} · {say(L_REGULATION_UI.found)} {fmtDate(c.at, lang)} · <a href={c.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent-text">{say(L_REGULATION_UI.openTheSource)}<ExternalLink className="size-3" /></a></div>
-                <div className="mt-0.5 text-[12px] text-faint">{say(L_REGULATION_UI.rulesThatCiteIt)}: {listIn(c.rules, "en", { and: false })}</div>
+                <div className="mt-0.5 text-[12px] text-faint">{say(L_REGULATION_UI.rulesThatCiteIt)}: {L(citingRulesWords(c.rules, st.rules))}</div>
                 {c.file ? <p className="mt-2 text-[12.5px]">{say(L_REGULATION_UI.itsDocumentChanged)}</p> : (
                   <details className="mt-2 text-[12.5px]">
                     <summary className="cursor-pointer text-accent-text">{lines(c) === 1 ? say(L_REGULATION_UI.n1LineChanged) : say(linesChangedWords(lines(c)))}</summary>
@@ -156,9 +155,9 @@ export function RegSources({ st }: { st: State }) {
               <div className="min-w-0 flex-1 basis-72">
                 <div className="text-[13.5px] font-semibold">{L(s.title)}</div>
                 <div className="mt-0.5 text-[12px] text-muted">{L(s.publisher)} · <a href={s.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent-text">{new URL(s.url).host}<ExternalLink className="size-3" /></a></div>
-                <div className="mt-0.5 text-[12px] text-faint">{say(L_REGULATION_UI.rulesThatCiteIt)}: {listIn(s.rules, "en", { and: false })}</div>
+                <div className="mt-0.5 text-[12px] text-faint">{say(L_REGULATION_UI.rulesThatCiteIt)}: {L(citingRulesWords(s.rules, st.rules))}</div>
                 {s.homeOnly && <p className="mt-1 text-[12px] text-muted">{say(L_REGULATION_UI.answersOnlyFromRussiaRead)}</p>}
-                {s.error && <p className="mt-1 text-[12px] text-bad">{say(L_REGULATION_UI.couldnTBeRead)}: <span className="ltr">{s.error}</span></p>}
+                {s.error && <p className="mt-1 text-[12px] text-bad">{say(couldntBeReadWords(s.error))}</p>}
               </div>
               <div className="w-48 text-[12px] text-muted">
                 {/* (its state once: the last read, or not read yet; a failed read is the red line beside it) */}

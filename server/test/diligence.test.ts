@@ -194,7 +194,7 @@ describe("every party that comes into play", () => {
     const egrul = async () => (await admin.state()).orgs.tpartner.dd!.checks.find((x) => x.key === "egrul");
     try {
       expect((await diligenceDue(pool, ctx, quiet, heard, 1, "tpartner")).failed).toEqual(["tpartner"]);
-      expect(await egrul()).toMatchObject({ state: "failed", note: { en: expect.stringMatching(/^Couldn't be read: egrul\.nalog\.ru answered 503/) } });
+      expect(await egrul()).toMatchObject({ state: "failed", note: { en: "Couldn't be read: the source answered 503" } });
       down = false;
       expect((await diligenceDue(pool, ctx, quiet, heard, 50)).checked).not.toContain("tpartner");
       await pool.query("update diligence_runs set at = now() - interval '2 hours' where org = $1", ["tpartner"]);
