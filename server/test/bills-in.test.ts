@@ -39,7 +39,8 @@ const open = (more: Record<string, unknown> = {}) => {
   const s = file(id); s.agent = "gma"; item(id, "DO").owner = "gma";
   // (the deal struck and the supplier's documents in, as a file stands once its goods ship: the bill's originals are
   // what this file is about)
-  for (let n = 0; n < 3; n++) for (const i of file(id).checklist.filter((x) => x.owner === "ningbo" && x.type !== "BL" && !x.doc)) FORM.submitDocument(st, by(i.owner), id, i.key, pdf(`${i.type}-${id}-${n}`), "link");
+  // (each row as it stands when its turn comes: the invoice in, the proforma is no longer asked on open account)
+  for (let n = 0; n < 3; n++) for (const i of file(id).checklist.filter((x) => x.owner === "ningbo" && x.type !== "BL" && !x.doc)) if (file(id).checklist.includes(i)) FORM.submitDocument(st, by(i.owner), id, i.key, pdf(`${i.type}-${id}-${n}`), "link");
   // (and the importer's own, which the declaration is made from: its contract with the supplier, the goods' conformity
   // document; ТК ЕАЭС ст. 108)
   for (const i of file(id).checklist.filter((x) => x.owner === "gorizont" && !x.doc && x.type !== "MANDATE")) FORM.submitDocument(st, imp, id, i.key, pdf(`${i.type}-${id}`), "link", undefined, { number: `${i.type}-77/2026` } as never);

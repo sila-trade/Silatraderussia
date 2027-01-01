@@ -250,6 +250,10 @@ describe("the payment to and from no commercial value", () => {
     expect(proformaPending(file(fca))).toBe(true);
     FORM.submitDocument(st, as(bl.owner), fca, bl.key, pdf("bl"), "link", undefined, { number: "BL-1" });
     expect([proformaPending(file(fca)), asked(fca, "ningbo")]).toEqual([false, expect.arrayContaining([keyOf(fca, "INV")])]);
+    // its invoice in, the proforma is no longer asked: nothing is done against it on open account (the real shipments' run)
+    const pf = keyOf(fca, "PROFORMA"), inv = item(fca, "INV")!;
+    FORM.submitDocument(st, as("ningbo"), fca, inv.key, pdf("inv"), "link", undefined, { number: "INV-1" });
+    expect([item(fca, "PROFORMA"), asked(fca, "ningbo").includes(pf)]).toEqual([undefined, false]);
   });
 
   it("from a sale to no commercial value: no deal first, the supplier is asked at once for its proforma invoice for customs", () => {

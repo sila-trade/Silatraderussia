@@ -322,7 +322,8 @@ describe("the supplier's part, once the goods are released", () => {
   it("is done, never open 'in case more is asked' on a file that is closed (matrix run, fish, 17 December)", () => {
     const id = open({ payment: "open" });
     COMMANDS.answerOrder(st, seller, id, true);
-    for (const i of file(id).checklist.filter((x) => x.owner === "ningbo"))
+    // (each row as it stands when its turn comes: the invoice in, the proforma is no longer asked on open account)
+    for (const i of file(id).checklist.filter((x) => x.owner === "ningbo")) if (file(id).checklist.includes(i))
       FORM.submitDocument(st, seller, id, i.key, pdf(`${i.type}-${id}`), "link", { dates: { etd: "2026-10-02T06:00:00.000Z", eta: "2026-10-30T06:00:00.000Z" } }, { number: `${i.type}-1`, currency: "USD", total: 48_000 });
     // (its documents in, the goods not yet released: the file stays open for it, in case more is asked)
     expect(planOf("ningbo", id)).toMatchObject({ title: "Nothing needed from you right now", body: expect.stringMatching(/stays open/) });

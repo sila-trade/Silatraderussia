@@ -745,15 +745,26 @@ export function ruleOptional(r: Pick<Rule, "optional"> & Partial<Pick<Rule, "id"
 export const termsWhy = (s: Pick<Shipment, "incoterm">, it: Pick<ChecklistItem, "rule">): Bi | undefined =>
   it.rule === "T-FREIGHT" ? freightNote(s) : undefined;
 
+/**
+ * The supplier's invoices are in (every one, where the transport document covers several): until then the goods and
+ * their value on the file are the importer's stand-ins. (One back for correction still states the supplier's goods;
+ * what is sent on waits for its correction as any document does.)
+ */
+export const invoiceIn = (s: Pick<Shipment, "checklist">) => { const xs = s.checklist.filter((i) => i.type === "INV" && !i.question); return xs.some((i) => !i.part) && xs.every((i) => !!i.doc || !!i.held); };
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
-export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes">>) => !s.exemptions?.some((x) => x.rule === r.id)
+export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes" | "payment">>) => !s.exemptions?.some((x) => x.rule === r.id)
   && (!r.optional || !!s.asked?.includes(r.id) || s.checklist.some((i) => i.rule === r.id))
   // (a truck under a TIR carnet: the carnet, with the transport and commercial documents, is the transit declaration, so
   // none is asked beside it; ТК ЕАЭС ст. 105 п. 3, the rule's own note; audit R2-78)
   && !(r.id === "M-TRANSIT-ROAD" && (!!s.asked?.includes("M-TIR") || s.checklist.some((i) => i.rule === "M-TIR")))
   // (a further shipment under a credit already on another file: the sale's proforma is on that one; goods whose proforma
   // is their invoice have the one document, QA RL-09)
-  && !(r.id === "P-PROFORMA" && (s.drawnUnder || s.proformaServes));
+  && !(r.id === "P-PROFORMA" && (s.drawnUnder || s.proformaServes))
+  // (on open account or by collection nothing is done against a proforma once the supplier's invoice is in: the goods
+  // ship on the contract's terms, and the invoice, not the proforma, is what customs, the bank and the collection work on;
+  // under a credit or paid in advance the proforma came first, what the credit was opened or the payment made against;
+  // the real shipments' run: a truck's supplier was still asked for its proforma with its invoice and CMR in)
+  && !(r.id === "P-PROFORMA" && (s.payment === "open" || s.payment === "cad") && invoiceIn(s));
 
 /**
  * The requirement a body may lift behind an item, where it may: every requirement asking the item's document of these

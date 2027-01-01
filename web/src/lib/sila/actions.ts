@@ -1817,6 +1817,13 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     notify(st, "trade", it.askedBy, msg("notice.submitDocument.3", { org: { org: a.org, role: true }, doc: { docType: type }, file: { code: s.id } }),
       fileLine(s), `/trade/shipment/?id=${s.id}`, { mail: "bank" });
   }
+  // the supplier's invoice in, on open account or by collection: its proforma is no longer asked (engine.ts wanted), the
+  // requests follow, and the seller waits for it no more (below)
+  if (type === "INV" && (s.payment === "open" || s.payment === "cad")) {
+    const moved = repay(st, s);
+    for (const x of moved.dropped) addEvent(s, now(), renderBi(msg("history.correctDetails.3", { label: { text: x.label } })), b("Sila", "Sila"));
+    if (moved.dropped.length || moved.added.length) requestsFollow(st, s, s.importer, moved);
+  }
   // the proforma in, by collection or on open account: the seller is asked for the rest now
   if (type === "PROFORMA" && dealPending && !proformaPending(s)) askAfterProforma(st, s);
   // the goods shipped before it came (a transport document is in, bank.ts proformaPending): the deal stands, and what the

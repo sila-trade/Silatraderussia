@@ -2,7 +2,8 @@ import { CARRIAGE_TYPES, isBill } from "./catalog";
 import { stepOrderOf } from "./process";
 import { agencyDue, bodyOf, forAgency } from "./agency";
 import { authority } from "./law";
-import { stage, madeFrom } from "./engine";
+import { stage, madeFrom, invoiceIn } from "./engine";
+export { invoiceIn };
 import { fileSteps } from "./workflow/act-plan";
 import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, plainError, RELEASED_BY, strangersOn, suppliersActedFor, UNNAMED_AGENT } from "./engine";
 import { answersFor, CUSTOMS, govNeeds, govSkips, isGov } from "./gov";
@@ -362,12 +363,6 @@ export function hadEarlier(st: St, s: Shipment, id: string): string[] {
 }
 
 /** The importer's documents not sent yet, and to whom each goes: the parties that use it, and every party that had its earlier version. */
-/**
- * The supplier's invoices are in (every one, where the transport document covers several): until then the goods and
- * their value on the file are the importer's stand-ins. (One back for correction still states the supplier's goods;
- * what is sent on waits for its correction as any document does.)
- */
-export const invoiceIn = (s: Shipment) => { const xs = s.checklist.filter((i) => i.type === "INV" && !i.question); return xs.some((i) => !i.part) && xs.every((i) => !!i.doc || !!i.held); };
 /**
  * The commercial set, as the file asks it: the supplier's invoice, and its packing list where the file asks one (an
  * invoice giving each line's packages and weights stands for it, ТК ЕАЭС ст. 108).
