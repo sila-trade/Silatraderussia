@@ -1,6 +1,7 @@
 import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { type Bi, listIn, ruOf } from "../i18n";
 import { HOME } from "./home";
+import { currencyShown } from "../format";
 import { docOn, itemsNamed } from "./catalog";
 import { agentOf, beingPrepared, cmpDate, declarationOf, declStage, isActionable, isOpen, owedNow, releaseOf, stage } from "./engine";
 import { docsWithBank } from "./bank";
@@ -67,7 +68,7 @@ export const dueWords = (when: Bi): Bi => fragment(msg("broker.dueWords.1", { wh
 /** The customs system's printout the declaration number was taken from. */
 export const printoutWords = (name: string): Bi => renderBi(msg("broker.printoutWords.1", { same: { code: `${name}` } }));
 /** The estimated duty column, in the home currency. */
-export const dutyEstWords = (): Bi => b(`Duty, est. (${HOME.currency.code})`, `Ориентировочная пошлина (${HOME.currency.code})`);
+export const dutyEstWords = (): Bi => b(`Duty, est. (${currencyShown(HOME.currency.code, "en")})`, `Ориентировочная пошлина (${currencyShown(HOME.currency.code, "ru")})`);
 /** A tariff code the brokerage used on earlier files. */
 export const usedBeforeWords = (n: number): Bi => b(`used on ${countOf("earlierFile", n).en}`, `использовался в ${ruOf(countOf("earlierFile", n))}`);
 

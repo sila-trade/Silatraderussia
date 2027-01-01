@@ -53,7 +53,7 @@ export const wentKind = (step: string): Kind | undefined =>
 /** Who reads a step taken past something open, and its history line. */
 export const wentAheadAudience = (step: string): LedgerEvent["audience"] => wentKind(step)?.audience;
 
-/** What was still open as a step went past it, as its history line says it: "Went ahead with this still open: …". */
+/** What was still open as a step went past it, as its history line says it: "Not closed yet: …". */
 export const wentAheadSaid = (open: readonly { reason: Bi }[]): Msg =>
   msg("history.goneAhead.1", { open: { list: open.map((x) => ({ text: x.reason })), join: "semi" } });
 

@@ -146,7 +146,14 @@ export function fmtPrice(n: number, currency: string, lang: Lang) {
 export function fmtPriceMoney(n: number, currency: string, lang: Lang) {
   const c = currency.trim().toUpperCase(), f = fmtPrice(n, c, lang);
   if (!c) return f;
-  return lang === "ru" ? `${f}\u00a0${c === "RUB" ? "₽" : c}` : `${c} ${f}`;
+  return lang === "ru" ? `${f}\u00a0${currencyShown(c, lang)}` : `${c} ${f}`;
+}
+
+/** How a currency is written beside a figure or in a column's heading: in Russian the rouble as its sign, every other
+ * currency by its letter code (the declaration's boxes keep the letter code: currencyCoded). */
+export function currencyShown(currency: string, lang: Lang) {
+  const c = currency.trim().toUpperCase();
+  return lang === "ru" && c === "RUB" ? "₽" : c;
 }
 
 /** The amount with its currency, as every screen, notice and e-mail writes money: in Russian the figure first and the
@@ -155,7 +162,7 @@ export function fmtPriceMoney(n: number, currency: string, lang: Lang) {
 export function fmtMoney(n: number, currency: string | undefined, lang: Lang) {
   const c = (currency ?? "").trim().toUpperCase();
   if (!c) return fmtAmount(n, c, lang);
-  return lang === "ru" ? `${fmtAmount(n, c, lang)}\u00a0${c === "RUB" ? "₽" : c}` : `${c} ${fmtAmount(n, c, lang)}`;
+  return lang === "ru" ? `${fmtAmount(n, c, lang)}\u00a0${currencyShown(c, lang)}` : `${c} ${fmtAmount(n, c, lang)}`;
 }
 
 /** The home currency to its smallest unit (roubles to the kopeck), as agents and customs quote them. */

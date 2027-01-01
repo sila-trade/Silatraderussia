@@ -81,6 +81,16 @@ export const LOCKED = [
     /\bpepCheck\b|\bregistryCheck\b|\bownershipCheck\b|\bvatCheck\b|GLEIF_BASE|VIES_BASE|RDAP_BASE|WIKIDATA_SPARQL|DOH_BASE|api\.gleif\.org|\bparse(?:EU|OFAC|UK|US)\b|\busListsOnly\b|\bUS_LIST\b|Due diligence sources \(GLEIF|id: "anchoring"/],
   ["A company's name inside a button's label (\u00abСдать перевозчику Baltic Gateway…\u00bb)", "c103: the button holds the act alone, the company is the line above the buttons",
     /kind: "\w+"[^\n]*label: (?:label|inLang)\((?:words\.tx, )?msg\("[^"]+", \{[^\n]*(?:partyLabel\(|\.short\b|\{ org: no\.)/],
+  ["Value checks the public site said Sila makes: prices of homogeneous goods, the exporter's export declaration", "c5, c26: Sila compares no value with outside prices or with the export declaration; the site says nothing of it",
+    /import prices for similar goods|цен импорта однородных товаров|against the exporter's own export declaration|Стоимость против экспортной декларации/],
+  ["A public distributed ledger in the public site's pages and the legal texts", "c28: the public chain is off; the file shows «Записи не изменялись · проверено <дата>»",
+    /anchored to a public distributed ledger|Anchored to a public distributed ledger|public distributed ledger network|закреплени\S* (?:его )?отпечатков в публичном|Закрепление в публичном распределенном реестре|В распределенный реестр попадают только отпечатки/],
+  ["«Поиск таможней» on the security page", "c109: customs works with the files and documents it has",
+    /Looked up by customs|"Поиск таможней"/],
+  ["The step history's «Шаги, выполненные при незакрытых пунктах»", "c25, c56: «Сделано до закрытия всех проверок», «Не было закрыто: …»",
+    /Шаги, выполненные при незакрытых пунктах|Шаг выполнен при незакрытых пунктах|Steps taken with something still open|Went ahead with this still open/],
+  ["A document named by its code in the audit log («Выдан: EBL»)", "c7: the log names the document by the library's name",
+    /Выдан: \{type\}|"Issued \{type\} /],
 ];
 const found = [];
 const files = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 }).split("\n").filter(Boolean);

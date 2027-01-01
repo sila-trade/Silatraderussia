@@ -7,7 +7,7 @@ import { btn, Card, CardHeader, Empty, PageHeader } from "@/components/ui";
 import { useT } from "@/components/i18n-provider";
 import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
-import { POSTS } from "@/lib/sila/catalog";
+import { officersByPost } from "@/lib/sila/desks";
 import { canAddPersonAt } from "@/lib/sila/policy";
 import type { Bi } from "@/lib/i18n";
 import type { Org } from "@/lib/sila/types";
@@ -24,7 +24,7 @@ type Desk = { org: { id: string; name: Bi; short: Bi; kind: "customs" | "agency"
  */
 export default function Desks() {
   const me = useMe();
-  const { L } = useT();
+  const { L, lang } = useT();
   const say = useSay();
   const [desks, setDesks] = useState<Desk[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -49,20 +49,17 @@ export default function Desks() {
               className="w-full rounded-xl border border-line bg-surface py-2.5 pe-3 ps-10 text-[13px] outline-none placeholder:text-faint focus:border-sea-400" />
           </div>
           {desks.map((d) => {
-            const postOf = (p: Desk["people"][number]) => (d.org.kind === "customs" ? (p.post && POSTS[p.post] ? L(POSTS[p.post].customs) : say(AD_DESKS_UI.allPosts)) : "");
-            const needle = q.trim().toLowerCase();
-            const people = d.people.filter((p) => !needle || [L(p.name), L(p.role), postOf(p)].some((x) => x.toLowerCase().includes(needle)));
-            const groups = [...new Set(people.map(postOf))].sort((x, y) => (x === say(AD_DESKS_UI.allPosts) ? -1 : y === say(AD_DESKS_UI.allPosts) ? 1 : x.localeCompare(y)));
+            const groups = officersByPost(d.people, d.org.kind === "customs", q, lang, AD_DESKS_UI.allPosts);
             return (
             <Card key={d.org.id}>
               <CardHeader title={L(d.org.name)} count={d.people.length}
                 action={canAddPersonAt(me.st, me.actor, d.org.id) ? <button onClick={() => setAdding({ id: d.org.id, kind: d.org.kind, short: d.org.short })} className={btn.secondary}><UserPlus className="size-4" />{say(d.org.kind === "customs" ? AD_DESKS_UI.addCustomsOfficer : AD_DESKS_UI.addOfficer)}</button> : undefined} />
-              {!people.length ? <div className="px-5 py-3 text-[12.5px] text-muted">{say(AD_DESKS_UI.nobodyFound)}</div>
+              {!groups.length ? <div className="px-5 py-3 text-[12.5px] text-muted">{say(AD_DESKS_UI.nobodyFound)}</div>
                 : groups.map((g) => (
-                  <div key={g || "all"}>
-                    {g && <div className="border-t border-line bg-ice-50 px-5 py-2 text-[12px] font-semibold text-muted">{g}</div>}
+                  <div key={g.post ?? "all"}>
+                    {g.name && <div className="border-t border-line bg-ice-50 px-5 py-2 text-[12px] font-semibold text-muted">{g.name}</div>}
                     <ul className="divide-y divide-line border-t border-line">
-                      {people.filter((p) => postOf(p) === g).map((p) => (
+                      {g.people.map((p) => (
                         <li key={p.id} className="px-5 py-3">
                           <div className="text-[13.5px] font-medium">{L(p.name)}</div>
                           <div className="text-[12.5px] text-muted">{L(p.role)}</div>

@@ -42,3 +42,18 @@ entry there and its row here, in the same commit.
 | Подзаголовок под «Зарегистрируйте компанию» | c95: убран целиком | 31.12.2026 |
 | Название компании в подписи кнопки («Сдать перевозчику Baltic Gateway…») | c103: в кнопке только действие, компания — строкой над кнопками | 31.12.2026 |
 | Источники за рубежом в проверке контрагентов и санкционном скрининге (GLEIF, VIES, RDAP, DNS, Wikidata, списки ЕС, OFAC, Великобритании и США) и подключение к публичному реестру | c10: только источники России и ЕАЭС, «Остальное удалить из кода» | 1.1.2027 |
+| Проверки стоимости на сайте: цены импорта однородных товаров, экспортная декларация | c5, c26: Sila такую проверку не делает, сайт о ней не говорит | 01.01.2027 |
+| Публичный распределенный реестр на страницах сайта и в правовых текстах | c28: публичный реестр отключен; в досье «Записи не изменялись · проверено <дата>» | 01.01.2027 |
+| «Поиск таможней» на странице безопасности | c109: таможня работает с досье и документами, которые у нее есть | 01.01.2027 |
+| «Шаги, выполненные при незакрытых пунктах» в истории досье | c25, c56: «Сделано до закрытия всех проверок», «Не было закрыто: …» | 01.01.2027 |
+| Документ кодом в журнале аудита («Выдан: EBL») | c7: журнал называет документ по библиотеке | 01.01.2027 |
+
+## Before a deploy
+
+The guard above keeps out what was removed; it cannot see a screen changed by the way. So before every deploy, every
+page is compared with the deployed commit's (the owner, 1 January 2027: «больше этого не было каких то непредвиденных
+изменений на тех же экранах?»): both web builds are served in turn on the local stack after the crawl suite's world,
+`SNAP=<dir> node web/tests/e2e-live/screens-snap.cjs` pictures every public page and every page of every party on a
+laptop and a phone, and `python3 web/tests/e2e-live/screens-diff.py <deployed> <candidate>` lists each page that
+differs, with its change side by side. A page may differ only where the owner decided; clocks and the hero film are
+the only noise.
