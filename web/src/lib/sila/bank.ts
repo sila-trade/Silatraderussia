@@ -1,7 +1,7 @@
 import { counted, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf, upperFirst } from "../i18n";
 import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, LADING_DOCS, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
-import { addDays, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
+import { addDays, isOpen, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
@@ -178,6 +178,13 @@ export const creditWaitsForSale = (s: Shipment) => {
   const sale = s.checklist.filter((i) => i.type === "PROFORMA" || i.type === "CONTRACT");
   return sale.length > 0 && !sale.some((i) => !!i.doc);
 };
+/** The importer's credit request on the file still to be made to its bank: none while the credit waits for the sale's
+ * signed proforma invoice or contract (creditWaitsForSale, c49). */
+export const creditToAsk = (s: Shipment) => (creditWaitsForSale(s) ? undefined : s.checklist.find((i) => i.type === "LC" && i.owner === s.importer && isOpen(i)));
+/** The credit is to be asked but waits for the sale's signed proforma invoice or contract: the bank card says so in one line (c49). */
+export const creditHeldForSale = (s: Shipment) => creditWaitsForSale(s) && s.checklist.some((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
+/** What the importer may ask its bank for on the file: its open bank documents, the credit only once the sale allows it (c49). */
+export const askableOfBank = (s: Shipment) => s.checklist.filter((i) => i.owner === s.importer && isOpen(i) && BANK_DOCS.includes(i.type) && !(i.type === "LC" && creditWaitsForSale(s)));
 export const heldForProforma = (s: Shipment, i: { owner: string; type: string }) =>
   ((i.owner === s.exporter && i.type !== "PROFORMA") || (!!s.forwarder && s.forwarder !== s.exporter && i.owner === s.forwarder) || buyersCarriage(s, i)) && proformaPending(s);
 /**

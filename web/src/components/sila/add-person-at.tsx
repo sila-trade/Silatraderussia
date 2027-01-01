@@ -7,6 +7,7 @@ import { POSTS } from "@/lib/sila/catalog";
 import { useMe } from "@/lib/sila/me";
 import { addPersonAt } from "@/lib/sila/store";
 import type { Org } from "@/lib/sila/types";
+import { invitationOpensAccount } from "@/lib/sila/policy";
 import { addPersonAtWords, opensAccountWords } from "@/lib/sila/org-words";
 import { AD_DESKS_UI, AD_ORGANISATIONS_UI } from "@/lib/sila/admin-ui";
 import { CUSTOMS_POSITIONS } from "@/lib/sila/roles";
@@ -34,7 +35,7 @@ function Form({ org, onClose, onAdded }: { org: At; onClose: () => void; onAdded
   return (
     <Modal open={!!org} onClose={onClose} title={say(addPersonAtWords(org ? L(org.short) : ""))}
       footer={<><button onClick={onClose} className={btn.secondary}>{say(UI.cancel)}</button><button disabled={!m.name.trim() || !emailOk(m.email)} onClick={() => { if (org) { addPersonAt(me.actor, org.id, { name: m.name, email: m.email.trim(), title: m.title || undefined, post: org.kind === "customs" && m.post ? m.post : undefined, ...(org.kind === "customs" ? { admin: m.admin } : {}) }); onAdded?.(); } onClose(); }} className={btn.primary}>{say(AD_ORGANISATIONS_UI.addAndInvite)}</button></>}>
-      <p className="mb-3 text-[13px] text-muted">{say(AD_ORGANISATIONS_UI.theyGetAnInvitationBy)}{(org?.kind === "bank" || org?.kind === "carrier") && (!org.member || org.verified !== "verified") ? say(opensAccountWords(org.short)) : ""}</p>
+      <p className="mb-3 text-[13px] text-muted">{say(AD_ORGANISATIONS_UI.theyGetAnInvitationBy)}{org && invitationOpensAccount(org) ? say(opensAccountWords(org.short)) : ""}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label className={label} htmlFor="m-name">{say(AD_ORGANISATIONS_UI.fullName)}</label><input id="m-name" value={m.name} onChange={(e) => setM({ ...m, name: e.target.value })} className={field} /></div>
         <div><label className={label} htmlFor="m-email">{say(AD_ORGANISATIONS_UI.workEMail)}</label><input id="m-email" type="email" value={m.email} onChange={(e) => setM({ ...m, email: e.target.value })} className={cx(field, "ltr")} /></div>

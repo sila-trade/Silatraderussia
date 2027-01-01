@@ -460,6 +460,13 @@ export const seesOwnFile = (st: Pick<State, "people">, s: Pick<Shipment, "worker
   return !h || h === p.id || isAdmin(p as Person);
 };
 /** Naming who answers for a file at a company: its administrator, on a file still open (the owner, c106). */
+/** A bank's, line's or ship agent's first person added by Sila's team opens its account, verified (the owner, 3 November):
+ * the act does it and its form says so, from this one rule. */
+export const invitationOpensAccount = (o: Pick<Org, "kind"> & Partial<Pick<Org, "member" | "verified">> | undefined) => !!o && (o.kind === "bank" || o.kind === "carrier") && (!o.member || o.verified !== "verified");
+/** Who can answer for a company's file (FILE_UI.handler): a named colleague still on the team; the administrator's list
+ * of them and its act read this one rule. */
+export const answersForFile = (st: St, org: string, personId: string) => { const p = st.people[personId]; return !!p && !p.left && !p.unnamed && p.org === org; };
+export const fileTeam = (st: St, org: string) => Object.values(st.people).filter((p) => answersForFile(st, org, p.id));
 export const canAssignFile = (st: St, a: Actor, s: Shipment) => !isCancelled(s) && !isClosed(s) && partiesOf(s).includes(a.org) && isTeamAdmin(st, a);
 /** What Sila changes across every company for good: removing companies, deleting someone's account, restoring the
  * companies files since cleared worked with. Sila's own administrator, never any of its people (audit 14.12, SR-06). */

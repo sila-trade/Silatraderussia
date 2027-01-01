@@ -147,7 +147,7 @@ export function RegSources({ st }: { st: State }) {
         {problem && <p role="alert" className="px-5 pt-3 text-[12.5px] text-bad">{problem}</p>}
         {ran && <p role="status" className="px-5 pt-3 text-[12.5px] text-muted">{say(readFoundWords(ran.changed.length, ran.failed.length))}</p>}
         {/* (one line: how many, when last read, how many couldn't be read; the list on demand: the owner, c13) */}
-        <p className="px-5 py-3 text-[12.5px] text-muted">{say(sourcesSummaryWords(r?.sources.length ?? 0, (r?.sources ?? []).map((x) => x.checked).filter((x): x is string => !!x).sort().at(-1), (r?.sources ?? []).filter((x) => !!x.error).length))}</p>
+        <p className="px-5 py-3 text-[12.5px] text-muted">{say(sourcesSummaryWords(r?.sources ?? []))}</p>
         {!!r?.sources.length && <div className="border-t border-line px-5 py-2"><More show={say(L_REGULATION_UI.showTheSources)} hide={say(L_REGULATION_UI.hideTheSources)}>
         <ul className="-mx-5 divide-y divide-line">
           {(r?.sources ?? []).map((s) => (

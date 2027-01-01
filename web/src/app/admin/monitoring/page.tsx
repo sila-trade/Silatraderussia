@@ -20,7 +20,7 @@ import { found, SearchBox } from "@/components/sila/search";
 import { DocModal } from "@/components/sila/paper";
 import { decideAlert, reviewFinding } from "@/lib/sila/store";
 import type { DdKey, SanctionList } from "@/lib/sila/types";
-import { askedPapersOnWords, gaveExtractOnWords, lastScreenedWords, listedWords, listingMeansWords, refusedOnWords, screenedWords, screeningActWords } from "@/lib/sila/screening-words";
+import { askedPapersOnWords, listsNotFetched, gaveExtractOnWords, lastScreenedWords, listedWords, listingMeansWords, refusedOnWords, screenedWords, screeningActWords } from "@/lib/sila/screening-words";
 import { AD_MONITORING_UI, AD_VERIFICATIONS_UI } from "@/lib/sila/admin-ui";
 import { UI } from "@/lib/sila/ui-words";
 
@@ -201,7 +201,7 @@ function Lists() {
       <CardHeader title={say(AD_MONITORING_UI.sanctionsLists)} sub={s?.on ? say(screenedWords(s.screened, s.hits)) : s ? say(AD_MONITORING_UI.screeningIsOff) : undefined}
         action={s?.on ? <button onClick={run} disabled={busy} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{busy ? say(AD_MONITORING_UI.screening2) : say(AD_MONITORING_UI.screenNow)}</button> : undefined} />
       {problem && <p role="alert" className="px-5 pt-3 text-[12.5px] text-bad">{problem}</p>}
-      {s && !s.lists.some((l) => l.entries > 0) ? <p role="alert" className="px-5 py-4 text-[13px] font-medium text-bad">{say(AD_MONITORING_UI.notFetchedYet)}</p> : (
+      {s && listsNotFetched(s.lists) ? <p role="alert" className="px-5 py-4 text-[13px] font-medium text-bad">{say(AD_MONITORING_UI.notFetchedYet)}</p> : (
         <ul className="divide-y divide-line">
           {(s?.lists ?? []).map((l) => (
             <li key={l.id} className="px-5 py-3.5">

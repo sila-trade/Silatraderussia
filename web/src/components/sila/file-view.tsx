@@ -26,7 +26,7 @@ import { brokerageAt } from "@/lib/sila/actions";
 import { assignFile, arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
-import { canAssignFile, handlerOf, paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive } from "@/lib/sila/policy";
+import { canAssignFile, fileTeam, handlerOf, paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive } from "@/lib/sila/policy";
 import { INCOTERM_RULES } from "@/lib/sila/incoterms";
 import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
 import { LedgerTimeline } from "../ledger";
@@ -47,7 +47,7 @@ export { FileHeader };
 function Handler({ s, me }: { s: Shipment; me: Me }) {
   const { L } = useT();
   const say = useSay();
-  const team = Object.values(me.st.people).filter((p) => p.org === me.org.id && !p.left && !p.unnamed);
+  const team = fileTeam(me.st, me.org.id);
   if (team.length < 2) return null;
   const h = handlerOf(me.st, s, me.org.id);
   const label = say(FILE_UI.handler);

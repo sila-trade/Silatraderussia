@@ -51,3 +51,6 @@ export const changedItsWords = (what: Bi, at: string, fromLink: boolean, checkin
   const end = checking ? b(". Sila is checking the new details.", ". Sila проверяет новые сведения.") : b(".");
   return renderBi(msg("screening.changedItsWords.1", { what: { text: what }, at: { date: at }, from: { text: from }, end: { text: end } }));
 };
+
+/** No sanctions list has any entry in Sila yet: the monitoring card says so before anything else (the owner, c21). */
+export const listsNotFetched = (lists: readonly { entries: number }[]) => !lists.some((l) => l.entries > 0);

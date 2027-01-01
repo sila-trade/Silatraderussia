@@ -117,7 +117,7 @@ function Wizard({ client }: { client: string }) {
 
   const importer = byBroker ? client : me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { union, noPost, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
+  const { union, noPost, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, required, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
   // Sila's fee for opening the file, while it is on (decision В-41): shown before the file opens, and the opening carries it
   const due = fee && "rub" in fee ? fee : undefined;
   const m = (x: Parameters<typeof renderBi>[0]) => say(renderBi(x));
@@ -669,12 +669,12 @@ function Wizard({ client }: { client: string }) {
 
         <div className="xl:sticky xl:top-24 xl:self-start">
           <Card>
-            <CardHeader title={say(WIZARD_UI.whatThisShipmentWillNeed)} count={checklist.filter((i) => !optional.some((r) => r.id === i.rule)).length}
+            <CardHeader title={say(WIZARD_UI.whatThisShipmentWillNeed)} count={required.length}
               action={<button onClick={() => setNeeds(!needs)} aria-expanded={needs} className={cx(btn.ghost, "-my-1 px-2 py-1 text-[12.5px] xl:hidden")}>{needs ? say(WIZARD_UI.hide) : say(WIZARD_UI.show)}<ChevronDown className={cx("size-4 transition", needs && "rotate-180")} /></button>} />
             <div className={cx(!needs && "max-xl:hidden")}>
             {/* grouped by why each document is needed, so each answer shows what it changes */}
             {sections.map((sec) => {
-              const items = checklist.filter((i) => i.layer === sec.key && !optional.some((r) => r.id === i.rule));
+              const items = required.filter((i) => i.layer === sec.key);
               // (only what this setup requires: a document good to add is added on the file later, «Добавить документ»;
               // the owner, c87)
               const extras: typeof optional = [];

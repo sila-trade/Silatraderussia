@@ -1,6 +1,6 @@
 import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
-import { waitingOnWords } from "./broker-words";
+import { brokerFiles, waitingOnWords } from "./broker-words";
 import { docOn, postName, STAGE, STAGES, stageName } from "./catalog";
 import { docsWithBank } from "./bank";
 import type { Tone } from "../labels";
@@ -10,7 +10,7 @@ import { beingPrepared, byArrival, customsQuestions as questionsOnFile, dueOf, i
 import { fileStage } from "./view";
 import { fromPlatformVesselWords, issuedByVesselWords } from "./ebl-words";
 import { agenciesOn, clock } from "./env";
-import { onImporterSide, openFor, partDone } from "./policy";
+import { onImporterSide, openFor, partDone, seesOwnFile } from "./policy";
 import type { Doc, Me, Shipment, Stage, State } from "./types";
 import { stepTone } from "./plan";
 import { eblHolderOf, eblOf } from "./bills";
@@ -176,3 +176,10 @@ export function documentsPage(st: State, org: string) {
 export type DocumentsPage = ReturnType<typeof documentsPage>;
 /** a sentence made in each language from that language's names */
 const biOf = (f: (l: "en" | "ru") => Bi): Bi => b(f("en").en, ruOf(f("ru")));
+
+/** The files in a seat's «Поставки» (the owner, m-files, c106): the broker's those it declares, every other party's those
+ * it is on; of these a person sees its own, or those no one handles yet, and an administrator every one (seesOwnFile). */
+export const filesOf = (me: Pick<Me, "ws" | "st" | "org" | "actor">) => {
+  const p = me.st.people[me.actor.person];
+  return (me.ws === "broker" ? brokerFiles(me.st, me.org.id) : me.st.shipments.filter((s) => partiesOf(s).includes(me.org.id))).filter((s) => !p || seesOwnFile(me.st, s, p));
+};

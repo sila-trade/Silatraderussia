@@ -17,9 +17,11 @@ const list = (xs: Bi[]) => b(listIn(xs.map((x) => x.en), "en", { and: false }), 
 export const linesChangedWords = (n: number): Bi => n === 1 ? b("1 line changed", "Изменена 1 строка") : b(`${countOf("tariffLine", n).en} changed`, `Изменено: ${ruOf(countOf("tariffLine", n))}`);
 export const moreAtSourceWords = (n: number): Bi => fragment(msg("watch.moreAtSourceWords.1", { n: { code: `${n}` } }));
 /** The sources in one line: how many, when last read, how many couldn't be read (the owner, c13: the list on demand). */
-export const sourcesSummaryWords = (n: number, at: string | undefined, errors: number): Bi => at
-  ? renderBi(msg("watch.sourcesSummary", { n: { n }, at: { date: at }, errors: { n: errors } }))
-  : renderBi(msg("watch.sourcesNotRead", { n: { n } }));
+export const sourcesSummaryWords = (sources: readonly { checked?: string | null; error?: string | null }[]): Bi => {
+  const at = sources.map((x) => x.checked).filter((x): x is string => !!x).sort().at(-1), errors = sources.filter((x) => !!x.error).length;
+  return at ? renderBi(msg("watch.sourcesSummary", { n: { n: sources.length }, at: { date: at }, errors: { n: errors } }))
+    : renderBi(msg("watch.sourcesNotRead", { n: { n: sources.length } }));
+};
 /** How often the watcher reads its sources (every N hours, or days, or a day, or a week). */
 export function readEveryWords(hours: number): Bi {
   const every = hours % 24 === 0

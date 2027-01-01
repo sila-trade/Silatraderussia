@@ -7,8 +7,8 @@ import { useState } from "react";
 import { ArrowUpRight, Landmark, Plus } from "lucide-react";
 import { fmtDate, homeDay } from "@/lib/format";
 import { COUNTRY, docOn } from "@/lib/sila/catalog";
-import { BANK_DOCS, creditNames, creditOf, creditWaitsForSale, notForBank } from "@/lib/sila/bank";
-import { banksToName, isOpen } from "@/lib/sila/engine";
+import { askableOfBank, creditHeldForSale, creditNames, creditOf, creditToAsk, notForBank } from "@/lib/sila/bank";
+import { banksToName } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
 import { closeBankSpace, recordCollectionAnswer, nameBank, nameSellerBank, askAnotherBank, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, shareWithBank, signedAct, runSigned } from "@/lib/sila/store";
 import { bankEmailDomain, banksHere, homeBank, TEST_BANK } from "@/lib/sila/banks";
@@ -108,8 +108,7 @@ function ShareWithBank({ s, me, bank: given, onClose }: { s: Shipment; me: Me; b
   const docs = currentDocs(st, s).map((id) => st.docs[id]).filter((d) => d && !notForBank(d) && !(target !== "__new" && released(s, target, d.id))).sort((a, b) => b.at.localeCompare(a.at));
   // only what a bank issues: the credit, a guarantee, its advices
   // (the credit waits for the supplier's proforma invoice or the contract: until then one line says so, c49)
-  const waits = creditWaitsForSale(s);
-  const askable = s.checklist.filter((i) => i.owner === s.importer && isOpen(i) && BANK_DOCS.includes(i.type) && !(i.type === "LC" && waits));
+  const askable = askableOfBank(s);
   const [picked, setPicked] = useState<string[]>([]);
   const [ask, setAsk] = useState<string[]>(() => askable.filter((i) => i.type === "LC").map((i) => i.key));
   const toggle = (xs: string[], set: (v: string[]) => void, x: string) => set(xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
@@ -135,7 +134,7 @@ function ShareWithBank({ s, me, bank: given, onClose }: { s: Shipment; me: Me; b
             <div><label className={label} htmlFor="bs-email">{say(BANK_SPACE_UI.yourContactSEMail)}</label><input id="bs-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={cx(field, "ltr")} /><EmailHint name={name} /></div>
           </>}
         </section>
-        {waits && s.checklist.some((i) => i.type === "LC" && i.owner === s.importer && isOpen(i)) && <p className="text-[12.5px] text-muted">{say(BANK_SPACE_UI.creditWaitsForProforma)}</p>}
+        {creditHeldForSale(s) && <p className="text-[12.5px] text-muted">{say(BANK_SPACE_UI.creditWaitsForProforma)}</p>}
         {askable.length > 0 && (
           <section>
             <h3 className="mb-1.5 text-[13px] font-semibold text-fg">{say(BANK_SPACE_UI.askTheBankToUpload)}</h3>
@@ -196,7 +195,7 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
   const ok = !!bank && (bank !== "__new" || (!!name && isEmail(email) && !bankEmailDomain(me.st.orgs, name, email)));
   // under a credit still to come, naming the bank asks it for the credit in the same act, with what the importer applies
   // with: the supplier's proforma invoice (and the contract, when one is on the file); nothing else goes to it
-  const credit = creditWaitsForSale(s) ? undefined : s.checklist.find((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
+  const credit = creditToAsk(s);
   const sale = s.checklist.filter((i) => (i.type === "PROFORMA" || i.type === "CONTRACT") && docIn(i)).map((i) => rowDocId(i)!);
   // what goes to the bank with the request, and a permit the goods need that isn't in yet (bank-words.ts)
   const nb = nameBankWords(s, runsForClient(me.st, s));

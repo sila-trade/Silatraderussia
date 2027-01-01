@@ -22,8 +22,9 @@ describe("the rules library's and the record's words", () => {
     expect(changeDecidedWords("rules", undefined, ["R12", "R14"]).en).toBe("rules R12, R14");
     // (the sources in one line, the list on demand: the owner, c13)
     const at = "2026-11-01T09:00:00Z";
-    expect(sourcesSummaryWords(12, at, 1).en).toBe(`12 sources, last read ${fmtDate(at, "en")}; read errors: 1`);
-    expect(sourcesSummaryWords(12, undefined, 0).en).toBe("12 sources, not read yet");
+    const read = [{ checked: "2026-10-30T09:00:00Z" }, { checked: at, error: "timeout" }, ...Array.from({ length: 10 }, () => ({ checked: null }))];
+    expect(sourcesSummaryWords(read).en).toBe(`12 sources, last read ${fmtDate(at, "en")}; read errors: 1`);
+    expect(sourcesSummaryWords(Array.from({ length: 12 }, () => ({}))).en).toBe("12 sources, not read yet");
   });
 
   it("say the record's steps and anchors, and an eBL's act on the chain", () => {
