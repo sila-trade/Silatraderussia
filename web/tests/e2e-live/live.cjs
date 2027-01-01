@@ -20,11 +20,12 @@ const photo = (shade) => {
 };
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); }; const errs = [];
+  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").stepAll(`${c ? "" : "FAIL "}${m}`); }; const errs = [];
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
   ok(reset.ok, "the server is back to the demo scenario");
   fs.writeFileSync(path.join(OUT, "coc.pdf"), PDF); fs.writeFileSync(path.join(OUT, "pl.pdf"), Buffer.concat([PDF, Buffer.from("% pl\n")]));
   const browser = await chromium.launch();
+  if (process.env.SHOTS) require("./shots.cjs").browser(browser);
   const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => localStorage.setItem("lang", "ru")); return p; };
   const main = (p) => p.locator("main").innerText();
   /** poll the server's state as this page's user until a condition holds */

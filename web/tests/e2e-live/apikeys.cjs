@@ -8,10 +8,11 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; }; const errs = [];
+  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").stepAll(`${c ? "" : "FAIL "}${m}`); return c; }; const errs = [];
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
   ok(reset.ok, "the demo database is reset");
   const browser = await chromium.launch();
+  if (process.env.SHOTS) require("./shots.cjs").browser(browser);
   const page = async (lang = "ru", viewport = { width: 1360, height: 900 }) => {
     const c = await browser.newContext({ viewport }); const p = await c.newPage();
     p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript((l) => { try { localStorage.setItem("lang", l); } catch {} }, lang); return p;

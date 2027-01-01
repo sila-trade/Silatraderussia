@@ -93,4 +93,18 @@ module.exports = {
   leaks,
   /** every picture taken before the suite ends */
   async done() { await Promise.all([...queue.values()]); },
+  /** a suite that opens its own pages: every page of the browser watched, each check steps them all, and the browser
+   * closes once every picture is on disk */
+  browser(b) {
+    if (!DIR) return;
+    const pages = [], newContext = b.newContext.bind(b), close = b.close.bind(b);
+    b.newContext = async (...a) => {
+      const c = await newContext(...a);
+      c.on("page", (p) => { const who = `person ${pages.length + 1}`; module.exports.watch(p, who); pages.push({ who, p }); });
+      return c;
+    };
+    b.close = async () => { await module.exports.done(); return close(); };
+    module.exports.stepAll = (msg) => module.exports.step(pages.filter(({ p }) => !p.isClosed()), msg);
+  },
+  stepAll() {},
 };

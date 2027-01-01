@@ -14,7 +14,7 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
 
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); }; const errs = [];
+  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").stepAll(`${c ? "" : "FAIL "}${m}`); }; const errs = [];
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
   ok(reset.ok, "the server is back to the demo scenario");
 
@@ -34,6 +34,7 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   await new Promise((r) => model.listen(PORT, "127.0.0.1", r));
 
   const browser = await chromium.launch();
+  if (process.env.SHOTS) require("./shots.cjs").browser(browser);
   const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => localStorage.setItem("lang", "ru")); await kc.answerLinkCode(p); return p; };
   const signHere = kc.signHere;
   // (one blank A4 page: enough for the form's preview to draw it)
