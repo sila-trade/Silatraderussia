@@ -190,8 +190,8 @@ const HAN = /\p{Script=Han}/u;
  * A scan's Chinese words (audit 3 TF-02). Where the other two models read a word over Chinese characters (as Latin or
  * Cyrillic letters: "2026411803H" for "2026年11月03日"), the word is the Chinese model's reading of that place, its pieces
  * together; Chinese characters no word covers are words of their own, each run of them on a line one word (it reads
- * "发票号" as three). Only on a page it reads at least four runs of them on: on a Russian or an English page it reads a
- * stray character or two, and the page keeps its own reading. A word only one model reads is never sure.
+ * "发票号" as three). Only on a page it reads at least four runs of two or more of them on: on a Russian or an English
+ * page it reads stray characters, one by one, and the page keeps its own reading. A word only one model reads is never sure.
  */
 export function withHan(words: Seen[], zh: Seen[]): Seen[] {
   const han = zh.filter((w) => HAN.test(w.s) && w.c >= 0.4);
@@ -203,7 +203,10 @@ export function withHan(words: Seen[], zh: Seen[]): Seen[] {
     if (r) { r.s += w.s; r.c = Math.min(r.c, w.c); r.x1 = Math.max(r.x1, w.x1); r.y0 = Math.min(r.y0, w.y0); r.y1 = Math.max(r.y1, w.y1); }
     else runs.push({ ...w });
   }
-  if (runs.length < 4) return words;
+  // (runs of two characters or more: a word of Chinese. A stamp or a signature on a Russian scan reads as single ones,
+  // "重", "同", "过", four of them or more, and the page's words then took the Chinese model's readings, "山TencenbHan"
+  // for "Штепсельная"; the real shipments' run)
+  if (runs.filter((r) => [...r.s].filter((ch) => HAN.test(ch)).length >= 2).length < 4) return words;
   const out: Seen[] = [], used = new Set<Seen>();
   for (const w of words) {
     const there = zh.filter((z) => inside(z, w)).sort(byX);
