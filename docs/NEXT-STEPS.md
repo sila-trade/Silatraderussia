@@ -7,18 +7,18 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### What runs where
 
-Brought up to date with every deploy (CLAUDE.md, Working rules). As of 24 December 2026:
+Brought up to date with every deploy (CLAUDE.md, Working rules). As of 1 January 2027:
 
 | What | Where | State |
 |---|---|---|
-| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `de7e3977`, deployed 24 December: the owner's screen decisions (the removed screens locked, `docs/build/SCREENS-LOCK.md`; migrations 0050 and 0051 drop their tables on start), the Sea horizon redesign of the public pages inside the app, and the eBL shown greyed «Пока недоступно» where `EBL=off` (the code's default since 24 December; the service still sets `EBL=on` until the owner says to switch it) |
+| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `59ba27b7`, deployed 1 January 2027: the screen audit's fixes checked on every window of every live suite (no raw network errors or rule ids on the rules page and in due diligence; the recovery-codes page and an officer's position in Russian; only Russia's and the EAEU's sources, migration 0052 on start) |
 | The public site's preview | Render, static site `sila-ru-site` (https://sila-ru-site.onrender.com), from branch `claude/chat-session-s8rpc7`, deployed by hand through Render's API | Commit `61c26572`, deployed 23 December: the site rebuilt on the Sea horizon design and structure (the sea film with the glass SILA, every page on the sea band, the product's windows cropped to their point, the pages for exporters and suppliers, forwarders and shipping agents and the electronic bill of lading), its content in Russia's terms; the old suppliers address redirects to exporters and suppliers |
 | The database | Neon, its own database for the sandbox | Migrations run on the app's start |
-| Sign-in | Keycloak (`infra/keycloak`), Render web service `sila-ru-signin` (https://sila-ru-signin.onrender.com), free plan, Frankfurt, from branch `claude/happy-euler-oet404`; its tables in the schema `keycloak` of the sandbox's database | Deployed 18 December for the readiness audit (finding RA-09: without it nobody could register, join a team, be invited from a link or reset a password). `PASSWORD_SIGNIN` is off; the accounts `user` and `broker` moved into it with the same passwords. The same day the app was redeployed on `be3c33dd` twice with only settings changed: e-mail through the Gmail API (`MAIL_TRANSPORT=gmail`, for the audit only: back to `log` when it ends), then sign-in through Keycloak |
+| Sign-in | Keycloak (`infra/keycloak`), Render web service `sila-ru-signin` (https://sila-ru-signin.onrender.com), free plan, Frankfurt, from branch `claude/happy-euler-oet404`; its tables in the schema `keycloak` of the sandbox's database | Deployed 1 January 2027 with `59ba27b7` (the theme's recovery-codes and authenticator pages) |
 | The deploy branch | `sila-ru` on GitHub: the checked head the sandbox should run, moved only by fast-forward once `scripts/check.sh` passed on it (`docs/build/CONSOLIDATION.md`) | The Render service still builds from `claude/happy-euler-oet404` until the owner says to repoint it |
 | Deploys | `scripts/deploy.mjs`, by hand, on the owner's word | Render's auto-deploy on the branch is off (audit SR-04, 15 December): a push deploys nothing |
 | CI's quick checks | GitHub Actions, on a push to `main` and on a pull request | Types, the guards, the core lane with a fifth of the walks, the database lane. A push of the working branch starts none: `scripts/check.sh` runs before each commit |
-| CI's release run (every walk, the live suites, the contracts) | GitHub Actions, run by hand | Last passed on 24 December (run 51642699843, `de7e3977`) |
+| CI's release run (every walk, the live suites, the contracts) | GitHub Actions, run by hand | Last passed on 1 January 2027 (run 53093902224, `59ba27b7`) |
 | The weekly A–Z scenario and the nightly load run | GitHub Actions, on a schedule from `main` | Paused while the audit's fixes land (14 December); back on once `main` moves |
 
 ### What it knows
