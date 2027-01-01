@@ -197,8 +197,8 @@ export function docFields(type: DocType): Row[] {
   // the marks printed on the packages: the declaration's "marks and numbers"
   if (PACKING.includes(type) && type !== "WEIGHT") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, wide: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", start: () => "" }));
   // (a packing list's totals, which stand for its lines' where it gives them only in total: entry-rules.ts totalsOnly, RD-09;
-  // typed by its sender, the reader's totals being the lines' sum)
-  if (type === "PL") add(num("packages", ui(ENTRY_UI.packagesInTotal), { read: undefined }), num("pallets", ui(ENTRY_UI.palletsInTotal), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightInTotal), { read: undefined }), num("netKg", ui(ENTRY_UI.netWeightInTotal), { read: undefined }));
+  // read as the document prints them, its total row or its labelled totals; typed by its sender where it prints none)
+  if (type === "PL") add(num("packages", ui(ENTRY_UI.packagesInTotal)), num("pallets", ui(ENTRY_UI.palletsInTotal), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightInTotal)), num("netKg", ui(ENTRY_UI.netWeightInTotal)));
   // (an invoice that gives its packages and weights only in total, a Turkish exporter's: read and kept as a weight certificate's are, A7-05)
   if (type === "WEIGHT" || type === "INV") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
@@ -215,7 +215,7 @@ export function docFields(type: DocType): Row[] {
     text("producerName", ui(ENTRY_UI.makerAsTheInvoiceNames), { show: (c) => !!c.s && carriesMedicines(c.s) }));
   if (type === "INV" || type === "PROFORMA") add(
     text("payBank", (c) => payBankLabels(c.s, c.by).bank, { wide: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
-    text("payBic", ui(ENTRY_UI.swiftCodeBic), { ltr: true, placeholder: "HDFCINBBDEL", show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
+    text("payBic", ui(ENTRY_UI.swiftCodeBic), { ltr: true, placeholder: "SABRRUMM", show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
     text("payAccount", (c) => payBankLabels(c.s, c.by).account, { ltr: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }));
   if (TRANSPORT.includes(type)) {
     add(text("issuingBody", (c) => AIR.includes(c.type) ? ENTRY_UI.issuedByTheAirlineOr : c.type === "TIR" ? ENTRY_UI.tirIssuedBy : ENTRY_UI.issuedByTheCarrierOr, { wide: true, ...(type === "TIR" ? { start: () => "" } : {}) }));
@@ -231,11 +231,11 @@ export function docFields(type: DocType): Row[] {
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
     // (the tractor and its trailer apart, and the day the carrier took the goods over, QA DCT-05)
     if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { ltr: true, read: undefined, start: () => "" }),
-      day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }),
+      day("onBoard", ui(ENTRY_UI.takenOverOn)),
       // (the seals on the vehicle, as the note states them, read where it has them: customs compares them, В-29)
       text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
       // (box 5, the documents attached, which tie the note to its invoices: Convention on the CMR, Art. 6 § 1(e))
-      text("attached", ui(ENTRY_UI.documentsAttached), { read: undefined, wide: true, start: () => "" }));
+      text("attached", ui(ENTRY_UI.documentsAttached), { wide: true, start: () => "" }));
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)

@@ -77,10 +77,10 @@ describe("what a reader reads", () => {
     const r: Reading = { number: v("NB-PL-1"), packages: v(120, 0.7), grossKg: v(2460.5), lines: [{ desc: v("LED panels"), packages: v(120), grossKg: v(2400) }] };
     const o = compare("PL", r, { number: "nb pl 1", packages: 118, grossKg: 2460.5, lines: [{ desc: { en: "LED panels" }, hs: "940540", qty: 5, unit: "pcs", unitPrice: 3, value: 15, netKg: 0, grossKg: 2460.5, packages: 118, origin: "CN" }] });
     expect(o.fields).toMatchObject({ number: "agreed", "lines.0.desc": "agreed", "lines.0.packages": "corrected", "lines.0.grossKg": "corrected", "lines.0.hs": "missed" });
-    // the invoice's quantity and value on the line aren't a packing list reader's to read; nor the list's totals, which
-    // are its lines' added up on signing (doc-fields.ts: its table reads none)
-    expect([o.fields["lines.0.qty"], o.fields.packages, o.fields.grossKg]).toEqual([undefined, undefined, undefined]);
-    expect(o).toMatchObject({ agreed: 2, total: 5 });
+    // the invoice's quantity and value on the line aren't a packing list reader's to read; the list's totals are, as it
+    // prints them (doc-fields.ts; the real shipments' run, 1 January 2027)
+    expect([o.fields["lines.0.qty"], o.fields.packages, o.fields.grossKg]).toEqual([undefined, "corrected", "agreed"]);
+    expect(o).toMatchObject({ agreed: 3, total: 7 });
     expect(prefill(r, 0.9).doubt).toEqual(["packages"]);
   });
 });
@@ -100,10 +100,9 @@ describe("the reader in Sila", () => {
     expect(asked[0].url).toBe("https://model.example/v1/messages");
     expect(asked[0].body).toMatchObject({ model: "claude-test", tool_choice: { type: "tool", name: "record_fields" }, messages: [{ content: [{ type: "document", source: { media_type: "application/pdf" } }, { type: "text" }] }] });
     const row = (await pool.query("select reader, agreed, total, outcome, doc from readings where sha256 = $1", [f.sha256])).rows[0];
-    // (a packing list's totals are its lines' added up on signing: its form has none, and the measure reads none of them;
-    // doc-fields.ts, D856)
-    expect(row).toMatchObject({ reader: "claude:claude-test:v1", agreed: 6, total: 7, outcome: { number: "agreed", date: "agreed", "lines.0.packages": "agreed", "lines.0.grossKg": "agreed", "lines.0.netKg": "corrected" } });
-    expect([row.outcome.packages, row.outcome.grossKg, row.outcome.netKg]).toEqual([undefined, undefined, undefined]);
+    // (a packing list's totals are read as it prints them and measured like its lines: doc-fields.ts)
+    expect(row).toMatchObject({ reader: "claude:claude-test:v1", agreed: 8, total: 10, outcome: { number: "agreed", date: "agreed", "lines.0.packages": "agreed", "lines.0.grossKg": "agreed", "lines.0.netKg": "corrected" } });
+    expect([row.outcome.packages, row.outcome.grossKg, row.outcome.netKg]).toEqual(["agreed", "agreed", "corrected"]);
   });
 
   it("reads every type onto the form from the first document; Sila may set one back to measuring only", async () => {
@@ -112,19 +111,19 @@ describe("the reader in Sila", () => {
     // set back, the form gets nothing from the reader
     const f0 = await sup.upload(pdf("pl-0"));
     expect((await sup.call("POST", "/api/reader/read", { sha256: f0.sha256, type: "PL" })).json()).toEqual({ mode: "shadow" });
-    // a second document read right: 2 documents, 13 of 14 fields
+    // a second document read right: 2 documents, 18 of 20 fields
     answer = () => ({ number: v("NB-PL-0002"), date: v("2026-10-01"), packages: v(80), grossKg: v(1500), netKg: v(1400), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(80), grossKg: v(1500), netKg: v(1400) }] });
     const f = await sup.upload(pdf("pl-2"));
     await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl2.pdf", size: f.size, sha256: f.sha256 }, { number: "NB-PL-0002", date: "2026-10-01T06:00:00.000Z", packages: 80, grossKg: 1500, netKg: 1400, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 1400, grossKg: 1500, packages: 80, origin: "" }] }]);
     await drainReads(pool, reader, quiet);
     const pl = (await admin.call("GET", "/api/reader/stats")).json().types.find((t: { type: string }) => t.type === "PL");
-    expect(pl).toMatchObject({ mode: "shadow", documents: 2, agreed: 13, total: 14, cleared: true });
+    expect(pl).toMatchObject({ mode: "shadow", documents: 2, agreed: 18, total: 20, cleared: true });
     // a third, read right, keeps it there
     answer = () => ({ number: v("NB-PL-0003"), date: v("2026-10-01"), packages: v(60), grossKg: v(900), netKg: v(850), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(60), grossKg: v(900), netKg: v(850) }] });
     const f3 = await sup.upload(pdf("pl-3"));
     await sup.signed("addDocument", ["SF-26-0412", "PL", { name: "pl3.pdf", size: f3.size, sha256: f3.sha256 }, { number: "NB-PL-0003", date: "2026-10-01T06:00:00.000Z", packages: 60, grossKg: 900, netKg: 850, lines: [{ desc: { en: "LED lamps", ar: "مصابيح LED" }, hs: "9405420039", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 850, grossKg: 900, packages: 60, origin: "" }] }]);
     await drainReads(pool, reader, quiet);
-    expect((await stats(pool, reader)).types.find((t) => t.type === "PL")).toMatchObject({ documents: 3, agreed: 20, total: 21, cleared: true });
+    expect((await stats(pool, reader)).types.find((t) => t.type === "PL")).toMatchObject({ documents: 3, agreed: 28, total: 30, cleared: true });
     // on again: no accuracy bar to clear first
     expect((await turn("prefill")).statusCode).toBe(200);
 

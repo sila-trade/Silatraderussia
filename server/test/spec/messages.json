@@ -1159,14 +1159,6 @@
    ]
   },
   {
-   "en": "{name} needs your weight certificate",
-   "to": [
-    "supplier"
-   ],
-   "mail": [],
-   "ru": "{name} запрашивает у вас документ «сертификат веса»"
-  },
-  {
    "en": "{name} needs your {name} contract",
    "to": [
     "broker"
@@ -1503,6 +1495,24 @@
    "ru": "{name} запрашивает у вас документ «морская накладная» · {file}"
   },
   {
+   "en": "{name} needs your transit declaration",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «транзитная декларация»"
+  },
+  {
+   "en": "{name} needs your transit declaration · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «транзитная декларация» · {file}"
+  },
+  {
    "en": "{name} needs your veterinary certificate",
    "to": [
     "supplier"
@@ -1519,6 +1529,14 @@
     "documents_asked"
    ],
    "ru": "{name} запрашивает у вас документ «ветеринарный сертификат» · {file}"
+  },
+  {
+   "en": "{name} needs your weight certificate",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «сертификат веса»"
   },
   {
    "en": "{name} paid against your proforma invoice",
@@ -2546,6 +2564,17 @@
    "ru": "{name}: тратта акцептована, документы выданы импортеру · {file}"
   },
   {
+   "en": "{name}: draft accepted: collect the original documents at the bank · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "bank_decision",
+    "update"
+   ],
+   "ru": "{name}: тратта акцептована: получите оригиналы документов в банке · {file}"
+  },
+  {
    "en": "{name}: draft not accepted by the importer · {file}",
    "to": [
     "supplier"
@@ -2721,17 +2750,6 @@
     "update"
    ],
    "ru": "{name}: оплачено: получите оригиналы документов в банке · {file}"
-  },
-  {
-   "en": "{name}: draft accepted: collect the original documents at the bank · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "bank_decision",
-    "update"
-   ],
-   "ru": "{name}: тратта акцептована: получите оригиналы документов в банке · {file}"
   },
   {
    "en": "{name}: present the documents again for USD {ref} · {file}",
@@ -3274,14 +3292,6 @@
    "ru": "Забронируйте перевозку"
   },
   {
-   "en": "Request the carriage from the railway",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [],
-   "ru": "Подайте заявку на перевозку"
-  },
-  {
    "en": "Book the carriage · {file}",
    "to": [
     "forwarder"
@@ -3290,16 +3300,6 @@
     "update"
    ],
    "ru": "Забронируйте перевозку · {file}"
-  },
-  {
-   "en": "Request the carriage from the railway · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "update"
-   ],
-   "ru": "Подайте заявку на перевозку · {file}"
   },
   {
    "en": "Cancelled · {file}",
@@ -3669,6 +3669,14 @@
     "received"
    ],
    "ru": "Представлено: документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file}"
+  },
+  {
+   "en": "Documents of direct delivery: route, transshipment, through transport document: {name} sends it",
+   "to": [
+    "broker"
+   ],
+   "mail": [],
+   "ru": "Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ: направляет {name}"
   },
   {
    "en": "Documents presented through you under the letter of credit · {file}",
@@ -4450,6 +4458,24 @@
    "ru": "Выпуск товаров отмечен · {file}"
   },
   {
+   "en": "Request the carriage from the railway",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "Подайте заявку на перевозку"
+  },
+  {
+   "en": "Request the carriage from the railway · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Подайте заявку на перевозку · {file}"
+  },
+  {
    "en": "Road consignment note (CMR) corrected · {file}",
    "to": [
     "importer"
@@ -4784,6 +4810,34 @@
    "ru": "Требуется исправление: Подтверждение перевода · {file}"
   },
   {
+   "en": "Transit declaration submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Представлено: транзитная декларация · {file}"
+  },
+  {
+   "en": "Transit declaration: {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Транзитная декларация: направляет {name}"
+  },
+  {
+   "en": "Transit declaration: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Транзитная декларация: направляет {name} · {file}"
+  },
+  {
    "en": "Vehicle lease agreement submitted · {file}",
    "to": [
     "broker",
@@ -4884,52 +4938,6 @@
     "answered"
    ],
    "ru": "На ваш вопрос ответили · {file}"
-  },
-  {
-   "en": "{name} needs your transit declaration",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [],
-   "ru": "{name} запрашивает у вас документ «транзитная декларация»"
-  },
-  {
-   "en": "{name} needs your transit declaration · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "documents_asked"
-   ],
-   "ru": "{name} запрашивает у вас документ «транзитная декларация» · {file}"
-  },
-  {
-   "en": "Transit declaration: {name} sends it",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [],
-   "ru": "Транзитная декларация: направляет {name}"
-  },
-  {
-   "en": "Transit declaration: {name} sends it · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ],
-   "ru": "Транзитная декларация: направляет {name} · {file}"
-  },
-  {
-   "en": "Transit declaration submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [],
-   "ru": "Представлено: транзитная декларация · {file}"
   }
  ]
 }

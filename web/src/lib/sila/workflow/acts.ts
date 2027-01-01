@@ -5,7 +5,7 @@ import { CARRIAGE_TYPES } from "../catalog";
 import { carriageBooker, sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, heldForAdvance, heldForCredit, heldForProforma, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
-import { byDue, isApproval, type StepKey } from "../process";
+import { byDue, carriageRow, isApproval, type StepKey } from "../process";
 import { AGENT_ISSUES, declaredFromRow, declStage, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
 import { importerSide, releasePlan, runsForClient } from "../view";
@@ -577,7 +577,7 @@ function stageOfRow(s: Shipment, i: ChecklistItem): StepKey {
   if (i.type === "LC") return "credit";
   if (i.type === "PROFORMA") return s.payment !== "lc" && s.payment !== "advance" ? "proforma" : s.payment === "lc" ? "credit" : "advance";
   if (i.type === "SETTLE") return "advance";
-  if (CARRIAGE_TYPES.includes(i.type as never) || i.type === "FREIGHT") return "shipping";
+  if (carriageRow(s, i)) return "shipping";
   if (AGENT_ISSUES.includes(i.type)) return "arrival";
   if (isApproval(i.type) || (i.layer === "goods" && i.owner === s.importer)) return "approvals";
   if (isRequested(i) && i.owner !== s.exporter && !(s.suppliers ?? []).includes(i.owner)) return "asked";

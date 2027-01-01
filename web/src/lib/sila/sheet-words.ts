@@ -15,6 +15,7 @@ import { docIn, rowChecked, rowDoc, sentBack, awaitsConfirm } from "./rows";
 import { brokerAwaited } from "./stage";
 import { departurePassed } from "./arrival";
 import { bankHoldOf, holdingBank, holdReleased } from "./money";
+import { importerSide } from "./view";
 
 // A document's requirement sheet (sheet.tsx): how whoever owes it gets it, who uses it next and for what, where it stands
 // now for the reader, and the broker's appointment at its stage, as functions of the file and of who reads it (the owner,
@@ -48,8 +49,12 @@ export function issueDeliveryWords(st: Pick<State, "orgs" | "docs">, s: Shipment
 }
 
 export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, now: number) {
-  const org = a.org, mine = it.owner === org, isImporter = org === s.importer, brokerIsMe = s.broker === org;
-  const ownerName = mine ? b("You", "Вы") : st.orgs[it.owner]?.short ?? b("");
+  // (the importer's rows are its broker's to send on a file the broker runs for its client off Sila, view.ts importerSide:
+  // the sheet read "Waiting for" the client, nothing from you, while the file's steps said the broker does them; the real
+  // shipments' run, 1 January 2027)
+  const owner = it.owner === s.importer ? importerSide(st, s) : it.owner;
+  const org = a.org, mine = owner === org, isImporter = org === s.importer, brokerIsMe = s.broker === org;
+  const ownerName = mine ? b("You", "Вы") : st.orgs[owner]?.short ?? b("");
   const later = notYet(st, s, it, now), open = isOpen(it), from = availableFrom(it, s);
   // made from another document that isn't in yet (the the technical regulations certificate from the inspection report), or an agency's
   // release that follows the declaration

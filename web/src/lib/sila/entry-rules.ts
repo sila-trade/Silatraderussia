@@ -4,7 +4,7 @@ import { countOf, msg, renderBi } from "./msg";
 import { homeAt, homeDay } from "../format";
 import type { Entered } from "./actions";
 import { DOC_GROUPS, incotermOf, isBill, POSTS, TRANSPORT_ITEMS } from "./catalog";
-import { amendmentsWaiting, asksBank, creditDoc, docOf, isOpen } from "./engine";
+import { amendmentsWaiting, asksBank, creditDoc, docOf, fileCodeAt, isOpen } from "./engine";
 import { fromQuestion, rowDoc, rowDocId } from "./rows";
 import { clock } from "./env";
 import { validIban } from "./parties";
@@ -194,8 +194,8 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
     // document gives it, and asked only for a line the file doesn't have
     const negative = lines.findIndex((l) => [l.qty, l.unitPrice, l.value, l.netKg, l.grossKg, l.packages].some((x) => x < 0));
     if (negative >= 0) { const m = renderBi(msg("entry.negativeLine", { n: { code: `${negative + 1}` } })); return tx(m.en, ruOf(m)); }
-    const bad = lines.findIndex((l, i) => !l.desc.en.trim() || (!bareLine(type) && badCode(k, l.hs, codes[i])));
-    if (bad >= 0) return bareLine(type) ? tx(`Line ${bad + 1}: a description.`, `Строка ${bad + 1}: описание.`) : codes[bad] || k === "packing"
+    const bad = lines.findIndex((l, i) => !l.desc.en.trim() || (!bareLine(type) && badCode(k, l.hs, fileCodeAt(codes, codes, i, l.hs))));
+    if (bad >= 0) return bareLine(type) ? tx(`Line ${bad + 1}: a description.`, `Строка ${bad + 1}: описание.`) : fileCodeAt(codes, codes, bad, lines[bad].hs) || k === "packing"
       ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 10 digits) where the document gives one.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 10 цифр), если он указан в документе.`)
       : tx(`Line ${bad + 1}: a description and an HS code of 6 to 10 digits.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 10 цифр.`);
     // a certificate of origin states where each line's goods come from; the commercial invoice does unless a certificate
@@ -241,7 +241,7 @@ export function entryMissing(type: DocType, e: Entered, codes: string[] = [], pa
   const k = kindOf(type);
   if (k) (e.lines ?? []).forEach((l, i) => {
     if (!l.desc.en.trim()) out.push(`lines.${i}.desc`);
-    if (!bareLine(type) && badCode(k, l.hs, codes[i])) out.push(`lines.${i}.hs`);
+    if (!bareLine(type) && badCode(k, l.hs, fileCodeAt(codes, codes, i, l.hs))) out.push(`lines.${i}.hs`);
     if (k !== "packing" && type !== "INV" && !bareLine(type) && !l.origin) out.push(`lines.${i}.origin`);
     if (k === "invoice") { if (!(l.qty > 0)) out.push(`lines.${i}.qty`); if (!(l.value > 0)) out.push(`lines.${i}.value`); }
     if (weighsOnly(type)) { if (!(l.grossKg > 0) && !(l.netKg > 0)) out.push(`lines.${i}.netKg`); }

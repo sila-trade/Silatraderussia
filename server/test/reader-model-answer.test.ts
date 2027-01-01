@@ -19,9 +19,9 @@ const pdf = Buffer.from("%PDF-1.7\n");
 describe("the model's answer, held to the form's fields", () => {
   it("a value for a field the form doesn't have is dropped; what the form has is kept", async () => {
     const props = Object.keys((toolFor("PL")!.input_schema as { properties: Record<string, unknown> }).properties);
-    expect(props).not.toContain("grossKg");
+    expect(props).not.toContain("vessel");
     const r = await readWithClaude(cfg, "PL", pdf, "application/pdf", answering({
-      number: v("NB-PL-0091"), date: v("2026-10-01"), grossKg: v(1000), packages: v(40),
+      number: v("NB-PL-0091"), date: v("2026-10-01"), vessel: v("MV NORDIC STAR"),
       lines: [{ desc: v("LED panel lights"), grossKg: v(1000), packages: v(40, 0.55), colour: v("white") }],
     }));
     expect(r.reading.number?.value).toBe("NB-PL-0091");

@@ -5,6 +5,7 @@ import { creditOf } from "./bank";
 import type { Doc, Shipment, State } from "./types";
 import { surrenderAsk } from "./bills";
 import { docIn, rowDoc } from "./rows";
+import { runsForClient } from "./view";
 import { advanceReceivedOf, advanceSentOf, cancelAccepted, cancelAnswer, cancelSent, creditCancelOf, financingAnswer, financingGranted, financingOf } from "./money";
 
 // What the cards for a file's single acts say (surrender.tsx, credit-cancel.tsx, financing.tsx, advance-payment.tsx):
@@ -83,7 +84,7 @@ export function financingWords(st: Pick<State, "orgs">, s: Shipment, viewer?: st
 }
 
 /** Payment in advance (advance-payment.tsx): the buyer says it has paid, and the seller confirms the money arrived. */
-export function advanceWords(st: Pick<State, "orgs" | "docs">, s: Shipment) {
+export function advanceWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick<State, "mandates">>, s: Shipment) {
   const seller = short(st, s.exporter, b("the supplier", "поставщик")), imp = short(st, s.importer, b("the importer", "импортер"));
   const sent = s.checklist.find((i) => i.type === "SETTLE" && i.rule === "P-SETTLE" && docIn(i)), d = sent ? rowDoc(st, sent) : undefined;
   const after = b("Confirm once the money is in your account: you are then asked for your shipping documents.", "Подтвердите, когда деньги поступят на ваш счет: после этого у вас запросят отгрузочные документы.");
@@ -92,7 +93,8 @@ export function advanceWords(st: Pick<State, "orgs" | "docs">, s: Shipment) {
     confirmed: advanceReceivedOf(s) ? renderBi(msg("acts.advanceWords.2", { imp: { text: imp, owns: true }, on: { date: advanceReceivedOf(s)!.on } })) : undefined,
     title: fragment(msg("acts.advanceWords.3", { imp: { text: imp, owns: true } })),
     // (what each confirm asks, never a bare "Confirm": RUN-PLAN D420, D427)
-    askPaid: renderBi(msg("acts.advanceWords.4", { seller: { text: seller } })),
+    // (a broker running its client's file marks the payment its client made: asked whether the client paid, never itself)
+    askPaid: renderBi(msg("acts.advanceWords.4", { seller: { text: seller }, client: { key: runsForClient({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) ? "yes" : "no" } })),
     askReceived: b(`Is ${owns(imp.en)} payment in your account? ${imp.en} is told, and you are asked for your shipping documents.`, `Поступил ли на ваш счет платеж? Плательщик (${ruOf(imp)}) получит уведомление, а у вас запросят отгрузочные документы.`),
     where: d ? fragment(msg("acts.advanceWords.6", { imp: { text: imp }, number: { code: d.number ? `${d.number}` : "" }, at: { date: d.at }, after: { text: after } }))
       : advanceSentOf(s) ? fragment(msg("acts.advanceWords.5", { imp: { text: imp }, on: { date: advanceSentOf(s)!.on }, after: { text: after } })) : after,

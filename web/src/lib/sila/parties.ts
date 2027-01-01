@@ -161,10 +161,14 @@ export function printedParty<T extends Pick<Org, "id" | "name" | "short" | "ids"
   if (byNumber) return byNumber;
   const p = core(text);
   if (!p) return undefined;
-  // (each name's words as whole words of what is printed, or what is printed as whole words of the name)
+  // (each name's words as whole words of what is printed, or what is printed as whole words of the name; in its own
+  // letters, or in Latin ones where the two are in different alphabets: a Turkish carrier's CMR prints ООО «ВОЛГАТЕКС» as
+  // LLC "VOLGATEKS", and the sender picked it by hand; the real shipments' run, 1 January 2027)
   const within = (a: string, b: string) => ` ${b} `.includes(` ${a} `);
-  const fit = (c: string) => (!c ? 0 : c === p ? c.length + 1e4 : within(c, p) || within(p, c) ? c.length : 0);
-  const best = orgs.map((o) => ({ o, n: Math.max(0, ...namesOf(o).map((x) => fit(core(x)))) })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+  const fitTo = (c: string, q: string) => (!c || !q ? 0 : c === q ? c.length + 1e4 : within(c, q) || within(q, c) ? c.length : 0);
+  const printedLatin = latinCores(text);
+  const fit = (x: string) => Math.max(fitTo(core(x), p), ...latinCores(x).flatMap((c) => printedLatin.map((q) => fitTo(c, q))));
+  const best = orgs.map((o) => ({ o, n: Math.max(0, ...namesOf(o).map(fit)) })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
   return best[0]?.o;
 }
 export const signatoriesOf = (o?: Pick<Org, "signatories" | "kyb">) =>

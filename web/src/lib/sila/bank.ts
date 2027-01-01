@@ -1,6 +1,6 @@
 import { counted, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf, upperFirst } from "../i18n";
-import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, LADING_DOCS, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
+import { CARRIAGE_TYPES, carriagePaper, DOC_GROUPS, docOn, incotermOf, LADING_DOCS, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
 import { addDays, isOpen, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
@@ -129,14 +129,16 @@ export function creditConfirmed(st: Pick<State, "docs" | "orgs">, s: Shipment): 
  * transport document, whose consignee, ports and latest shipment date the credit sets (S5, P4.2). (A file opened before
  * the proforma came first, with no proforma on it, was asked for everything at once.)
  */
-export const heldForCredit = (st: Pick<State, "docs" | "orgs">, s: Shipment, i: { owner: string; type: string }) =>
+export const heldForCredit = (st: Pick<State, "docs" | "orgs">, s: Shipment, i: { owner: string; type: string; rule?: string }) =>
   ((i.owner === s.exporter && i.type !== "PROFORMA") || (!!s.forwarder && i.owner === s.forwarder) || buyersCarriage(s, i)) && creditPending(st, s);
 /**
- * The transport document the buyer's own carrier issues to it (EXW with no forwarder named: Incoterms 2020 EXW B4, B6):
- * the buyer books on the deal, and under a credit on its terms, as its forwarder would.
+ * The transport document the buyer's own carrier issues to it (EXW with no forwarder named: Incoterms 2020 EXW B4, B6),
+ * and the papers of the carriage it contracts with no forwarder named (its truck's documents, its TIR carnet, its transit
+ * declaration, under E and F terms: carriagePaper): the buyer books on the deal, and under a credit on its terms, as its
+ * forwarder would (the real shipments' run, 1 January 2027: the truck's papers asked of the buyer before it paid)
  */
-const buyersCarriage = (s: Shipment, i: { owner: string; type: string }) =>
-  !s.forwarder && i.owner === s.importer && CARRIAGE_TYPES.includes(i.type as DocType) && incotermOf(s.incoterm ?? "").rule === "EXW";
+const buyersCarriage = (s: Shipment, i: { owner: string; type: string; rule?: string }) =>
+  !s.forwarder && i.owner === s.importer && ((CARRIAGE_TYPES.includes(i.type as DocType) && incotermOf(s.incoterm ?? "").rule === "EXW") || carriagePaper(i));
 /**
  * The importer's bank on a file paid through the banks can no longer be named: its part is settled, or a credit it issued
  * binds it from issue (UCP 600, Art. 7(b)); another bank only once that credit is cancelled. Worked out where the credit
@@ -159,7 +161,7 @@ export const creditPending = (st: Pick<State, "docs" | "orgs">, s: Shipment) => 
 export const BEFORE_PAYMENT: DocType[] = ["PROFORMA"];
 export const advancePending = (s: Shipment) => s.advancePending
   ?? (s.payment === "advance" && !s.advanceReceived && !isDeclared(s) && !s.shippedAtOpening && s.checklist.some((x) => x.rule === "P-PROFORMA"));
-export const heldForAdvance = (s: Shipment, i: { owner: string; type: string }) =>
+export const heldForAdvance = (s: Shipment, i: { owner: string; type: string; rule?: string }) =>
   ((i.owner === s.exporter && !BEFORE_PAYMENT.includes(i.type as DocType)) || (!!s.forwarder && s.forwarder !== s.exporter && i.owner === s.forwarder) || buyersCarriage(s, i)) && advancePending(s);
 /**
  * By collection or on open account, the deal comes first too (TRADE-FLOWS S3): the seller's proforma states the goods,
@@ -185,7 +187,7 @@ export const creditToAsk = (s: Shipment) => (creditWaitsForSale(s) ? undefined :
 export const creditHeldForSale = (s: Shipment) => creditWaitsForSale(s) && s.checklist.some((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
 /** What the importer may ask its bank for on the file: its open bank documents, the credit only once the sale allows it (c49). */
 export const askableOfBank = (s: Shipment) => s.checklist.filter((i) => i.owner === s.importer && isOpen(i) && BANK_DOCS.includes(i.type) && !(i.type === "LC" && creditWaitsForSale(s)));
-export const heldForProforma = (s: Shipment, i: { owner: string; type: string }) =>
+export const heldForProforma = (s: Shipment, i: { owner: string; type: string; rule?: string }) =>
   ((i.owner === s.exporter && i.type !== "PROFORMA") || (!!s.forwarder && s.forwarder !== s.exporter && i.owner === s.forwarder) || buyersCarriage(s, i)) && proformaPending(s);
 /**
  * What a company's documents on the file wait for before any is asked of it (heldBack): the credit, the seller's payment
@@ -202,7 +204,7 @@ export const heldOn = (st: Pick<State, "docs" | "orgs">, s: Shipment, org: strin
 /** What a company is asked for now (engine.ts asksOf), but what waits for the credit, the payment or the proforma (heldBack). */
 export const askedNow = (st: Pick<State, "docs" | "orgs">, s: Shipment, org: string) => asksOf(s, org).filter((i) => !heldBack(st, s, i));
 /** What the seller (or the importer's forwarder) isn't asked for yet: it waits for the proforma, the credit, or the payment. */
-export const heldBack = (st: Pick<State, "docs" | "orgs">, s: Shipment, i: { owner: string; type: string }) => heldForCredit(st, s, i) || heldForAdvance(s, i) || heldForProforma(s, i);
+export const heldBack = (st: Pick<State, "docs" | "orgs">, s: Shipment, i: { owner: string; type: string; rule?: string }) => heldForCredit(st, s, i) || heldForAdvance(s, i) || heldForProforma(s, i);
 
 /** The bank a credit names to take the documents, where it names one ("Any bank" names none). */
 export const creditNames = (k?: Credit) => (k?.availableWith?.trim() && !/^(any|all) banks?\b/i.test(k.availableWith.trim()) ? k.availableWith.trim() : undefined);

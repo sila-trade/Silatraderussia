@@ -2556,7 +2556,7 @@ export const MESSAGES = {
   "acts.advanceWords.1": { en: "Once you have paid, say so. {seller} confirms once the money is in its account.", ru: "Когда оплатите, сообщите об этом. Компания {seller} подтвердит поступление денег на свой счет.", p: { seller: "text" }, moved: true },
   "acts.advanceWords.2": { en: "You confirmed {imp} payment arrived, on {on}.", ru: "{on} вы подтвердили поступление платежа от компании {imp}.", p: { imp: "text", on: "date" }, moved: true },
   "acts.advanceWords.3": { en: "{imp} payment", ru: "Платеж компании {imp}", p: { imp: "text" }, moved: true },
-  "acts.advanceWords.4": { en: "Have you paid {seller}? {seller} is told, and confirms once the money is in its account.", ru: "Вы оплатили счет компании {seller}? Компания получит уведомление и подтвердит поступление денег на свой счет.", p: { seller: "text" }, moved: true },
+  "acts.advanceWords.4": { en: "{client, select, yes {Has your client paid {seller}?} other {Have you paid {seller}?}} {seller} is told, and confirms once the money is in its account.", ru: "{client, select, yes {Клиент оплатил счет компании {seller}?} other {Вы оплатили счет компании {seller}?}} Компания получит уведомление и подтвердит поступление денег на свой счет.", p: { seller: "text", client: "key" }, moved: true },
   "acts.advanceWords.5": { en: "{imp} said on {on} that it has paid. {after}", ru: "{on} компания {imp} сообщила об оплате. {after}", p: { imp: "text", on: "date", after: "text" }, moved: true },
   "acts.signKindWords.1": { en: "Official act · {v}", ru: "Официальный акт · {v}", p: { v: "text" }, moved: true },
 

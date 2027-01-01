@@ -334,7 +334,8 @@ export const PACKAGE_KINDS: Record<string, { name: Bi; words: RegExp }> = {
   JR: { name: b("Jars", "Стеклянные банки"), words: /^jars?$/ },
   BO: { name: b("Bottles", "Бутылки"), words: /^(bottles?|btls?|زجاجة|زجاجات)$/ },
   PC: { name: b("Parcels", "Посылки"), words: /^parcels?$/ },
-  PK: { name: b("Packages", "Упаковки"), words: /^(packages?|pkgs?|pks?|packs?|طرد|طرود|عبوة|عبوات)$/ },
+  // (and the Turkish "kap", a package of any kind, as a Turkish carrier's CMR counts them: "48 KAP")
+  PK: { name: b("Packages", "Упаковки"), words: /^(packages?|pkgs?|pks?|packs?|kap|طرد|طرود|عبوة|عبوات)$/ },
   NE: { name: b("Unpacked", "Без упаковки"), words: /^(unpacked|loose|nude)$/ },
 };
 
@@ -974,8 +975,11 @@ export const RULES: Rule[] = [
     source: b("EAEU Customs Code, Art. 105(3): the transit declaration places the goods under customs transit; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office", "ТК ЕАЭС, ст. 105 п. 3: транзитная декларация используется при помещении товаров под таможенную процедуру таможенного транзита; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа"),
     note: b("Filed at the EAEU port the goods entered by, for the rail leg on to the station of destination. Its registration number is the declaration's previous document", "Подается в порту ЕАЭС, через который ввезены товары, на железнодорожное плечо до станции назначения. Ее регистрационный номер — предшествующий документ декларации") },
   // (by road to a post inland: the goods come on from the border they entered the Union by under customs transit, on the
-  // transit declaration the carrier or its forwarder files there, the declaration's previous document; QA RL-01, RC-12)
-  { id: "M-TRANSIT-ROAD", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration",
+  // transit declaration the carrier or its forwarder files there, the declaration's previous document; QA RL-01, RC-12):
+  // the carrier's own paper, as its vehicle's documents are, so the forwarder's, else whoever contracts the carriage under
+  // the terms: under FCA the importer's carrier files it, never the seller (ТК ЕАЭС ст. 83 п. 2, ст. 143; the real
+  // shipments' run, 1 January 2027)
+  { id: "M-TRANSIT-ROAD", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "carriage", due: "before_declaration",
     when: { modes: ["land"], posts: Object.keys(POSTS).filter((k) => POSTS[k].mode === "land" && POSTS[k].inland) }, active: true,
     source: b("EAEU Customs Code, Art. 105(1)(2): the transit declaration; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office; Art. 144: the term of customs transit", "ТК ЕАЭС, ст. 105 п. 1 подп. 2: транзитная декларация; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа; ст. 144: срок таможенного транзита"),
     note: b("Filed at the post the truck enters the Union by (in Belarus, for goods from the European Union's states), for the road leg to the post inland, within the term customs sets; a TIR carnet may stand for it. Its registration number is the declaration's previous document", "Подается на посту, через который автомобиль въезжает на территорию Союза (для товаров из государств Евросоюза — в Беларуси), на перевозку до внутреннего таможенного поста в установленный таможней срок; ее может заменять книжка МДП. Ее регистрационный номер — предшествующий документ декларации") },
@@ -1112,6 +1116,10 @@ export const billForm = (s: Pick<Shipment, "mode" | "billKind">, type: DocType):
 export const orderedAs = (s: Pick<Shipment, "mode" | "billKind">, i: { type: DocType; label: Bi }): Bi =>
   billForm(s, i.type) === "EBL" ? BILL_KINDS.find((x) => x.k === "ebl")!.name : i.label;
 export const TRANSPORT_ITEMS: DocType[] = ["BL", "EBL", "SWB", "AWB", "CMR", "FBL", "CIM"];
+/** The carrier's own papers, by the rule that asks for them: owed by the forwarder, else by whoever contracts the carriage
+ * (engine.ts ownerOf "carriage"): its vehicle's documents, its TIR carnet, its contracts, the transit declaration by road. */
+const CARRIAGE_RULE_IDS = new Set(RULES.filter((r) => r.owner === "carriage").map((r) => r.id));
+export const carriagePaper = (i: { rule?: string }) => !!i.rule && CARRIAGE_RULE_IDS.has(i.rule);
 /**
  * A transport document comes with its sailing, from the carrier's schedule: when the goods left and when they are
  * expected. Its form asks them (submit.tsx), and the file takes it only with the arrival (actions.ts submitDocument):

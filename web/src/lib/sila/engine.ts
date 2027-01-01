@@ -1541,6 +1541,11 @@ export function codesAt(st: Pick<State, "docs">, s: Shipment | undefined, type: 
  */
 export function fileCodeAt(fileCodes: string[], codes: string[], i: number, hs: string): string | undefined {
   if (codes[i]) return codes[i];
+  // (a line the document leaves uncoded, where the file's goods all take one code: that code, the document's lines being
+  // that one line's models, classification being the declarant's and never the supplier's to invent; a supplier's invoice
+  // of seven models of one water heater prints none: the real shipments' run, 1 January 2027)
+  const one = [...new Set(codes.filter(Boolean))];
+  if (!hs.trim() && one.length === 1 && isTariffCode(one[0])) return one[0];
   const russians = isTariffCode(hs) && (!tariffReady() || !!lineOf(hs));
   if (!/^\d{6,12}$/.test(hs) || russians) return undefined;
   const under = [...new Set(fileCodes.filter((x) => isTariffCode(x) && x.slice(0, 6) === hs.slice(0, 6)))];

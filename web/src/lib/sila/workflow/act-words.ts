@@ -436,7 +436,10 @@ const changesAsked = (s: Shipment) => billStage(s) === "changes" && !billRevised
 const billDoc = (s: Shipment) => ({ docType: billForm(s, "BL"), ...(eblInSila(s) ? { short: true as const } : {}) });
 /** Whom another party waits on for an act: the company that does it, except the documents' payment or acceptance, which
  * the importer makes even where its broker records it for it off Sila (the drawee, URC 522 Art. 6–7; audit R2-89). */
-const payer = (s: Shipment, a: ActNow): string => (a.act.id === "importer.honour" ? s.importer : a.org!);
+// (the money of the deal comes from the buyer, whoever records it for the client: a broker running its client's file
+// marks the advance paid, never pays it; the real shipments' run, 1 January 2027)
+const PAID_BY_BUYER = new Set(["importer.honour", "advance.pay"]);
+const payer = (s: Shipment, a: ActNow): string => (PAID_BY_BUYER.has(a.act.id) ? s.importer : a.org!);
 /** the broker stands in for an importer off Sila (view.ts importerSide): the client pays, the broker records it */
 const forClient = (st: Partial<Pick<State, "orgs" | "mandates">> | undefined, s: Shipment) =>
   importerSide({ orgs: st?.orgs ?? {}, mandates: st?.mandates ?? [] }, s) !== s.importer ? "yes" : "no";

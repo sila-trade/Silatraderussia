@@ -53,12 +53,12 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you for a document · {file} | {name} запрашивает у вас документ · {file} | documents_asked |
 
-## To the broker (181)
+## To the broker (185)
 
 | English | Russian | E-mail |
 |---|---|---|
-| {name} accepted the purchase order | Компания {name} приняла документ «заказ на поставку» | notice only |
-| {name} accepted the purchase order · {file} | Компания {name} приняла документ «заказ на поставку» · {file} | update |
+| {name} accepted the order | Компания {name} приняла заказ | notice only |
+| {name} accepted the order · {file} | Компания {name} приняла заказ · {file} | update |
 | {name} asks for {n} documents | {name} запрашивает: {n} документа | notice only |
 | {name} asks for {n} documents · {file} | {name} запрашивает: {n} документа · {file} | question |
 | {name} asks for the amended commercial invoice | {name} запрашивает: «Измененный документ: коммерческий инвойс» | notice only |
@@ -121,6 +121,7 @@ for the file's particulars.
 | {name} sent you the commercial invoice · {file} | Компания {name} направила вам документ «коммерческий инвойс» · {file} | released |
 | {name} sent you the contract of carriage · {file} | Компания {name} направила вам документ «договор перевозки груза» · {file} | released |
 | {name} sent you the corrected air waybill · {file} | Компания {name} направила вам исправленный документ «авиагрузовая накладная» · {file} | released |
+| {name} sent you the corrected bank transfer confirmation · {file} | Компания {name} направила вам исправленный документ «подтверждение банковского перевода» · {file} | released |
 | {name} sent you the corrected bank transfer confirmation ({ref}) · {file} | Компания {name} направила вам исправленный документ «подтверждение банковского перевода ({ref})» · {file} | released |
 | {name} sent you the corrected bill of lading · {file} | Компания {name} направила вам исправленный документ «коносамент» · {file} | released |
 | {name} sent you the corrected certificate of conformity (EAEU technical regulations) · {file} | Компания {name} направила вам исправленный документ «сертификат соответствия (технические регламенты ЕАЭС)» · {file} | released |
@@ -188,6 +189,7 @@ for the file's particulars.
 | Delivery order: {name} sends it · {file} | Деливери-ордер: направляет {name} · {file} | update |
 | Documents needed changed · {file} | Изменился перечень необходимых документов · {file} | notice only |
 | Documents of direct delivery: route, transshipment, through transport document submitted · {file} | Представлено: документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file} | received |
+| Documents of direct delivery: route, transshipment, through transport document: {name} sends it | Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ: направляет {name} | notice only |
 | eBL endorsed · {file} | Электронный коносамент: индоссирован · {file} | notice only |
 | eBL handed over · {file} | Электронный коносамент: вручен · {file} | notice only |
 | eBL not taken by WAVE · {file} | Платформа WAVE не приняла электронный коносамент · {file} | notice only |
@@ -235,6 +237,8 @@ for the file's particulars.
 | The goods arrived: notify customs of their placement · {file} | Товары прибыли: уведомите таможню о размещении · {file} | reminder |
 | TIR carnet submitted · {file} | Представлено: книжка МДП · {file} | received |
 | TIR certificate of approval of the vehicle submitted · {file} | Представлено: свидетельство о допущении транспортного средства к перевозке под таможенными пломбами · {file} | received |
+| Transit declaration: {name} sends it | Транзитная декларация: направляет {name} | notice only |
+| Transit declaration: {name} sends it · {file} | Транзитная декларация: направляет {name} · {file} | update |
 | Vehicle lease agreement submitted · {file} | Представлено: договор аренды транспортного средства · {file} | received |
 | Vehicle registration documents submitted · {file} | Представлено: документы на транспортное средство · {file} | received |
 | Veterinary certificate submitted · {file} | Представлено: ветеринарный сертификат · {file} | received |
@@ -264,7 +268,7 @@ for the file's particulars.
 | Your question was answered | На ваш вопрос ответили | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (81)
+## To the forwarder (85)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -310,6 +314,8 @@ for the file's particulars.
 | {name} needs your road consignment note (CMR) · {file} | {name} запрашивает у вас документ «международная товарно-транспортная накладная (CMR)» · {file} | documents_asked |
 | {name} needs your sea waybill | {name} запрашивает у вас документ «морская накладная» | notice only |
 | {name} needs your sea waybill · {file} | {name} запрашивает у вас документ «морская накладная» · {file} | documents_asked |
+| {name} needs your transit declaration | {name} запрашивает у вас документ «транзитная декларация» | notice only |
+| {name} needs your transit declaration · {file} | {name} запрашивает у вас документ «транзитная декларация» · {file} | documents_asked |
 | {name} sent the {named} you asked for · {file} | Компания {name} направила запрошенный вами документ «{named}» · {file} | update |
 | {name} sent you the commercial invoice · {file} | Компания {name} направила вам документ «коммерческий инвойс» · {file} | released |
 | {name} sent you the corrected commercial invoice · {file} | Компания {name} направила вам исправленный документ «коммерческий инвойс» · {file} | released |
@@ -344,6 +350,8 @@ for the file's particulars.
 | Rail consignment note needs correction · {file} | Требуется исправление: Железнодорожная накладная · {file} | correction |
 | Rail consignment note: an amended copy is asked · {file} | Железнодорожная накладная: запрошена исправленная копия · {file} | correction |
 | Ready to issue the eBL · {file} | Электронный коносамент готов к выдаче · {file} | bill_of_lading |
+| Request the carriage from the railway | Подайте заявку на перевозку | notice only |
+| Request the carriage from the railway · {file} | Подайте заявку на перевозку · {file} | update |
 | Road consignment note needs correction · {file} | Требуется исправление: Накладная CMR · {file} | correction |
 | Road consignment note: an amended copy is asked · {file} | Накладная CMR: запрошена исправленная копия · {file} | correction |
 | Sea waybill needs correction · {file} | Требуется исправление: Морская накладная · {file} | correction, update |
@@ -361,15 +369,15 @@ for the file's particulars.
 | {name} needs your road consignment note (CMR) · {file} | {name} запрашивает у вас документ «международная товарно-транспортная накладная (CMR)» · {file} | documents_asked |
 | {name} needs your sea waybill · {file} | {name} запрашивает у вас документ «морская накладная» · {file} | documents_asked |
 
-## To the importer (208)
+## To the importer (213)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {name} accepted amendment {n} · {file} | {name}: изменение № {n} принято · {file} | update |
 | {name} accepted shipment {file} | Компания {name} приняла поставку {file} к оформлению | appointment_answered |
 | {name} accepted the documents as complying · {file} | {name} признал документы соответствующими условиям аккредитива · {file} | decision |
-| {name} accepted the purchase order | Компания {name} приняла документ «заказ на поставку» | notice only |
-| {name} accepted the purchase order · {file} | Компания {name} приняла документ «заказ на поставку» · {file} | update |
+| {name} accepted the order | Компания {name} приняла заказ | notice only |
+| {name} accepted the order · {file} | Компания {name} приняла заказ · {file} | update |
 | {name} accepted your appointment | Компания {name} согласилась стать вашим таможенным представителем | notice only |
 | {name} accepted your appointment · {file} | Компания {name} согласилась стать вашим таможенным представителем · {file} | appointment_answered |
 | {name} agreed to handle the collection · {file} | {name} принял инкассо к исполнению · {file} | bank_decision, update |
@@ -434,12 +442,14 @@ for the file's particulars.
 | {name}: documents returned to the presenter · {file} | {name}: документы возвращены представляющему лицу · {file} | bank_decision, update |
 | {name}: documents returned to the seller · {file} | {name}: документы возвращены продавцу · {file} | bank_decision, update |
 | {name}: draft accepted, documents released to you · {file} | {name}: тратта акцептована, документы выданы импортеру · {file} | bank_decision, update |
+| {name}: draft accepted: collect the original documents at the bank · {file} | {name}: тратта акцептована: получите оригиналы документов в банке · {file} | bank_decision, update |
 | {name}: draft not accepted by you · {file} | {name}: импортер не акцептовал тратту · {file} | bank_decision, update |
 | {name}: draft not paid at maturity · {file} | {name}: тратта не оплачена в срок · {file} | bank_decision, decision, update |
 | {name}: draft paid · {file} | {name}: тратта оплачена · {file} | bank_decision, update |
-| {name}: draft protested, documents returned to the seller · {file} | {name}: тратта опротестована, документы возвращены продавцу · {file} | update |
+| {name}: draft protested, documents returned to the seller · {file} | {name}: тратта опротестована, документы возвращены продавцу · {file} | bank_decision, update |
 | {name}: not paid by you · {file} | {name}: импортер не оплатил · {file} | bank_decision, update |
 | {name}: paid, documents released to you · {file} | {name}: оплачено, документы выданы импортеру · {file} | bank_decision, update |
+| {name}: paid: collect the original documents at the bank · {file} | {name}: оплачено: получите оригиналы документов в банке · {file} | bank_decision, update |
 | {name}: proceeds remitted to the seller · {file} | {name}: выручка переведена продавцу · {file} | bank_decision, update |
 | Air waybill corrected · {file} | Исправлено: авиагрузовая накладная · {file} | update |
 | Air waybill needs correction · {file} | Требуется исправление: Авиагрузовая накладная · {file} | correction, update |
@@ -567,6 +577,9 @@ for the file's particulars.
 | TIR carnet submitted · {file} | Представлено: книжка МДП · {file} | received |
 | TIR certificate of approval of the vehicle submitted · {file} | Представлено: свидетельство о допущении транспортного средства к перевозке под таможенными пломбами · {file} | received |
 | Transfer confirmation needs correction · {file} | Требуется исправление: Подтверждение перевода · {file} | correction |
+| Transit declaration submitted · {file} | Представлено: транзитная декларация · {file} | notice only |
+| Transit declaration: {name} sends it | Транзитная декларация: направляет {name} | notice only |
+| Transit declaration: {name} sends it · {file} | Транзитная декларация: направляет {name} · {file} | update |
 | Vehicle lease agreement submitted · {file} | Представлено: договор аренды транспортного средства · {file} | received |
 | Vehicle registration documents submitted · {file} | Представлено: документы на транспортное средство · {file} | received |
 | Veterinary certificate submitted · {file} | Представлено: ветеринарный сертификат · {file} | received |
@@ -629,7 +642,7 @@ for the file's particulars.
 | Draft eBL approved · {file} | Проект электронного коносамента согласован · {file} | bill_of_lading |
 | eBL surrendered to you for delivery · {file} | Вам сдан электронный коносамент для выдачи груза · {file} | ebl |
 
-## To the supplier (125)
+## To the supplier (126)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -674,6 +687,7 @@ for the file's particulars.
 | {name} needs your sea waybill · {file} | {name} запрашивает у вас документ «морская накладная» · {file} | documents_asked |
 | {name} needs your veterinary certificate | {name} запрашивает у вас документ «ветеринарный сертификат» | notice only |
 | {name} needs your veterinary certificate · {file} | {name} запрашивает у вас документ «ветеринарный сертификат» · {file} | documents_asked |
+| {name} needs your weight certificate | {name} запрашивает у вас документ «сертификат веса» | notice only |
 | {name} paid against your proforma invoice | Компания {name} произвела оплату по документу «проформа-инвойс» | notice only |
 | {name} paid against your proforma invoice · {file} | Компания {name} произвела оплату по документу «проформа-инвойс» · {file} | paid |
 | {name} received the originals · {file} | {name} получил оригиналы · {file} | update |

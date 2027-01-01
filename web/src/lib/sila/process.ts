@@ -3,7 +3,7 @@ import { homeAt, homeDay } from "../format";
 import { triggerText } from "./regulation/words";
 import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT, withinUnion } from "./engine";
 import { agencyNames, agencyRef } from "./tariff";
-import { GOODS, MODE, onByRail, PERMIT_DOCS, POSTS, TRANSPORT_ITEMS } from "./catalog";
+import { CARRIAGE_TYPES, carriagePaper, GOODS, MODE, onByRail, PERMIT_DOCS, POSTS } from "./catalog";
 import { msg, renderBi } from "./msg";
 import { modeTerms, ON_BY_RAIL } from "./mode-words";
 import type { BankSet, ChecklistItem, ClearanceBy, Doc, DocType, Financing, Mode, Rule, Shipment } from "./types";
@@ -31,7 +31,6 @@ export { UNNAMED_AGENT } from "./engine";
 /** the broker's appointment (the company's own papers are its account's, not a file's) */
 // (the importer's for the declaration: its representative's appointment, and the contract the goods are bought under)
 const PAPERS: DocType[] = ["MANDATE", "CONTRACT", "TAXAPP", "STATFORM"];
-const TRANSPORT = TRANSPORT_ITEMS;
 const APPROVALS: DocType[] = PERMIT_DOCS;
 /** the payment's own documents: a letter of credit */
 const CREDIT: DocType[] = ["PROFORMA", "LC"];
@@ -107,9 +106,9 @@ const ARRIVAL: DocType[] = AGENT_ISSUES;
  * are shipped, with the transport document, and goes with the documents for collection (URC 522 Art. 2): after the
  * transport document (run C, D347).
  */
-export const stepRank = (i: Pick<ChecklistItem, "type"> & Partial<Pick<ChecklistItem, "addedBy" | "due">>): number =>
+export const stepRank = (i: Pick<ChecklistItem, "type"> & Partial<Pick<ChecklistItem, "addedBy" | "due" | "rule">>): number =>
   PAPERS.includes(i.type) ? 8 : i.type === "PROFORMA" ? 1 : APPROVALS.includes(i.type) && i.due === "before_shipping" ? 2
-    : CREDIT.includes(i.type) || askedByBank(i) ? 3 : APPROVALS.includes(i.type) ? 5 : TRANSPORT.includes(i.type) || i.type === "FREIGHT" ? 6 : i.type === "BOE" ? 6.5 : ARRIVAL.includes(i.type) ? 7 : 4;
+    : CREDIT.includes(i.type) || askedByBank(i) ? 3 : APPROVALS.includes(i.type) ? 5 : carriageRow({}, i) ? 6 : i.type === "BOE" ? 6.5 : ARRIVAL.includes(i.type) ? 7 : 4;
 /**
  * The order a party sends its documents in, the one its next step and its list both follow: the earliest deadline
  * first, one not known yet (its dates aren't) last; at the same date, by step; at the same step, the commercial invoice
@@ -126,6 +125,17 @@ export const byDue = (a: ChecklistItem, b: ChecklistItem) => cmpDate(dueOf(a), d
  * the file's own choices in (arranged). Several steps can be under way at once (the supplier's documents and an
  * approval, say). With the file's documents (`docs`), a finished step is dated by when it finished.
  */
+/**
+ * A row of the carriage's, in the loading step: the transport document, the freight invoice issued with the booking, the
+ * transit declaration a multimodal bill's goods move under from the border, and the carrier's own papers, whoever
+ * contracts the carriage owes them (its vehicle's documents, its TIR carnet, its contracts, the transit declaration it
+ * runs inland under: catalog.ts carriagePaper). Never among the supplier's documents (the real shipments' run of 1 January
+ * 2027: «Документы поставщика», by the supplier and the importer, with the truck's papers in it). The steps' dates and the
+ * act table's steps both read it (acts.ts stageOfRow).
+ */
+export const carriageRow = (s: Pick<Shipment, "multimodal">, i: Pick<ChecklistItem, "type"> & { rule?: string }) =>
+  CARRIAGE_TYPES.includes(i.type) || i.type === "FREIGHT" || (i.type === "ENTRYDECL" && !!s.multimodal) || carriagePaper(i);
+
 export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<BankSet, "id" | "shipment" | "to" | "acts" | "replacedBy" | "presentedAt">[] = [], docs?: Record<string, Pick<Doc, "at">>): Step[] {
   const d = declarationOf(s);
   const filed = isDeclared(s);
@@ -146,9 +156,7 @@ export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<Ba
   const prepaid = s.payment === "advance" && (s.checklist.some((i) => i.rule === "P-PROFORMA" || i.rule === "P-SETTLE") || !!advanceReceivedOf(s));
   const advance = prepaid ? items((i) => !bankAsk(i) && (i.type === "SETTLE" || (i.owner === s.exporter && BEFORE_PAYMENT.includes(i.type)))) : [];
   const credit = items((i) => (CREDIT.includes(i.type) && !advance.includes(i)) || bankAsk(i));
-  // (the freight invoice is the carriage's, issued with the booking: it goes with the transport document; so does the
-  // transit declaration a multimodal bill's goods move under from the border to the office of destination)
-  const carriage = (i: ChecklistItem) => TRANSPORT.includes(i.type) || i.type === "FREIGHT" || (i.type === "ENTRYDECL" && !!s.multimodal);
+  const carriage = (i: ChecklistItem) => carriageRow(s, i);
   const asked = s.checklist.filter(askedElse);
   // the importer's own papers for the goods: its permits and approvals, and whatever else a goods rule asks of it (its
   // letter asking the Ministry of Health to release cosmetics, its undertaking not to dispose of chemicals), by the rule

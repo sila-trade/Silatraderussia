@@ -870,7 +870,9 @@ export function hs6Name(text: string, uncut = false): string | undefined {
   if (qualifies && head) what = `${head}, ${what}`;
   const name = what.charAt(0).toUpperCase() + what.slice(1);
   if (uncut) return name;
-  const bare = name.replace(/\s*\([^)]*\)/g, "").replace(/\s*,(\s*,)+/g, ",").replace(/^[,\s]+/, "").replace(/\s{2,}/g, " ").trim();
+  // (and no comma left hanging where a bracket closed the text: "…water heaters, non-electric, (other than instantaneous
+  // gas…)" is "…water heaters, non-electric", never "…non-electric,"; the real shipments' run, 1 January 2027)
+  const bare = name.replace(/\s*\([^)]*\)/g, "").replace(/\s*,(\s*,)+/g, ",").replace(/^[,\s]+/, "").replace(/[,;:\s]+$/, "").replace(/\s{2,}/g, " ").trim();
   if (bare.length <= 60) return bare;
   const cuts = [...bare.matchAll(/,\s/g)].map((m) => m.index!).filter((i) => i >= 20 && i <= 60);
   return cuts.length ? bare.slice(0, cuts[cuts.length - 1]) : bare;

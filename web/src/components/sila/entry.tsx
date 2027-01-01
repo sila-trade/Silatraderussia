@@ -312,8 +312,9 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
                   </Select><Check k={`lines.${i}.origin`} />
                   {type === "INV" && !l.origin && <p className="mt-1 text-[12px] text-muted">{say(ENTRY_UI.requiredUnlessYouSendA)}</p>}</div>}
               </div>
-              {/* a code that differs from the file's: the sender sees what the file declares before signing */}
-              {fc && askCode && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{(() => { const f = lineOf(fc), n = f ? lineName(f) : undefined;
+              {/* a code that differs from the file's, or none where the document prints none: the sender sees what the file
+                  declares, the code the line takes on signing (engine.ts fileCodeAt) */}
+              {fc && askCode && (l.hs.length >= 6 || !l.hs) && <p className="mt-1.5 text-[12px] text-muted">{(() => { const f = lineOf(fc), n = f ? lineName(f) : undefined;
                 return say(fileDeclaresWords(fc, n)); })()}</p>}
               {!fc && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{kw ? L(lineName(kw)) : isTariffCode(l.hs) && tariffReady() ? say(ENTRY_UI.notALineOfTnved) : say(ENTRY_UI.tnvedUses10Digits)}</p>}
               {kind === "invoice" && <div className="mt-3 grid gap-3 sm:grid-cols-4">

@@ -16,7 +16,7 @@ export type Reading = Partial<Record<Scalar, ReadValue>> & { lines?: ReadLine[];
 type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container" | "seal"
   | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "regs" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
   | "creditRef" | "calls" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
-  | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt" | "form" | "freight";
+  | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt" | "form" | "freight" | "onBoard" | "attached";
 type Spec = { type: "string" | "number" | "boolean"; about: string; format?: string };
 
 const F: Record<Scalar, Spec> = {
@@ -76,6 +76,8 @@ const F: Record<Scalar, Spec> = {
   freight: { type: "string", about: "on a bill of lading: whether the freight is prepaid, payable at destination, or payable as per the charter party, as \"prepaid\", \"collect\" or \"charter\", only when it states which" },
   originals: { type: "number", about: "on a bill of lading: the number of original bills issued (the full set), as its own box states it (\"3 (three)\", \"THREE\"), only when it prints one; never on a sea waybill" },
   inspectedAt: { type: "string", format: "date", about: "on an inspection report: the date the goods were inspected, as it states it (YYYY-MM-DD), only when it prints one" },
+  onBoard: { type: "string", format: "date", about: "on a road consignment note (CMR): the date the carrier took the goods over, box 4's date after its place (YYYY-MM-DD), only when it prints one" },
+  attached: { type: "string", about: "on a road consignment note (CMR): the documents attached, as box 5 lists them" },
   charterParty: { type: "string", format: "date", about: "on a bill of lading to be used with charter parties: the date of the charter party it is subject to, as it states it (\"charter party dated 2 November 2026\"), only when it prints one (YYYY-MM-DD)" },
 };
 /** What the rules reader looks for on each kind of document (reader/rules.ts), each read by some type of the kind: what
@@ -85,7 +87,7 @@ export const SCALARS: Record<EntryKind, Scalar[]> = {
   invoice: ["number", "date", "currency", "incoterm", "total", "creditRef", "buyerName", "payBank", "payBic", "payAccount", "marks"],
   packing: ["number", "date", "packages", "grossKg", "netKg", "marks"],
   origin: ["number", "date", "form", "issuingBody", "issuedIn", "legalised", "producerName"],
-  transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "seal", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta"],
+  transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "seal", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta", "onBoard", "attached"],
   certificate: ["number", "date", "issuingBody", "validUntil", "verifyRef", "regs", "produced"],
   paper: ["number", "date", "issuingBody", "validUntil", "bic"],
   credit: ["number", "date", "issuingBody", "currency", "total", "latestShipment", "validUntil", "calls", "cover", "availableWith", "availableBy", "tenorDays", "tenorFrom", "transferable", "rules", "amendment", "presentationDays", "tolerance", "partials", "consigneeAsked"],
