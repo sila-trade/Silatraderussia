@@ -40,7 +40,7 @@ export const PRIVACY: LegalDoc = {
           [b("Uploaded content", "Загруженный контент"), b("Documents, data entered into forms, messages and any other content submitted to the Services.", "Документы, данные, введенные в формы, сообщения и любой иной контент, представленный в Сервисы.")],
           [b("Usage data", "Данные об использовании"), b("Information on how the Services are accessed and used, collected automatically.", "Автоматически собираемая информация о том, как осуществляется доступ к Сервисам и как они используются.")],
           [b("Security and audit data", "Данные безопасности и аудита"), b("Information recorded to secure the Services and to keep the record of each shipment file, such as sign-ins, IP addresses, signatures and the actions taken.", "Информация, записываемая для защиты Сервисов и ведения учета по каждому досье поставки, например входы, IP-адреса, подписи и совершенные действия.")],
-          [b("Ledger", "Реестр"), b("Sila's tamper-evident record of actions, whose fingerprints are anchored to a public distributed ledger.", "Защищенная от незаметного изменения запись действий Sila, отпечатки которой закрепляются в публичном распределенном реестре.")],
+          [b("Ledger", "Реестр"), b("Sila's tamper-evident record of actions: each record carries the fingerprint of the one before.", "Защищенная от незаметного изменения запись действий Sila: каждая запись содержит отпечаток предыдущей.")],
           [b("User, you", "Пользователь, вы"), b("The natural person using the Services, or whose personal data is processed through them.", "Физическое лицо, пользующееся Сервисами или чьи персональные данные обрабатываются через них.")],
         ] },
       ],
@@ -123,7 +123,7 @@ export const PRIVACY: LegalDoc = {
         { h: b("Usage data", "Данные об использовании") },
         { p: b("Usage data is kept for one year after it is collected.", "Данные об использовании хранятся один год с момента их сбора.") },
         { h: b("Security and audit data", "Данные безопасности и аудита") },
-        { p: b("Security and audit data follows the record it belongs to: the account, or the shipment file. The fingerprints anchored to a public distributed ledger are permanent and cannot be removed; they contain no personal data and no uploaded content.", "Данные безопасности и аудита следуют записи, к которой они относятся: учетной записи или досье поставки. Отпечатки, закрепленные в публичном распределенном реестре, постоянны и не могут быть удалены; они не содержат персональных данных и загруженного контента.") },
+        { p: b("Security and audit data follows the record it belongs to: the account, or the shipment file. Fingerprints contain no personal data and no uploaded content.", "Данные безопасности и аудита следуют записи, к которой они относятся: учетной записи или досье поставки. Отпечатки не содержат персональных данных и загруженного контента.") },
         { h: b("Aggregated data", "Агрегированные данные") },
         { p: b("Anonymised, aggregated data that cannot identify an organisation or a person may be kept indefinitely.", "Обезличенные агрегированные данные, по которым нельзя установить организацию или лицо, могут храниться бессрочно.") },
       ],
@@ -154,7 +154,7 @@ export const PRIVACY: LegalDoc = {
     {
       title: b("Service providers", "Поставщики услуг"),
       blocks: [
-        { p: b("Sila engages service providers to deliver the Services: cloud hosting, database and file storage; e-mail delivery; automated document reading; a public distributed ledger network, to which only fingerprints are written; and public registries and sanctions lists, against which the names of organisations are checked. Service providers have access to data only to perform these tasks on Sila's behalf, and are obliged not to disclose or use it for any other purpose.", "Sila привлекает поставщиков услуг для предоставления Сервисов: облачный хостинг, базы данных и хранение файлов; доставка электронной почты; автоматическое считывание документов; сеть публичного распределенного реестра, в которую записываются только отпечатки; публичные реестры и санкционные списки, по которым проверяются наименования организаций. Поставщики услуг имеют доступ к данным только для выполнения этих задач по поручению Sila и обязаны не раскрывать и не использовать их в иных целях.") },
+        { p: b("Sila engages service providers to deliver the Services: cloud hosting, database and file storage; e-mail delivery; automated document reading; and public registries and sanctions lists, against which the names of organisations are checked. Service providers have access to data only to perform these tasks on Sila's behalf, and are obliged not to disclose or use it for any other purpose.", "Sila привлекает поставщиков услуг для предоставления Сервисов: облачный хостинг, базы данных и хранение файлов; доставка электронной почты; автоматическое считывание документов; публичные реестры и санкционные списки, по которым проверяются наименования организаций. Поставщики услуг имеют доступ к данным только для выполнения этих задач по поручению Sila и обязаны не раскрывать и не использовать их в иных целях.") },
       ],
     },
     {
@@ -289,7 +289,7 @@ export const TERMS: LegalDoc = {
           b("request links and exchange spaces;", "ссылки на запросы и пространства обмена;"),
           b("the public verification page;", "публичную страницу проверки;"),
           b("Sila's application programming interfaces, including those for electronic bills of lading;", "программные интерфейсы Sila, в том числе для электронных коносаментов;"),
-          b("the ledger, and the anchoring of its fingerprints to a public distributed ledger;", "реестр и закрепление его отпечатков в публичном распределенном реестре;"),
+          b("the ledger and the fingerprints of its records;", "реестр и отпечатки его записей;"),
           SANDBOX_BUILD
             ? b("sandbox, demonstration and workflow simulation environments.", "песочницу, демонстрационные среды и среды моделирования процессов.")
             : b("demonstration and workflow simulation environments.", "демонстрационные среды и среды моделирования процессов."),
@@ -309,7 +309,7 @@ export const TERMS: LegalDoc = {
           [b("Request link", "Ссылка на запрос"), b("A link e-mailed by Sila that lets a party without an account view what was shared with it and submit what was asked of it.", "Ссылка, присланная Sila по электронной почте, по которой сторона без учетной записи может просмотреть то, чем с ней поделились, и представить то, что у нее запросили.")],
           [b("Exchange space", "Пространство обмена"), b("A request link an importer opens with its bank on one shipment file, for a limited period, to share documents both ways.", "Ссылка на запрос, которую импортер открывает со своим банком по одному досье поставки на ограниченный срок для обмена документами в обе стороны.")],
           [b("Uploaded content", "Загруженный контент"), b("Any content submitted to the Services, including documents, data entered into forms and messages.", "Любой контент, представленный в Сервисы, включая документы, данные, введенные в формы, и сообщения.")],
-          [b("Ledger", "Реестр"), b("Sila's tamper-evident record of actions, whose fingerprints are anchored to a public distributed ledger.", "Защищенная от незаметного изменения запись действий Sila, отпечатки которой закрепляются в публичном распределенном реестре.")],
+          [b("Ledger", "Реестр"), b("Sila's tamper-evident record of actions: each record carries the fingerprint of the one before.", "Защищенная от незаметного изменения запись действий Sila: каждая запись содержит отпечаток предыдущей.")],
           [b("Electronic bill of lading, eBL", "Электронный коносамент, eBL"), b("A bill of lading issued, held and transferred as an electronic record in the Services or through an interoperable platform.", "Коносамент, выданный, хранимый и передаваемый как электронная запись в Сервисах или через совместимую платформу.")],
         ] },
       ],
@@ -358,7 +358,7 @@ export const TERMS: LegalDoc = {
       blocks: [
         { p: b("Consequential acts in the Services, such as sending a document, releasing it, approving a declaration or transferring an electronic bill of lading, are signed by the person who takes them, and the evidence of each signature is recorded.", "Значимые действия в Сервисах, такие как отправка документа, его открытие, подписание декларации или передача электронного коносамента, подписываются совершающим их лицом, и доказательства каждой подписи записываются.") },
         { p: b("You agree that signatures and records made in the Services may be relied on as evidence of the acts they record, to the extent permitted by the law on electronic transactions that applies to them.", "Вы соглашаетесь, что подписи и записи, сделанные в Сервисах, могут служить доказательством записанных в них действий в той мере, в какой это допускает применимый к ним закон об электронных сделках.") },
-        { p: b("Each record is fingerprinted, and its fingerprint is anchored to a public distributed ledger. Fingerprints written to a public distributed ledger are permanent and cannot be removed; they contain no personal data and no uploaded content.", "У каждой записи есть отпечаток, который закрепляется в публичном распределенном реестре. Отпечатки, записанные в публичный распределенный реестр, постоянны и не могут быть удалены; они не содержат персональных данных и загруженного контента.") },
+        { p: b("Each record is fingerprinted, and each fingerprint carries the one before, so no record can be changed or removed unseen. Fingerprints contain no personal data and no uploaded content.", "У каждой записи есть отпечаток, который содержит отпечаток предыдущей, поэтому ни одну запись нельзя незаметно изменить или удалить. Отпечатки не содержат персональных данных и загруженного контента.") },
       ],
     },
     {
@@ -408,7 +408,7 @@ export const TERMS: LegalDoc = {
     {
       title: b("Third-party services", "Сервисы третьих лиц"),
       blocks: [
-        { p: b("Some functions of the Services rely on third-party services, such as e-mail delivery, public registries and sanctions lists, automated document reading, a public distributed ledger network, other electronic bill of lading platforms and the systems of public authorities. Sila transmits to them only the data each function needs, in accordance with the Privacy policy.", "Некоторые функции Сервисов используют сервисы третьих лиц, такие как доставка электронной почты, публичные реестры и санкционные списки, автоматическое считывание документов, сеть публичного распределенного реестра, другие платформы электронных коносаментов и системы государственных органов. Sila передает им только данные, необходимые для каждой функции, в соответствии с Политикой конфиденциальности.") },
+        { p: b("Some functions of the Services rely on third-party services, such as e-mail delivery, public registries and sanctions lists, automated document reading, other electronic bill of lading platforms and the systems of public authorities. Sila transmits to them only the data each function needs, in accordance with the Privacy policy.", "Некоторые функции Сервисов используют сервисы третьих лиц, такие как доставка электронной почты, публичные реестры и санкционные списки, автоматическое считывание документов, другие платформы электронных коносаментов и системы государственных органов. Sila передает им только данные, необходимые для каждой функции, в соответствии с Политикой конфиденциальности.") },
         { p: b("Where Sila selects a third-party service, it exercises due care in that selection, but is not liable for the performance of the service or its outcomes. Where Sila is required by law or circumstance to use a particular service, Sila is not liable for its availability, performance or outcomes.", "Выбирая сервис третьего лица, Sila проявляет должную осмотрительность, но не отвечает за его работу и результаты. Если закон или обстоятельства обязывают Sila использовать определенный сервис, Sila не отвечает за его доступность, работу и результаты.") },
       ],
     },

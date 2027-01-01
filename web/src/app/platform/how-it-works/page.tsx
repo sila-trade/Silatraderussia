@@ -60,8 +60,6 @@ export default function HowItWorks() {
       tx("Food in date on arrival, the tests it needs", "Срок годности продуктов и нужные исследования"),
     ] },
     { icon: Coins, title: tx("Value and duty", "Стоимость и пошлины"), items: [
-      tx("Price far below or above import prices for similar goods", "Цена намного ниже или выше цен импорта однородных товаров"),
-      tx("Value against the exporter's own export declaration", "Стоимость против экспортной декларации"),
       tx("Tariff preferences and proof of origin", "Тарифные преференции и подтверждение происхождения"),
       tx("Anti-dumping duties", "Антидемпинговые пошлины"),
     ] },

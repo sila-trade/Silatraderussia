@@ -209,7 +209,7 @@ describe("going ahead past what is still open", () => {
     expect(s.declaration.state).toBe("draft");
     expect(s.wentAhead).toEqual([expect.objectContaining({ step: "prepare", org: "tpartner", by: "p-kozlova", open: expect.arrayContaining([expect.objectContaining({ code: "missing" })]) })]);
     expect(s.wentAhead![0].open.map((x) => x.code)).toEqual(before);
-    expect(s.events.at(-1)!.action.en).toMatch(/^Went ahead with this still open: The commercial invoice isn't in yet/);
+    expect(s.events.at(-1)!.action.en).toMatch(/^Not closed yet: The commercial invoice isn't in yet/);
   });
 
   it("Rosselkhoznadzor notes its outcome before the goods are here: its call, recorded the same way", async () => {

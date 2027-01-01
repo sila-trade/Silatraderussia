@@ -110,7 +110,7 @@ describe("a step taken with something still open", () => {
       const p = said(org, id, a);
       expect(p.headings, org).toContain("Commercial invoice sent");
       expect(p.words, org).toContain("The letter of credit isn't in yet");
-      expect(p.events.join("\n"), org).toContain("Went ahead with this still open: The letter of credit isn't in yet");
+      expect(p.events.join("\n"), org).toContain("Not closed yet: The letter of credit isn't in yet");
       expect(p.events.join("\n"), org).not.toMatch(/still open: .*\byou/i);
     }
     // (the broker reads nothing of the credit: view.ts)
@@ -138,7 +138,7 @@ describe("a step taken with something still open", () => {
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number: "ILC-26-9", currency: "USD", total: 30000, latestShipment: "2027-03-31", validUntil: "2027-04-30" });
     expect(file(id).wentAhead!.find((x) => x.step === "credit:early")!.settled).toBeDefined();
     expect(said("gorizont", id, imp).headings).not.toContain("Commercial invoice sent");
-    expect(said("gorizont", id, imp).events.join("\n")).toContain("Went ahead with this still open: The letter of credit isn't in yet");
+    expect(said("gorizont", id, imp).events.join("\n")).toContain("Not closed yet: The letter of credit isn't in yet");
   });
 
   it("the declaration prepared with something open is the importer's side's: never the supplier's", () => {

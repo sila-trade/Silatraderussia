@@ -131,7 +131,8 @@ export default function Verifications() {
         {/* the company and the line of business it registered with, and one mark that its extract bears both out; a line
             of business the extract doesn't show is a rejection, with its reason (the owner, c99) */}
         {supplier && target && <div className="mb-3 space-y-2 text-[13px]">
-          <div><span className="text-muted">{say(AD_VERIFICATIONS_UI.lineOfBusiness)}: </span>{L(st.orgs[target.org]?.short ?? { en: "" })}{st.orgs[target.org]?.profile ? <> · {L(PROFILE[st.orgs[target.org].profile!])}</> : null}{activity === "maker" ? <> · {say(AD_VERIFICATIONS_UI.makesTheGoodsAProducer)}</> : activity === "trader" ? <> · {say(AD_VERIFICATIONS_UI.tradesTheGoods)}</> : null}</div>
+          <div className="font-semibold text-fg">{L(st.orgs[target.org]?.short ?? { en: "" })}</div>
+          {(st.orgs[target.org]?.profile || activity) && <div><span className="text-muted">{say(AD_VERIFICATIONS_UI.lineOfBusiness)}: </span>{[st.orgs[target.org]?.profile ? L(PROFILE[st.orgs[target.org].profile!]) : "", activity === "maker" ? say(AD_VERIFICATIONS_UI.makesTheGoodsAProducer) : activity === "trader" ? say(AD_VERIFICATIONS_UI.tradesTheGoods) : ""].filter(Boolean).join(" · ")}</div>}
           <label className="flex cursor-pointer items-start gap-2"><input type="checkbox" checked={extractOk} onChange={(e) => setExtractOk(e.target.checked)} className="mt-0.5 size-4 accent-[#0e2a4f]" />{say(AD_VERIFICATIONS_UI.extractConfirms)}</label>
         </div>}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} aria-label={decide?.approve ? say(AD_VERIFICATIONS_UI.note) : say(AD_VERIFICATIONS_UI.reason)} className={field} placeholder={decide?.approve ? say(AD_VERIFICATIONS_UI.optionalNote) : say(AD_VERIFICATIONS_UI.reasonTheCompanyWillSee)} />

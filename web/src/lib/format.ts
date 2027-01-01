@@ -141,6 +141,14 @@ export function fmtPrice(n: number, currency: string, lang: Lang) {
   return numberFormat(loc(lang), Number.isInteger(n) ? {} : { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 4) }).format(n);
 }
 
+/** A unit price with its currency, written as fmtMoney writes an amount (the rouble as its sign in Russian), with the
+ * price's own decimals. */
+export function fmtPriceMoney(n: number, currency: string, lang: Lang) {
+  const c = currency.trim().toUpperCase(), f = fmtPrice(n, c, lang);
+  if (!c) return f;
+  return lang === "ru" ? `${f}\u00a0${c === "RUB" ? "₽" : c}` : `${c} ${f}`;
+}
+
 /** The amount with its currency, as every screen, notice and e-mail writes money: in Russian the figure first and the
  * currency after it, the rouble as its sign ("3 696 000 ₽", "38 400 CNY"), as Russian documents write sums; in English
  * the code ahead of it ("RUB 3,696,000"). The figure alone where no currency is known. */

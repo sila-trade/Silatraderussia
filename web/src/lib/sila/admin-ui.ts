@@ -29,6 +29,8 @@ export const AD_AUDIT_UI = {
 
 export const AD_DESKS_UI = {
   allPosts: b("All posts", "Все посты"),
+  searchByNameOrPost: b("Search by name, position or post", "Поиск по имени, должности или посту"),
+  nobodyFound: b("Nobody found", "Никого не найдено"),
   availableOnTheLivePlatform: b("Available on the live platform", "Доступно на рабочей платформе"),
   customsAndAgencies: b("Customs and agencies", "Таможня и контролирующие органы"),
   customsDesks: b("Customs desks", "Рабочие места таможни"),

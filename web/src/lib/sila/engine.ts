@@ -14,7 +14,7 @@ import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_R
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, Layer, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
-import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
+import { dayStart, fmtDate, fmtMoney, fmtPriceMoney, homeDay, homeDays, minorUnits } from "../format";
 import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
 import { customsValue } from "./value";
 import { FTA_PROOF, type FtaProof } from "./regulation/fta";
@@ -765,6 +765,8 @@ export function exemptible(st: Pick<State, "rules">, s: Shipment, it: ChecklistI
 /** The optional documents that would help this file's goods through, not asked for yet and not sent by everyone who
  * would send one (goodToAddFrom): shown as good to add. One that is part of the route is chosen as the file opens only. */
 export function goodToAdd(st: Pick<State, "rules" | "docs">, s: Shipment): Rule[] {
+  // (a declared or cancelled file takes no more documents to help the goods through)
+  if (s.cancelled || isDeclared(s)) return [];
   const kw = tariffLines(s.lines, s.unlisted);
   return rulesAt(st).filter((r) => r.optional && !r.atOpening && ruleApplies(r, s, kw) && !wanted(r, s) && goodToAddFrom(st, s, r).length > 0);
 }
@@ -2737,7 +2739,6 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
   if (!pf || !invs.length || (!pf.lines?.some((l) => l.unitPrice > 0) && !pf.total)) return undefined;
   const label = b("Invoice agrees with the proforma", "Инвойс соответствует проформе-инвойсу");
   // (both prices written alike, each with its currency: "USD 1.25 on the invoice, USD 1.10 on the proforma")
-  const price = (n: number, c: string, lang: Lang = "en") => fmtPrice(n, c, lang);
   const cur = (pf.currency ?? "").trim().toUpperCase();
   // (each difference as words, and as the fact the importer's agreement to it binds to: the prices, never the invoice's
   // version, so a corrected invoice at the same prices keeps it; manual run E1 again)
@@ -2764,7 +2765,7 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
       if (Math.abs(p.unitPrice - l.unitPrice) > 0.00005) {
         const n = il.length > 1 ? `line ${i + 1}: ` : "", nRu = il.length > 1 ? `строка ${i + 1}: ` : "";
         // (each language writes money its own way: "USD 0.80", "0,80 USD")
-        said.push(b(`${n}unit price ${ic} ${price(l.unitPrice, ic)} on the invoice, ${ic} ${price(p.unitPrice, ic)} on the proforma`, `${nRu}цена за единицу ${price(l.unitPrice, ic, "ru")} ${ic} в инвойсе, ${price(p.unitPrice, ic, "ru")} ${ic} в проформе-инвойсе`));
+        said.push(b(`${n}unit price ${fmtPriceMoney(l.unitPrice, ic, "en")} on the invoice, ${fmtPriceMoney(p.unitPrice, ic, "en")} on the proforma`, `${nRu}цена за единицу ${fmtPriceMoney(l.unitPrice, ic, "ru")} в инвойсе, ${fmtPriceMoney(p.unitPrice, ic, "ru")} в проформе-инвойсе`));
         keys.push(`price ${l.hs ?? ""} ${ic} ${l.unitPrice} ${p.unitPrice}`);
       }
     });
