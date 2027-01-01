@@ -1819,6 +1819,12 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   }
   // the proforma in, by collection or on open account: the seller is asked for the rest now
   if (type === "PROFORMA" && dealPending && !proformaPending(s)) askAfterProforma(st, s);
+  // the goods shipped before it came (a transport document is in, bank.ts proformaPending): the deal stands, and what the
+  // seller and the importer's forwarder owe is asked now, no proforma told as received
+  else if (dealPending && !proformaPending(s)) {
+    askOwner(st, s, s.exporter, s.checklist.filter((i) => i.owner === s.exporter && isOpen(i) && i.type !== "PROFORMA").map((i) => i.key), s.importer);
+    askForwarder(st, s);
+  }
   // paid in advance: the importer's transfer confirmation goes to the seller it paid, which traces the payment with it
   // and confirms here once the money is in its account
   if (type === "SETTLE" && s.payment === "advance" && a.org === importerSide(st, s) && advancePending(s) && st.orgs[s.exporter])

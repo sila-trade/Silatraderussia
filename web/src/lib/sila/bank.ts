@@ -1,7 +1,7 @@
 import { counted, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf, upperFirst } from "../i18n";
 import { CARRIAGE_TYPES, carriagePaper, DOC_GROUPS, docOn, incotermOf, LADING_DOCS, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
-import { addDays, isOpen, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
+import { addDays, isOpen, asksOf, shipped, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
@@ -167,10 +167,12 @@ export const heldForAdvance = (s: Shipment, i: { owner: string; type: string; ru
  * By collection or on open account, the deal comes first too (TRADE-FLOWS S3): the seller's proforma states the goods,
  * the price, the Incoterm and the payment term (under a collection, the importer's bank that collects). Until it is in,
  * the seller owes nothing else and the importer's forwarder nothing. Files opened before the proforma came first don't
- * wait, nor files opened once the goods had shipped (the deal was struck, and paid for where it was paid in advance).
+ * wait, nor files opened once the goods had shipped (the deal was struck, and paid for where it was paid in advance),
+ * nor files whose goods shipped since (engine.ts shipped: a transport document is in; the real shipments' run, a truck's
+ * papers asked "once the proforma invoice is in" under its signed consignment note, and overdue).
  */
 export const proformaPending = (s: Shipment) => s.proformaPending
-  ?? ((s.payment === "cad" || s.payment === "open") && !isDeclared(s) && !s.shippedAtOpening && s.checklist.some((x) => x.rule === "P-PROFORMA" && !x.doc));
+  ?? ((s.payment === "cad" || s.payment === "open") && !isDeclared(s) && !s.shippedAtOpening && !shipped(s) && s.checklist.some((x) => x.rule === "P-PROFORMA" && !x.doc));
 /**
  * The credit is applied for with the supplier's proforma invoice or the contract, signed by it: until one is in, the
  * importer's request to its bank waits, and its bank card says so in one line (the owner, c49; TRADE-FLOWS P4.2). A file

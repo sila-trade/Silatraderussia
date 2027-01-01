@@ -245,6 +245,11 @@ describe("the payment to and from no commercial value", () => {
     expect(asked(id, "ningbo")).toEqual([keyOf(id, "PROFORMA")]);
     proforma(id);
     expect(asked(id, "ningbo")).toContain(keyOf(id, "INV"));
+    // (nor once the goods shipped before it came: a transport document in, the deal stands and the rest is asked)
+    const fca = open({ incoterm: "FCA Ningbo" }), bl = item(fca, "BL")!;
+    expect(proformaPending(file(fca))).toBe(true);
+    FORM.submitDocument(st, as(bl.owner), fca, bl.key, pdf("bl"), "link", undefined, { number: "BL-1" });
+    expect([proformaPending(file(fca)), asked(fca, "ningbo")]).toEqual([false, expect.arrayContaining([keyOf(fca, "INV")])]);
   });
 
   it("from a sale to no commercial value: no deal first, the supplier is asked at once for its proforma invoice for customs", () => {
