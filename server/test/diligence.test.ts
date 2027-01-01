@@ -96,14 +96,15 @@ describe("the rules", () => {
     expect(accountProblem("6222 0210 0112 3456 789", "CN")).toBeUndefined();
     expect(accountProblem("BANK OF CHINA", "CN")?.en).toMatch(/isn't an account number$/);
   });
-  it("a registration number in its register's form: Saudi Arabia's ten digits, China's credit code by its check, the UK's eight", () => {
-    expect(registryProblem("1010 123456", "SA")).toBeUndefined();
-    expect(registryProblem("CR-55512", "SA")?.en).toBe("The registration number given, CR-55512, isn't a Saudi commercial registration number (ten digits)");
+  it("a registration number in its register's form: Kazakhstan's twelve digits, Belarus's nine, China's credit code by its check, the UK's eight", () => {
+    expect(registryProblem("0407 4000 1234", "KZ")).toBeUndefined();
+    expect(registryProblem("BIN-55512", "KZ")?.en).toBe("The registration number given, BIN-55512, isn't a Kazakh business identification number (twelve digits)");
+    expect(registryProblem("190 123 456", "BY")).toBeUndefined();
     expect(registryProblem("91330100799655058B", "CN")).toBeUndefined();
     expect(registryProblem("91330100799655058C", "CN")?.en).toMatch(/isn't a Chinese unified social credit code/);
     expect(registryProblem("SC123456", "GB")).toBeUndefined();
     // a register with no one form: its own check, once Sila reads it
-    expect(registryProblem("55512", "QA")).toBeUndefined();
+    expect(registryProblem("55512", "TR")).toBeUndefined();
   });
   it("a company's name against its register's: the legal form in any language set aside", () => {
     expect(nameMatch("company", words("Arçelik A.Ş."), words("ARÇELİK ANONİM ŞİRKETİ"))?.unmatched).toEqual({ ours: [], listed: [] });
@@ -408,8 +409,9 @@ describe("a company that can't be what it says", () => {
     expect(o.kyb!.checks.registry).toMatchObject({ state: "ok", ref: "91330000733796106P" });
     expect(o.kyb!.checks.signatory).toMatchObject({ state: "ok", source: { en: "Zhou Lan, Legal representative: named on the registry extract" } });
     expect(o.kyb!.checks.bank).toMatchObject({ state: "ok", source: { en: "6222021009987654321 · HZCBCN2H: an account in China in the company's name, on its bank's letter" } });
-    // the signatory it named was screened and looked up among public office holders, like the people on Sila
-    expect(asked.some((u) => u.includes("wikidata.test") && decodeURIComponent(u).includes("Zhou Lan"))).toBe(true);
+    // the signatory it named was screened, like the people on Sila
+    // (the signatory is screened on Russia's own lists only: no source outside Russia and the EAEU is asked, c10)
+    expect(asked.some((u) => u.includes("wikidata"))).toBe(false);
     expect((await pool.query("select 1 from screened where subject = $1", [`signatory:${org}`])).rowCount).toBe(1);
     const st = await admin.state(), v = await verification(org);
     expect(v).toMatchObject({ state: "pending_review", ready: expect.any(String), checked: expect.any(String) });

@@ -684,11 +684,16 @@ export function ruleNote(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id"
   const n = noteOf(r, s, st), stop = (x: string) => (/[.!?]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
   return { en: stop(n.en), ru: stop(ruOf(n)), ...(n.ru ? { ru: stop(n.ru) } : {}) };
 }
+// the buyer pays the carriage under the file's terms: the freight invoice's one line, on its row and under its "?"
+const freightNote = (s?: Partial<Pick<Shipment, "incoterm">>): Bi | undefined => {
+  const rule = incotermOf(s?.incoterm).rule;
+  return rule ? renderBi(msg("rule.note.freight", { terms: { code: rule } })) : undefined;
+};
 function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: NoteFile, st?: Pick<State, "docs"> & Partial<Pick<State, "orgs">>): Bi {
   if (r.id === "P-PROFORMA" && s?.payment && PROFORMA_NOTE[s.payment]) return PROFORMA_NOTE[s.payment]!;
   // the freight invoice: why the file asks it, in one line, the rule of the sale that has the buyer pay the carriage
   // (the owner, c60)
-  if (r.id === "T-FREIGHT" && incotermOf(s?.incoterm).rule) return renderBi(msg("rule.note.freight", { terms: { code: incotermOf(s?.incoterm).rule! } }));
+  if (r.id === "T-FREIGHT" && freightNote(s)) return freightNote(s)!;
   // a multimodal bill's originals as this file sends them: through the banks, by courier, or surrendered at origin
   if ((r.id === "M-FBL" || r.id === "M-FBL-RAIL") && s) return renderBi(msg("rule.note.originals", { note: { text: r.note }, how: { key: originalsHow({ payment: s.payment, originals: s.originals }) }, telex: { docType: "TELEX" } }));
   // the line's release by sea against the bill this file has (guide.ts RELEASE), never "the bill of lading or the sea
@@ -734,7 +739,7 @@ export function ruleOptional(r: Pick<Rule, "optional"> & Partial<Pick<Rule, "id"
 /** Why a document of the sale's terms is on this file, in one line from the file: the buyer pays the freight under its
  * Incoterm, so the freight invoice proves what customs adds to the price (ТК ЕАЭС, ст. 40; the owner, c60). */
 export const termsWhy = (s: Pick<Shipment, "incoterm">, it: Pick<ChecklistItem, "rule">): Bi | undefined =>
-  it.rule === "T-FREIGHT" && s.incoterm ? fragment(msg("engine.freightByBuyer", { terms: { code: s.incoterm } })) : undefined;
+  it.rule === "T-FREIGHT" ? freightNote(s) : undefined;
 
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
 export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes">>) => !s.exemptions?.some((x) => x.rule === r.id)

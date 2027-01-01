@@ -2203,7 +2203,6 @@ export const MESSAGES = {
   "engine.proformaCheck.1": { en: "the invoice is in {ic}, the proforma in {cur}", ru: "валюта инвойса — {ic}, проформы — {cur}", p: { ic: "code", cur: "code" } },
   "engine.proformaCheck.2": { en: "the invoice totals {inv}, the proforma {pf}", ru: "сумма инвойса {inv}, проформы — {pf}", p: { inv: "money", pf: "money" } },
   "engine.termsOfAll.1": { en: "{incoterm} on the file and its {length} invoices", ru: "{incoterm} в досье и во всех инвойсах ({length})", p: { incoterm: "code", length: "code" }, moved: true },
-  "engine.freightByBuyer": { en: "The buyer pays the freight ({terms})", ru: "Фрахт оплачивает покупатель ({terms})", p: { terms: "code" } },
   "engine.insuranceByBuyer": { en: "Under {terms} the buyer insures; the premium is part of the customs value", ru: "По {terms} страхует покупатель; премия входит в таможенную стоимость", p: { terms: "text" } },
   "engine.termsCheck.1": { en: "The invoice doesn't state its delivery terms. The file: {incoterm}", ru: "В инвойсе не указаны условия поставки. В досье: {incoterm}", p: { incoterm: "text" } },
   "engine.reuseCheck.1": { en: "Invoice {number} ships in partial shipments: this is the first", ru: "По инвойсу {number} товар отгружается частями: это первая партия", p: { number: "code" } },
