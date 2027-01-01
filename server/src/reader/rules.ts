@@ -25,7 +25,7 @@ import { isWorkbook, workbookCells } from "../lib/workbook";
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r67";
+export const RULES_VERSION = "r68";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -881,7 +881,9 @@ const MONEY = "( \\([^()]{1,20}\\)|,? \\p{L}{3})?";
 const RU_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
   // (and "КОД" alone beside "КОД ИЗДЕЛИЯ", as a parts supplier heads the ТН ВЭД column: a code not on the tariff is read
   // unsure, so an article number under it is for the sender to check)
-  hs: "код|код тн вэд|код тн вэд еаэс|тн вэд|тн вэд еаэс|код товара по тн вэд|код тнвэд|тнвэд",
+  // ("описание товаров", the goods in the plural as a Russian packing list heads them, and "кодтн вэд", a scan's "код тн
+  // вэд" run together: neither named its column, and the table wasn't found; the real shipments' run)
+  hs: "код|код тн вэд|код тн вэд еаэс|тн вэд|тн вэд еаэс|код товара по тн вэд|код тнвэд|тнвэд|кодтн вэд",
   unitPrice: `(цена|цена за единицу|цена за ед|цена за ед\\.|стоимость за единицу)${MONEY}`,
   value: `(сумма|стоимость|общая стоимость|сумма итого|итого|всего)${MONEY}`,
   // (a parts supplier's "КОЛ-ВО ШТ", "НАИМЕНОВАНИЕ ИЗДЕЛИЯ", "КОД ИЗДЕЛИЯ", its catalogue number: the real shipments' run)
@@ -899,7 +901,7 @@ const RU_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
   year: "год выпуска|год изготовления",
   produced: "дата производства|дата изготовления|дата выработки",
   expires: "срок годности|годен до|употребить до|дата окончания срока годности",
-  desc: "наименование|наименование товара|наименование товаров|описание|описание товара|товар|наименование и описание товара|наименование изделия|наименование изделий|наименование продукции|описание товара \\/ код тн вэд",
+  desc: "наименование|наименование товара|наименование товаров|описание|описание товара|описание товаров|товар|наименование и описание товара|наименование и описание товаров|наименование изделия|наименование изделий|наименование продукции|описание товара \\/ код тн вэд",
 };
 /** And as Chinese documents print them (RD-17). */
 const ZH_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
