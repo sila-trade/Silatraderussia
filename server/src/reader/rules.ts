@@ -25,7 +25,7 @@ import { isWorkbook, workbookCells } from "../lib/workbook";
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r65";
+export const RULES_VERSION = "r66";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -178,6 +178,10 @@ const halves = (raw: string) => {
   // first Latin word of the Russian half)
   const at = /^(.*[\p{Script=Arabic}\p{Script=Cyrillic}][^/|]*?)\s*[/|]\s*([A-Za-z][^/|]*)$/u.exec(s) ?? /^([A-Za-z][^/|]*?)\s*[/|]\s*([\p{Script=Arabic}\p{Script=Cyrillic}][^/|]*)$/u.exec(s);
   if (at) return [at[1].trim(), at[2].trim()];
+  // (or two Latin-script languages, a Turkish blank's "Araç Plakası / Truck plate number": halves of two words or more
+  // each, spaced about the slash, so "Buyer / consignee", two labels joined, stays one)
+  const two = /^(\p{L}[^/|]*?\s\S[^/|]*?)\s+[/|]\s+(\p{L}[^/|]*?\s\S[^/|]*)$/u.exec(s);
+  if (two && /^[A-Za-z]/.test(two[2]) && !/[\p{Script=Arabic}\p{Script=Cyrillic}]/u.test(s)) return [two[1].trim(), two[2].trim()];
   const m = /^(.*?[\p{Script=Arabic}\p{Script=Cyrillic}][^A-Za-z]*?)\s*[/|]?\s*([A-Za-z][^\p{Script=Arabic}\p{Script=Cyrillic}]*)$/u.exec(s)
     ?? /^([^\p{Script=Arabic}\p{Script=Cyrillic}]*?[A-Za-z][^\p{Script=Arabic}\p{Script=Cyrillic}]*?)\s*[/|]?\s*([\p{Script=Arabic}\p{Script=Cyrillic}].*)$/u.exec(s);
   return m ? [m[1], m[2]] : [];
@@ -218,8 +222,8 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   vessel: /^(vessel|vessel name|ocean vessel|vessel \/ voyage|vessel and voyage|vessel voy\.? no\.?|vessel \/ voy\.?|(ocean )?vessel ?\/ ?voy\.? no\.?|ocean vessel ?\/ ?voyage( no\.?)?|navire|schiff|buque|gemi|السفينة|اسم السفينة|السفينة \/ الرحلة|السفينة والرحلة)$/,
   voyage: /^(voyage|voyage no\.?|voy\.? no\.?|voy\.?|voyage number|رقم الرحلة)$/,
   flight: /^(flights?|flight no\.?|flight number|flight ?\/ ?date|requested flight|requested flight ?\/ ?date|routing \/ flights?|routing and flights?)$/,
-  plate: /^(truck|truck no\.?|truck plate( no\.?)?|plate|plate no\.?|plate number|vehicle|vehicle no\.?|vehicle plate|vehicle registration|registration no\.?|registration plate|trailer no\.?|رقم اللوحة|رقم الشاحنة)$/,
-  pol: /^(port of loading|airport of departure|place of loading|place of receipt|place of taking over|place and date of taking over|taking over|taken over|goods taken over|place of taking over of the goods|loading port|pol|port de chargement|verladehafen|puerto de carga|yükleme limanı|ميناء الشحن)$/,
+  plate: /^(truck|truck no\.?|truck plate( no\.?| number)?|plate|plate no\.?|plate number|vehicle|vehicle no\.?|vehicle plate|vehicle registration|registration no\.?|registration plate|trailer no\.?|رقم اللوحة|رقم الشاحنة)$/,
+  pol: /^(port of loading|airport of departure|place of loading|place of receipt|place of taking over|place and date of taking over|place and date of taking over the goods|place and date of taking over of the goods|taking over|taken over|goods taken over|place of taking over of the goods|loading port|pol|port de chargement|verladehafen|puerto de carga|yükleme limanı|ميناء الشحن)$/,
   pod: /^(port of discharge|airport of destination|place of discharge|place of delivery|place designated for delivery|place of delivery of the goods|discharge port|destination|pod|port of destination|port de déchargement|löschhafen|puerto de descarga|boşaltma limanı|ميناء التفريغ|ميناء الوصول)$/,
   // (a block for both: "Exporter / producer", "Producer & exporter", "Exporter and manufacturer"; run D on Test, 10 November)
   producerName: /^(producer|(?:exporter|shipper)\s*(?:\/|&|and)\s*(?:producer|manufacturer)|(?:producer|manufacturer)\s*(?:\/|&|and)\s*(?:exporter|shipper)|name of producer|producer's name|producer's name and address|name and address of producer|manufacturer|manufacturer's name|name of manufacturer|name and address of manufacturer|fabricant|hersteller|productor|fabricante|üretici|المنتج|المنتِج|اسم المنتج|اسم المنتج وعنوانه|المنتج والمصدر|المصنع|الشركة المصنعة)$/,
@@ -448,6 +452,8 @@ function under(rows: Row[], at: number, h: Cell, more: boolean | "name"): { s: s
       const lv = /^(.{2,45}?)\s*[:：]\s*\S/.exec(next.s);
       const box = /^\s*\d{1,2}(?:\.\d{1,2})*\.?\s*(?=\p{L}{3})/u;
       if (lv && (known(lv[1]) || (box.test(lv[1]) && !/\d/.test(lv[1].replace(box, ""))))) break;
+      // (nor the next box's number and heading alone, "18. Taşıyıcı notları" under a CMR's plates: the real shipments' run)
+      if (/^\s*\d{1,2}\.\s*\p{Lu}/u.test(next.s) && !/\d/.test(next.s.replace(/^\s*\d{1,2}\.\s*/, ""))) break;
       // (a name runs on only while it is unfinished: "Провинциальное управление … г." over "Бурса")
       if (more === "name" && !unfinished(s, next.s)) break;
       // (a reference broken at its hyphen or slash joins up; a spaced slash keeps its space: "KOLOS / RUSSIA /" over "CHICKEN")
@@ -784,6 +790,8 @@ export function kgIn(s: string): number | undefined {
 export function amountIn(s: string): number | undefined {
   // a scan's figures as an OCR may misread them: a letter O for a zero, an l or I for a one, inside a number ("3,2O0")
   s = s.replace(/(?<=\d[,.]?)[Oo]+(?=[\d,.\s]|$)/g, (m) => "0".repeat(m.length)).replace(/(?<=\d[,.]?)[lI|]+(?=[\d,.\s]|$)/g, (m) => "1".repeat(m.length));
+  // (and two marks where one is printed, "410,.500,00": a speck read beside the point; the last is the figure's own)
+  s = s.replace(/(?<=\d)[,.]+([,.])(?=\d)/g, "$1");
   const m = /-?\d{1,3}(?:[ ,.\u00A0\u202F]\d{3})+(?:[.,]\d{1,3})?|-?\d+(?:[.,]\d{1,3})?/.exec(s.replace(/(?<=\d) (?=\d{3}\b)/g, "\u00A0"));
   if (!m) return undefined;
   let x = m[0].replace(/[\u00A0\u202F ]/g, "");
@@ -870,10 +878,15 @@ const COLUMNS: [keyof ReadLine, RegExp][] = [
 const KG = "( \\(кг\\)|,? кг)?";
 const MONEY = "( \\([^()]{1,20}\\)|,? \\p{L}{3})?";
 const RU_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
-  hs: "код тн вэд|код тн вэд еаэс|тн вэд|тн вэд еаэс|код товара по тн вэд|код тнвэд|тнвэд",
+  // (and "КОД" alone beside "КОД ИЗДЕЛИЯ", as a parts supplier heads the ТН ВЭД column: a code not on the tariff is read
+  // unsure, so an article number under it is for the sender to check)
+  hs: "код|код тн вэд|код тн вэд еаэс|тн вэд|тн вэд еаэс|код товара по тн вэд|код тнвэд|тнвэд",
   unitPrice: `(цена|цена за единицу|цена за ед|цена за ед\\.|стоимость за единицу)${MONEY}`,
   value: `(сумма|стоимость|общая стоимость|сумма итого|итого|всего)${MONEY}`,
-  qty: "кол-во|кол во|количество",
+  // (a parts supplier's "КОЛ-ВО ШТ", "НАИМЕНОВАНИЕ ИЗДЕЛИЯ", "КОД ИЗДЕЛИЯ", its catalogue number: the real shipments' run)
+  // (or any word over "/ шт", the heading's word a scan made Latin, "KONMYECTBO/" over "ШТ": a count in pieces, which
+  // the line's own sum then checks)
+  qty: "(кол-во|кол во|количество)(,? ?\\/? ?шт\\.?)?|_?(?!цена|стоим|сумм)[^\\s/]{4,14} ?\\/ ?шт\\.?",
   unit: "ед изм|ед\\. изм\\.?|ед\\.изм\\.?|единица измерения|ед\\.?",
   packages: "мест|кол-во мест|количество мест|число мест|грузовых мест|упаковок|кол-во упаковок",
   netKg: `(нетто|вес нетто|масса нетто)${KG}`,
@@ -881,11 +894,11 @@ const RU_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
   origin: "страна происхождения|происхождение|страна",
   kind: "вид упаковки|тип упаковки|упаковка",
   batch: "партия|номер партии|лот|номер лота",
-  model: "модель|артикул|тип",
+  model: "модель|артикул|тип|код изделия|артикул изделия|каталожный номер|номер детали",
   year: "год выпуска|год изготовления",
   produced: "дата производства|дата изготовления|дата выработки",
   expires: "срок годности|годен до|употребить до|дата окончания срока годности",
-  desc: "наименование|наименование товара|наименование товаров|описание|описание товара|товар|наименование и описание товара",
+  desc: "наименование|наименование товара|наименование товаров|описание|описание товара|товар|наименование и описание товара|наименование изделия|наименование изделий|наименование продукции|описание товара \\/ код тн вэд",
 };
 /** And as Chinese documents print them (RD-17). */
 const ZH_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
@@ -1022,6 +1035,14 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
     }
     // a group's subtotal inside the table: neither a line nor part of one
     if (/^sub-?total\b/i.test(row.cells[0]?.s ?? "")) continue;
+    // the table's total row with no word of its own (a parts invoice's "12 · 3215,40 · $41 075,20" under its lines, "ВСЕГО"
+    // printed under the table): no description or code, and an amount under the amount's heading that is the sum of the
+    // amounts above it (the real shipments' run)
+    const valCol = cols.find((c) => c.k === "value"), amt = (x: Row) => x.cells.filter((c) => valCol && colOf(cols, c) === valCol).map((c) => amountIn(c.s.replace(/^[$S]\s*/, ""))).find((n) => n !== undefined);
+    if (valCol && body.length >= 2 && !row.cells.some((c) => { const k = colOf(cols, c)?.k; return (k === "desc" || k === "hs") && /\p{L}{2}|\d{4}/u.test(c.s); })) {
+      const sum = body.reduce((t, x) => t + (amt(x) ?? 0), 0), own = amt(row);
+      if (own !== undefined && sum > 0 && Math.abs(sum - own) <= Math.max(0.011, own * 0.0001)) { total = row; break; }
+    }
     // the next section ("Summary", "Remarks"), or a second row of headings with no figures (a summary table's)
     if ((/^(summary|totals|remarks|notes|terms and conditions|bank details|payment terms)\b/i.test(row.cells[0]?.s ?? "") && row.cells.length === 1)
       || (body.length && row.cells.some((c) => column(c.s)) && row.cells.every((c) => !/\d/.test(c.s) || /^[^\d]*\[?%\]?$/.test(c.s)))) {
@@ -1061,6 +1082,18 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
     const ku = [...kinds(under)].filter((k) => k !== undefined);
     if (ka.has(undefined) || !ku.length || !ku.every((k) => ka.has(k))) continue;
     body.splice(i, 2, { ...next, cells: [...a.cells, ...next.cells].sort((x, y) => x.x0 - y.x0) });
+  }
+  // a goods row whose cells sit at different heights in one tall row (a parts invoice's: the figures a little over the
+  // row's number, code and description, as the scan sets them): two lines less than half a line apart, with no figure
+  // under a heading in both, are one row, a word wrapping its cell ("ВЕЛИКОБРИТАНИ" over "я") joining it (the real
+  // shipments' run)
+  for (let i = 0; i + 1 < body.length; i++) {
+    const [a, next] = [body[i], body[i + 1]];
+    if (a.page !== next.page || a.y - next.y >= 0.6 * Math.max(a.h, next.h)) continue;
+    const ka = new Set(a.cells.map((c) => colOf(cols, c)?.k).filter(Boolean));
+    if (next.cells.some((c) => { const k = colOf(cols, c)?.k; return !!k && ka.has(k) && /\d/.test(c.s); })) continue;
+    body.splice(i, 2, { ...next, cells: [...a.cells, ...next.cells].sort((x, y) => x.x0 - y.x0) });
+    i--;
   }
   // codes no heading names ("Код ТН ВЭД" a photo reads as "Код TH Bon"): a column of goods codes, one on each goods row,
   // set one under another, is the codes' column
@@ -1160,6 +1193,7 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
   // the unit the quantity's heading names: "Qty (pcs)", "Quantity (kg)"
   // (every unit as the document prints it, "TNE", "PCS", "kg": manual run M6 F6 showed "64 TNE" changed to "64 tne")
   const headUnit = /\(([a-z]{1,8})\.?\)$/i.exec(t.cols.find((c) => c.k === "qty")?.cell.s.trim() ?? "")?.[1];
+  const ruCode = /[\p{Script=Cyrillic}]/u.test(t.cols.find((c) => c.k === "hs")?.cell.s ?? "");
   // a line's batch and dates as printed, which a wrapped cell continues on the row under it, read once the rows are in
   const raw = new Map<ReadLine, Partial<Record<"batch" | "produced" | "expires" | "origin", string>>>(), conf = new Map<ReadLine, (k: keyof ReadLine) => number>();
   for (const row of t.body) {
@@ -1231,6 +1265,10 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     const l: ReadLine = {};
     // an HS code printed in the description ("Wiper blades - 8512.40.4000"), where the table has no column for it
     let descText = by.get("desc");
+    // (or named by its label anywhere in it, "HS CODE no:8501.10.99.00.00 Made in …": the code's first ten figures, for
+    // the sender to check: the real shipments' run)
+    const named = !by.has("hs") && descText ? /\b(?:hs\s*code|h\.s\.(?:\s*code)?|gtip|код тн вэд|тн вэд)\s*(?:n[o0u]\.?|№)?\s*[:.]?\s*(\d{2}\s?\d{2}(?:[.\s]?\d{2}){1,4})/iu.exec(descText) : null;
+    if (named && descText && named[1].replace(/\D/g, "").length >= 6) { by.set("hs", named[1].replace(/\D/g, "").slice(0, 10)); sure.set("hs", Math.min(sure.get("desc") ?? 1, 0.7)); descText = descText.replace(named[0], "").replace(/\s{2,}/g, " ").trim(); }
     const hsIn = !by.has("hs") && descText ? /\b(\d{4}\.\d{2}(?:\.\d{2,4}){0,2}(?:\.\d)?)\s*$/.exec(descText) : null;
     if (hsIn && descText) { by.set("hs", hsIn[1]); sure.set("hs", Math.min(sure.get("desc") ?? 1, 0.85)); descText = descText.slice(0, hsIn.index).replace(/[\s,;:–-]+$/, ""); }
     // the row's own number printed before the description ("1.", "2)", or a "№" column's bare "1" its cell ran into,
@@ -1240,8 +1278,16 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     const yr = /\b(19|20)\d\d\b/.exec(by.get("year") ?? "");
     if (yr) l.year = rvc("year", Number(yr[0]), 0.95);
     if (descText) l.desc = rvc("desc", descText, 0.95);
-    const hs = by.get("hs")?.replace(/\D/g, "");
-    if (hs && hs.length >= 6 && hs.length <= 12) l.hs = rvc("hs", hs, onTariff(hs) ? 0.95 : 0.6);
+    // (a letter a scan made of a figure inside the code, "850440900В", is that figure; and the row's number set apart
+    // before the code, "7 850440900В", is no part of it: the real shipments' run)
+    const hsRaw = by.get("hs")?.trim().replace(/(?<=\d)[ВB](?=\d|$)/g, "8").replace(/(?<=\d)[ОOоo](?=\d|$)/g, "0").replace(/(?<=\d)З(?=\d|$)/g, "3");
+    const ledBy = hsRaw ? /^(\d{1,2})\s+(\d[\d.\s]{7,})$/.exec(hsRaw) : null;
+    let hs = (ledBy ? ledBy[2] : hsRaw)?.replace(/\D/g, "");
+    // (eleven figures under a ТН ВЭД heading is no code of its ten: the table's row number read onto the code beside it, "1" and
+    // "8504409000" as "18504409000"; the code is its last ten, for the sender to check: the real shipments' run)
+    const rowNo = hs?.length === 11 && ruCode ? hs.slice(1) : ledBy || hsRaw !== by.get("hs")?.trim() ? hs : undefined;
+    if (rowNo) hs = rowNo;
+    if (hs && hs.length >= 6 && hs.length <= 12) l.hs = rvc("hs", hs, !onTariff(hs) ? 0.6 : rowNo ? 0.85 : 0.95);
     let q = by.get("qty");
     // (a ten-digit ТН ВЭД code read into the quantity's column, the code's own column not found on a scan: it is the
     // line's code, never a quantity, and the figure after it the quantity; audit 3 TF-02)
@@ -1256,6 +1302,10 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     if (by.has("unit")) l.unit = rvc("unit", by.get("unit")!.replace(/\.$/, ""), 0.95);
     else if (l.qty && !l.unit && headUnit) l.unit = rv(headUnit, 0.9);
     for (const k of ["unitPrice", "value", "packages", "netKg", "grossKg"] as const) {
+      // (two figures, each with its decimals, in the amount's cell, "245,00 490.000,00": the price run into it from a
+      // heading a scan lost; the amount is the last, for the sender to check: the real shipments' run)
+      const two = k === "value" ? /^(\S*\d[.,]\d{2})\s+(\S*\d[.,]\d{2})$/.exec(by.get(k)?.trim() ?? "") : null;
+      if (two) { const n = amountIn(two[2]); if (n !== undefined) { l[k] = rvc(k, n, 0.7); continue; } }
       const n = by.has(k) ? (k === "packages" ? countIn : k === "netKg" || k === "grossKg" ? kgIn : amountIn)(by.get(k)!) : undefined;
       // (a figure read with marks round it that no figure prints, "«4.412,", is a scan's guess at it: the sender checks it)
       const clean = /^[$€£¥₽]?\s*[\d\s.,]+%?(?:\s*[\p{L}³]{1,8}\.?)?$/u.test(by.get(k)?.trim() ?? "");
@@ -1277,7 +1327,8 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     if (perKind) l.kind = rv(perKind, 0.8);
     // (a cell that names no country it reads, as one wrapped over two lines, "People's Republic of" / "China": the
     // country the document states for all its goods, a little less sure)
-    const own = by.has("origin") ? countryIn(by.get("origin")!) : undefined;
+    // (a country's name broken over its cell's lines, "ВЕЛИКОБРИТАНИ" over "я", is one word)
+    const own = by.has("origin") ? countryIn(by.get("origin")!) ?? countryIn(by.get("origin")!.replace(/(?<=\p{L}) (?=\p{L}{1,3}$)/u, "")) : undefined;
     if (own) l.origin = rvc("origin", own, 0.95);
     else if (origin) l.origin = rv(origin, by.has("origin") ? 0.8 : 0.9);
     raw.set(l, { batch: by.get("batch"), produced: by.get("produced"), expires: by.get("expires"), origin: by.get("origin") });
@@ -1289,10 +1340,26 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
       // (a quantity printed with a space between its thousands, "2 400", that a scan reads as a point, "2.400": the
       // thousands where only they make the sum; audit 3 TF-02)
       if (!fits(Number(l.qty.value)) && /^\s*\d{1,3}[.,]\d{3}(?!\d)/.test(q ?? "") && fits(Number(l.qty.value) * 1000)) l.qty = rv(Number(l.qty.value) * 1000, l.qty.confidence);
+      // (a scan's misreadings the line's own sum shows, each put right only where the sum then holds exactly, and left for
+      // the sender to confirm; a price that is simply wrong, its sum off by a little, stays wrong for the check to find: the amount's currency sign read as a figure, "$2.310,00" as "52.310,00"; a price's decimal
+      // comma lost, "418,00" as "41800"; or its decimals split off into a cell of their own, "212" and "40"; the real
+      // shipments' run, 1 January 2027)
+      const qn = Number(l.qty.value), pn = Number(l.unitPrice.value), vn = Number(l.value.value), rawV = (by.get("value") ?? "").trim();
+      const within = (a: number, b: number) => Math.abs(a - b) <= Math.max(0.01, b * 0.001);
+      let mended = false;
+      if (!fits(qn) && /^[58S$]\s*\d/.test(rawV)) { const w = amountIn(rawV.replace(/^[58S$]\s*/, "")); if (w !== undefined && within(qn * pn, w)) { l.value = rv(w, 0.85); mended = true; } }
+      if (!mended && !fits(qn) && qn > 0) {
+        const per = vn / qn;
+        // (or its first figures lost to a smudge, "М27.00" for "6 327,00", where the sum's price ends in what was read)
+        if ([pn / 100, pn / 10].some((x) => within(x, per)) || (Number.isInteger(pn) && pn >= 10 && Math.abs(per - Math.round(per)) < 0.001 && String(Math.round(per)).endsWith(String(pn)) && Math.round(per) !== pn) || (Number.isInteger(pn) && Math.trunc(per) === pn && per !== pn && Math.abs(per * 100 - Math.round(per * 100)) < 1e-6)) { l.unitPrice = rv(Math.round(per * 10000) / 10000, 0.85); mended = true; }
+      }
       const agree = fits(Number(l.qty.value));
-      for (const v of [l.qty, l.unitPrice, l.value]) v.confidence = agree ? 1 : Math.min(v.confidence, 0.6);
+      for (const v of [l.qty, l.unitPrice, l.value]) v.confidence = agree ? (mended ? Math.min(v.confidence, 0.85) : 1) : Math.min(v.confidence, 0.6);
     }
-    if (Object.keys(l).length >= 1) out.push(l);
+    // (a package count alone on its line, the cell merged over the lines round it, "1" over two lines' rows, is theirs
+    // together, no line of its own: the real shipments' run)
+    const alone = Object.keys(l).filter((k) => k !== "origin" && k !== "kind");
+    if (Object.keys(l).length >= 1 && !(out.length && alone.length === 1 && alone[0] === "packages")) out.push(l);
   }
   for (const l of out) {
     // a vehicle's year as its description gives it, its wrapped rows included ("…, year of manufacture 2014", "model
@@ -1451,6 +1518,7 @@ export function withoutBoxNumbers(lines: TextLine[], heads = new Set<string>(), 
 }
 
 /** What a document of the type states, read by the rules from its text's lines (a PDF's own, or the OCR's). */
+const vowelless = (s: string) => s.split(/[\s,.;:«»"()/-]+/).some((w) => w.length >= 4 && /\p{Ll}/u.test(w) && /^\p{L}+$/u.test(w) && !/^gmbh$/i.test(w) && !/[aeiouyàâäéèêëîïôöûüıаеёиоуыэюяіїєөүұ]/iu.test(w));
 export function readLines(type: DocType, lines: TextLine[]): Reading {
   decimals = decimalsIn(lines.map((l) => l.text).join("\n"));
   try {
@@ -1469,6 +1537,9 @@ export function readLines(type: DocType, lines: TextLine[]): Reading {
       for (const k of counted) if (again[k]) r[k] = again[k]; else delete r[k];
     }
     for (const k of WORDY) if (noName(r[k])) delete r[k];
+    // a name with a word no language writes, four or more letters in lower case with no vowel ("KrTnv", a stamp's letters
+    // read through its ink), is a scan's guess: the sender checks it (the real shipments' run)
+    for (const k of WORDY) { const v = r[k]; if (v && typeof v.value === "string" && vowelless(v.value)) v.confidence = Math.min(v.confidence, 0.6); }
     // a document's package count that is one goods line's of several, and not their sum (an e-Fatura's "2.400 Koli" under
     // its last line, read for the document's: audit 3 TF-03): the sender checks it
     const rd = r as Reading;
@@ -2059,8 +2130,15 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   // prints no label for it)
   if (!no && kind === "transport") {
     const top = rows.slice(0, 12), title = top.findIndex((x) => x.cells.some((c) => /(^|\s)(cmr|смр)$|товарно-транспортная|накладная$|consignment note|waybill|bill of lading/i.test(c.s.trim())));
-    const c = title < 0 ? undefined : top.slice(title, title + 6).flatMap((x) => x.cells).find((x) => /^(?:№|no\.?)\s*[A-Z0-9][\w/-]*\d[\w/-]*$/i.test(x.s.trim()));
-    if (c) no = { s: c.s.trim().replace(/^(?:№|no\.?)\s*/i, ""), conf: Math.min(0.85, c.c), way: "place" };
+    // (the sign as a Turkish or English blank prints it, "No : 731504-2", "N° 5512", "CMR No: 731504-5": a colon or a
+    // scan's semicolon after it, a degree sign in it)
+    const SIGN = /^(?:cmr\s+)?(?:№|n[°º]|no\.?|nr\.?)\s*[:.;]?\s*/i;
+    const c = title < 0 ? undefined : top.slice(title, title + 6).flatMap((x) => x.cells).find((x) => SIGN.test(x.s.trim()) && /^[A-Z0-9][\w/‘’'-]*\d[\w/‘’'-]*$/i.test(x.s.trim().replace(SIGN, "")));
+    if (c) no = { s: c.s.trim().replace(SIGN, ""), conf: Math.min(0.85, c.c), way: "place" };
+    // (or the sign alone in its cell, the number in the next: "№:" then "731504-5")
+    const alone = c || title < 0 ? undefined : top.slice(title, title + 6).map((x) => x.cells.findIndex((y) => /^(?:cmr\s+)?(?:№|n[°º]|no\.?|nr\.?)\s*[:.;]?$/i.test(y.s.trim())) >= 0 ? x : undefined).find(Boolean);
+    const after = alone && alone.cells[alone.cells.findIndex((y) => /^(?:cmr\s+)?(?:№|n[°º]|no\.?|nr\.?)\s*[:.;]?$/i.test(y.s.trim())) + 1];
+    if (!no && after && /^[A-Z0-9][\w/‘’'-]*\d[\w/‘’'-]*$/i.test(after.s.trim()) && !/^\d{1,2}[./]\d{1,2}[./]\d{2,4}$/.test(after.s.trim())) no = { s: after.s.trim(), conf: Math.min(0.85, after.c), way: "place" };
     // (or beside it on its line, the blank printing no sign: "CMR" then "2415", the Russian-German blank's; the real
     // shipments' run, 1 January 2027)
     const at = title < 0 ? undefined : top[title].cells.findIndex((x) => /(^|\s)(cmr|смр)$/i.test(x.s.trim()));
@@ -2069,7 +2147,11 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   }
   if (no) {
     // ("№ 12/26 от 05.10.2026", "No. 15 dated 05.10.2026": the number ends where its date begins)
-    const v = no.s.split(/\s{2,}|\t/)[0].replace(/^(?:#|n[°º]|(?:no|nr)\.|(?:no|nr)(?=[\s:]))\s*[:.]?\s*/i, "").replace(/\s+(?:от|dated|of)\s+[«"]?\d{1,2}\b.*$/iu, "").trim();
+    const v0 = no.s.split(/\s{2,}|\t/)[0].replace(/^(?:#|n[°º]|(?:no|nr)\.|(?:no|nr)(?=[\s:]))\s*[:.]?\s*/i, "").replace(/\s+(?:от|dated|of)\s+[«"]?\d{1,2}\b.*$/iu, "").trim();
+    // (a quote between two of its characters is a scan's hyphen, "731504‘2" for "731504-2": no reference holds a
+    // quote; read so, the sender checks it)
+    const quoted = /[\p{L}\d][‘’'`´][\p{L}\d]/u.test(v0), v = v0.replace(/(?<=[\p{L}\d])[‘’'`´](?=[\p{L}\d])/gu, "-");
+    if (quoted) no = { ...no, conf: Math.min(0.85, no.conf) };
     // (an EAEU certificate's or declaration's number in the register's own letters, its figures marked where a letter stood)
     const eaeu = eaeuNumber(v);
     // (a space between two figures inside a reference, "26C4146A7 154/00673", is a scan's split word as often as the
@@ -2106,7 +2188,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   // a consignment note dated where it was made out, its box 21 "Составлена в … Дата / Established in … on", whatever a
   // scan made of its labels ("Istanbul ata / on: 30.09.2026")
   if (kind === "transport") {
-    const m = /(?:составлена в|established in)\b[^\n]{0,80}?(\d{1,2}[./]\d{1,2}[./]\d{4})/iu.exec(text), d = m && dateIn(m[1]);
+    // (the blank's own spelling, "Establised in", and its place and day on the line under the label)
+    const m = /(?:составлена в|establi\w* in)\b(?:[^\n]{0,80}?|[^\n]*\n(?:[^\n]{0,20}\n)?[^\n]{0,60}?)(\d{1,2}[./]\d{1,2}[./]\d{4})/iu.exec(text), d = m && dateIn(m[1]);
     if (d) put("date", d.s, "box", Math.min(0.9, d.conf, sureOf(rows, m![0].slice(0, 30))));
   }
   // ("№ 12 от 05.10.2026" dates the document at its head; lower down "от" dates the papers its text cites: a test report's
@@ -2822,11 +2905,14 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
       if (at < 0) return [];
       // (the box's column ends where the blank's other column's labels start: box 18's "Оговорки и замечания перевозчика")
       const h = rows[at].cells.find((c) => fits(re, c.s.trim()))!, out: Row[] = [];
-      const right = Math.min(Infinity, ...rows.slice(Math.max(0, at - 8), at + 11).filter((x) => x.page === rows[at].page).flatMap((x) => x.cells).filter((c) => c.x0 > h.x1 + 2 * rows[at].h && labelish(c.s.trim()) && !/:\s*$/.test(c.s)).map((c) => c.x0));
+      // (a label with its value, "DATE: 14.03.2026", is the box's own line, not the other column's heading)
+      const right = Math.min(Infinity, ...rows.slice(Math.max(0, at - 8), at + 11).filter((x) => x.page === rows[at].page).flatMap((x) => x.cells).filter((c) => c.x0 > h.x1 + 2 * rows[at].h && labelish(c.s.trim()) && !/:\s*$/.test(c.s) && !/\d/.test(c.s.trim().replace(/^\d{1,2}\s*[.)]?\s*/, ""))).map((c) => c.x0));
       for (let r = at + 1; r < Math.min(rows.length, at + 11) && rows[r].page === rows[at].page; r++) {
         if (r > at + 2 && rows[r].cells.some((c) => /^\d{1,2}$/.test(c.s.trim()) && c.x1 <= h.x0)) break;
+        // (or where the next box's number and heading start the row in the box's column, "6. Marks No 7 Adedi …")
+        if (rows[r].cells.some((c) => c.x0 <= h.x0 + 2 * rows[at].h && /^\d{1,2}\s*[.)]\s*\p{L}/u.test(c.s.trim()))) break;
         // (box 4's place and date end at the next field's label; box 5 lists documents by their own words, "Invoice :")
-        if (date && rows[r].cells.some((c) => ALL.some((x) => x !== re && x !== LABEL.date && fits(x!, c.s.trim())))) break;
+        if (date && rows[r].cells.some((c) => c.x0 < right && ALL.some((x) => x !== re && x !== LABEL.date && fits(x!, c.s.trim())))) break;
         out.push({ ...rows[r], cells: rows[r].cells.filter((c) => c.x0 < right) });
       }
       return out;
@@ -2836,7 +2922,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
       if (d) put("onBoard", d.s, "box", Math.min(0.85, d.conf, c!.c));
     }
     if (asked("attached")) {
-      const lines = boxOf(LABEL.attached!, false).map((x) => x.cells.filter((c) => !labelish(c.s.trim()) || /:\s*$/.test(c.s)).map((c) => c.s.trim()).join(" ").trim()).filter((x) => /\p{L}/u.test(x) && /\d/.test(x));
+      // (a label with its value on the cell, "DATE: 14.03.2026", is the document's: only a heading without a figure goes)
+      const lines = boxOf(LABEL.attached!, false).map((x) => x.cells.filter((c) => !labelish(c.s.trim()) || /:\s*$/.test(c.s) || /\d/.test(c.s)).map((c) => c.s.trim()).join(" ").trim()).filter((x) => /\p{L}/u.test(x) && /\d/.test(x));
       if (lines.length) put("attached", lines.slice(0, 3).join("; "), "box", Math.min(0.85, ...boxOf(LABEL.attached!, false).flatMap((x) => x.cells.map((c) => c.c))));
     }
   }

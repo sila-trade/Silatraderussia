@@ -335,7 +335,8 @@ export const PACKAGE_KINDS: Record<string, { name: Bi; words: RegExp }> = {
   BO: { name: b("Bottles", "Бутылки"), words: /^(bottles?|btls?|زجاجة|زجاجات)$/ },
   PC: { name: b("Parcels", "Посылки"), words: /^parcels?$/ },
   // (and the Turkish "kap", a package of any kind, as a Turkish carrier's CMR counts them: "48 KAP")
-  PK: { name: b("Packages", "Упаковки"), words: /^(packages?|pkgs?|pks?|packs?|kap|طرد|طرود|عبوة|عبوات)$/ },
+  // (and "CLL", colli, as a European or Turkish carrier's CMR counts them: "48 CLL")
+  PK: { name: b("Packages", "Упаковки"), words: /^(packages?|pkgs?|pks?|packs?|kap|cll|colli|طرد|طرود|عبوة|عبوات)$/ },
   NE: { name: b("Unpacked", "Без упаковки"), words: /^(unpacked|loose|nude)$/ },
 };
 
