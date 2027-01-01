@@ -166,9 +166,10 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
   // the broker files in its name; wizard-page.ts byBroker)
   const to = (own: Bi, client: Bi) => (forClient ? client : own);
   const out: Bi[] = [];
+  // (its forwarder is asked on the same step, beside this: no "next step" names it; the real shipments' run)
   if (d.incoterm) out.push(buyerCarries(d.incoterm)
-    ? to(b("You book and pay the main transport. Name your forwarder on the next step if you have one.", "Вы бронируете и оплачиваете основную перевозку. Если у вас есть экспедитор, укажите его на следующем шаге."),
-      b("Your client books and pays the main transport. Name its forwarder on the next step if it has one.", "Клиент бронирует и оплачивает основную перевозку. Если у него есть экспедитор, укажите его на следующем шаге."))
+    ? to(b("You book and pay the main transport.", "Вы бронируете и оплачиваете основную перевозку."),
+      b("Your client books and pays the main transport.", "Клиент бронирует и оплачивает основную перевозку."))
     : d.incoterm === "DDP" ? renderBi(msg("goods.ddpCleared", { sup: { text: { en: upperFirst(sup.en), ru: upperFirst(ruOf(sup)) } }, client: { key: forClient ? "yes" : "no" } }))
     : b(`${upperFirst(sup.en)} books and pays the transport to Russia${d.incoterm === "CIF" || d.incoterm === "CIP" ? " and insures the goods" : ""}.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России${d.incoterm === "CIF" || d.incoterm === "CIP" ? " и страхует товары" : ""}.`));
   if (d.payment === "lc" && d.drawing) out.push(renderBi(msg("goods.lcDrawing", { lc: { docType: "LC" }, ref: { code: d.drawing.ref }, proforma: { docType: "PROFORMA" }, sup: { text: { en: upperFirst(sup.en), ru: upperFirst(ruOf(sup)) } }, client: { key: forClient ? "yes" : "no" } })));

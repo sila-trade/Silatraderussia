@@ -657,11 +657,15 @@ export function permitsFor(l: TnvedLine): Bi[] {
     // (one that applies only to goods its list names by their name as well as their code, "where the goods are
     // radio-electronic means", says so: the file asks it only once the goods are said to be such, never as a permit the
     // code alone needs; audit Obs-9f, a Roskomnadzor chip on ultrasound scanners with no row behind it)
-    if (q.onList) { if (!was) out.set(auth, fragment(msg("engine.permit.ifListed", { body: { text: n } }))); continue; }
-    out.set(auth, q.paper ? fragment(msg("check.place.same", { doc: { text: n }, here: { text: q.paper } }))
-      : q.kind === "licence" || (was && /licence/.test(was.en)) ? fragment(msg("engine.permit.licence", { body: { text: n } }))
-      : q.kind === "registration" ? fragment(msg("engine.permit.registration", { body: { text: n } }))
-        : fragment(msg("engine.permit.approval", { body: { text: n } })));
+    // (and named as what it is, a listed one too: a state registration is no permit, nor is a licence or labelling;
+    // the real shipments' run, «Честный знак: разрешение» on sockets)
+    const listed = !!q.onList;
+    if (listed && was) continue;
+    const body = { body: { text: n } };
+    out.set(auth, q.paper ? fragment(listed ? msg("engine.permit.paper.ifListed", { ...body, paper: { text: q.paper } }) : msg("check.place.same", { doc: { text: n }, here: { text: q.paper } }))
+      : q.kind === "licence" || (was && /licence/.test(was.en)) ? fragment(msg(listed ? "engine.permit.licence.ifListed" : "engine.permit.licence", body))
+      : q.kind === "registration" ? fragment(msg(listed ? "engine.permit.registration.ifListed" : "engine.permit.registration", body))
+        : fragment(msg(listed ? "engine.permit.ifListed" : "engine.permit.approval", body)));
   }
   return [...out.values()];
 }
@@ -1540,6 +1544,15 @@ export function codesAt(st: Pick<State, "docs">, s: Shipment | undefined, type: 
  * asked line 2, the same tiles, for the ТН ВЭД's ten digits, though the server gave it the file's code.
  */
 export function fileCodeAt(fileCodes: string[], codes: string[], i: number, hs: string): string | undefined {
+  // (a line that prints one of the file's codes, or a heading only one of them is under, is that goods line's, wherever it
+  // stands: a supplier's invoice lists each model apart and two invoices share one file's lines, so its second line is no
+  // file's second line; the real shipments' run, a socket told the file declares a bakery's machine)
+  if (isTariffCode(hs) && codes.includes(hs)) return hs;
+  if (/^\d{6}/.test(hs) && codes[i]?.slice(0, 6) !== hs.slice(0, 6)) {
+    const under = [...new Set(fileCodes.filter((x) => isTariffCode(x) && x.slice(0, 6) === hs.slice(0, 6)))];
+    if (under.length === 1 && codes.includes(under[0])) return under[0];
+  }
+  // (else the line at its place: one whose code is misread or left off)
   if (codes[i]) return codes[i];
   // (a line the document leaves uncoded, where the file's goods all take one code: that code, the document's lines being
   // that one line's models, classification being the declarant's and never the supplier's to invent; a supplier's invoice

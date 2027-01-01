@@ -15,7 +15,9 @@ export type Word = { s: string; x: number; y: number; w: number; h: number; c?: 
 export type TextLine = { page: number; y: number; words: Word[]; text: string };
 /** (and, from a PDF, each page's pieces of text where they stand, before they are read into lines, and its size in
  * points: what Sila's OCR checks its reading against, reader/engine.ts) */
-export type PdfText = { pages: number; lines: TextLine[]; text: string; raw?: Word[][]; sizes?: { w: number; h: number }[] };
+export type PdfText = { pages: number; lines: TextLine[]; text: string; raw?: Word[][]; sizes?: { w: number; h: number }[];
+  /** the pages whose text is drawn invisible over the page's image: a scanner's OCR laid under the scan (`underImage`) */
+  under?: number[] };
 
 export const MAX_PAGES = 12;
 const TIMEOUT_MS = 20_000;
@@ -166,7 +168,7 @@ export async function pdfText(bytes: Buffer, upTo = MAX_PAGES): Promise<PdfText 
   const timer = setTimeout(() => { void task.destroy(); }, TIMEOUT_MS);
   try {
     const doc = await task.promise;
-    const lines: TextLine[] = [], raw: Word[][] = [], sizes: { w: number; h: number }[] = [];
+    const lines: TextLine[] = [], raw: Word[][] = [], sizes: { w: number; h: number }[] = [], under: number[] = [];
     let runs = 0;
     for (let p = 1; p <= Math.min(doc.numPages, upTo); p++) {
       const page = await doc.getPage(p);
@@ -182,13 +184,14 @@ export async function pdfText(bytes: Buffer, upTo = MAX_PAGES): Promise<PdfText 
         if (Math.abs(t[1]) > 0.05 * Math.abs(t[0] || 1) || Math.abs(t[2]) > 0.05 * Math.abs(t[3] || 1)) continue;
         words.push({ s: it.str.replace(/\s+/g, " "), x: t[4], y: t[5], w: it.width, h: it.height || Math.abs(t[3]) || 8 });
       }
+      if (await underImage(page, pdfjs.OPS)) under.push(p);
       // (a line with Arabic in it in the order it reads, the page's own direction first)
       const { width, height } = page.getViewport({ scale: 1 }), on = linesOf(p, words), rtl = rightToLeftPage(on);
       lines.push(...on.map((l) => readingOrder(l, width, rtl)));
       raw.push(words); sizes.push({ w: width, h: height });
       page.cleanup();
     }
-    return { pages: doc.numPages, lines, text: lines.map((l) => l.text).join("\n"), raw, sizes };
+    return { pages: doc.numPages, lines, text: lines.map((l) => l.text).join("\n"), raw, sizes, ...(under.length ? { under } : {}) };
   } catch {
     return null;
   } finally {
@@ -198,9 +201,34 @@ export async function pdfText(bytes: Buffer, upTo = MAX_PAGES): Promise<PdfText 
 }
 
 /**
+ * Whether a page's text is a scanner's OCR laid under its scan: the page paints an image and draws its text (nine runs in
+ * ten or more) invisible (render mode 3, or 7 as a clip) over it, so that it can be searched and copied. That text is what
+ * the scanner's program guessed the image says, not what the document's issuer wrote: it is read as the scan it is
+ * (textLinesOf), never as sure as a PDF's own text, however few of its words are junk (the real shipments' run: invoice
+ * numbers with O for 0, a bank's name half in Cyrillic, weights without their decimals, at 3 to 5 % odd words).
+ */
+async function underImage(page: { getOperatorList(): Promise<{ fnArray: number[]; argsArray: unknown[][] }> }, O: Record<string, number>): Promise<boolean> {
+  const ol = await page.getOperatorList().catch(() => null);
+  if (!ol) return false;
+  const show = new Set([O.showText, O.showSpacedText, O.nextLineShowText, O.nextLineSetSpacingShowText]);
+  const image = new Set([O.paintImageXObject, O.paintInlineImageXObject, O.paintImageXObjectRepeat, O.paintJpegXObject].filter((x) => x !== undefined));
+  let mode = 0, hidden = 0, shown = 0, images = 0;
+  const kept: number[] = [];
+  ol.fnArray.forEach((fn, i) => {
+    if (fn === O.save) kept.push(mode);
+    else if (fn === O.restore) mode = kept.pop() ?? 0;
+    else if (fn === O.setTextRenderingMode) mode = Number(ol.argsArray[i]?.[0]) || 0;
+    else if (show.has(fn)) { if (mode === 3 || mode === 7) hidden++; else shown++; }
+    else if (image.has(fn)) images++;
+  });
+  return images > 0 && hidden >= 10 && hidden >= 9 * shown;
+}
+
+/**
  * A page's own text that can't be read as written: a font that draws a letter's dots apart from the letter (as some
  * Arabic fonts do) leaves its letters undotted in the PDF's text (ٮ, ں, ە) and its dots as nothing (U+0000)
  */
+// eslint-disable-next-line no-control-regex -- NUL is what a font without a usable ToUnicode map gives: counted on purpose
 export const garbled = (text: string) => (text.match(/[\u0000\u066E\u066F\u06A1\u06BA\u06D5]/g) ?? []).length >= 3
   // (or one that gives a shape's letters over and over, "يعتربربربو")
   || (text.match(/([\u0621-\u064A]{2})\1\1/g) ?? []).length >= 3

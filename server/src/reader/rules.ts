@@ -25,7 +25,7 @@ import { isWorkbook, workbookCells } from "../lib/workbook";
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r66";
+export const RULES_VERSION = "r67";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -151,7 +151,8 @@ function byLabel(c: Cell): Cell[] {
 // speck after a word nothing, "Packing. list no.", "Date of issue."; "d'origine", "shipper's", "No. of" and "n.w." keep theirs)
 // (a label or a heading whose translation is on the line under it, "Price /" over "Цена", "Invoice No. /" over "Инвойс
 // №", or the end of one, "/ Места", is the words beside the slash: simulated runs, 29 November)
-const key = (s: string) => s.toLowerCase().replace(/^\s*[/|]\s*(?=\p{L})|(?<=[\p{L}.)№])\s*[/|]\s*$/gu, "").replace(/(?<=\p{L}{2})['’`.:;,](?=\p{L}{2})|(?<=\p{L}{3})-(?=\p{L}{3})/gu, " ").replace(/(?<=\p{L}{3})\.(?=\s+\p{L})/gu, "")
+// (a slash after a heading's word that a scan read as "!": "КОЛИЧЕСТВО!" over "ШТ", the real shipments' run)
+const key = (s: string) => s.toLowerCase().replace(/(?<=\p{L}{3})!(?=\s|$)/gu, "/").replace(/^\s*[/|]\s*(?=\p{L})|(?<=[\p{L}.)№])\s*[/|]\s*$/gu, "").replace(/(?<=\p{L}{2})['’`.:;,](?=\p{L}{2})|(?<=\p{L}{3})-(?=\p{L}{3})/gu, " ").replace(/(?<=\p{L}{3})\.(?=\s+\p{L})/gu, "")
   .replace(/^\d{1,2}[.)]\s+(?=\p{L})/u, "").replace(/(?<=\p{L}{3}|\))\.\s*$/u, "").replace(/[:：]\s*$/, "").replace(/(?<=\p{L}{3}),\s*$/u, "").replace(/(?<=\p{L})\s*\(\d{1,2}[a-z]?\)$/u, "").replace(/\s+/g, " ").replace(/(n[°º]|#|№)\.\s*$/, "$1").replace(/\s*(n[°º]|#|№)$/, " no").replace(/^(n[°º]|#|№)\s*/, "no ").trim();
 /** a label as a pattern names it: as printed, else without its accents (a scan's speck over a letter, "Port of dischárge") */
 const plain = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
@@ -1425,13 +1426,13 @@ export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: type
   // same rules
   const own = (p: number) => lines.filter((l) => l.page === p);
   const pages = t ? Array.from({ length: Math.min(t.pages, 12) }, (_, i) => i + 1) : [];
-  const bare = t ? pages.filter((p) => own(p).reduce((n, l) => n + l.text.replace(/\s+/g, "").length, 0) < 40 || garbled(own(p).map((l) => l.text).join("\n"))) : undefined;
+  const bare = t ? pages.filter((p) => !!t.under?.includes(p) || own(p).reduce((n, l) => n + l.text.replace(/\s+/g, "").length, 0) < 40 || garbled(own(p).map((l) => l.text).join("\n"))) : undefined;
   // pages whose own text has figures among Arabic words: a word processor can store those other than as they print
   // ("2018م" kept as "8112م"), so the OCR reads them off the page too, and only the figures it sees there are read
   const mixed = pages.filter((p) => !bare!.includes(p) && own(p).some((l) => ARABIC.test(l.text) && /\d/.test(l.text)));
-  // (a page whose text is a scanner's junk OCR is read as a scan: by Sila's OCR, without that text to check it, or not at
-  // all, never as sure as a PDF's own text: QA RD-05)
-  const junk = t ? pages.filter((p) => junkLayer(own(p).map((l) => l.text).join("\n"))) : [];
+  // (a page whose text is a scanner's OCR under its image, or junk, is read as a scan: by Sila's OCR, without that text to
+  // check it, or not at all, never as sure as a PDF's own text: QA RD-05, text.ts underImage)
+  const junk = t ? pages.filter((p) => !!t.under?.includes(p) || junkLayer(own(p).map((l) => l.text).join("\n"))) : [];
   lines = lines.filter((l) => !junk.includes(l.page));
   const raw = t?.raw?.map((r, i) => (junk.includes(i + 1) ? [] : r));
   let shown: Set<string> | undefined;

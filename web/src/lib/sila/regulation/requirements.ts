@@ -388,7 +388,9 @@ export const REQUIREMENTS: Requirement[] = [
   R("marking", "ru-crpt", { all: [{ hs: MARKED.flatMap((m) => m.codes) }, { not: { hs: MEDICINES } }] }, "registration", ru("Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse",
     "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе"),
     "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018")], "list", { by: "importer",
-      onList: ru("The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them", "Перечень указывает товары каждой позиции, дату начала обязательной маркировки и исключения: их применяет импортер") }),
+      onList: ru("The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them", "Перечень указывает товары каждой позиции, дату начала обязательной маркировки и исключения: их применяет импортер"),
+      // (what the goods need is their labelling, the importer's registration in the system being the way to it)
+      paper: ru("labelling", "маркировка") }),
   // (medicines for medical use, apart: the producer applies the means, and the importer or the party shipping them to
   // Russia enters the data; the goods of the list read nothing of medicines, readiness audit RA-148: tea)
   R("marking-medicines", "ru-crpt", { hs: MEDICINES }, "registration", ru("Medicines for medical use are labelled with identification means: the producer applies them, and the importer, or the party shipping the medicines to Russia, enters the data in the national monitoring system («Честный знак») before the declaration is filed or at a customs warehouse",

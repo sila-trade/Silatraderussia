@@ -2807,19 +2807,18 @@ export function endBlAmendment(st: State, a: Actor, shipId: string, reason = "")
 
 /**
  * The file's classification over the lines its supplier's invoice lists. An invoice line under the same heading (six
- * digits) as a line of the file is that line. The rest are the file's remaining lines in their order when as many are
+ * digits) as a line of the file is that line, however many lines stand under it. The rest are the file's remaining lines in their order when as many are
  * left: the same goods coded differently, which keep the file's code (the declared check shows the difference). An
  * invoice listing goods beyond the file's keeps its own codes for them.
  */
 function underFileCodes(file: Line[], lines: Line[]): Line[] {
   const six = (hs: string) => hs.replace(/\D/g, "").slice(0, 6);
-  const free = file.map((l) => l.hs);
-  const same = lines.map((l) => {
-    const i = free.findIndex((f) => !!f && !!l.hs && six(f) === six(l.hs));
-    if (i >= 0) free[i] = "";
-    return i >= 0;
-  });
-  const left = free.filter(Boolean), odd = lines.map((_, i) => i).filter((i) => !same[i]);
+  // (any number of invoice lines can stand under one line of the file: four models of socket, one code. A file code
+  // was taken by the first line under it, and the next three were given the file's other codes as if misprinted; the
+  // real shipments' run)
+  const same = lines.map((l) => !!l.hs && file.some((f) => !!f.hs && six(f.hs) === six(l.hs)));
+  const left = file.map((l) => l.hs).filter((f) => !!f && !lines.some((l) => !!l.hs && six(l.hs) === six(f)));
+  const odd = lines.map((_, i) => i).filter((i) => !same[i]);
   return lines.map((l, i) => (same[i] || !l.hs || left.length !== odd.length ? l : { ...l, hs: left[odd.indexOf(i)] }));
 }
 
@@ -6371,16 +6370,33 @@ export function inviteOrg(st: State, a: Actor, name: string, country: string, em
 }
 
 /**
+ * The broker's own client off Sila that a name or an e-mail names: one it invited or recorded before, by the same
+ * e-mail, or by the same name with its quotes, case and spacing aside ("ООО «Пример»" is "ООО Пример"). A client is
+ * one company on the broker's desk however often it is added (the real shipments' run: a client invited, then recorded
+ * under its contract, stood twice).
+ */
+export function brokersClientNamed(st: State, broker: string, name: string, email?: string): string | undefined {
+  const bare = (s: string) => s.toLowerCase().replace(/[«»"“”„'’.,\s]+/g, "");
+  const mail = email?.trim().toLowerCase() ?? "";
+  return st.mandates.filter((m) => m.broker === broker && m.state !== "ended").map((m) => st.orgs[m.importer])
+    .find((o) => !!o && !o.removed && !o.member && ((!!mail && o.email?.trim().toLowerCase() === mail) || (!!bare(name) && [o.name, o.short].some((x) => !!x && Object.values(x).some((v) => typeof v === "string" && bare(v) === bare(name))))))?.id;
+}
+
+/**
  * A broker inviting a client company: Sila e-mails it a link to register and appoint the broker. Until it does, the
- * appointment waits on the desk.
+ * appointment waits on the desk. A client it already has off Sila is invited as itself, not added again.
  */
 export function inviteClient(st: State, a: Actor, name: string, email: string): string | undefined {
-  const id = newOrgId();
+  const had = brokersClientNamed(st, a.org, name, email);
+  const id = had ?? newOrgId();
   {
     need(invitesClients(st, a), "not_broker", "Only a customs brokerage invites clients", "Приглашать клиентов может только таможенный представитель");
     const n = { en: name.trim() };
-    st.orgs[id] = { id, kind: "trading", profile: "importer", ...partyNames(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email: email.trim(), ids: {} };
-    st.mandates.push({ id: uid("MDT"), importer: id, broker: a.org, state: "pending", invitedBy: a.org, from: now(), shareWithCustoms: false });
+    if (had) st.orgs[id].email = email.trim();
+    else {
+      st.orgs[id] = { id, kind: "trading", profile: "importer", ...partyNames(n), country: HOME.country, city: HOME.city, verified: "unverified", member: false, email: email.trim(), ids: {} };
+      st.mandates.push({ id: uid("MDT"), importer: id, broker: a.org, state: "pending", invitedBy: a.org, from: now(), shareWithCustoms: false });
+    }
     st.mails.unshift({ id: uid("ML"), at: now(), to: id, email: email.trim(), subject: fragment(msg("act.inviteClient.1", { actor: { org: a.org } }), { st }), href: `/register/?invite=${id}`, kind: "invite_client" });
     audit(st, a, "broker", renderBi(msg("audit.inviteClient.1", { n: { text: n }, trim: { code: `${email.trim()}` } })));
   }
@@ -6413,8 +6429,11 @@ export function recordClient(st: State, a: Actor, c: { name: string; inn?: strin
   // the same client by its ИНН is recorded once: an importer on Sila already appoints its broker there
   const known = inn ? Object.values(st.orgs).find((o) => !o.removed && o.kind === "trading" && o.ids.customsCode === inn) : undefined;
   need(!known?.member, "client_on_sila", "This company is on Sila: it appoints you there", "Эта компания работает в Sila: она назначает вас там");
-  const id = known?.id ?? newOrgId();
-  if (!known) st.orgs[id] = { id, kind: "trading", profile: "importer", ...partyNames({ en: name }), country: HOME.country, city: { en: address }, verified: "unverified", member: false, email,
+  // (and the broker's own client off Sila by its e-mail or name, invited before: recorded now under the contract)
+  const had = known ? undefined : brokersClientNamed(st, a.org, name, email);
+  const id = known?.id ?? had ?? newOrgId();
+  if (had) { const o = st.orgs[had]; if (email) o.email = email; if (address) o.city = { en: address }; o.ids = { ...o.ids, ...(inn ? { customsCode: inn } : {}), ...(ogrn ? { cr: ogrn } : {}), ...(kpp ? { kpp } : {}) }; }
+  if (!known && !had) st.orgs[id] = { id, kind: "trading", profile: "importer", ...partyNames({ en: name }), country: HOME.country, city: { en: address }, verified: "unverified", member: false, email,
     ids: { ...(inn ? { customsCode: inn } : {}), ...(ogrn ? { cr: ogrn } : {}), ...(kpp ? { kpp } : {}) } };
   const m = st.mandates.find((x) => x.importer === id && x.broker === a.org && x.state !== "ended");
   if (m) Object.assign(m, { state: "active", outside: true, ...(contract ? { contract } : {}) });

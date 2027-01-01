@@ -6,6 +6,7 @@ import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { validOgrn } from "./parties";
+import { iban } from "./diligence";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
 import { afterImportField, freightAfterArrivalField, freightTruckField } from "./goods-words";
 import { BILL_UI } from "./bill-ui";
@@ -215,7 +216,9 @@ export function docFields(type: DocType): Row[] {
     text("producerName", ui(ENTRY_UI.makerAsTheInvoiceNames), { show: (c) => !!c.s && carriesMedicines(c.s) }));
   if (type === "INV" || type === "PROFORMA") add(
     text("payBank", (c) => payBankLabels(c.s, c.by).bank, { wide: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
-    text("payBic", ui(ENTRY_UI.swiftCodeBic), { ltr: true, placeholder: "SABRRUMM", show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }),
+    // (an IBAN names its bank, ISO 13616: an invoice that prints one and no SWIFT code is entered as it is, never with a
+    // code its sender would have to invent; the real shipments' run, a Turkish supplier's invoice)
+    text("payBic", ui(ENTRY_UI.swiftCodeBic), { ltr: true, placeholder: "SABRRUMM", show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: (c) => (iban(String(c.value.payAccount ?? ""))?.valid ? undefined : bankNeed(c)) }),
     text("payAccount", (c) => payBankLabels(c.s, c.by).account, { ltr: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }));
   if (TRANSPORT.includes(type)) {
     add(text("issuingBody", (c) => AIR.includes(c.type) ? ENTRY_UI.issuedByTheAirlineOr : c.type === "TIR" ? ENTRY_UI.tirIssuedBy : ENTRY_UI.issuedByTheCarrierOr, { wide: true, ...(type === "TIR" ? { start: () => "" } : {}) }));

@@ -921,6 +921,11 @@ describe("the file's code a document's line takes, one rule for the form and the
     expect(fileCodeAt(["6907211000"], ["6907211000"], 1, "690722")).toBeUndefined();
     // (two codes under the heading: the file doesn't code it one way, so none)
     expect(fileCodeAt(["6907211000", "6907219999"], ["6907211000"], 1, "690721")).toBeUndefined();
+    // (a line that prints one of the file's codes is that goods line's wherever it stands; one misread, the line's at its place)
+    const FILE = ["8536699008", "8438101000", "8419899890"];
+    expect(fileCodeAt(FILE, FILE, 1, "8536699008")).toBe("8536699008");
+    expect(fileCodeAt(FILE, FILE, 2, "843810")).toBe("8438101000");
+    expect(fileCodeAt(FILE, FILE, 0, "3536699008")).toBe("8536699008");
     // the form and the server read it from the one function
     const form = fs.readFileSync(path.join(import.meta.dirname, "../../web/src/components/sila/entry.tsx"), "utf8");
     const server = fs.readFileSync(path.join(import.meta.dirname, "../../web/src/lib/sila/actions.ts"), "utf8");

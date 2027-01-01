@@ -302,7 +302,12 @@ export function withoutFields(e: Entered, keys: string[]): Entered {
   const out = JSON.parse(JSON.stringify(e)) as Record<string, unknown> & Entered;
   for (const k of keys) {
     const [a, b, c] = k.split(".");
-    if (a === "lines" && c && out.lines?.[Number(b)]) delete (out.lines[Number(b)] as Record<string, unknown>)[c];
+    // (a line's field goes back to the blank line's, never off the line: a code read unsure on a line whose code the form
+    // doesn't ask, the file's, left the line without one, and signing it failed; the real shipments' run)
+    if (a === "lines" && c && out.lines?.[Number(b)]) {
+      const line = out.lines[Number(b)] as Record<string, unknown>, was = (blank("") as Record<string, unknown>)[c];
+      if (was === undefined) delete line[c]; else line[c] = JSON.parse(JSON.stringify(was));
+    }
     else if (isPart(a) && b && out[a]) delete (out[a] as Record<string, unknown>)[b];
     else if (!b) delete out[a];
   }

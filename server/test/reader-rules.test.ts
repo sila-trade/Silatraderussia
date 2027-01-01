@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, popGraphicsState, pushGraphicsState, setTextRenderingMode, StandardFonts, TextRenderingMode, type PDFFont, type PDFPage } from "pdf-lib";
 import { amountIn, awbOk, backToFront, containerOk, countryIn, dateIn, originalsIn, payByIn, readLines, readRows, pagesRead, readWithRules, splitOf, titleIn, titleOf } from "../src/reader/rules";
 import { callsIn } from "../src/reader/fields";
 import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type TextLine, type Word } from "../src/reader/text";
@@ -1348,6 +1348,30 @@ describe("Arabic, as it is written", () => {
     const { reading } = await readWithRules("INV", bytes, { url: "http://ocr" }, seeing(["Commercial invoice", "Invoice no.", "INV-26-0418", "Gross weight 1,640 kg"], asked));
     expect(asked).toEqual(["http://ocr/ocr?pages=1"]);
     expect(JSON.stringify(reading)).not.toMatch(/CAD|Hpa/);
+  });
+
+  it("a scan whose scanner laid its OCR invisible over the image, however clean its words: read as the scan it is, by Sila's OCR", async () => {
+    // (the scanner's OCR, as a searchable scan carries it: the page's image, and its text drawn invisible over it)
+    const scan = async (invisible: boolean) => {
+      const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica), p = d.addPage([595, 842]);
+      // (a page-size image: one grey pixel, drawn over the page)
+      const png = await d.embedPng(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNoAAAAggCBd81ytgAAAABJRU5ErkJggg==", "base64"));
+      p.drawImage(png, { x: 0, y: 0, width: 595, height: 842 });
+      if (invisible) p.pushOperators(pushGraphicsState(), setTextRenderingMode(TextRenderingMode.Invisible));
+      ["Commercial invoice", "Invoice no. INV-26-0O18", "Date 12.10.2026", "Total USD 4 560.00", "Seller Example Trading Co.", "Buyer ООО «Тестовый ветер»",
+        "Bank Example Bank AS", "Terms FCA Istanbul", "Packages 40 cartons", "Gross weight 568.20 kg", "Net weight 551.20 kg", "Origin Turkey"]
+        .forEach((s, i) => p.drawText(s.replace(/[^\x20-\x7e]/g, "?"), { x: 48, y: 800 - i * 16, size: 9, font: f }));
+      if (invisible) p.pushOperators(popGraphicsState());
+      return Buffer.from(await d.save());
+    };
+    expect((await pdfText(await scan(true)))!.under).toEqual([1]);
+    expect((await pdfText(await scan(false)))!.under).toBeUndefined();
+    // its layer is never read as the PDF's own text: Sila's OCR reads the page, and its words alone are read
+    await expect(readWithRules("INV", await scan(true))).rejects.toThrow(/no text to read/);
+    const asked: string[] = [];
+    const { reading } = await readWithRules("INV", await scan(true), { url: "http://ocr" }, seeing(["Commercial invoice", "Invoice no.", "INV-26-0018", "Seller Example Trading Co."], asked));
+    expect(asked).toEqual(["http://ocr/ocr?pages=1"]);
+    expect(reading.number?.value).toBe("INV-26-0018");
   });
 
   it("puts back what a PDF gives back to front: a ligature's letters, lam-alef after an alef; the Persian yeh and kaf as Arabic", () => {

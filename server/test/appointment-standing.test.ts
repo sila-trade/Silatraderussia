@@ -221,6 +221,14 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(code(() => COMMANDS.recordClient(st, broker, { name: "Y", inn: "7702234563", ogrn: "10277", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_ogrn");
     expect(code(() => COMMANDS.recordClient(st, broker, { name: "Z", inn: "7702234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_inn");
     expect(inForce(st, client, "tpartner")).toBe(true);
+    // a client is one company on the broker's desk however often it is added: invited, then recorded under its contract,
+    // by its e-mail or its name with quotes and case aside; another name and e-mail is another client
+    const asked = COMMANDS.inviteClient(st, broker, "ООО Заря", "zarya@client.example") as string;
+    expect(COMMANDS.recordClient(st, broker, { name: "ооо «ЗАРЯ»" })).toBe(asked);
+    expect(st.mandates.filter((m) => m.importer === asked && m.broker === "tpartner").map((m) => m.state)).toEqual(["active"]);
+    expect(COMMANDS.inviteClient(st, broker, "Заря", "zarya@client.example")).toBe(asked);
+    expect(COMMANDS.recordClient(st, broker, { name: "ООО «Северный ветер»" })).toBe(client);
+    expect(COMMANDS.recordClient(st, broker, { name: "ООО «Рассвет»", email: "rassvet@client.example" })).not.toBe(asked);
     expect(code(() => COMMANDS.recordClient(st, broker, { name: "Горизонт", inn: "7714052367", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("client_on_sila");
     expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_for_this_workspace");
     // the broker opens the file: it is the file's broker, and the file holds its contract as the appointment

@@ -96,6 +96,19 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(refusal(() => open("9405420039", null))).toBe("none");
   });
 
+  // (household sockets were asked a vehicle's switchgear declaration, and a bakery's water doser certificates for brakes,
+  // steering and tractor gauges, the declarant's «none of these» taking none off: the real shipments' run)
+  it("a vehicle component's row is the code's own only where the line's tariff name is for vehicles; elsewhere the declarant says whether the goods are for one", () => {
+    const standing = (hs: string) => [...new Set(lineOf(hs)!.listed!.filter((r) => !r.part).map((r) => r.reg))];
+    expect(standing("8536699008")).toEqual(["004/2011", "037/2016"]);
+    expect(codeChoices("8536699008").map((c) => c.key)).toEqual(["018/2011#declaration"]);
+    expect(standing("9032890000")).not.toContain("018/2011");
+    expect(codeChoices("9032890000").map((c) => c.key)).toEqual(expect.arrayContaining(["018/2011#certificate", "031/2012#certificate"]));
+    // (parts of motor vehicles are a vehicle's by their code; a tractor is a tractor)
+    expect(standing("8708109009")).toContain("018/2011");
+    expect(standing("8701921000")).toContain("031/2012");
+  });
+
   it("shoes: ordinary shoes ask the declaration to ТР ТС 017/2011, none of these asks nothing; what was said stays, with who said it", () => {
     expect(asked(open())).toEqual([]);
     const id = open(SHOES, ["017/2011#declaration"]);

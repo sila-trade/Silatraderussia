@@ -202,6 +202,11 @@ describe("the checks on a file's documents", () => {
     const reason = st.shipments.find((x) => x.id === again)!.checklist.find((i) => i.type === "INV")!.reason!.en;
     expect(reason).toContain(id);
     expect(reason).not.toContain("380891");
+    // two of the invoice's lines under one line of the file: both keep their code, neither takes the file's other one
+    const two = COMMANDS.createShipment(st, importer, withProducts({ mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000", "3808918000"] })) as string;
+    const it3 = st.shipments.find((x) => x.id === two)!.checklist.find((i) => i.type === "INV")!;
+    FORM.submitDocument(st, supplier, two, it3.key, { name: "inv3.pdf", size: 1000 }, "link", undefined, { number: "RAC-INV-3", currency: "EUR", incoterm: "CIF Saint Petersburg", lines: [{ ...fungicide, hs: "3808928000" }, { ...fungicide, desc: { en: "Fungicide, 500 g/L SC" }, hs: "3808928000" }] });
+    expect(st.shipments.find((x) => x.id === two)!.lines.map((l) => l.hs)).toEqual(["3808928000", "3808928000"]);
   });
 
   it("sending or correcting one document never changes another", () => {

@@ -22,6 +22,9 @@ describe("a form's field names", () => {
   it("a value read with low confidence where the form shows no mark is dropped by the same name", () => {
     expect(withoutFields({ covers: { batches: ["X"], packages: 3 }, ter: { number: "T", tested: "2026-01-01" } }, ["covers.batches", "ter.number"]))
       .toEqual({ covers: { packages: 3 }, ter: { tested: "2026-01-01" } });
+    // a line's field goes back to the blank line's, so the line stays whole (a code dropped, not left undefined)
+    const l = withoutFields({ lines: [{ desc: { en: "a", ru: "" }, hs: "8536699008", qty: 2, model: "M1" }] } as never, ["lines.0.hs", "lines.0.qty", "lines.0.model"]).lines![0];
+    expect([l.hs, l.qty, "model" in l]).toEqual(["", 0, false]);
   });
 
   // (QA RD-18: an address read sure as an open-account invoice's "made out to", a field its form shows only on a credit,

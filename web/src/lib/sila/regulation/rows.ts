@@ -19,6 +19,22 @@ export type RowAsk = { reg: string; doc: "certificate" | "declaration" | "sgr"; 
  */
 export const BY_PURPOSE = ["007/2011", "019/2011", "027/2012", "043/2017", "050/2021"];
 
+/**
+ * The rows whose products are vehicles' components: every row of ТР ТС 018/2011's list but the vehicles' own (a wheeled
+ * vehicle's conformity is its type approval, lists.ts ROAD_VEHICLES), and the tractors' and trailers' components of ТР
+ * ТС 031/2012. A component is the regulation's only where it is for such a vehicle (ТР ТС 018/2011 п. 2, ТР ТС 031/2012
+ * ст. 1), while their lists name the codes of ordinary goods: household sockets under a vehicle's switchgear row, a
+ * bakery's water doser under the brakes' and the tractors' gauges (the real shipments' run). The code settles it only
+ * where the tariff's own name of the line says its goods are for vehicles (`FOR_VEHICLES`): parts of motor vehicles,
+ * their lighting, their tyres.
+ */
+export const componentRow = (r: { reg: string; name: string }) => r.reg === "018/2011" || (r.reg === "031/2012" && /^компоненты/i.test(r.name.trim()));
+/** A tariff line's name (its heading, subheading and own text) that says its goods are for vehicles. */
+export const FOR_VEHICLES = /транспортн|автомобил|мотоцикл|мопед|трактор|прицеп|велосипед|шасси|кузов/i;
+/** Whether a list row names the line's goods only in part: the list says «из», or the row's products are vehicles'
+ * components and the line's name doesn't say its goods are for vehicles (`named`: the line's tariff name). */
+export const rowInPart = (r: { reg: string; name: string }, listedInPart: boolean, named: string) => listedInPart || (componentRow(r) && !FOR_VEHICLES.test(named));
+
 /** A row the code alone doesn't settle: named «из», or of a regulation whose products are what they are for. The
  * declarant says whether the goods are its products; until then it asks nothing. */
 export const rowQuestion = (r: Pick<RowAsk, "reg" | "part">) => r.part || BY_PURPOSE.includes(r.reg);

@@ -15,7 +15,7 @@ describe("what the deal means, from the core", () => {
       "The supplier accepts the order and sends its proforma invoice. Your bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.",
       "The paper originals travel through the banks.",
     ]);
-    expect(en(dealMeansWords({ incoterm: "FOB", payment: "open", mode: "sea", bill: "paper", telex: true }))[0]).toBe("You book and pay the main transport. Name your forwarder on the next step if you have one.");
+    expect(en(dealMeansWords({ incoterm: "FOB", payment: "open", mode: "sea", bill: "paper", telex: true }))[0]).toBe("You book and pay the main transport.");
     expect(en(dealMeansWords({ incoterm: "FOB", payment: "open", mode: "sea", bill: "paper", telex: true })).at(-1)).toMatch(/^The supplier surrenders the originals at origin/);
   });
 
@@ -28,7 +28,7 @@ describe("what the deal means, from the core", () => {
   it("said to the customs representative opening the file for its client: the client books, pays and holds the bill", () => {
     const client = (d: Parameters<typeof dealMeansWords>[0]) => en(dealMeansWords(d, undefined, true));
     expect(client({ incoterm: "FOB", payment: "lc", mode: "sea", bill: "ebl" })).toEqual([
-      "Your client books and pays the main transport. Name its forwarder on the next step if it has one.",
+      "Your client books and pays the main transport.",
       "The supplier accepts the order and sends its proforma invoice. The client's bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.",
       "The eBL passes through the banks in Sila, with nothing to courier.",
     ]);

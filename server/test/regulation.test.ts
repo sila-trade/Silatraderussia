@@ -197,6 +197,19 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     expect(special.filter((l) => l.code.startsWith("870520")).some(coc)).toBe(false);
   });
 
+  // (sockets read «Честный знак: разрешение», the real shipments' run: a listed requirement said «permit» whatever it was)
+  it("the goods search names each body's requirement as what it is, a listed one too: a licence a licence, a registration a registration, labelling labelling", () => {
+    installServerEnv(); loadTariffFile(tariffPath());
+    const word = { licence: /licence/, registration: /registration/, approval: /permit/ } as Record<string, RegExp>;
+    for (const q of REQUIREMENTS.filter((r) => r.onList && r.body !== "ru-fts" && word[r.kind])) {
+      const l = LINES.find((x) => fileMeets(q.when, [x], OUTSIDE) === true && REQUIREMENTS.every((o) => o === q || o.body !== q.body || !word[o.kind] || fileMeets(o.when, [x], OUTSIDE) !== true));
+      if (!l) continue;
+      const chip = permitsFor(lineOf(l.code)!).find((x) => x.en.startsWith(bodyShort(q.body as never).en))!;
+      expect(chip.en, `${q.id} on ${l.code}`).toMatch(q.paper ? new RegExp(q.paper.en) : word[q.kind]);
+      expect(chip.en, q.id).toMatch(/where the goods are on its list/);
+    }
+  });
+
   // (a wine from Italy was asked for nothing beyond the invoice, 29 November)
   it("alcohol: the importer's licence and the federal special marks for wine and spirits, neither for beer (171-ФЗ ст. 12, 18)", () => {
     const req = (id: string) => REQUIREMENTS.find((r) => r.id === id)!;
