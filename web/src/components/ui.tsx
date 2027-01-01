@@ -10,11 +10,8 @@ import {
 import type { Tone } from "@/lib/labels";
 import { useT } from "./i18n-provider";
 
-/** Classes joined; a later width (w-*, per variant) replaces an earlier one, so `cx(field, "w-auto")` is narrow. */
 export function cx(...c: (string | false | null | undefined)[]) {
-  const all = c.filter(Boolean).join(" ").split(/\s+/).filter(Boolean);
-  const group = (k: string) => { const m = /^((?:[a-z0-9-]+:)*)(w-|min-w-|max-w-)/.exec(k); return m ? m[1] + m[2] : undefined; };
-  return all.filter((k, i) => { const g = group(k); return !g || !all.slice(i + 1).some((x) => group(x) === g); }).join(" ");
+  return c.filter(Boolean).join(" ");
 }
 
 const TONES: Record<Tone, string> = {
@@ -130,7 +127,9 @@ export const btnLg = {
   secondary: cx(baseLg, "border border-line-strong bg-surface-solid text-fg hover:bg-ice-50"),
 };
 
-export const field = "block w-full max-w-full rounded-lg border border-line-strong bg-surface-solid px-3 py-2 text-[13.5px] max-sm:text-[16px] text-fg outline-none transition placeholder:text-faint focus:border-sea-400 focus:ring-4 focus:ring-sea-400/15";
+export const field = "block w-full rounded-lg border border-line-strong bg-surface-solid px-3 py-2 text-[13.5px] max-sm:text-[16px] text-fg outline-none transition placeholder:text-faint focus:border-sea-400 focus:ring-4 focus:ring-sea-400/15";
+/** A field sized to its content, for filters set side by side in a row (the owner, c41). */
+export const inlineField = field.replace("block w-full ", "block ");
 export const label = "mb-1.5 block text-[12px] font-medium text-muted";
 
 const dayShown = (iso: string) => (/^\d{4}-\d\d-\d\d$/.test(iso) ? `${iso.slice(8)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "");

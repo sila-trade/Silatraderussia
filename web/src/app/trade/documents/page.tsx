@@ -5,7 +5,7 @@ import { Eye } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { OrgLine, useSay } from "@/components/sila/bits";
 import { DocModal } from "@/components/sila/paper";
-import { btn, Card, cx, Empty, field, PageHeader, Select, Tabs, Td, Th } from "@/components/ui";
+import { btn, Card, cx, Empty, field, inlineField, PageHeader, Select, Tabs, Td, Th } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { useMe, type Me } from "@/lib/sila/me";
 import { usePages } from "@/components/sila/pages";
@@ -44,7 +44,7 @@ function Sent({ me }: { me: Me }) {
   // in pages that fit the screen
   const { shown, top, pager } = usePages(list, `${tab}|${q}|${byFile}|${byType}|${byOrg}`);
   const pick = (label: Bi, value: string, set: (v: string) => void, xs: [string, Bi | string][]) => (
-    <Select aria-label={say(label)} value={value} onChange={(e) => set(e.target.value)} className={cx(field, "w-auto min-w-[180px]")}>
+    <Select aria-label={say(label)} value={value} onChange={(e) => set(e.target.value)} className={cx(inlineField, "min-w-[180px] max-w-full")}>
       <option value="">{say(label)}</option>
       {xs.map(([k, v]) => <option key={k} value={k}>{typeof v === "string" ? v : L(v)}</option>)}
     </Select>);
