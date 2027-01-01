@@ -15,6 +15,9 @@ describe("the place list", () => {
     expect(searchPlaces(cn, "Khorgos", "land").map((p) => p.code)).toContain("CNHRS");
     expect(searchPlaces(country("KZ"), "Petropavl", "land").map((p) => p.code)).toContain("KZPPK");
     expect(searchPlaces(country("MN"), "Zamiin-Uud", "land").map((p) => p.code)).toEqual(["MNZUU"]);
+    // (printed with its country after it, by a comma, a slash or a dash: by its name; a hyphen inside a name stays)
+    const tr = country("TR");
+    for (const q of ["Istanbul, Turkiye", "ISTANBUL / TURKIYE", "Istanbul - Turkey"]) expect(searchPlaces(tr, q, "land")[0]?.code).toBe("TRIST");
   });
 
   it("gives every place for the mode, by region, the border crossings first by road", () => {
