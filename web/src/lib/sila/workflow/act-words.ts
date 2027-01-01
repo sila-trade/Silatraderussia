@@ -23,7 +23,7 @@ import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
 import { modeTerms } from "../mode-words";
 import { originalsOwed, originalsWhat, sentSet } from "../originals";
-import { brokerDeclinedOf, cancellationOf, clearanceParty, isCancelled, lastTurnedDown, namedBroker, openedShipped, orderAnswer, orderOf } from "../stage";
+import { brokerDeclinedOf, brokerLeft, cancellationOf, clearanceParty, isCancelled, lastTurnedDown, namedBroker, openedShipped, orderAnswer, orderOf } from "../stage";
 import { eblReady, kybStatus } from "../kyb";
 import { awaitsVerification, bankJoined, bankKeepsGoods, byLink, canReclassify, papersMissing, remindable } from "../policy";
 import { fmtDate, homeDay, sentences } from "../../format";
@@ -1067,7 +1067,8 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
           body: against ? msg("plan.two", { a: { msg: collect }, b: { msg: msg("notice.applyRules.2", { note: { text: { en: against.en.replace(/[.\s]+$/, ""), ru: ruOf(against).replace(/[.\s]+$/, "") } } }) } }) : collect }; } }
     // (the broker asked declined the shipment: who declined it leads the act that replaces it, its reason first; the
     // forwarder names another, the importer appoints another; R15)
-    { const no = brokerDeclinedOf(s), named = l.act.act.id === "broker.name", appoint = l.act.act.id === "broker.appoint" || (l.act.row && s.checklist.find((i) => i.key === l.act.row)?.type === "MANDATE");
+    // (or the broker whose appointment ended while the file was in its hands: the same line, c83)
+    { const no: { org: string; at: string; reason?: string } | undefined = brokerDeclinedOf(s) ?? brokerLeft(s), named = l.act.act.id === "broker.name", appoint = l.act.act.id === "broker.appoint" || (l.act.row && s.checklist.find((i) => i.key === l.act.row)?.type === "MANDATE");
       if (no && (named || (appoint && org === s.importer))) {
         const why = no.reason ? msg("lead.planOf.830", { reason: { code: sentences([no.reason]) } }) : undefined, next = named ? msg("lead.planOf.72", { name: { org: s.importer } }) : msg("lead.planOf.685");
         // (who declined, and when, over the button that names another: the owner, c83)
