@@ -723,11 +723,18 @@ function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: N
  * carnet's approval for carriage under seal on the transit as well, and with a forwarder, the forwarding contract among the
  * transit declaration's documents; elsewhere the rule's own line, which names no transit.
  */
-export function ruleOptional(r: Pick<Rule, "optional"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "mode" | "origin"> & { post?: string; forwarder?: string }): Bi | undefined {
+export function ruleOptional(r: Pick<Rule, "optional"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "mode" | "origin"> & { post?: string; forwarder?: string; incoterm?: string; termsPlace?: Bi }): Bi | undefined {
   if (!r.optional || !s) return r.optional;
+  // (the buyer's own cover: said from the file's terms, not the document in general; the owner, c108)
+  if (r.id === "T-INSBUYER" && s.incoterm) return fragment(msg("engine.insuranceByBuyer", { terms: { text: termsWords(s) } }));
   const transit = r.id ? TRANSIT_OPTIONAL[r.id] : undefined;
   return transit && roadTransit(s) && (r.id !== "M-FWDCONTRACT" || !!s.forwarder) ? transit : r.optional;
 }
+
+/** Why a document of the sale's terms is on this file, in one line from the file: the buyer pays the freight under its
+ * Incoterm, so the freight invoice proves what customs adds to the price (ТК ЕАЭС, ст. 40; the owner, c60). */
+export const termsWhy = (s: Pick<Shipment, "incoterm">, it: Pick<ChecklistItem, "rule">): Bi | undefined =>
+  it.rule === "T-FREIGHT" && s.incoterm ? fragment(msg("engine.freightByBuyer", { terms: { code: s.incoterm } })) : undefined;
 
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
 export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes">>) => !s.exemptions?.some((x) => x.rule === r.id)

@@ -586,12 +586,12 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     // version" with no way to send one (manual run 16, M163)
     expect(ownWarnings(s, inv, "ningbo", false).map((w) => w.en)).toEqual(["Differs from your proforma: unit price USD 0.58 on the invoice, USD 0.85 on the proforma"]);
     // any other warning on its own document, said the same way; none on another's, none on who signed
-    const terms = { key: "terms", label: { en: "x" }, state: "warn" as const, docs: [inv.doc!], detail: { en: "The invoice doesn't state its delivery terms, so the file's CIF Saint Petersburg applies" } };
+    const terms = { key: "terms", label: { en: "x" }, state: "warn" as const, docs: [inv.doc!], detail: { en: "The invoice doesn't state its delivery terms. The file: CIF Saint Petersburg" } };
     const signed = { ...terms, key: "issuer", detail: { en: "Verification still pending" } };
     const other = s.checklist.find((i) => i.doc && i.owner !== "ningbo");
     const mixed = { ...terms, key: "account", docs: [inv.doc!, ...(other ? [other.doc!] : ["DOC-X"])] };
     const words = ownWarnings({ ...s, checks: [...s.checks, terms, signed, mixed] }, inv, "ningbo").map((w) => w.en);
-    expect(words).toContain("The invoice doesn't state its delivery terms, so the file's CIF Saint Petersburg applies. If it's a mistake, send a corrected version");
+    expect(words).toContain("The invoice doesn't state its delivery terms. The file: CIF Saint Petersburg. If it's a mistake, send a corrected version");
     expect(words).toHaveLength(2);
     // what to do is said once, after the last of them (manual run E1: under each, it read twice on the invoice's row)
     expect(words[0]).toBe("Differs from your proforma: unit price USD 0.58 on the invoice, USD 0.85 on the proforma");

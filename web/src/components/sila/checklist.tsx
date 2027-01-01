@@ -17,7 +17,7 @@ import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import { trucksOf } from "@/lib/sila/road";
-import { askedOnly, earlierContract, suppliersOf, transportDoc, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
+import { askedOnly, termsWhy, earlierContract, suppliersOf, transportDoc, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
 import { canMarkHandover, askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canClaimPreference, canForgoPreference, canAnswerListed, canChooseProducts, canSetPurpose, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
@@ -427,6 +427,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
           {rw.draft && <div className="mt-1 text-[12px] font-medium text-sea-600">{say(rw.draft)}</div>}
           {rowDocId(it) && creditNote(me.st, s, it) && <div className="mt-0.5 text-[12px] text-muted">{L(creditNote(me.st, s, it)!)}</div>}
           {awaitsConfirm(it) && <ReadToConfirm it={it} s={s} me={me} readOnly={readOnly} />}
+          {isOpen(it) && termsWhy(s, it) && <div className="mt-0.5 text-[12px] text-muted">{say(termsWhy(s, it)!)}</div>}
           {isOpen(it) && <AgencyNote s={s} st={me.st} it={it} />}
           {rw.surrender && <div className="mt-0.5 text-[12px] text-muted">{say(rw.surrender)}</div>}
           {amendmentAsked(it) && <div className="mt-2 flex items-start gap-2 rounded-lg bg-mark-soft px-3 py-2 text-[12.5px] text-mark"><Wrench className="mt-px size-3.5 shrink-0" /><span>{L(amendmentAsked(it)!.reason)}</span></div>}
