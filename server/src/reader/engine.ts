@@ -395,16 +395,34 @@ export async function skewOf(file: string): Promise<number> {
 /**
  * A scan's page turned upright: a page fed in sideways or upside down, an image saved turned without the orientation that
  * would turn it back. Tesseract's orientation model (OSD) tells how far it is turned, by the shapes of its letters; turned
- * where it is sure (a page with too little text tells nothing, and stays as it is).
+ * where it is sure. Where it isn't (a dense form upside down it took for Greek at 0°, the real shipments' run), the page
+ * is read on a small copy both ways up, and turned a half where its words read surer by a clear margin (a page the right
+ * way up read 72 to 31, one upside down 28 to 43); a page with too little text tells nothing, and stays as it is.
  */
 export async function upright(file: string): Promise<number> {
   const said = await run("tesseract", [file, "stdout", "--psm", "0"], 30_000).catch(() => "");
-  const turn = Number(/Rotate:\s*(\d+)/.exec(said)?.[1] ?? 0), sure = Number(/Orientation confidence:\s*([\d.]+)/.exec(said)?.[1] ?? 0);
-  if (![90, 180, 270].includes(turn) || sure < 2) return 0;
+  let turn = Number(/Rotate:\s*(\d+)/.exec(said)?.[1] ?? 0);
+  const sure = Number(/Orientation confidence:\s*([\d.]+)/.exec(said)?.[1] ?? 0);
   const { default: sharp } = await import("sharp");
+  if (![90, 180, 270].includes(turn) || sure < 2) turn = (await readsSurerTurned(file, sharp)) ? 180 : 0;
+  if (!turn) return 0;
   await sharp(file).rotate(turn).png().toFile(`${file}.up.png`);
   await fs.rename(`${file}.up.png`, file);
   return turn;
+}
+
+/** How sure the words of a page read, on average, over those of three letters or more (none: 0). */
+const sureness = (ws: Seen[]) => { const long = ws.filter((w) => [...w.s].length >= 3); return long.length >= 40 ? long.reduce((n, w) => n + w.c, 0) / long.length : 0; };
+/** Whether a page reads surer upside down: its small copy read both ways up, the turned one by a third more. */
+async function readsSurerTurned(file: string, sharp: typeof import("sharp").default): Promise<boolean> {
+  const small = `${file}.small.png`, turned = `${file}.turned.png`;
+  try {
+    await sharp(file).resize({ width: 1200, withoutEnlargement: true }).png().toFile(small);
+    await sharp(small).rotate(180).png().toFile(turned);
+    const read = async (f: string) => sureness(tsvWords(await run("tesseract", [f, "stdout", "-l", `${HOME_MODEL}+eng`, "--psm", "6", "tsv"], 60_000)));
+    const [up, down] = [await read(small), await read(turned)];
+    return up > 0 && down > up * 1.3;
+  } catch { return false; } finally { await fs.rm(small, { force: true }); await fs.rm(turned, { force: true }); }
 }
 
 /**
