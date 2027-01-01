@@ -53,6 +53,9 @@ export const clientOffSila = (st: Pick<State, "mandates" | "orgs">, org: string)
  * who acts for the importer reads this, never the importer itself (manual run AU4, 15 December: each rule that said
  * "the importer" refused the broker in turn). */
 export const importerSide = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) => (runsForClient(st, s) ? s.broker! : s.importer);
+/** Whether `org` sends what `owner` owes on the file: its own, or its client's off Sila it runs the file for (importerSide). */
+export const sendsAsOwner = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">, org: string, owner: string) =>
+  owner === org || (owner === s.importer && importerSide(st, s) === org);
 
 /**
  * Released to `org` by the importer (or by the broker, to customs and the agencies). A release into a bank's exchange

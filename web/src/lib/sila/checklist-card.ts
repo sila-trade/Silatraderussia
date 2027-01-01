@@ -5,7 +5,7 @@ import { flagsFor } from "./open";
 import { notYet } from "./item-words";
 import { clearanceOpen, onImporterSide } from "./policy";
 import type { ChecklistItem, Shipment, State } from "./types";
-import { releasePlan } from "./view";
+import { releasePlan, sendsAsOwner } from "./view";
 import { holdsActiveEbl } from "./bills";
 import { awaitsConfirm, brokerAskOpen, keptByImporter, rowDoc, rowDocId, sentBack } from "./rows";
 import { brokerAwaited, clearanceParty } from "./stage";
@@ -51,7 +51,9 @@ export function checklistCard(st: State, s: Shipment, org: string, now: number, 
     // its proforma among them: open.ts flagsOnFile, said under its step, plan.ts)
     nothingForYou: party && !mineNow.length && !(org === s.importer && releasePlan(st, s)) && !flagsFor(st, s, org).length,
     // who each document good to add is asked of: the reader adds it itself, or asks its owner for it
-    // (on a file of several suppliers, each whose goods call for it: goodToAddFrom)
-    asks: extra.map((r) => { const by = goodToAddFrom(st, s, r); return by.includes(org) ? undefined : askEachForWords(st, by); }),
+    // (on a file of several suppliers, each whose goods call for it: goodToAddFrom); the importer's the broker running the
+    // file for its client off Sila adds itself, as it sends the importer's other documents (sendsAsOwner; the real
+    // shipments' run: the broker was offered to ask its own client, who isn't on Sila, for the carrier's papers)
+    asks: extra.map((r) => { const by = goodToAddFrom(st, s, r); return by.some((o) => sendsAsOwner(st, s, org, o)) ? undefined : askEachForWords(st, by); }),
   };
 }

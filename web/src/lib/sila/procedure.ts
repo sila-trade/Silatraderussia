@@ -11,7 +11,7 @@ import type { ChecklistItem, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 import { dateFormat, fmtDate } from "../format";
 import { fabricating } from "./env";
-import { importerSide, inForce, seesDoc, usersOf, withImporterFor } from "./view";
+import { inForce, seesDoc, sendsAsOwner, usersOf, withImporterFor } from "./view";
 import { billOn, docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
 import { homeDay, homeDays } from "../format";
@@ -327,8 +327,8 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     for (const it of declaredFrom(st, s, a.org)) {
       if ((sentBack(it) && !(checkSentBack(it) && !(rowDocId(it) && seesDoc(st, s, a.org, rowDocId(it)!)))) || gateOf(it) === "release" || fromFiling(it)) continue;
       const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" }), n = out.length;
-      // (its own, or its client's off Sila it sends for it, view.ts importerSide)
-      const yours = it.owner === a.org || (it.owner === s.importer && importerSide(st, s) === a.org);
+      // (its own, or its client's off Sila it sends for it, view.ts sendsAsOwner)
+      const yours = sendsAsOwner(st, s, a.org, it.owner);
       // a document no rule requires, that the importer chose to add, flags only
       const optional = optionalAsked(s, it.rule);
       // (what stands, and what to do about it where it holds the approval: a document only flagged never says to wait for

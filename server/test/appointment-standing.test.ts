@@ -7,7 +7,7 @@ import { isOpen } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { checklistRowWords } from "@core/checklist-words";
 import { docDetailsWords } from "@core/doc-words";
-import { currentDocs, inForce, importerSide, releasePlan, runsForClient, seesDoc, viewFor } from "@core/view";
+import { currentDocs, inForce, importerSide, releasePlan, runsForClient, seesDoc, sendsAsOwner, viewFor } from "@core/view";
 import { planFor } from "@core/plan";
 import { canShare } from "@core/policy";
 import { seed } from "@core/seed";
@@ -247,6 +247,8 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(runsForClient(st, file(id))).toBe(true);
     // (and the broker marks the release: the client is off Sila; manual run AU4 F14)
     expect(importerSide(st, file(id))).toBe("tpartner");
+    // (so it sends what its client owes, and adds a document good to add itself, not asking the client: the real shipments' run)
+    expect([sendsAsOwner(st, file(id), "tpartner", client), sendsAsOwner(st, file(id), "tpartner", "ningbo"), sendsAsOwner(st, file(id), client, client)]).toEqual([true, false, true]);
     // (and sends it to the post before arrival, the client having no switch of its own: audit RA2 file 10)
     expect(canShare(st, broker, file(id))).toBe(true);
     const seller = Object.values(st.people).find((p) => p.org === "ningbo" && !p.left)!;
@@ -259,6 +261,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(file(own)).toMatchObject({ importer: "gorizont", createdBy: "gorizont", awaitingBroker: "tpartner" });
     expect(runsForClient(st, file(own))).toBe(false);
     expect(importerSide(st, file(own))).toBe("gorizont");
+    expect(sendsAsOwner(st, file(own), "tpartner", "gorizont")).toBe(false);
   });
 });
 
