@@ -2622,7 +2622,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   const issued = fileTitle(s, renderBi(msg("wentAhead.issued", { type: { docType: "EBL", short: true } }), { st, s })), how = (p: string) => (p === holder ? msg("notice.eblIssued.heldYou", { number: { code: `${bl.number}` } }) : msg("notice.eblIssued.held", { number: { code: `${bl.number}` }, holder: { org: holder } }));
   tellImporterOf(st, s, a, issued, how(s.importer), "bill_of_lading", "bl.issue");
   if (bl.shipper !== a.org && bl.shipper !== s.importer) notify(st, wsOf(st, bl.shipper), bl.shipper, issued, how(bl.shipper), fileHref(wsOf(st, bl.shipper), s.id), { mail: "bill_of_lading", act: "bl.issue" });
-  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.issueBl.1", { type: { code: `${type}` }, number: { code: `${bl.number}` }, id: { code: `${s.id}` } })));
+  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.issueBl.1", { type: { docType: type }, number: { code: `${bl.number}` }, id: { code: `${s.id}` } })));
 }
 
 /**

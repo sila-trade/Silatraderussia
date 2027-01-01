@@ -1441,7 +1441,7 @@ export const MESSAGES = {
   "history.answerBl.1": { en: "{org} approved the draft eBL", ru: "Компания {org} согласовала проект электронного коносамента", p: { org: "org" } },
   "history.answerBl.2": { en: "{org} asked for a change: {trim}", ru: "Компания {org} запросила изменение: {trim}", p: { org: "org", trim: "code" } },
   "history.issueBl.1": { en: "eBL {number} issued in Sila to {holder}", ru: "Электронный коносамент {number} выдан в Sila держателю {holder}", p: { number: "code", holder: "org" } },
-  "audit.issueBl.1": { en: "Issued {type} {number} for {id}", ru: "Выдан: {type} {number}, досье {id}", p: { type: "code", number: "code", id: "code" } },
+  "audit.issueBl.1": { en: "Issued the {type} {number} for {id}", ru: "Выдан документ «{type}» {number} по досье {id}", p: { type: "docType", number: "code", id: "code" } },
   "history.transferEbl.1": { en: "{org}: documents of set {id} released to {importer} with the eBL ({number})", ru: "{org}: документы комплекта {id} выданы компании {importer} вместе с электронным коносаментом ({number})", p: { org: "org", id: "code", importer: "org", number: "code" } },
   "history.transferEbl.2": { en: "{org}: documents of set {id} returned to {to} with the eBL, reference {number}", ru: "{org}: документы комплекта {id} возвращены компании {to} вместе с электронным коносаментом, номер {number}", p: { org: "org", id: "code", to: "org", number: "code" } },
   "audit.nameSellerBank.1": { en: "Named {bank} as its bank on {id}", ru: "Банк {bank} указан как обслуживающий банк по досье {id}", p: { bank: "org", id: "code" } },

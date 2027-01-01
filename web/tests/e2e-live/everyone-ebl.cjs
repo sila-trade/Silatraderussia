@@ -91,7 +91,7 @@ let t;
   // (its link opens the file in its account now: it signs there with its own sign-in)
   ok(await giveChecklist(sp, `/request/?t=${tok(sup)}`, SUP_PW, { registryNo: "U15311MH2009PTC194471", authority: "Registrar of Companies, Mumbai", issued: day(-60),
     signatory: "Arvind Rao", title: "Director", iban: "50200041827316", bank: "HDFC Bank, HDFCINBB" }), "the supplier gives its registry extract, signatory and account in its account, signed");
-  await verifyApp(adm, "Deccan Grain Exports Pvt. Ltd.", "Extract: CIN U15311MH2009PTC194471, wholesale of rice", "trader");
+  await verifyApp(adm, "Deccan Grain Exports Pvt. Ltd.", "Выписка: CIN U15311MH2009PTC194471, оптовая торговля рисом", "trader");
   await verifyApp(adm, "Nhava Sheva Cargo Movers", "Extract: REG-NHAVA-2019-4471, freight forwarding");
   const verified = await until(col, (st) => [sup.id, fwd.id].every((id) => st.orgs[id]?.verified === "verified"));
   ok([sup.id, fwd.id].every((id) => verified.orgs[id]?.verified === "verified"), "Sila verifies the supplier and the forwarder, signed");
