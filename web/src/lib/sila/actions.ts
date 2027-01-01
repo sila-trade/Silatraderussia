@@ -21,7 +21,7 @@ import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, he
 import { agencyOf } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
-import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, listsOf, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOnly, verifiedAccounts } from "./kyb";
+import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, listsOf, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, verifiedAccounts } from "./kyb";
 import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } from "./diligence";
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary, twinOn } from "./review";
@@ -8533,11 +8533,11 @@ export function decideAlert(st: State, a: Actor, org: string, alert: string, cle
   // the same company, on a list: on its record and in its risk, suspending nothing; its buyers and brokers hear it on
   // each file, with the entry and the day, as the flag it is
   if (!clear) {
-    const on = listsOf(al), usOnly = usListsOnly(al), refs = (al.matches ?? []).map((m) => ({ code: m.ref }));
+    const on = listsOf(al), refs = (al.matches ?? []).map((m) => ({ code: m.ref }));
     for (const s of st.shipments) if (partiesOf(s).includes(org)) {
       recheck(st, s);
       tellParties(st, s, org, msg("notice.decideAlert.1", { short: { text: o.short }, on: { text: on }, file: { code: s.id } }),
-        usOnly ? msg("notice.decideAlert.2") : msg("notice.decideAlert.3", { refs: { list: refs, join: "bare" }, day: { date: now() } }), "update");
+        msg("notice.decideAlert.3", { refs: { list: refs, join: "bare" }, day: { date: now() } }), "update");
     }
     audit(st, a, "admin", renderBi(msg("audit.decideAlert.1", { short: { text: o.short }, on: { text: on }, note: { code: `${note}` } })));
     return;
@@ -8694,10 +8694,8 @@ export function screened(st: State, _a: Actor | null, org: string, r: Screened) 
 export type ExtractRead = { read: boolean; number?: boolean; name?: boolean; signatory?: boolean };
 /** What Sila read on the letter from a supplier's bank, the same way: whether the account it gave and its name are printed on it. */
 export type LetterRead = { read: boolean; account?: boolean; name?: boolean };
-/** The EU's VAT register (VIES) on the number a supplier in the EU gave: valid or not, the name it holds, and whether that is the company's. */
-export type VatRead = { number: string; valid: boolean; name?: string; fits?: boolean };
 /** What one run of Sila's due diligence checks found on a party (sent by the server, docs/adr/0021). */
-export type Diligenced = { checks: Omit<DdCheck, "review">[]; extract?: ExtractRead; letter?: LetterRead; vat?: VatRead;
+export type Diligenced = { checks: Omit<DdCheck, "review">[]; extract?: ExtractRead; letter?: LetterRead;
   /** each added account's bank letter, as Sila read it (by the account's id) */
   accounts?: (LetterRead & { id: string })[] };
 
@@ -8716,7 +8714,6 @@ export function diligenced(st: State, _a: Actor | null, org: string, r: Diligenc
   const fresh = checks.filter((c) => c.state === "found" && !c.review && findingKey(c) !== (was.get(c.key) ? findingKey(was.get(c.key)!) : ""));
   o.dd = { at: now(), checks };
   reopenAutoRefusals(st, o);
-  registryConfirmed(st, o);
   kybByRules(st, o, r);
   accountsByRules(st, o, r.accounts ?? []);
   // an application waiting for its results hears they are in, with what weighs; anything new on any other party goes to
@@ -8753,26 +8750,8 @@ function reopenAutoRefusals(st: State, o: Org) {
 }
 
 /**
- * The register confirms a foreign supplier's registration, by a fixed rule on the number: the registration number it
- * gave Sila is the one an active record at the Global LEI register holds, under its name (LEI issuers check each record
- * against the official registry). The registry check is made, with the record's LEI as its reference, so the registry
- * watch follows it from then on. A check on hold stays for Sila's reviewer.
- */
-function registryConfirmed(st: State, o: Org) {
-  const reg = o.dd?.checks.find((c) => c.key === "registry"), given = o.kyb?.given?.registryNo;
-  const plain = (x?: string) => (x ?? "").replace(/[\s\-–./]/g, "").toUpperCase();
-  if (!o.kyb || !given || reg?.state !== "clear" || !reg.lei || !reg.registeredAs || plain(reg.registeredAs) !== plain(given)) return;
-  if (o.kyb.checks.registry.state === "ok" || o.kyb.checks.registry.state === "suspended") return;
-  o.kyb.checks.registry = { state: "ok", at: now(), ref: `LEI ${reg.lei}`,
-    source: b(`Global LEI register: registered as ${reg.registeredAs}, active, LEI ${reg.lei}`, `Глобальный реестр LEI: зарегистрирована как ${reg.registeredAs}, действует, LEI ${reg.lei}`) };
-  st.audit.unshift({ at: now(), who: AUTO, what: b(`Registry confirmed for ${o.short.en} at the Global LEI register (${reg.registeredAs})`, `Регистрация ${ruOf(o.short)} подтверждена в глобальном реестре LEI (${reg.registeredAs})`), ws: "admin", org: OPERATOR, id: uid("AU") });
-  for (const s of st.shipments) if (partiesOf(s).includes(o.id)) recheck(st, s);
-}
-
-/**
  * The checks on a foreign supplier that fixed rules make by themselves, from what Sila read when it gave what verifies
- * it: the registry, from the Global LEI register (registryConfirmed), the EU's VAT register, or the registry extract it
- * gave when the extract's own text carries the number it gave and its name; the signatory, when the extract names the
+ * it: the registry, from the registry extract it gave when the extract's own text carries the number it gave and its name; the signatory, when the extract names the
  * person it gave; the bank account (bankByRules). What the rules can't make
  * says why, with how much it weighs for Sila's reviewer (high: it can't be right as given; medium: a look, such as a
  * scan Sila can't read), and the supplier hears what would settle it. None of it decides: Sila's reviewer decides the
@@ -8793,8 +8772,7 @@ function kybByRules(st: State, o: Org, r: Diligenced) {
   const usable = !found("made") && !found("copied");
   const unread = b("Sila couldn't read the extract's text (a scan or a photo): give the PDF the registry issued", "Sila не смогла прочитать текст выписки (скан или фото): представьте PDF, выданный реестром");
   if (open("registry")) {
-    if (r.vat?.valid && r.vat.fits) make("registry", b(`EU VAT register (VIES): ${r.vat.number}, valid, ${r.vat.name}`, `Реестр НДС ЕС (VIES): ${r.vat.number}, действителен, ${r.vat.name}`), `VAT ${r.vat.number}`);
-    else if (x?.read && x.number && x.name && usable && !found("old"))
+    if (x?.read && x.number && x.name && usable && !found("old"))
       make("registry", b(`${g.authority}, no. ${g.registryNo}: printed on the extract issued ${fmtDate(g.issued ?? doc?.date ?? g.at, "en")}, under the company's name`, `${g.authority}, № ${g.registryNo}: указан в выписке от ${fmtDate(g.issued ?? doc?.date ?? g.at, "ru")} под наименованием компании`), g.registryNo);
     else if (x && !x.read) ask("registry", unread, "medium");
     else if (x && !x.number) ask("registry", renderBi(msg("act.kybByRules.2", { registryNo: { code: `${g.registryNo}` } })), "high");

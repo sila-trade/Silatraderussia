@@ -6,7 +6,7 @@ import { type Bi, inLangOf, owns, ruOf, listIn } from "../i18n";
 import { DOC } from "./catalog";
 import { validInn, validOgrn } from "./parties";
 import { checked as ddChecked, DD_NAME, givenProblems, paperNote, riskOf } from "./diligence";
-import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, NOT_CONNECTED, screenedLists, screenedOn, usListsOnly } from "./kyb";
+import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, NOT_CONNECTED, screenedLists, screenedOn } from "./kyb";
 import type { DocType, Org, SanctionMatch, Severity, State, Verification } from "./types";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -183,18 +183,16 @@ const SANCTIONS = b("Sanctions lists", "Санкционные списки");
 
 /**
  * The sanctions screening of the company and the people who act for it (a supplier's signatory too): a possible match
- * weighs high until the reviewer compares it (a US export-control list only: medium, as it doesn't bar importing into
- * Russia); nothing found passes, with when.
+ * weighs high until the reviewer compares it; nothing found passes, with when.
  */
 function sanctionsLine(st: State, o: Org, v: Verification | undefined, now: number): ReviewCheck {
   const hits = alertsOf(o).filter((a) => a.kind === "sanctions" && a.state !== "cleared");
-  const hit = hits.find((a) => !usListsOnly(a)) ?? hits[0];
-  if (hit) return { ...issue("sanctions", SANCTIONS, usListsOnly(hit) ? "medium" : "high", hit.state === "confirmed" ? fragment(msg("review.sanctionsLine.1", { text: { text: hit.text } })) : hit.text), ...(hit.matches?.length ? { matches: hit.matches } : {}) };
-  // a registration's own line, from its screening: as an alert would weigh it (a US export-control list alone, medium)
+  const hit = hits[0];
+  if (hit) return { ...issue("sanctions", SANCTIONS, "high", hit.state === "confirmed" ? fragment(msg("review.sanctionsLine.1", { text: { text: hit.text } })) : hit.text), ...(hit.matches?.length ? { matches: hit.matches } : {}) };
+  // a registration's own line, from its screening: as an alert would weigh it
   const line = v?.evidence.find((e) => e.label.en === SANCTIONS.en);
   if (line?.ok === false) {
-    const us = !!line.matches?.length && line.matches.every((m) => m.list === "us");
-    return { ...issue("sanctions", SANCTIONS, us ? "medium" : "high", line.note), ...(line.matches?.length ? { matches: line.matches } : {}) };
+    return { ...issue("sanctions", SANCTIONS, "high", line.note), ...(line.matches?.length ? { matches: line.matches } : {}) };
   }
   // the server's screening (the demo screens its own suppliers every morning; a registration waits for its own line)
   const on = st.screening || !v ? screenedOn(st, o, now) : undefined;
@@ -209,8 +207,8 @@ function sanctionsLine(st: State, o: Org, v: Verification | undefined, now: numb
 
 const DD = b("Due diligence", "Комплексная проверка");
 /**
- * What the due diligence found, each on its own line with its weight (diligence.ts riskOf): politically exposed people,
- * the LEI register, ownership, the e-mail domain, the country and the bank account. The sanctions and the papers have
+ * What the due diligence found, each on its own line with its weight (diligence.ts riskOf): the e-mail domain, Russia's
+ * registers, the country and the bank account. The sanctions and the papers have
  * their own lines. Nothing found passes; a source that couldn't be read waits for its retry.
  */
 function diligenceLines(o: Org): ReviewCheck[] {
@@ -224,7 +222,7 @@ function diligenceLines(o: Org): ReviewCheck[] {
     const names = (l: "en" | "ru") => listIn(failed.map((c) => inLangOf(DD_NAME[c.key], l)), l, { and: false });
     out.push(waiting("dd-retry", DD, b(`${names("en")} couldn't be read; tried again shortly`, `${names("ru")}: не удалось прочитать; повторная попытка в ближайшее время`)));
   }
-  if (!out.length) out.push(pass("dd", DD, b("Nothing found on public office holders, the LEI register, ownership or the e-mail domain", "Ничего не найдено по публичным должностным лицам, реестру LEI, собственности и почтовому домену")));
+  if (!out.length) out.push(pass("dd", DD, b("Nothing found on the e-mail domain or in Russia's registers", "Ничего не найдено по адресу электронной почты и в реестрах России")));
   return out;
 }
 

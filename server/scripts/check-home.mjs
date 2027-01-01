@@ -54,8 +54,6 @@ const WORLD = [
   // (the classifier of currencies, Решение КТС № 378, прил. 23, as the law library holds it: DR-05)
   ["web/src/lib/sila/classifiers.ts", /KWD: "414"/],
   ["server/scripts/check-home.mjs", /./],
-  // (Saudi Arabia's commercial register as the Global LEI register names its keeper, for a supplier's record)
-  ["server/test/fixtures/gleif/ra-sa.json", /"code":"RA000513"/],
   // (FATF's lists as HM Treasury published them: a jurisdiction on them is screened for, whatever market Sila serves)
   ["server/test/fixtures/hmt-advisory-notice-june-2026.json", /<li>Kuwait<\/li>/],
   // (a country list in another company's API, as its schema prints it)

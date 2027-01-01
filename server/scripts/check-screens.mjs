@@ -77,6 +77,8 @@ export const LOCKED = [
     /theOfficersAtYourPost|fromLinksYourColleaguesSent/],
   ["The subtitle under «Зарегистрируйте компанию»", "c95: removed whole",
     /yourCompanySPapersCome|Следующий шаг — однократная/],
+  ["Sources abroad for due diligence and screening (GLEIF, VIES, RDAP, DNS, Wikidata, the EU, OFAC, UK and US lists) and the public ledger's connection", "c10: only Russia's and the EAEU's sources; «Остальное удалить из кода»",
+    /\bpepCheck\b|\bregistryCheck\b|\bownershipCheck\b|\bvatCheck\b|GLEIF_BASE|VIES_BASE|RDAP_BASE|WIKIDATA_SPARQL|DOH_BASE|api\.gleif\.org|\bparse(?:EU|OFAC|UK|US)\b|\busListsOnly\b|\bUS_LIST\b|Due diligence sources \(GLEIF|id: "anchoring"/],
   ["A company's name inside a button's label (\u00abСдать перевозчику Baltic Gateway…\u00bb)", "c103: the button holds the act alone, the company is the line above the buttons",
     /kind: "\w+"[^\n]*label: (?:label|inLang)\((?:words\.tx, )?msg\("[^"]+", \{[^\n]*(?:partyLabel\(|\.short\b|\{ org: no\.)/],
 ];

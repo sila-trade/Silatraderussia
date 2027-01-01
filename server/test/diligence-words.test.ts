@@ -21,14 +21,8 @@ describe("each finding, in the reviewer's words", () => {
     ["an old paper", check({ key: "papers", state: "found", items: [{ label: "Commercial registration", paper: "CR", finding: "old", detail: "issued 3 March 2025" }] })],
     ["a free mail service", check({ key: "domain", state: "found", freeMail: true })],
     ["a domain reserved for examples", check({ key: "domain", state: "found", reserved: true })],
-    ["a domain that doesn't exist", check({ key: "domain", state: "found", exists: false })],
-    ["a throwaway mail service", check({ key: "domain", state: "found", throwaway: "mx.tempmail.example" })],
-    ["a new domain", check({ key: "domain", state: "found", ageDays: 12 })],
-    ["someone in public office", check({ key: "pep", state: "found" })],
-    ["a parent on a sanctions list", check({ key: "ownership", state: "found", countries: ["IR"] })],
-    ["news reports", check({ key: "media", state: "found" })],
-    ["a source not read", check({ key: "registry", state: "failed" })],
-    ["nothing found", check({ key: "pep", state: "clear" })],
+    ["a source not read", check({ key: "egrul", state: "failed" })],
+    ["nothing found", check({ key: "domain", state: "clear" })],
   ];
   it.each(cases)("%s", (_, c) => {
     const f = findingOf(c, org);
@@ -39,7 +33,7 @@ describe("each finding, in the reviewer's words", () => {
     if (c.state === "found" || c.state === "failed") expect(f.means, "what it would mean").toBeDefined();
   });
   it("names the domain the address is at", () => {
-    expect(findingOf(check({ key: "domain", state: "found", ageDays: 12 }), org).lines[0].en).toMatch(/harbour-trading\.example/);
+    expect(findingOf(check({ key: "domain", state: "found", freeMail: true }), org).lines[0].en).toMatch(/harbour-trading\.example/);
   });
   it("each kind of paper finding, about the paper given and on its own line", () => {
     for (const f of ["made", "copied", "old"] as const) {

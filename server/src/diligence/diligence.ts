@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
-import type { Diligenced, VatRead } from "@core/actions";
+import type { Diligenced } from "@core/actions";
 import { DD_KINDS, domainOf, FREE_MAIL } from "@core/diligence";
 import type { DdCheck, DdItem, Doc, DocType, Org } from "@core/types";
 import { DOC } from "@core/catalog";
@@ -12,26 +12,21 @@ import { get as httpGet, post as httpPost, type Getter, type Sender } from "../l
 import { EGRUL, egrulKey, egrulLookup } from "../registries/egrul";
 import { readRepresentatives } from "../registries/representatives";
 import { readsRussia } from "../ops/connections";
-import { isSoleTrader, nameWords } from "@core/legal-forms";
+import { nameWords } from "@core/legal-forms";
 import { HOME } from "@core/home";
-import { lookUpLei, type LeiRecord } from "../registries/gleif";
-import { checkVat, vatOf } from "../registries/vies";
 import { readBlob } from "../core/blobs";
 import { hasText, pdfText } from "../reader/text";
 import { readAccountLetters, readExtract, readLetter } from "./extract";
-import { ruOf, ruN } from "../../../web/src/lib/i18n";
-import { closer, fold, nameMatch, words } from "../screening/match";
-import { screenNames } from "../screening/screening";
-import { domainAge, domainExists, parents, peps, RESERVED, type Sources, throwawayHost } from "./sources";
+import { ruN } from "../../../web/src/lib/i18n";
+import { fold } from "../screening/match";
 import { OPERATOR } from "@core/gov";
 
 // Due diligence on every party, by one method (docs/adr/0021). The moment a party comes into play (a company registers,
 // an importer names a supplier, a forwarder, a line or agent, a bank) or changes what it gave, and every
-// DILIGENCE_EVERY_DAYS after, Sila checks the people who act for it (and the signatory a supplier named) against
-// Wikidata's public office holders, looks it up at the Global LEI register with its parents (each screened against the
-// sanctions lists) and, in the EU, at the VAT register, reads its e-mail domain, and checks the papers it gave, reading
-// each PDF's own text for its number and the registry extract for the company's number, name and signatory. The
-// sources are read at once, side by side. What each found goes to the party through the rules (`diligenced`), which
+// DILIGENCE_EVERY_DAYS after, Sila reads its e-mail address, checks the papers it gave, reading each PDF's own text for
+// its number and the registry extract for the company's number, name and signatory, and reads a Russian party at
+// Russia's registers (ЕГРЮЛ, the FCS's register of customs representatives). Only Russia's own sources are read (the
+// owner, c10: «западные подключения»; no register, list or resolver abroad). What each found goes to the party through the rules (`diligenced`), which
 // make the checks they can by themselves; the risk follows from fixed rules (web/src/lib/sila/diligence.ts). Sanctions
 // screening of the party and its people runs beside it (screening.ts).
 
@@ -45,6 +40,8 @@ const b = (en: string, ru?: string) => ({ en, ru });
  * gateway, `proxy`) and Sila's admin has them on (`on`); each party's read again `everyDays` apart.
  */
 export type Russia = { on: () => Promise<boolean>; everyDays: number; post: Sender; proxy?: string; egrul: string; representatives: string };
+/** how a source is read: the getter, asked again when it stumbles, and the pause between tries */
+export type Sources = { get: Getter; pause: (ms: number) => Promise<void> };
 export type DiligenceCtx = { everyDays: number; retryHours: number; src: Sources; russia?: Russia };
 
 /** Russia's registers for the diligence, where the server can reach them; `on`: whether Sila's admin has them on now. */
@@ -72,24 +69,15 @@ const patient = (get: Getter, pause: (ms: number) => Promise<void>): Getter => a
 export function diligenceFrom(config: Config, raw: Getter = httpGet, pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))): DiligenceCtx | null {
   if (config.DILIGENCE !== "on") return null;
   const get = patient(raw, pause);
-  return { everyDays: config.DILIGENCE_EVERY_DAYS, retryHours: config.DILIGENCE_RETRY_HOURS, src: { get, pause, wikidata: config.WIKIDATA_SPARQL, rdap: config.RDAP_BASE, gleif: config.GLEIF_BASE, vies: config.VIES_BASE, doh: config.DOH_BASE } };
+  return { everyDays: config.DILIGENCE_EVERY_DAYS, retryHours: config.DILIGENCE_RETRY_HOURS, src: { get, pause } };
 }
-
-/**
- * Whether a source abroad may be asked about a party (В-37): never a Russian company, and never a sole trader, whose name
- * is a person's (152-ФЗ ст. 12). GLEIF, VIES and RDAP take a foreign company's name and number only; the Russian ones go
- * to ЕГРЮЛ and the FCS's register (`russianChecks`).
- */
-export const mayAskAbroad = (o: Org) => o.country !== HOME.country && !isSoleTrader(o);
 
 /** a party, the people who act for it, and the papers it gave (the documents' ids) */
 type Party = { org: Org; people: { id: string; en: string; ru?: string }[]; papers: string[] };
-// the LEI the company gave with its papers (a bank, on its licence), else the one its registry check rests on
-const leiOf = (o: Org) => o.ids?.lei ?? /^LEI\s+([A-Z0-9]{18}[0-9]{2})$/.exec(o.kyb?.checks.registry.ref?.trim() ?? "")?.[1];
 /** the checks' own version: a change to what they read or how makes every party due once */
-const CHECKS_VERSION = "10";
+const CHECKS_VERSION = "11";
 /** what a run is made on: when it changes, the party is checked again */
-const inputOf = (p: Party) => createHash("sha256").update(JSON.stringify([CHECKS_VERSION, p.org.name.en, p.org.email, p.org.country, leiOf(p.org) ?? "", p.people.map((x) => [x.en]).sort(),
+const inputOf = (p: Party) => createHash("sha256").update(JSON.stringify([CHECKS_VERSION, p.org.name.en, p.org.email, p.org.country, p.people.map((x) => [x.en]).sort(),
   [...p.papers].sort(), p.org.kyb?.given?.at ?? "", p.org.ids ?? {}])).digest("hex").slice(0, 32);
 
 async function partiesDue(pool: Pool, ctx: DiligenceCtx, only?: string): Promise<Party[]> {
@@ -127,135 +115,17 @@ const why = (e: unknown) => {
 };
 const failed = (key: DdCheck["key"], source: { en: string; ru?: string }, e: unknown): Omit<DdCheck, "review"> =>
   ({ key, state: "failed", at: new Date().toISOString(), source, note: b(`Couldn't be read: ${why(e)}`.slice(0, 300), `Не удалось прочитать: ${why(e)}`.slice(0, 300)) });
-const span = (p: { start?: string; end?: string }) => (p.start || p.end ? ` (${(p.start ?? "").slice(0, 4)}–${(p.end ?? "").slice(0, 4)})` : "");
+const DOMAIN_SRC = b("The company's e-mail address", "Адрес электронной почты компании");
+/** Domains reserved for examples and tests (RFC 2606, RFC 6761): no company can hold one. */
+const RESERVED = /(^|\.)(example|test|invalid|localhost)$|(^|\.)example\.(com|net|org)$/i;
 
-const WIKIDATA = b("Wikidata: people holding or who held a public position", "Wikidata: лица, занимающие или занимавшие публичные должности");
-const GLEIF_SRC = b("Global LEI register (GLEIF)", "Глобальный реестр LEI (GLEIF)");
-const GLEIF_OWN = b("GLEIF's relationship records, the parents screened against the sanctions lists", "Записи GLEIF о связях; материнские компании проверены по санкционным спискам");
-const DOMAIN_SRC = b("The company's e-mail address; the domain's RDAP record", "Адрес электронной почты компании; запись RDAP домена");
-
-/**
- * Politically exposed people among those who act for the company. Wikidata answers from abroad: the names of people
- * acting for a company in Russia aren't sent there (152-ФЗ ст. 12, cross-border transfer; QA AR-11).
- */
-async function pepCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">> {
-  const at = new Date().toISOString();
-  if (!p.people.length) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("No one acts for it on Sila yet", "От ее имени в Sila пока никто не действует") };
-  if (!mayAskAbroad(p.org)) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("Not checked: the names of people acting for a company in Russia aren't sent to a source abroad (152-ФЗ, art. 12)", "Не проверялось: имена лиц, действующих от имени российской компании, в зарубежный источник не передаются (152-ФЗ, ст. 12)") };
-  if (!ctx.src.wikidata) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("Not checked: no source is set (Wikidata is off)", "Не проверялось: источник не задан (Wikidata выключен)") };
-  try {
-    const items: NonNullable<DdCheck["items"]> = [];
-    for (const person of p.people) {
-      const hits = [...(person.en ? await peps(ctx.src, person.en, "en") : []), ...(person.ru && person.ru !== person.en && /\p{Script=Cyrillic}/u.test(person.ru) ? await peps(ctx.src, person.ru, "ru") : [])];
-      for (const h of new Map(hits.map((x) => [x.qid, x])).values())
-        items.push({ label: `${person.en || person.ru}: ${h.label} (${h.qid})`, detail: h.positions.slice(0, 4).map((x) => `${x.label}${span(x)}`).join("; ").slice(0, 500), url: `https://www.wikidata.org/wiki/${h.qid}` });
-    }
-    return items.length
-      ? { key: "pep", state: "found", at, source: WIKIDATA, note: b(`${items.length} possible politically exposed ${items.length === 1 ? "person" : "people"}`, `${items.length} ${ruN(items.length, ["возможное публичное должностное лицо", "возможных публичных должностных лица", "возможных публичных должностных лиц"])}`), items: items.slice(0, 30) }
-      : { key: "pep", state: "clear", at, source: WIKIDATA, note: b(`None of the ${p.people.length} people who act for it holds or recently held a public position there`, `Ни одно из ${p.people.length} лиц, действующих от ее имени, не занимает и недавно не занимало государственной должности в этой стране`) };
-  } catch (e) { return failed("pep", WIKIDATA, e); }
-}
-
-/** A registration number as written: the same whatever its spaces, dashes, dots and case. */
-const plainNo = (x?: string) => (x ?? "").replace(/[\s\-–./]/g, "").toUpperCase();
-
-/**
- * The company's record at the Global LEI register: the one its registry check rests on, else the one holding the number
- * the company gave Sila in its country, else the best by name in its country. A record found by the number given but
- * under another name, or by the name but under another number, is for Sila's reviewer.
- */
-async function registryCheck(ctx: DiligenceCtx, p: Party): Promise<{ check: Omit<DdCheck, "review">; record?: LeiRecord }> {
-  const at = new Date().toISOString(), o = p.org;
-  if (!mayAskAbroad(o)) return { check: { key: "registry", state: "none", at, source: GLEIF_SRC, note: b("Not read: a Russian party's name and number aren't sent to a register abroad; it is checked at ЕГРЮЛ (152-ФЗ, art. 12)", "Не проверялось: наименование и номер российского участника в реестр за рубежом не передаются; проверка — по ЕГРЮЛ (152-ФЗ, ст. 12)") } };
-  try {
-    const lei = leiOf(o), given = o.kyb?.given?.registryNo?.trim();
-    const ours = words(o.name.en), same = ours.join(" ");
-    // whether a record's name is the company's: the same words outright (a short name like BRF too), else the match rule;
-    // of several, the one with every word the same first, then the closer match
-    const fitOf = (n: string) => (same && words(n).join(" ") === same ? { words: ours.map((w) => ({ ours: w, listed: w, how: "same" as const })), unmatched: { ours: [], listed: [] } } : nameMatch("company", ours, words(n)));
-    const fit = (r: LeiRecord) => [fitOf(r.legalName), ...r.otherNames.map(fitOf)].filter((m) => !!m).sort(closer)[0];
-    const kept = (r: LeiRecord) => r.status === "ACTIVE" && ["ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL"].includes(r.registration.status);
-    const best = (rs: LeiRecord[]) => rs.filter((r) => (!o.country || r.country === o.country) && !!fit(r)).sort((x, y) => closer(fit(x)!, fit(y)!) || Number(kept(y)) - Number(kept(x)))[0];
-    let record: LeiRecord | undefined, byNumber = false, byLei = false;
-    if (lei) { record = (await lookUpLei(lei, ctx.src.get, ctx.src.gleif)).find((r) => r.lei === lei); byLei = !!record; }
-    if (!record && given) for (const n of new Set([given, plainNo(given)])) {
-      const rs = (await lookUpLei(n, ctx.src.get, ctx.src.gleif, { registeredAs: n, country: o.country })).filter((r) => plainNo(r.registeredAs) === plainNo(given));
-      if (rs.length) { record = best(rs) ?? rs[0]; byNumber = true; break; }
-    }
-    if (!record) record = best(await lookUpLei(o.name.en, ctx.src.get, ctx.src.gleif, { country: o.country }));
-    // the register's search takes the words as written: with the legal form ("Arçelik A.Ş.") it may find nothing, so the
-    // name's own words are searched too
-    if (!record && same.length >= 3 && same !== fold(o.name.en)) record = best(await lookUpLei(same, ctx.src.get, ctx.src.gleif, { country: o.country }));
-    if (!record) return { check: { key: "registry", state: "none", at, source: GLEIF_SRC, note: b("No record at the Global LEI register (most small companies have none)", "Нет записи в глобальном реестре LEI (у большинства небольших компаний ее нет)") } };
-    // the record's name that is the company's (a register may keep the English name among its other names), else one in
-    // Latin letters, as the company's own is written
-    const all = [record.legalName, ...record.otherNames].filter(Boolean);
-    const name = all.filter((n) => !!fitOf(n)).sort((x, y) => closer(fitOf(x)!, fitOf(y)!))[0] ?? all.find((n) => /\p{Script=Latin}/u.test(n)) ?? record.legalName;
-    const where = record.registeredAt ? `${record.registeredAt.name ?? record.registeredAt.code}${record.registeredAs ? ` as ${record.registeredAs}` : ""}` : "";
-    // an LEI or a number the company gave is only the company's if the register holds it under the company's name, in its
-    // country: another company's (a valid LEI copied from elsewhere) is for the reviewer, never clear
-    const abroad = !!o.country && !!record.country && record.country !== o.country;
-    const otherLei = byLei && (!fit(record) || abroad);
-    const otherName = (byNumber && !fit(record)) || otherLei, otherNumber = !byNumber && !otherLei && !!given && !!record.registeredAs && plainNo(record.registeredAs) !== plainNo(given);
-    const said = b(`LEI ${record.lei}: ${name}${where ? `, registered at ${where}` : ""}; ${record.status.toLowerCase()}, LEI ${record.registration.status.toLowerCase()}`, `LEI ${record.lei}: ${name}${where ? `, зарегистрирована: ${where}` : ""}; ${record.status.toLowerCase()}, LEI ${record.registration.status.toLowerCase()}`);
-    const note = otherLei ? b(`The LEI given, ${lei}, is ${name}'s${abroad ? ` (${record.country})` : ""} at the LEI register, not ${o.name.en}'s. ${said.en}`, `Указанный LEI ${lei} принадлежит в реестре LEI компании ${name}${abroad ? ` (${record.country})` : ""}, а не ${ruOf(o.name)}. ${ruOf(said)}`)
-      : otherName ? b(`The registration number given, ${given}, is ${name}'s at the LEI register. ${said.en}`, `Указанный регистрационный номер ${given} принадлежит в реестре LEI компании ${name}. ${ruOf(said)}`)
-      : otherNumber ? b(`The register holds ${name} under ${record.registeredAs}; the company gave ${given}. ${said.en}`, `В реестре компания ${name} значится под номером ${record.registeredAs}; компания указала ${given}. ${ruOf(said)}`)
-        : said;
-    return {
-      // another company's record says nothing of this one's owners
-      record: otherLei ? undefined : record,
-      check: {
-        key: "registry", state: kept(record) && !otherName && !otherNumber ? "clear" : "found", at, source: GLEIF_SRC, lei: record.lei, entity: record.status, registration: record.registration.status,
-        ...(record.registeredAs ? { registeredAs: record.registeredAs.slice(0, 80) } : {}),
-        note: b(note.en.slice(0, 900)),
-        items: [{ label: name, detail: record.address.slice(0, 500), url: `https://search.gleif.org/#/record/${record.lei}` }],
-      },
-    };
-  } catch (e) { return { check: failed("registry", GLEIF_SRC, e) }; }
-}
-
-/** Who owns the company, as its LEI record reports: each parent screened against the sanctions lists, with its country. */
-async function ownershipCheck(ctx: DiligenceCtx, pool: Pool, record?: LeiRecord): Promise<Omit<DdCheck, "review">> {
-  const at = new Date().toISOString();
-  if (!record) return { key: "ownership", state: "none", at, source: GLEIF_OWN, note: b("No ownership record without an LEI", "Без LEI записи о собственности нет") };
-  try {
-    const ps = await parents(ctx.src, record.lei);
-    if (!ps.length) return { key: "ownership", state: "clear", at, source: GLEIF_OWN, note: b("No parent company reported to the register", "Материнская компания в реестре не указана") };
-    const items: NonNullable<DdCheck["items"]> = [];
-    let hit = false;
-    for (const x of ps) {
-      const hits = (await screenNames(pool, "company", [x.legalName, ...x.otherNames])) ?? [];
-      if (hits.length) hit = true;
-      items.push({ label: `${x.legalName} (${x.country})`, detail: hits.length ? `Possible match: ${hits.slice(0, 3).map((h) => `${h.listed} (${h.list.toUpperCase()} ${h.ref})`).join("; ")}`.slice(0, 500) : `LEI ${x.lei}`, url: `https://search.gleif.org/#/record/${x.lei}` });
-    }
-    const names = ps.map((x) => x.legalName).join("; ");
-    return { key: "ownership", state: hit ? "found" : "clear", at, source: GLEIF_OWN, countries: [...new Set(ps.map((x) => x.country).filter((c) => /^[A-Z]{2}$/.test(c)))], items,
-      note: hit ? b(`A parent may be on a sanctions list: ${names}`.slice(0, 900), `Материнская компания может быть в санкционном списке: ${names}`.slice(0, 900)) : b(`Parents: ${names}`.slice(0, 900), `Материнские компании: ${names}`.slice(0, 900)) };
-  } catch (e) { return failed("ownership", GLEIF_OWN, e); }
-}
-
-async function domainCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">> {
+async function domainCheck(p: Party): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString(), domain = domainOf(p.org.email);
   if (!domain) return { key: "domain", state: "none", at, source: DOMAIN_SRC, note: b("No e-mail address on record", "Адрес электронной почты не зарегистрирован") };
   if (FREE_MAIL.has(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, freeMail: true, note: b(`Writes from ${domain}, a free mail service`, `Пишет с ${domain}, бесплатного почтового сервиса`) };
-  // a domain reserved for examples, or one not in the DNS, belongs to no company
+  // a domain reserved for examples belongs to no company
   if (RESERVED.test(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, reserved: true, note: b(`${domain} is reserved for examples: no company can hold it`, `${domain} зарезервирован для примеров: ни одна компания не может им владеть`) };
-  // no resolver in Russia set: not checked (a resolver abroad is never asked for a Russian party, В-37)
-  if (!ctx.src.doh) return { key: "domain", state: "none", at, source: DOMAIN_SRC, note: b(`${domain}: not checked, no DNS resolver is set`, `${domain}: не проверялось, DNS-резолвер не задан`) };
-  try {
-    if (!await domainExists(ctx.src, domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, exists: false, note: b(`${domain} doesn't exist in the DNS`, `${domain} нет в DNS`) };
-  } catch (e) { return failed("domain", DOMAIN_SRC, e); }
-  // its mail goes to a throwaway mail service: an inbox anyone can make, not a company's
-  const host = await throwawayHost(ctx.src, domain);
-  if (host) return { key: "domain", state: "found", at, source: DOMAIN_SRC, throwaway: host, note: b(`Mail for ${domain} goes to ${host}, a throwaway mail service`, `Почта для ${domain} уходит на ${host}, сервис одноразовой почты`) };
-  // RDAP is abroad: a Russian party's domain is not asked about there
-  if (!mayAskAbroad(p.org)) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registration date isn't read (RDAP is abroad)`, `${domain}: дата регистрации не читалась (RDAP за рубежом)`) };
-  try {
-    const age = await domainAge(ctx.src, domain);
-    if (age === undefined) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registry publishes no registration date`, `${domain}: реестр не публикует дату регистрации`) };
-    return { key: "domain", state: age < 183 ? "found" : "clear", at, source: DOMAIN_SRC, ageDays: age, note: b(`${domain}, registered ${age} days ago`, `${domain}, зарегистрирован ${age} ${ruN(age, ["день", "дня", "дней"])} назад`) };
-  } catch (e) { return failed("domain", DOMAIN_SRC, e); }
+  return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`Writes from ${domain}`, `Пишет с ${domain}`) };
 }
 
 const PAPERS_SRC = b("The papers the company gave, against the files Sila holds", "Документы, представленные компанией, в сравнении с файлами, которые хранит Sila");
@@ -300,22 +170,6 @@ async function papersCheck(pool: Pool, p: Party): Promise<Omit<DdCheck, "review"
       : { key: "papers", state: "clear", at, source: PAPERS_SRC, note: b(`${rows.length} paper${rows.length === 1 ? "" : "s"}, each the company's own file`, `${rows.length} ${ruN(rows.length, ["документ", "документа", "документов"])}, каждый — собственный файл компании`) };
     return { ...out, ...(read.size ? { read: [...read] } : {}), ...(scans.size ? { scans: [...scans] } : {}) };
   } catch (e) { return failed("papers", PAPERS_SRC, e); }
-}
-
-/**
- * A supplier in the EU at the VAT register (VIES), by the number it gave: valid or not, and whether the name the member
- * state holds is the company's. Undefined outside the EU, for a number that isn't a VAT number, or when VIES can't answer
- * (the registry check then rests on the other sources).
- */
-async function vatCheck(ctx: DiligenceCtx, p: Party): Promise<VatRead | undefined> {
-  const given = p.org.kyb?.given?.registryNo, vat = given && mayAskAbroad(p.org) ? vatOf(given, p.org.country) : undefined;
-  if (!vat) return undefined;
-  try {
-    const r = await checkVat(ctx.src.get, vat.code, vat.number, ctx.src.vies);
-    const ours = words(p.org.name.en), same = ours.join(" ");
-    const fits = !!r.name && (words(r.name).join(" ") === same || !!nameMatch("company", ours, words(r.name)));
-    return { number: `${vat.code}${vat.number}`, valid: r.valid, ...(r.name ? { name: r.name.slice(0, 300) } : {}), fits };
-  } catch { return undefined; }
 }
 
 const EGRUL_SRC = b("Unified State Register of Legal Entities (Federal Tax Service), egrul.nalog.ru", "ЕГРЮЛ (ФНС России), egrul.nalog.ru");
@@ -401,21 +255,18 @@ async function russianChecks(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck,
 
 /** Every check on one party, then what they found through the rules. */
 async function checkParty(pool: Pool, ctx: DiligenceCtx, p: Party, publish?: (c: Change) => void) {
-  // every source at once; the ownership follows the registry record
-  const [pep, [reg, own], dom, papers, vat, extract, letter, accounts, russian] = await Promise.all([
-    pepCheck(ctx, p),
-    registryCheck(ctx, p).then(async (r) => [r, await ownershipCheck(ctx, pool, r.record)] as const),
-    domainCheck(ctx, p),
+  // every check at once
+  const [dom, papers, extract, letter, accounts, russian] = await Promise.all([
+    domainCheck(p),
     papersCheck(pool, p),
-    vatCheck(ctx, p),
     readExtract(pool, p.org).catch(() => undefined),
     readLetter(pool, p.org).catch(() => undefined),
     readAccountLetters(pool, p.org).catch(() => []),
     russianChecks(ctx, p),
   ]);
-  const checks = [pep, reg.check, own, dom, papers, ...russian];
-  const r: Diligenced = { checks, ...(extract ? { extract } : {}), ...(letter ? { letter } : {}), ...(vat ? { vat } : {}), ...(accounts.length ? { accounts } : {}) };
-  const key = `dd:${p.org.id}:${createHash("sha256").update(JSON.stringify([checks.map(({ at: _, ...c }) => c), extract ?? null, letter ?? null, vat ?? null, accounts])).digest("hex").slice(0, 16)}`;
+  const checks = [dom, papers, ...russian];
+  const r: Diligenced = { checks, ...(extract ? { extract } : {}), ...(letter ? { letter } : {}), ...(accounts.length ? { accounts } : {}) };
+  const key = `dd:${p.org.id}:${createHash("sha256").update(JSON.stringify([checks.map(({ at: _, ...c }) => c), extract ?? null, letter ?? null, accounts])).digest("hex").slice(0, 16)}`;
   const out = await execute(pool, SYSTEM, "diligenced", [p.org.id, r], key);
   if (out.changed) publish?.({ ...changeOf(out), orgs: [...out.orgs, OPERATOR] });
   const fresh = (c: Omit<DdCheck, "review">) => Date.now() - Date.parse(c.at) < 3_600_000;

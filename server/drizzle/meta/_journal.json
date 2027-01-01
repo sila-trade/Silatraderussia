@@ -365,6 +365,13 @@
       "when": 1798078867500,
       "tag": "0051_drop_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798770067500,
+      "tag": "0052_russia_sources_only",
+      "breakpoints": true
     }
   ]
 }

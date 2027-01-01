@@ -2,7 +2,7 @@ import { countOf, msg, renderBi } from "./msg";
 import { type Bi, owns, ruOf } from "../i18n";
 import { fmtDate, fmtTime } from "../format";
 import { DD_NAME } from "./diligence";
-import { listsOf, notScreened, usListsOnly } from "./kyb";
+import { listsOf, notScreened } from "./kyb";
 import type { DdKey, KybAlert } from "./types";
 
 // What Sila's screening page says to its reviewer (app/admin/monitoring/page.tsx): when the parties were last screened,
@@ -30,7 +30,7 @@ export function screeningActWords(act: ScreeningAct, org?: Bi): Bi {
 }
 /** What confirming a match on a list does: a flag on the record, never a suspension. */
 export const listingMeansWords = (a: KybAlert): Bi =>
-  renderBi(msg(usListsOnly(a) ? "screening.listingMeansWords.1" : "screening.listingMeansWords.2", { lists: { text: listsOf(a) } }));
+  renderBi(msg("screening.listingMeansWords.2", { lists: { text: listsOf(a) } }));
 
 /** What the last screening covered, and what it raised. */
 export const screenedWords = (screened: number, hits: number): Bi => b(`${screened} companies and signatories screened · ${hits} possible matches raised`, `Проверено компаний и подписантов: ${screened} · возможных совпадений: ${hits}`);

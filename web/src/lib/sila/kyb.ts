@@ -1,4 +1,4 @@
-import { ruOf, listIn } from "../i18n";
+import { ruOf } from "../i18n";
 import { msg, fragment, renderBi } from "./msg";
 import type { Bi } from "../i18n";
 import type { KybAlert, KybKey, Org, SanctionMatch, State, Verification } from "./types";
@@ -60,7 +60,7 @@ export const ALERT_KIND: Record<KybAlert["kind"], Bi> = {
  * and individuals involved in extremist activity or terrorism (115-ФЗ ст. 6 п. 2.1); the UN Security Council's
  * consolidated list, which Russia applies as its own (115-ФЗ ст. 7.5 п. 6); and the companies under Russia's special
  * economic measures (Указ № 252, постановление Правительства № 851). A match is a flag for Sila's reviewer; it holds
- * nothing. The EU, US and UK lists Sila can read aren't Russia's law. The server screens against these and no others
+ * nothing. The server screens against these and no others
  * (server/src/screening); the interdepartmental commission's freezing decisions (115-ФЗ ст. 7.4) reach only those who
  * report under 115-ФЗ, through Rosfinmonitoring's personal account.
  */
@@ -72,7 +72,7 @@ export function screenAgainstLists(ids: readonly SanctionMatch["list"][]) { SCRE
 export const NOT_CONNECTED = b("Not screened: Sila hasn't read the sanctions lists yet", "Не проверено: Sila еще не получила санкционные перечни");
 /** What stands where a company has no screening: that it hasn't run yet (`yet`), or that no list is connected to run it on. */
 export const notScreened = (yet: Bi): Bi => (SCREENED.length ? yet : NOT_CONNECTED);
-/** The lists by name: "the UN Security Council list and the EU sanctions list". */
+/** The lists by name: "the UN Security Council list and the special economic measures list". */
 function listNames(ids: readonly SanctionMatch["list"][]): Bi {
   const join = (xs: string[], and: string, sep: string) => (xs.length < 2 ? xs[0] ?? "" : `${xs.slice(0, -1).join(sep)}${and}${xs[xs.length - 1]}`);
   return { en: join(ids.map((id) => SANCTION_LIST[id].en), " and the ", ", the "), ru: join(ids.map((id) => ruOf(SANCTION_LIST[id])), " и ", ", ") };
@@ -89,40 +89,10 @@ export const SANCTION_LIST: Record<SanctionMatch["list"], Bi> = {
   rfm: b("Rosfinmonitoring's list of extremists and terrorists", "Перечень террористов и экстремистов Росфинмониторинга"),
   un: b("UN Security Council list", "Список Совета Безопасности ООН"),
   pp851: b("Special economic measures list (Resolution No. 851)", "Перечень лиц под специальными экономическими мерами (ПП № 851)"),
-  eu: b("EU sanctions list", "Санкционный список ЕС"),
-  ofac: b("US SDN list", "Список SDN США"),
-  uk: b("UK Sanctions List", "Санкционный список Великобритании"),
-  us: b("US Consolidated Screening List", "Сводный проверочный список США"),
 };
 
-/** The US export-control and investment lists on the Consolidated Screening List, by the code Sila keeps for each. */
-const US_LIST: Record<string, Bi> = {
-  EL: b("Entity List", "Entity List"),
-  MEU: b("Military End-User List", "Military End-User List"),
-  UVL: b("Unverified List", "Unverified List"),
-  DPL: b("Denied Persons List", "Denied Persons List"),
-  CMIC: b("Chinese Military-Industrial Complex Companies List", "Список компаний военно-промышленного комплекса Китая"),
-  SSI: b("Sectoral Sanctions Identifications List", "Список секторальных санкций (SSI)"),
-};
-
-/**
- * A possible match only on the US export-control and investment lists (the Commerce Department's Entity List, the
- * Treasury's CMIC list and the like). They govern US-origin goods and US persons; they don't bar a Russian company from
- * buying from the party, so a confirmed match raises its risk and stays on its record, and suspends nothing. A match on
- * the UN, EU, UK or SDN lists is a sanctions match.
- */
-export const usListsOnly = (a: KybAlert) => a.kind === "sanctions" && !!a.matches?.length && a.matches.every((m) => m.list === "us");
-
-/** Which US lists an alert's matches are on, by name: "Entity List and CMIC list". */
-export function usListsOf(a: KybAlert): Bi {
-  const codes = [...new Set((a.matches ?? []).filter((m) => m.list === "us").map((m) => m.programs?.[0] ?? /^US-([A-Z-]+?)-/.exec(m.ref)?.[1] ?? ""))].filter(Boolean);
-  const names = codes.map((c) => US_LIST[c] ?? b(c));
-  const join = (xs: string[], and: string) => (xs.length < 2 ? xs[0] ?? "" : `${listIn(xs.slice(0, -1), "en", { and: false })}${and}${xs[xs.length - 1]}`);
-  return names.length ? { en: `the US ${join(names.map((n) => n.en), " and the ")}`, ru: `американские списки: ${join(names.map((n) => ruOf(n)), " и ")}` } : SANCTION_LIST.us;
-}
-
-/** The lists an alert's matches are on, by name: the US ones as they are called, any others as "the UN Security Council list and …". */
-export const listsOf = (a: KybAlert): Bi => (usListsOnly(a) ? usListsOf(a) : listNames([...new Set((a.matches ?? []).map((m) => m.list))]));
+/** The lists an alert's matches are on, by name: "the UN Security Council list and …". */
+export const listsOf = (a: KybAlert): Bi => listNames([...new Set((a.matches ?? []).map((m) => m.list))]);
 
 /**
  * The lists a company was screened against and when: what the server last checked (the real product), or the

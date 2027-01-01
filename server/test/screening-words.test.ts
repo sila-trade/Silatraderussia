@@ -19,10 +19,9 @@ describe("the screening page's words", () => {
     expect(screenedWords(40, 1)).toEqual({ en: "40 companies and signatories screened · 1 possible matches raised" });
   });
 
-  it("says a confirmed US listing stays on the record and suspends nothing", () => {
-    const a = { id: "a1", kind: "sanctions", state: "open", at: "2026-11-01T09:00:00Z", matches: [{ list: "us" }] } as unknown as KybAlert;
-    expect(listingMeansWords(a).en).toMatch(/^The same company, on .+\. It stays on its record and raises its risk\. Nothing is suspended/);
-    // any other list, Rosfinmonitoring's among them: a flag too, and the banks, not Sila, freeze property
-    expect(listingMeansWords({ ...a, matches: [{ list: "rfm" }] } as unknown as KybAlert).en).toMatch(/^The same company, on Rosfinmonitoring.+It is a flag on its record.+nothing is suspended/);
+  it("says a confirmed listing is a flag on the record and suspends nothing", () => {
+    // Rosfinmonitoring's among them: a flag, and the banks, not Sila, freeze property
+    const a = { id: "a1", kind: "sanctions", state: "open", at: "2026-11-01T09:00:00Z", matches: [{ list: "rfm" }] } as unknown as KybAlert;
+    expect(listingMeansWords(a).en).toMatch(/^The same company, on Rosfinmonitoring.+It is a flag on its record.+nothing is suspended/);
   });
 });

@@ -19,15 +19,15 @@ import { screenAgainstLists, screenedLists } from "@core/kyb";
 
 const SYSTEM = systemCaller();
 /** Every list Sila can read, in the order it reads them. */
-const READABLE: readonly ListId[] = ["rfm", "un", "pp851", "eu", "ofac", "uk", "us"];
+const READABLE: readonly ListId[] = ["rfm", "un", "pp851"];
 /** the lists screened against: the core's (`screenedLists`, Russia's only: RC-10); a test of the mechanism sets its own */
 const ORDER = (): readonly ListId[] => screenedLists();
 export function screenAgainst(ids: readonly ListId[] = READABLE) { screenAgainstLists(ids); cached = null; }
 type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
 
 export type ScreeningCtx = {
-  /** where the lists come from: each body's own address, or a mirror serving rfm.html, un.xml, eu.xml, ofac.xml, uk.xml and
-   *  us.csv (a list kept in the code isn't fetched: `LISTS[id].bundled`) */
+  /** where the lists come from: each body's own address, or a mirror serving rfm.html and un.xml (a list kept in the code
+   *  isn't fetched: `LISTS[id].bundled`) */
   urls: Record<ListId, string>;
   everyHours: number;
   get: Getter;

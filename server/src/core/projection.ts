@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { seesOwn } from "./own-files";
 import { onImporterSide } from "@core/policy";
-import { plainAccount, usListsOnly, verifiedAccounts } from "@core/kyb";
+import { plainAccount, verifiedAccounts } from "@core/kyb";
 import { registeredDay } from "@core/declared";
 import { askedOnly, askersOf, inReleaseOrder, nameGoods, nameItems, partiesOf, strangersOn } from "@core/engine";
 import { askedBrief, seesDoc, seesGovSide, viewFor } from "@core/view";
@@ -398,7 +398,6 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
  */
 const SCREENED = { en: "Screened against the sanctions lists; Sila's reviewer decides with the application", ru: "Проверено по санкционным спискам; решение по заявке принимает проверяющий Sila" };
 const CONFIRMED = { en: "On a sanctions list, confirmed by Sila's reviewer", ru: "В санкционном списке, подтверждено проверяющим Sila" };
-const CONFIRMED_US = { en: "On a US export-control list, confirmed by Sila's reviewer", ru: "В экспортно-контрольном списке США, подтверждено проверяющим Sila" };
 function withoutMatches(o: Org, viewer: string): Org {
   // who a company works with is its own to read
   if (o.partners && o.id !== viewer) { o = { ...o }; delete o.partners; }
@@ -412,7 +411,7 @@ function withoutMatches(o: Org, viewer: string): Org {
   // supplier reads its own without the buyers' files; nobody reads another buyer's
   if (o.refused?.length) o = { ...o, refused: viewer === o.id ? o.refused.map(({ file: _file, ...r }) => r) : o.refused.filter((r) => r.org === viewer) };
   const shown = (as: KybAlert[]) => as.filter((a) => a.kind !== "sanctions" || a.state === "confirmed")
-    .map((a): KybAlert => (a.kind === "sanctions" ? { ...a, text: usListsOnly(a) ? CONFIRMED_US : CONFIRMED, matches: undefined, ...(a.decided ? { decided: { ...a.decided, note: "" } } : {}) } : a));
+    .map((a): KybAlert => (a.kind === "sanctions" ? { ...a, text: CONFIRMED, matches: undefined, ...(a.decided ? { decided: { ...a.decided, note: "" } } : {}) } : a));
   if (!o.kyb?.alerts.some((a) => a.kind === "sanctions") && !o.alerts?.length) return o;
   return { ...o, ...(o.kyb ? { kyb: { ...o.kyb, alerts: shown(o.kyb.alerts) } } : {}), ...(o.alerts ? { alerts: shown(o.alerts) } : {}) };
 }

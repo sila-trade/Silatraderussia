@@ -9,11 +9,9 @@ import { seed } from "@core/seed";
 import type { DdCheck, Org, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { readText } from "../src/diligence/extract";
-import { vatOf } from "../src/registries/vies";
 import { withProducts } from "./products";
 
-// A foreign supplier's three checks made by fixed rules: the registry from the extract's own text (or the EU's VAT
-// register), the signatory named on the extract, the bank account by its digits and its bank's letter. What the rules
+// A foreign supplier's three checks made by fixed rules: the registry from the extract's own text, the signatory named on the extract, the bank account by its digits and its bank's letter. What the rules
 // can't make says why, with its weight (high: it can't be right as given; medium: a look), and the supplier hears what
 // would settle it. The checklist it gave is its application: Sila's reviewer decides it.
 
@@ -58,14 +56,6 @@ describe("the rules on a document's own text", () => {
 });
 
 describe("the registers' and the banks' own forms", () => {
-  it("the VAT number VIES is asked for: given as such, or by the member state's rule from the registration number", () => {
-    expect(vatOf("552 100 554", "FR")).toEqual({ code: "FR", number: "96552100554" });
-    expect(vatOf("556012-5790", "SE")).toEqual({ code: "SE", number: "556012579001" });
-    expect(vatOf("0403.170.701", "BE")).toEqual({ code: "BE", number: "0403170701" });
-    expect(vatOf("DE811198934", "DE")).toEqual({ code: "DE", number: "811198934" });
-    expect(vatOf("HRB 1234", "DE")).toBeUndefined();
-    expect(vatOf("91330000733796106P", "CN")).toBeUndefined();
-  });
   it("a SWIFT code written in capitals, its country one Sila knows; the account's country by its IBAN or its SWIFT code", () => {
     expect(bicOf("Bank of Ningbo, BKNBCN2N")).toEqual({ bic: "BKNBCN2N", country: "CN" });
     expect(bicOf("Bank of China, Zhejiang branches")).toBeUndefined();
@@ -220,12 +210,6 @@ describe("a supplier's three checks, made by the rules", () => {
     ran({ extract: { read: true, number: true, name: true, signatory: true } });
     expect(nb().kyb!.refused).toBeUndefined();
     expect(application()).toMatchObject({ state: "pending_review", ready: expect.any(String) });
-  });
-
-  it("in the EU, the VAT register under its name makes the registry check", () => {
-    COMMANDS.giveKyb(st, chen, given, pdf("extract.pdf"));
-    ran({ vat: { number: "BE0403170701", valid: true, name: "SA ELECTRABEL", fits: true } });
-    expect(nb().kyb!.checks.registry).toMatchObject({ state: "ok", ref: "VAT BE0403170701", source: { en: "EU VAT register (VIES): BE0403170701, valid, SA ELECTRABEL" } });
   });
 
   it("an account that isn't an IBAN comes with its bank's SWIFT code; an IBAN and a SWIFT code in two countries weighs high", () => {

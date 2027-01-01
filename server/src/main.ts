@@ -67,7 +67,6 @@ if (tariff.imported) console.log(`tariff version ${tariff.id} imported and activ
 if (passwordSignInOn(config)) await ensureAccounts(pool, config);
 // and the exchange rates it converts with: the Bank of Russia's latest table, once fetched
 await installRates(pool);
-// and FATF's lists the due diligence weighs countries by, as last read
 // the document rules every checklist is built from, as this release carries them
 {
   const r = await publishRules(pool);
@@ -337,7 +336,7 @@ if (config.ROLE !== "web") {
     .then((on) => log.info(Object.fromEntries(on), "outside sources"), () => {});
   if (screening) log.info({ every: `${screening.everyHours} h`, from: [...new Set(Object.values(screening.urls).map((u) => new URL(u).host))] }, "sanctions screening on");
   log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length, waiting: regulation.waiting?.size ?? 0, gateway: !!regulation.proxyFor }, "regulation watcher");
-  if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].filter((u): u is string => !!u).map((u) => new URL(u).host) }, "due diligence on");
+  if (diligence) log.info({ every: `${diligence.everyDays} d`, russia: !!diligenceJob.russia }, "due diligence on");
   process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(rates); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
   void work();
   void transfers();

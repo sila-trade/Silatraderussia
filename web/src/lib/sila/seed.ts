@@ -326,22 +326,13 @@ function seedWorld(nowIso: string): State {
     st.orgs[org].kyb = { checks, alerts, ...(k.since !== undefined ? { since: at(k.since, 10) } : {}) };
   }
 
-  // due diligence, made on every party early this morning (docs/adr/0021): the demo's companies are its own, so no public
-  // source holds them; one supplier writes from a domain registered last month
+  // due diligence, made on every party early this morning (docs/adr/0021): each writes from its own company domain
   const ddAt = at(0, 6);
   for (const o of Object.values(st.orgs)) {
     if (!ddChecked(o)) continue;
-    const people = PEOPLE.filter((p) => p.org === o.id).length, domain = domainOf(o.email);
-    const fresh = o.id === "jebel";
+    const domain = domainOf(o.email);
     o.dd = { at: ddAt, checks: [
-      people
-        ? { key: "pep", state: "clear", at: ddAt, source: b("Wikidata: people holding or who held a public position", "Wikidata: лица, занимающие или занимавшие публичные должности"), note: b(`None of the ${people} people who act for it holds or recently held a public position there`, `Никто из действующих от ее имени (${people}) не занимает и недавно не занимал там публичной должности`) }
-        : { key: "pep", state: "none", at: ddAt, source: b("Wikidata: people holding or who held a public position", "Wikidata: лица, занимающие или занимавшие публичные должности"), note: b("No one acts for it on Sila yet", "От ее имени в Sila пока никто не действует") },
-      { key: "registry", state: "none", at: ddAt, source: b("Global LEI register (GLEIF)", "Глобальный реестр LEI (GLEIF)"), note: b("No record at the Global LEI register (most small companies have none)", "Нет записи в глобальном реестре LEI (у большинства небольших компаний ее нет)") },
-      { key: "ownership", state: "none", at: ddAt, source: b("GLEIF's relationship records, the parents screened against the sanctions lists", "Записи GLEIF о связях; материнские компании проверены по санкционным спискам"), note: b("No ownership record without an LEI", "Без LEI записи о собственности нет") },
-      fresh
-        ? { key: "domain", state: "found", at: ddAt, ageDays: 41, source: b("The company's e-mail address; the domain's RDAP record", "Адрес электронной почты компании; запись RDAP домена"), note: b(`${domain}, registered 41 days ago`, `${domain}, зарегистрирован 41 день назад`) }
-        : { key: "domain", state: "clear", at: ddAt, source: b("The company's e-mail address; the domain's RDAP record", "Адрес электронной почты компании; запись RDAP домена"), note: b(`${domain}: its registry publishes no registration date`, `${domain}: реестр не публикует дату регистрации`) },
+      { key: "domain", state: "clear", at: ddAt, source: b("The company's e-mail address", "Адрес электронной почты компании"), note: b(`Writes from ${domain}`, `Пишет с ${domain}`) },
     ] };
   }
 

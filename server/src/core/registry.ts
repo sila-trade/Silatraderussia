@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandName } from "@core/actions";
-import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, TYPE_FORMS, WORKSPACES, type Ws } from "@core/types";
+import { AGENCY_PATHS, BANK_ACTS, DD_KEYS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, TYPE_FORMS, WORKSPACES, type Ws } from "@core/types";
 import { HELD, HELD_LINE } from "@core/doc-fields";
 import { FILED } from "./rows";
 import type { Need } from "./slice";
@@ -513,7 +513,7 @@ export const TYPED = {
   // ---- sanctions screening: what the daily screening found on a company or its signatory
   screened: spec(t(id, z.object({
     person: id.optional(), signatory: z.boolean().optional(), name: text(300),
-    matches: z.array(z.object({ list: z.enum(["rfm", "un", "pp851", "eu", "ofac", "uk", "us"]), ref: text(60), listed: text(300), details: text(300).optional(),
+    matches: z.array(z.object({ list: z.enum(["rfm", "un", "pp851"]), ref: text(60), listed: text(300), details: text(300).optional(),
       words: z.array(z.object({ ours: text(80), listed: text(80), how: z.enum(["same", "spelling"]) }).strict()).min(1).max(20),
       unmatched: z.object({ ours: z.array(text(80)).max(20), listed: z.array(text(80)).max(20) }).strict(), countries: z.array(text(80)).max(20).optional(), programs: z.array(text(80)).max(20).optional() }).strict()).max(50),
   }).strict()), (a) => {
@@ -527,21 +527,18 @@ export const TYPED = {
   // ---- due diligence on every party (docs/adr/0021): what the automatic checks found, and the reviewer's call on it
   diligenced: spec(t(id, z.object({
     checks: z.array(z.object({
-      key: z.enum(["pep", "registry", "ownership", "media", "domain", "papers", "egrul", "representative"]), state: z.enum(["clear", "found", "none", "failed"]), at: iso,
+      key: z.enum(DD_KEYS), state: z.enum(["clear", "found", "none", "failed"]), at: iso,
       source: bi, note: bi,
       items: z.array(z.object({ label: text(300), detail: text(500).optional(), url: z.string().url().max(500).optional(), paper: docType.optional(),
         finding: z.enum(["made", "copied", "old"]).optional() }).strict()).max(30).optional(),
-      lei: text(20).optional(), entity: text(40).optional(), registration: text(40).optional(), registeredAs: text(80).optional(),
-      countries: z.array(z.string().regex(/^[A-Z]{2}$/)).max(20).optional(), freeMail: z.boolean().optional(), ageDays: z.number().int().min(0).max(100_000).optional(),
-      reserved: z.boolean().optional(), exists: z.boolean().optional(), throwaway: text(120).optional(), read: z.array(id).max(30).optional(),
+      freeMail: z.boolean().optional(), reserved: z.boolean().optional(), read: z.array(id).max(30).optional(),
       scans: z.array(id).max(30).optional(), entry: text(40).optional(), since: text(10).optional(), ended: text(10).optional(), asOf: text(10).optional(),
       mismatch: z.enum(["absent", "ended", "other-name", "other-number"]).optional(),
     }).strict()).max(8),
     extract: z.object({ read: z.boolean(), number: z.boolean().optional(), name: z.boolean().optional(), signatory: z.boolean().optional() }).strict().optional(),
     letter: z.object({ read: z.boolean(), account: z.boolean().optional(), name: z.boolean().optional() }).strict().optional(),
-    vat: z.object({ number: text(20), valid: z.boolean(), name: text(300).optional(), fits: z.boolean().optional() }).strict().optional(),
   }).strict()), (a) => ({ orgs: [a[0] as string], verificationsOf: [a[0] as string], papersOf: [a[0] as string], twinsOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { system: true }),
-  reviewFinding: spec(t(id, z.enum(["pep", "registry", "ownership", "media", "domain", "papers", "egrul", "representative"]), z.boolean(), text(1000)), (a) => ({ orgs: [a[0] as string] })),
+  reviewFinding: spec(t(id, z.enum(DD_KEYS), z.boolean(), text(1000)), (a) => ({ orgs: [a[0] as string] })),
   // a foreign supplier gives what verifies it (its registry extract, its signatory, its account), on its link or in its workspace
   giveKyb: spec(t(z.object({ registryNo: text(80).optional(), authority: text(200).optional(), issued: iso.optional(), signatory: text(200).optional(), title: text(120).optional(),
     iban: text(60).optional(), bank: text(200).optional() }).strict(), file.optional(), file.optional()),

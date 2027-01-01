@@ -55,11 +55,8 @@ export async function jobsNow(q: Pool | Q, config: Config, built: Jobs): Promise
   };
 }
 
-/** Whether a connection's key or account is set on the server. */
-function keyed(c: Connection, config: Config): boolean {
-  if (c.id === "anchoring") return jobByDefault(config, "anchoring");
-  return false;
-}
+/** Whether a connection's key or account is set on the server: none of the sources waiting for one has it yet. */
+const keyed = (_c: Connection, _config: Config): boolean => false;
 
 export type ConnectionView = { id: string; state: ConnectionState; switchable: boolean; on: boolean; switched?: Switch; checks: Check[] };
 

@@ -112,7 +112,7 @@ export type KybAlert = {
 };
 /** A name on a sanctions list that screening found close to a company's name or its signatory's. */
 /** the lists Sila screens against (docs/adr/0021) */
-export type SanctionList = "rfm" | "un" | "pp851" | "eu" | "ofac" | "uk" | "us";
+export type SanctionList = "rfm" | "un" | "pp851";
 /**
  * A possible match on a sanctions list, and why: the words of the two names matched one to one (`same`: the same word;
  * `spelling`: the same name in another spelling), and those left over on each side. No score: the rule is met or not.
@@ -139,10 +139,11 @@ export type KybGiven = { at: string; extract?: string; letter?: string; registry
 
 /**
  * The checks Sila's due diligence makes on every party automatically (docs/adr/0021), beside the sanctions screening:
- * politically exposed people among those who act for it, its record at the Global LEI register, who owns it, adverse
- * media, and its contact domain. Country risk and the bank account are read from what Sila already holds.
+ * its contact address, the papers it gave, and Russia's registers (ЕГРЮЛ, the FCS's register of customs representatives).
+ * Country risk and the bank account are read from what Sila already holds. No source abroad is read (the owner, c10).
  */
-export type DdKey = "pep" | "registry" | "ownership" | "media" | "domain" | "papers" | "egrul" | "representative";
+export const DD_KEYS = ["domain", "papers", "egrul", "representative"] as const;
+export type DdKey = (typeof DD_KEYS)[number];
 /**
  * What the papers check found on one paper, from the files Sila holds: a file Sila made itself, not one the issuer
  * issued (`made`); a file another company gave Sila first (`copied`); a registry extract issued more than six months
@@ -160,15 +161,8 @@ export type DdCheck = {
   source: Bi;
   note: Bi;
   items?: DdItem[];
-  /** registry: the record's LEI, entity status (ACTIVE, INACTIVE) and LEI status (ISSUED, LAPSED, …), and the number
-   * it is registered under at its registration authority */
-  lei?: string; entity?: string; registration?: string; registeredAs?: string;
-  /** ownership: the parents' countries (ISO codes) */
-  countries?: string[];
-  /** domain: the address is on a free mail service; how many days ago the domain was registered; reserved for examples
-   * (example.com, .test), so no company holds it; doesn't exist in the DNS; its mail goes to a throwaway mail service
-   * (the mail server that takes it) */
-  freeMail?: boolean; ageDays?: number; reserved?: boolean; exists?: boolean; throwaway?: string;
+  /** domain: the address is on a free mail service; reserved for examples (example.com, .test), so no company holds it */
+  freeMail?: boolean; reserved?: boolean;
   /** papers: the papers (their documents' ids) whose number is printed in the file's own text, as Sila read it; and
    * those that carry no text to read (a scan or a photo) */
   read?: string[]; scans?: string[];

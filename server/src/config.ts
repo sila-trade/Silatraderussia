@@ -128,7 +128,7 @@ const Schema = z.object({
   // fetched every SCREENING_EVERY_HOURS, from each body or a mirror
   SCREENING: z.enum(["off", "on"]).default("off"),
   SCREENING_EVERY_HOURS: z.coerce.number().min(1).max(168).default(24),
-  /** a mirror serving rfm.html and un.xml (and eu.xml, ofac.xml, uk.xml and us.csv, for a test of the mechanism): an
+  /** a mirror serving rfm.html and un.xml: an
    *  in-country copy, or a stand-in in tests */
   SANCTIONS_MIRROR: z.string().url().optional(),
   // the regulation watcher (ADR 0016): the government sources Sila's rules rest on, read every
@@ -148,23 +148,12 @@ const Schema = z.object({
   /** where the Unified State Register's search and the FCS register of customs representatives' open data are read (QA RF-07) */
   EGRUL_BASE: z.string().url().default("https://egrul.nalog.ru"),
   FTS_REPRESENTATIVES_URL: z.string().url().default("https://customs.gov.ru/opendata/7730176610-reesrtampredst"),
-  /** GLEIF's API (the due diligence's look-up), or a stand-in in tests */
-  GLEIF_BASE: z.string().url().default("https://api.gleif.org/api/v1"),
-  /** the EU's VAT register (VIES), the European Commission's REST service */
-  VIES_BASE: z.string().url().default("https://ec.europa.eu/taxation_customs/vies/rest-api"),
-  // due diligence on every party (docs/adr/0021): politically exposed people (Wikidata), the registry and ownership
-  // (GLEIF), the contact domain (RDAP, DNS) and the papers, the moment a party comes into play or changes and every
-  // DILIGENCE_EVERY_DAYS; a source that can't be read is tried again after DILIGENCE_RETRY_HOURS
+  // due diligence on every party (docs/adr/0021): the contact address, the papers and Russia's registers, the moment a
+  // party comes into play or changes and every DILIGENCE_EVERY_DAYS; a source that can't be read is tried again after
+  // DILIGENCE_RETRY_HOURS
   DILIGENCE: z.enum(["off", "on"]).default("off"),
   DILIGENCE_EVERY_DAYS: z.coerce.number().min(1).max(365).default(30),
   DILIGENCE_RETRY_HOURS: z.coerce.number().min(1).max(168).default(1),
-  /** the RDAP bootstrap (a foreign company's domain only), or a stand-in in tests */
-  RDAP_BASE: z.string().url().default("https://rdap.org"),
-  /** Wikidata's query service: off unless set (the owner's decision of 8 December: no source abroad by default, В-37); a
-   * stand-in in tests */
-  WIKIDATA_SPARQL: z.string().url().optional(),
-  /** a DNS-over-HTTPS resolver's JSON API in Russia: whether a company's e-mail domain exists; unset: not checked (В-37) */
-  DOH_BASE: z.string().url().optional(),
   // a sandbox (ADR 0017): a deployment holding test data only, where Sila's admins can open any party's seat and read
   // every e-mail Sila sent. Never on a deployment that holds real companies' data.
   SANDBOX: z.enum(["off", "on"]).default("off"),

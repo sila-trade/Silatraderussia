@@ -189,14 +189,16 @@ function creditTermsBlock(st: State, s: Shipment, org: string): PageBlock {
   return { id: "the credit asked for", shown: !!c, title: c?.title, line: c?.sub, rows: c?.rows.map((r) => ({ heading: r.k, line: r.v })) };
 }
 /** The goods consigned to the bank (bank-acts.tsx GoodsAtBank): released, or what it says until it releases them. */
-export const GOODS_CONSIGNED = { title: b("Goods consigned to you", "Товары, отгруженные на ваше имя"), sub: b("The transport document names you as consignee.", "Транспортный документ называет вас грузополучателем.") };
+export const GOODS_CONSIGNED = { title: b("Goods consigned to you", "Товары, отгруженные на ваше имя") };
 /** The goods consigned to the bank as its card says it (bank-acts.tsx GoodsAtBank): released, or what it says until it
  * releases them, and the release itself where the bank may give it (said once under the step leading its page: page.ts
  * onePage; "Goods consigned to you" said by the step and again by the card, D487). */
 export function goodsAtBankCard(st: State, s: Shipment, org: string, a: Actor) {
   const m = bankHoldOf(s) ? goodsCard(st, s, org, a) : undefined;
-  if (!m) return undefined;
-  return { m, title: GOODS_CONSIGNED.title, sub: m.released ? undefined : GOODS_CONSIGNED.sub, line: m.released ? m.words.released : m.words.body };
+  // (no explanation of why the goods are the bank's, c55: the card shows once there is something to say or to do)
+  const line = m && (m.released ? m.words.released : m.words.body);
+  if (!m || (!line && !m.form)) return undefined;
+  return { m, title: GOODS_CONSIGNED.title, sub: undefined as Bi | undefined, line };
 }
 function goodsBlock(st: State, s: Shipment, org: string, a: Actor): PageBlock {
   const c = goodsAtBankCard(st, s, org, a);

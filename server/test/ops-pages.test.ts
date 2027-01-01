@@ -46,7 +46,7 @@ describe("the monitoring page, every job on", () => {
     // the ledger: a batch built two hours ago still waiting for its anchor, one anchored before it
     await pool.query(`insert into ledger_batches (n, root, prev, size, first_seq, last_seq, built_at, state, anchored_at) values
       (1, 'r1', 'p0', 1, 1, 1, now() - interval '3 hours', 'anchored', now() - interval '170 minutes'), (2, 'r2', 'r1', 1, 2, 2, now() - interval '2 hours', 'sent', null)`);
-    // the sanctions lists: four read this morning, OFAC's last fetch failed
+    // the sanctions lists: read this morning, Rosfinmonitoring's last fetch failed
     // (the lists the deployment screens against, Russia's: RC-10)
     for (const id of ["rfm", "un", "pp851"])
       await pool.query("insert into sanction_lists (id, url, checked_at, error) values ($1, $2, now() - interval '1 hour', $3) on conflict (id) do update set checked_at = excluded.checked_at, error = excluded.error",
@@ -55,8 +55,8 @@ describe("the monitoring page, every job on", () => {
     const read = SOURCES.find((s) => s.id === "fts-news") ?? SOURCES[0], failed = SOURCES.find((s) => s !== read)!;
     await pool.query("insert into reg_sources (id, url, checked_at, error) values ($1, 'https://src.example/a', now() - interval '1 day', null), ($2, 'https://src.example/b', now() - interval '1 day', 'HTTP 404')", [read.id, failed.id]);
     await pool.query("insert into reg_changes (id, data, source, state, at) values ('RC-1', '{}', $1, 'open', now() - interval '5 hours')", [read.id]);
-    // due diligence: two parties checked, one of them overdue, and two sources that couldn't be read on its last run
-    await pool.query(`insert into diligence_runs (org, input, at, failed) values ('ningbo', 'x', now() - interval '2 days', null), ('gorizont', 'y', now() - interval '70 days', 'media,pep')`);
+    // due diligence: two parties checked, one of them overdue, and a source that couldn't be read on its last run (and one Sila no longer reads, c10)
+    await pool.query(`insert into diligence_runs (org, input, at, failed) values ('ningbo', 'x', now() - interval '2 days', null), ('gorizont', 'y', now() - interval '70 days', 'media,egrul')`);
 
     const s = await opsStatus(pool, config, ALL);
     const by = Object.fromEntries(s.checks.map((c) => [c.name, c]));
@@ -66,13 +66,13 @@ describe("the monitoring page, every job on", () => {
     expect(by["ledger:anchors"]).toMatchObject({ ok: false });
     expect(by["ledger:anchors"].detail.en).toMatch(/^1 batch waiting for their anchor, oldest built 2 h ago; last anchored 3 h ago$/);
     expect(by["sanctions:un"].ok).toBe(true);
-    expect(by["sanctions:rfm"]).toMatchObject({ ok: false, detail: { en: "Checked 60 min ago; last fetch failed: HTTP 503", ru: "Проверено: 60 мин назад; последняя загрузка не удалась: HTTP 503" } });
+    expect(by["sanctions:rfm"]).toMatchObject({ ok: false, detail: { en: "Checked 60 min ago; last fetch failed: the source answered 503", ru: "Проверено: 60 мин назад; последняя загрузка не удалась: источник ответил кодом 503" } });
     expect(by["reference:fx"]).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/^Never fetched/) } });
     expect(by[`regulation:${read.id}`].ok).toBe(true);
-    expect(by[`regulation:${failed.id}`]).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/last read failed: HTTP 404$/) } });
+    expect(by[`regulation:${failed.id}`]).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/last read failed: the source answered 404$/) } });
     expect(by["regulation:review"].detail).toEqual({ en: "1 change waiting for a reviewer, the oldest found 5 h ago", ru: "Изменений ждут проверки: 1, самое раннее найдено 5 ч назад" });
     expect(by.diligence.ok).toBe(false);
-    expect(by.diligence.detail.en).toMatch(/^\d+ of \d+ parties checked .*; last run 2 days ago; \d+ waiting for their first check; \d+ overdue; couldn't read last time: media, pep$/);
+    expect(by.diligence.detail.en).toMatch(/^\d+ of \d+ parties checked .*; last run 2 days ago; \d+ waiting for their first check; \d+ overdue; couldn't read last time: Unified State Register of Legal Entities$/);
     expect(s.ok).toBe(false);
   });
 });

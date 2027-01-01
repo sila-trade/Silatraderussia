@@ -25,9 +25,24 @@ export type Jobs = { anchoring: boolean; screening: boolean; fx?: boolean; scree
 
 const ago = (iso: string | null | undefined) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 60_000) : null);
 /** how long ago, from minutes (none: never): minutes under an hour and a half, hours under two days, then days */
-const mins = (m: number | null): RefOf["msg"] => ({ msg: msg("ops.ago", m === null ? { unit: { key: "never" }, n: { n: 0 } } : m < 90 ? { unit: { key: "min" }, n: { n: m } }
+const mins = (m: number | null): RefOf["msg"] => ({ msg: msg("ops.ago", m === null ? { unit: { key: "never" }, n: { n: 0 } } : m < 90 ? { unit: { key: "min" }, n: { n: Math.max(0, m) } }
   : m < 2880 ? { unit: { key: "h" }, n: { n: Math.round(m / 60) } } : { unit: { key: "days" }, n: { n: Math.round(m / 1440) } }) });
 const n = (v: number) => ({ n: v });
+/** why a source's last download failed, in words (lib/get.ts and screening.ts say it for the log): who didn't answer,
+ * or what came back; never the network library's own code */
+export function fetchErrorWords(e: string): RefOf["msg"] {
+  const host = /(?:from|after \d+ ms:) ([\w.-]+)|(?:ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|ENOTFOUND|EAI_AGAIN|ETIMEDOUT) ([\w.-]+)/.exec(e), h = { code: host?.[1] ?? host?.[2] ?? "—" };
+  const cut = /only (\d+) listed \(was (\d+)\)/.exec(e), status = /^(\d{3}) from |^HTTP (\d{3})/.exec(e);
+  if (cut) return { msg: msg("ops.fetchError.cut", { n: n(Number(cut[1])), was: n(Number(cut[2])) }) };
+  if (status) return { msg: msg("ops.fetchError.status", { code: { code: status[1] ?? status[2] } }) };
+  if (/ENOTFOUND|EAI_AGAIN/.test(e)) return { msg: msg("ops.fetchError.noHost", { host: h }) };
+  if (/ETIMEDOUT|timed out/.test(e)) return { msg: msg("ops.fetchError.timeout", { host: h }) };
+  if (/ECONNREFUSED|ECONNRESET|EHOSTUNREACH|ENETUNREACH|socket hang up/.test(e)) return { msg: msg("ops.fetchError.noAnswer", { host: h }) };
+  if (/listed no /.test(e)) return { msg: msg("ops.fetchError.noAct") };
+  if (/layout changed/.test(e)) return { msg: msg("ops.fetchError.layout") };
+  if (/content was empty/.test(e)) return { msg: msg("ops.fetchError.empty") };
+  return { msg: msg("ops.fetchError.other") };
+}
 type Part = Msg | Ref | false | null | undefined | 0 | "";
 /** parts joined as each language joins them ("bare": A, B; "semi": A; B; "stop": A. B), the empty ones left out */
 const join = (j: "bare" | "semi" | "stop", ...parts: Part[]): RefOf["list"] =>
@@ -56,7 +71,7 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
     const late = due ? ago(due)! : 0;
     const gone = lost.get(kind) ?? 0;
     checks.push({ name: `outbox:${kind}`, ok: late < 15 && !gone, detail: detail(join("bare", msg("ops.outbox.waiting", { n: n(waiting.reduce((k, r) => k + r.n, 0)) }),
-      !!due && msg("ops.outbox.due", { ago: mins(late) }), failed > 0 && msg("ops.outbox.failed", { n: n(failed) }), unsure > 0 && msg("ops.outbox.unsure", { n: n(unsure) }),
+      !!due && late >= 1 && msg("ops.outbox.due", { ago: mins(late) }), failed > 0 && msg("ops.outbox.failed", { n: n(failed) }), unsure > 0 && msg("ops.outbox.unsure", { n: n(unsure) }),
       gone > 0 && msg("ops.outbox.lost", { n: n(gone) }))) });
   }
 
@@ -81,7 +96,7 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
     for (const id of screenedLists()) {
       const l = lists.find((x) => x.id === id);
       const m = ago(l?.checked_at);
-      checks.push({ name: `sanctions:${id}`, ok: m !== null && m < 2 * 60 * jobs.screeningHours && !l?.error, detail: detail(join("semi", msg("ops.checked", { ago: mins(m) }), !!l?.error && msg("ops.fetchFailed", { error: { code: l.error } }))) });
+      checks.push({ name: `sanctions:${id}`, ok: m !== null && m < 2 * 60 * jobs.screeningHours && !l?.error, detail: detail(join("semi", msg("ops.checked", { ago: mins(m) }), !!l?.error && msg("ops.fetchFailed", { error: fetchErrorWords(l.error) }))) });
     }
   }
   // the exchange rates: the bank publishes on working days, so a table older than four days means the fetch is failing
@@ -98,7 +113,7 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
       if (waitingForRussia(s.id)) { checks.push({ name: `regulation:${s.id}`, ok: true, waiting: true, detail: detail(msg("ops.reg.away", { source: { text: s.title }, publisher: { text: s.publisher } })) }); continue; }
       const r = src.find((x) => x.id === s.id);
       const m = ago(r?.checked_at);
-      checks.push({ name: `regulation:${s.id}`, ok: m !== null && m < 2 * 60 * jobs.regulationHours && !r?.error, detail: detail(join("semi", msg("ops.reg.read", { source: { text: s.title }, publisher: { text: s.publisher }, ago: mins(m) }), !!r?.error && msg("ops.reg.failed", { error: { code: r.error } }))) });
+      checks.push({ name: `regulation:${s.id}`, ok: m !== null && m < 2 * 60 * jobs.regulationHours && !r?.error, detail: detail(join("semi", msg("ops.reg.read", { source: { text: s.title }, publisher: { text: s.publisher }, ago: mins(m) }), !!r?.error && msg("ops.reg.failed", { error: fetchErrorWords(r.error) }))) });
     }
     checks.push({ name: "regulation:review", ok: true, detail: detail(join("bare", msg("ops.reg.review", { n: n(open.n) }), !!open.oldest && msg("ops.oldestFound", { ago: mins(ago(open.oldest)) }))) });
   }
@@ -110,10 +125,12 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
               array_agg(distinct f) filter (where f is not null) as failing
          from diligence_runs r left join lateral unnest(string_to_array(r.failed, ',')) f on true`, [jobs.diligenceDays])).rows[0];
     const missing = d.parties - d.checked;
-    checks.push({ name: "diligence", ok: !d.late && missing <= 4 && !(d.failing ?? []).length,
+    // each by its name; a source Sila no longer reads (c10) is no longer one that failed
+    const failing = (d.failing ?? []).filter((f): f is keyof typeof REGISTER => f in REGISTER);
+    checks.push({ name: "diligence", ok: !d.late && missing <= 4 && !failing.length,
       detail: detail(join("semi", msg("ops.dd.checked", { checked: n(d.checked), parties: n(d.parties) }), msg("ops.dd.lastRun", { ago: mins(ago(d.last)) }),
         missing > 0 && msg("ops.dd.first", { n: n(missing) }), d.late > 0 && msg("ops.dd.late", { n: n(d.late) }),
-        (d.failing ?? []).length > 0 && msg("ops.dd.failing", { sources: { list: d.failing!.map((f) => ({ code: f })), join: "bare" } }))) });
+        failing.length > 0 && msg("ops.dd.failing", { sources: { list: failing.map((f) => ({ text: REGISTER[f] })), join: "bare" } }))) });
   }
   // Russia's registers (QA RF-07): read at each party's check while they are on; one that couldn't be read last time
   if (jobs.registriesDays && jobs.diligenceDays) {

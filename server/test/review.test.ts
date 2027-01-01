@@ -81,7 +81,7 @@ describe("Sila's review of a brokerage's registration", () => {
     expect(reviewOf(st, v, "2026-10-06T08:00:00.000Z").filter((c) => c.state === "issue").map((c) => c.key)).toEqual(["unique"]);
     expect(reviewSummary(reviewOf(st, v, "2026-10-06T08:00:00.000Z"))).toMatchObject({ high: 1, medium: 0 });
     const twin = Object.values(st.orgs).find((o) => o.name.en === "Kolpino Clearing Again")!.id;
-    screened(st, null, twin, { name: "Kolpino Clearing Again", matches: [{ list: "ofac", ref: "SDN-1", listed: "PODOLSK CLEARING AGAIN", words: [{ ours: "kolpino", listed: "kolpino", how: "same" }, { ours: "clearing", listed: "clearing", how: "same" }, { ours: "again", listed: "again", how: "same" }], unmatched: { ours: [], listed: [] } }] as never });
+    screened(st, null, twin, { name: "Kolpino Clearing Again", matches: [{ list: "un", ref: "QDe.901", listed: "PODOLSK CLEARING AGAIN", words: [{ ours: "kolpino", listed: "kolpino", how: "same" }, { ours: "clearing", listed: "clearing", how: "same" }, { ours: "again", listed: "again", how: "same" }], unmatched: { ours: [], listed: [] } }] as never });
     expect(states(st, twin).sanctions).toBe("high");
   });
 

@@ -2586,26 +2586,24 @@ function moveOnce(): boolean {
   if (pace === "prepares-early" && !turned && s.broker && s.declaration.state === "not_ready" && !refusals(early).length && flags(early).length) { const k = s.broker; taking(k, `prepares the declaration early, past ${flags(early).length} flags`, () => COMMANDS.prepareDeclaration(st, actor(k), id)); return true; }
   if (pace === "auto-later" && !turned && started && !s.autoRelease && rules.canSetDistribution(st, actor(imp), s)) { taking(imp, "sets the file to send its documents automatically", () => COMMANDS.setDistribution(st, actor(imp), id, true)); return true; }
   if (pace === "auto-off" && !turned && started && s.autoRelease) { taking(imp, "sets the file to hold its documents for it to send", () => COMMANDS.setDistribution(st, actor(imp), id, false)); return true; }
-  // ---- Sila's monitoring: its daily screening finds a possible match for the supplier on a sanctions list, and its due
-  // diligence a news report; Sila's reviewer looks at both: another company of that name (cleared), or the same company
+  // ---- Sila's monitoring: its daily screening finds a possible match for the supplier on a sanctions list; Sila's
+  // reviewer looks at it: another company of that name (cleared), or the same company
   // (confirmed: the supplier is flagged, not suspended, and the importer calls the sale off while no bank is bound to it:
   // its own decision on a flag (B-06), never a step its plan set it)
   const watch = pace === "monitoring-cleared" || pace === "monitoring-confirmed" ? s.exporter : undefined;
   if (watch && st.orgs[watch] && !turned && started && !rules.bankHolds(st, s) && !isDeclared(s)) {
     const o = st.orgs[watch];
-    taking("sila", `Sila's daily screening finds a possible sanctions match for ${nm(watch)}, and its due diligence a news report`, () => {
+    taking("sila", `Sila's daily screening finds a possible sanctions match for ${nm(watch)}`, () => {
       COMMANDS.screened(st, null, watch, { name: o.name.en, matches: [{ list: "un", ref: "QDe.161", listed: o.name.en.toUpperCase(),
       words: o.name.en.split(/\s+/).slice(0, 20).map((w) => ({ ours: w.slice(0, 80), listed: w.toUpperCase().slice(0, 80), how: "same" as const })), unmatched: { ours: [], listed: [] } }] });
-      COMMANDS.diligenced(st, null, watch, { checks: [{ key: "media", state: "found", at: iso(now), source: { en: "News search" }, note: { en: "A report names a company of this name" }, read: [] }] } as never);
     });
     return true;
   }
   const alert = watch ? [...(st.orgs[watch]?.kyb?.alerts ?? []), ...(st.orgs[watch]?.alerts ?? [])].find((x) => x.state === "open") : undefined;
   if (watch && turned && alert) {
     const clear = pace === "monitoring-cleared", note = clear ? "Another company of the same name" : "The same company, listed by the Security Council";
-    ofItsOwn("sila", clear ? "Sila's reviewer clears the match and the report: another company of that name" : `Sila's reviewer confirms the match: ${nm(watch)} is flagged`, () => {
+    ofItsOwn("sila", clear ? "Sila's reviewer clears the match: another company of that name" : `Sila's reviewer confirms the match: ${nm(watch)} is flagged`, () => {
       COMMANDS.decideAlert(st, actor("sila"), watch, alert.id, clear, note);
-      if (st.orgs[watch]?.dd?.checks.some((c) => c.key === "media" && c.state === "found" && !c.review)) COMMANDS.reviewFinding(st, actor("sila"), watch, "media", !clear, note);
     });
     return true;
   }

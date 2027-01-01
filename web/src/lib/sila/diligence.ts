@@ -1,8 +1,8 @@
-import { countOf, msg, renderBi, fragment } from "./msg";
+import { msg, renderBi, fragment } from "./msg";
 import { type Bi, lowerFirst, ruOf } from "../i18n";
 import { HOME as HOME_SITE } from "./home";
 import { COUNTRY, DOC } from "./catalog";
-import { alertsOf, usListsOf, usListsOnly } from "./kyb";
+import { alertsOf } from "./kyb";
 import type { DdCheck, DdKey, Org, PaperFinding } from "./types";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -20,10 +20,6 @@ export const DD_KINDS: Org["kind"][] = ["trading", "broker", "carrier", "bank"];
 export const checked = (o?: Org) => !!o && DD_KINDS.includes(o.kind);
 
 export const DD_NAME: Record<DdKey, Bi> = {
-  pep: b("Politically exposed people", "Публичные должностные лица"),
-  registry: b("Company registry", "Реестр компаний"),
-  ownership: b("Ownership", "Собственность"),
-  media: b("Adverse media", "Негативные публикации"),
   domain: b("E-mail address", "Адрес электронной почты"),
   papers: b("Company papers", "Документы компании"),
   egrul: b("Unified State Register of Legal Entities", "ЕГРЮЛ"),
@@ -56,19 +52,7 @@ export function findingOf(c: DdCheck, o?: Org): { title: Bi; lines: Bi[]; means?
       means: b("The address doesn't show the company is who it says it is.", "Адрес не подтверждает, что компания та, за кого себя выдает.") };
     if (c.reserved) return { title: b("E-mail address no company can hold", "Адрес, которым не может владеть ни одна компания"), lines: [fragment(msg("diligence.findingOf.6", { domain: { code: `${domain}` } }))],
       means: b("The address is made up.", "Адрес вымышленный.") };
-    if (c.exists === false) return { title: b("E-mail domain doesn't exist", "Почтовый домен не существует"), lines: [fragment(msg("diligence.findingOf.7", { domain: { code: `${domain}` } }))],
-      means: b("The address can't be the company's.", "Адрес не может принадлежать компании.") };
-    if (c.throwaway) return { title: b("E-mail on a throwaway service", "Почта на одноразовом сервисе"), lines: [renderBi(msg("diligence.findingOf.8", { domain: { code: `${domain}` }, throwaway: { code: `${c.throwaway}` } }))],
-      means: b("The address isn't a company's.", "Адрес не принадлежит компании.") };
-    if (c.ageDays !== undefined) return { title: b("New e-mail domain", "Новый почтовый домен"), lines: [b(`${domain} was registered ${countOf("day", c.ageDays).en} ago`, `${domain} зарегистрирован ${ruOf(countOf("day", c.ageDays))} назад`)],
-      means: b("An established company's domain is usually years old; a new one is worth asking about.", "Домену состоявшейся компании обычно несколько лет; о новом стоит спросить.") };
   }
-  if (c.key === "pep" && c.state === "found") return { title: b("Someone at the company may hold public office", "Кто-то в компании может занимать государственную должность"), lines: [c.note],
-    means: b("Compare the names and dates below. If it's the same person, it counts as a risk and enhanced checks apply.", "Сравните имена и даты ниже. Если это то же лицо, это считается риском и применяются усиленные проверки.") };
-  if (c.key === "ownership" && c.state === "found") return { title: b("A parent company may be on a sanctions list", "Материнская компания может быть в санкционном списке"), lines: [c.note],
-    means: b("Compare the names below with the listing. If it's the same company, it counts as a risk.", "Сравните наименования ниже с записью в списке. Если это та же компания, это считается риском.") };
-  if (c.key === "media" && c.state === "found") return { title: b("News reports about the company", "Публикации в СМИ о компании"), lines: [c.note],
-    means: b("Read the reports below. If they're about this company and concern crime or fraud, it counts as a risk.", "Прочитайте публикации ниже. Если они об этой компании и касаются преступлений или мошенничества, это считается риском.") };
   if (c.state === "failed") return { title: DD_NAME[c.key], lines: [c.note], means: b("The source couldn't be read this time; Sila tries again on its next round.", "Источник на этот раз не удалось прочитать; Sila попробует снова в следующем цикле.") };
   return { title: DD_NAME[c.key], lines: [c.note] };
 }
@@ -142,7 +126,8 @@ const uscc = (c: string) => {
 };
 /** The form a country's register gives its companies' numbers, where it has one fixed form (others: the register's own check). */
 const REGISTRY_FORM: Record<string, { ok: (s: string) => boolean; what: Bi }> = {
-  SA: { ok: (s) => /^[1-7]\d{9}$/.test(s), what: b("a Saudi commercial registration number (ten digits)", "номер коммерческой регистрации Саудовской Аравии (десять цифр)") },
+  KZ: { ok: (s) => /^\d{12}$/.test(s), what: b("a Kazakh business identification number (twelve digits)", "бизнес-идентификационный номер Казахстана (двенадцать цифр)") },
+  BY: { ok: (s) => /^\d{9}$/.test(s), what: b("a Belarusian payer's account number (nine digits)", "учетный номер плательщика Беларуси (девять цифр)") },
   CN: { ok: uscc, what: b("a Chinese unified social credit code (eighteen characters, the last a check)", "единый код социального кредита Китая (восемнадцать знаков, последний — контрольный)") },
   GB: { ok: (s) => /^(\d{8}|[A-Z]{2}\d{6})$/.test(s), what: b("a UK company number (eight characters)", "номер компании в Великобритании (восемь знаков)") },
 };
@@ -226,12 +211,7 @@ export function paperNote(finding: PaperFinding): Bi {
     case "old": return b("Issued more than six months ago", "Выдан более шести месяцев назад");
   }
 }
-const domainFail = (o: Org, c: DdCheck): Bi => {
-  const d = domainOf(o.email);
-  return c.reserved ? renderBi(msg("diligence.domainFail.1", { d: { code: `${d}` } }))
-    : c.throwaway ? renderBi(msg("diligence.domainFail.2", { d: { code: `${d}` }, throwaway: { code: `${c.throwaway}` } }))
-    : renderBi(msg("diligence.domainFail.3", { d: { code: `${d}` } }));
-};
+const domainFail = (o: Org): Bi => renderBi(msg("diligence.domainFail.1", { d: { code: `${domainOf(o.email)}` } }));
 
 /**
  * The fixed rules, as Sila's admin reads them: what weighs high on an application (it can't be right as given), what
@@ -240,27 +220,24 @@ const domainFail = (o: Org, c: DdCheck): Bi => {
  */
 export const RULES: { refuse: Bi[]; confirm: Bi[]; review: Bi[] } = {
   refuse: [
-    b("An e-mail domain reserved for examples, one that doesn't exist, or one whose mail goes to a throwaway mail service", "Почтовый домен, зарезервированный для примеров, несуществующий или с почтой на одноразовом сервисе"),
+    b("An e-mail domain reserved for examples", "Почтовый домен, зарезервированный для примеров"),
     b("Papers Sila made, or the same file another company gave first", "Документы, созданные Sila, или тот же файл, который ранее представила другая компания"),
     b("A paper whose number isn't the one registered, or one out of date; a registration or licence another company on Sila holds", "Документ с номером, не совпадающим с зарегистрированным, или с истекшим сроком действия; регистрация или лицензия, которую в Sila имеет другая компания"),
-    b("A registration number not in its register's form (Saudi Arabia, China, the UK), or not on the registry extract given", "Регистрационный номер не в формате реестра (Саудовская Аравия, Китай, Великобритания) или отсутствующий в представленной выписке из реестра"),
+    b("A registration number not in its register's form (Kazakhstan, Belarus, China, the UK), or not on the registry extract given", "Регистрационный номер не в формате реестра (Казахстан, Беларусь, Китай, Великобритания) или отсутствующий в представленной выписке из реестра"),
     b("An account number that fails its check digits, is SWIFT's example IBAN, or isn't on the bank's letter; a SWIFT code in another country than the IBAN", "Номер счета, не проходящий проверку контрольных цифр, являющийся примером IBAN от SWIFT или отсутствующий в письме банка; код SWIFT в другой стране, чем IBAN"),
     b("A bank account in a country under a comprehensive embargo", "Банковский счет в стране под всеобъемлющим эмбарго"),
     b("A Russian company the Unified State Register doesn't hold under the INN or OGRN it gave, or holds as struck off; a broker the FCS register of customs representatives doesn't hold, or holds as out of it", "Российская компания, которой нет в ЕГРЮЛ под указанными ИНН или ОГРН или которая прекратила деятельность; брокер, которого нет в реестре таможенных представителей ФТС России или который из него исключен"),
-    b("A possible match on the sanctions lists Sila screens against (Russia's, once connected), or a politically exposed person acting for it", "Возможное совпадение со списками, по которым проверяет Sila (российскими, после их подключения), либо публичное должностное лицо, действующее от ее имени"),
+    b("A possible match on the sanctions lists Sila screens against (Russia's, once connected)", "Возможное совпадение со списками, по которым проверяет Sila (российскими, после их подключения)"),
   ],
   confirm: [
-    b("Registry: the number a supplier gave is held by an active record at the Global LEI register under its name, or is a valid VAT number at the EU's VAT register (VIES) under its name, or is printed on the registry extract it gave with its name", "Реестр: номер, указанный поставщиком, принадлежит действующей записи в глобальном реестре LEI под его наименованием, или является действительным номером плательщика НДС в реестре НДС ЕС (VIES) под его наименованием, или напечатан в представленной им выписке из реестра с его наименованием"),
+    b("Registry: the number a supplier gave is printed on the registry extract it gave, under its name, and the extract is less than six months old", "Реестр: номер, указанный поставщиком, напечатан в представленной им выписке из реестра под его наименованием, выписка выдана не более шести месяцев назад"),
     b("Signatory: the person it gave is named on its registry extract and screened against the sanctions lists", "Подписант: указанное лицо названо в выписке из реестра и проверено по санкционным спискам"),
     b("Bank account, where one is given: the IBAN passes its check digits, or the account number comes with its bank's SWIFT code; the account and the company's name are on its bank's letter", "Банковский счет, если указан: IBAN проходит проверку контрольных цифр или номер счета сопровождается кодом SWIFT банка; счет и наименование компании указаны в письме ее банка"),
     b("A Russian company's paper: its own file, the number it registered printed in its text, in date", "Документ российской компании: ее собственный файл, зарегистрированный ею номер напечатан в тексте, срок действия не истек"),
   ],
   review: [
     b("A scan or a photo Sila can't read, or a file whose text doesn't carry the number: compared by eye", "Скан или фото, которые Sila не может прочитать, или файл, текст которого не содержит номера: сравнивается визуально"),
-    b("A free mail service, or a domain registered in the last six months", "Бесплатный почтовый сервис или домен, зарегистрированный за последние шесть месяцев"),
-    b("An LEI record under the registration number given but another name, or under its name but another number", "Запись LEI под указанным регистрационным номером, но с другим наименованием, или под ее наименованием, но с другим номером"),
-    b("A match on a US export-control or investment list (Entity List, CMIC list): it doesn't bar importing into Russia", "Совпадение со списком экспортного контроля или инвестиционных ограничений США (Entity List, список CMIC): оно не запрещает ввоз в Россию"),
-    b("A country on FATF's lists", "Страна из списков ФАТФ"),
+    b("A free mail service", "Бесплатный почтовый сервис"),
     b("The Unified State Register holds another name under the INN or OGRN given; the register of customs representatives holds the broker under another number", "В ЕГРЮЛ под указанными ИНН или ОГРН значится другое наименование; в реестре таможенных представителей брокер значится под другим номером"),
     b("A registry extract older than six months; a signatory the extract doesn't name; no bank letter", "Выписка из реестра старше шести месяцев; подписант, не названный в выписке; нет письма банка"),
   ],
@@ -275,14 +252,14 @@ export function verdict(o?: Org): { fail: Bi[]; review: Bi[] } {
   const fail: Bi[] = [], review: Bi[] = [];
   if (!o || !checked(o)) return { fail, review };
   const dom = check(o, "domain");
-  if (dom && !dismissed(dom) && (dom.reserved || dom.exists === false || dom.throwaway)) fail.push(domainFail(o, dom));
+  if (dom && !dismissed(dom) && dom.reserved) fail.push(domainFail(o));
   const papers = check(o, "papers");
   if (!dismissed(papers)) for (const it of papers?.items ?? []) if (it.finding && it.paper && PAPER_FINDING[it.finding].fail) fail.push(paperText(it.paper, it.finding, it.detail));
   const given = givenProblems(o);
   if (given.registry) fail.push(given.registry);
   if (given.bank) fail.push(given.bank);
   for (const k of ["egrul", "representative"] as const) { const c = check(o, k), x = c && russianRegister(c); if (x?.risk === "high") fail.push(x.text); }
-  if (alertsOf(o).some((a) => a.kind === "sanctions" && a.state === "confirmed" && !usListsOnly(a))) fail.push(b("A sanctions match Sila's reviewer confirmed", "Совпадение с санкционным списком, подтвержденное проверяющим Sila"));
+  if (alertsOf(o).some((a) => a.kind === "sanctions" && a.state === "confirmed")) fail.push(b("A sanctions match Sila's reviewer confirmed", "Совпадение с санкционным списком, подтвержденное проверяющим Sila"));
   const said = new Set(fail.map((x) => x.en));
   for (const x of riskOf(o)?.factors ?? []) if (!said.has(x.text.en)) { said.add(x.text.en); review.push(x.text); }
   return { fail, review };
@@ -325,20 +302,6 @@ function russianRegister(c: DdCheck): { risk: "medium" | "high"; text: Bi } | un
   }
 }
 
-/** What an LEI record that isn't kept up says: the company no longer active, its LEI lapsed (not renewed) or retired. */
-const LEI_STATUS: Record<string, Bi> = {
-  LAPSED: b("lapsed (not renewed)", "истек (не продлен)"), RETIRED: b("retired", "прекращен"), ANNULLED: b("annulled", "аннулирован"),
-  MERGED: b("merged into another", "присоединен к другому"), DUPLICATE: b("a duplicate", "дубликат"), INACTIVE: b("inactive", "неактивна"),
-};
-function leiState(entity?: string, registration?: string): Bi {
-  const said = (x: string) => LEI_STATUS[x] ?? b(x.toLowerCase().replace(/_/g, " "));
-  const parts: Bi[] = [];
-  if (entity && entity !== "ACTIVE") parts.push(fragment(msg("diligence.leiState.1", { entity: { text: said(entity) } })));
-  if (registration && !["ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL"].includes(registration)) parts.push(b(`its LEI is ${said(registration).en}`, `ее LEI: ${ruOf(said(registration))}`));
-  const en = parts.map((p) => p.en).join("; "), ru = parts.map((p) => p.ru ?? p.en).join("; ");
-  return b(en.charAt(0).toUpperCase() + en.slice(1), ru.charAt(0).toUpperCase() + ru.slice(1));
-}
-
 export const RISK_NAME: Record<Risk, Bi> = { low: b("Low risk", "Низкий риск"), medium: b("Medium risk", "Средний риск"), high: b("High risk", "Высокий риск") };
 export const LEVEL_NAME: Record<DdLevel, Bi> = {
   simplified: b("Simplified diligence", "Упрощенная проверка"),
@@ -350,7 +313,6 @@ export const riskTone = (r: Risk) => (r === "high" ? "bad" : r === "medium" ? "w
 const check = (o: Org, k: DdKey) => o.dd?.checks.find((c) => c.key === k);
 /** A finding the reviewer hasn't looked at, or found relevant. */
 const open = (c?: DdCheck) => c?.state === "found" && !c.review;
-const relevant = (c?: DdCheck) => c?.state === "found" && c.review?.relevant === true;
 /** a finding the reviewer found not relevant no longer counts */
 const dismissed = (c?: DdCheck) => c?.review?.relevant === false;
 
@@ -363,11 +325,9 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
   const f: Factor[] = [];
   // the sanctions and restricted-party lists: an open or confirmed possible match
   for (const a of alertsOf(o).filter((x) => x.kind === "sanctions" && x.state !== "cleared")) {
-    // the US export-control and investment lists: a risk, not a sanctions match (kyb.ts usListsOnly)
-    const us = usListsOnly(a), on = us ? usListsOf(a) : undefined;
     f.push({ risk: "high", on: "lists", text: a.state === "open"
-      ? (on ? renderBi(msg("diligence.riskOf.1", { on: { text: on } })) : b("A possible match on a sanctions list, not yet reviewed", "Возможное совпадение с санкционным списком, еще не рассмотрено"))
-      : (on ? renderBi(msg("diligence.riskOf.2", { on: { text: on } })) : b("A sanctions match confirmed by Sila's reviewer", "Совпадение с санкционным списком, подтвержденное проверяющим Sila")) });
+      ? b("A possible match on a sanctions list, not yet reviewed", "Возможное совпадение с санкционным списком, еще не рассмотрено")
+      : b("A sanctions match confirmed by Sila's reviewer", "Совпадение с санкционным списком, подтвержденное проверяющим Sila") });
   }
   // the company's own country
   const cr = countryRisk(o.country);
@@ -380,33 +340,14 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
     if (ar) f.push({ risk: "high", on: "bank", text: b(`The bank account is in ${countryName(acct.country).en}, ${RISK_TEXT[ar].en}`, `Банковский счет в стране «${ruOf(countryName(acct.country))}», ${ruOf(RISK_TEXT[ar])}`) });
     else if (o.country && acct.country !== o.country) f.push({ risk: "medium", on: "bank", text: renderBi(msg("diligence.riskOf.4", { country: { text: countryName(acct.country) } })) });
   }
-  // politically exposed people
-  const pep = check(o, "pep");
-  if (open(pep)) f.push({ risk: "high", on: "pep", text: b("A possible politically exposed person acts for it, not yet reviewed", "От ее имени действует возможное публичное должностное лицо, еще не рассмотрено") });
-  else if (relevant(pep)) f.push({ risk: "high", on: "pep", text: b("A politically exposed person acts for it", "От ее имени действует публичное должностное лицо") });
-  // the registry: a record that isn't kept up
-  const reg = check(o, "registry");
-  if (reg?.lei && !dismissed(reg) && ((reg.entity && reg.entity !== "ACTIVE") || (reg.registration && !["ISSUED", "PENDING_TRANSFER", "PENDING_ARCHIVAL"].includes(reg.registration))))
-    f.push({ risk: "medium", on: "registry", text: leiState(reg.entity, reg.registration) });
-  // a record under the number it gave but another name, or under its name but another number
-  else if (open(reg) || relevant(reg)) f.push({ risk: "medium", on: "registry", text: b("Its LEI record doesn't match the name or registration number it gave", "Ее запись LEI не совпадает с указанными наименованием или регистрационным номером") });
   // Russia's registers: a Russian company the Unified State Register doesn't hold, or holds as struck off or under
   // another name; a broker out of the register of customs representatives, or under another number
   for (const k of ["egrul", "representative"] as const) { const c = check(o, k), x = c && russianRegister(c); if (x) f.push({ on: k, ...x }); }
-  // ownership: a parent on a list, or in a high-risk country
-  const own = check(o, "ownership");
-  if (open(own)) f.push({ risk: "high", on: "ownership", text: b("A parent company may be on a sanctions list, not yet reviewed", "Материнская компания может быть в санкционном списке, еще не рассмотрено") });
-  else if (relevant(own)) f.push({ risk: "high", on: "ownership", text: b("A parent company is on a sanctions list", "Материнская компания в санкционном списке") });
-  for (const c of new Set(own?.countries ?? [])) {
-    const r = countryRisk(c);
-    if (r) f.push({ risk: "high", on: "ownership", text: b(`A parent company is in ${countryName(c).en}, ${RISK_TEXT[r].en}`, `Материнская компания в стране «${ruOf(countryName(c))}», ${ruOf(RISK_TEXT[r])}`) });
-  }
   // the contact domain
   const dom = check(o, "domain");
   if (dismissed(dom)) { /* the reviewer looked: not a concern */ }
-  else if (dom?.reserved || dom?.exists === false || dom?.throwaway) f.push({ risk: "high", on: "domain", text: domainFail(o, dom) });
+  else if (dom?.reserved) f.push({ risk: "high", on: "domain", text: domainFail(o) });
   else if (dom?.freeMail) f.push({ risk: "medium", on: "domain", text: b("It writes from a free mail service, not a company domain", "Пишет с бесплатного почтового сервиса, а не с домена компании") });
-  else if (dom?.ageDays !== undefined && dom.ageDays < 183) f.push({ risk: "medium", on: "domain", text: b(`Its e-mail domain was registered ${countOf("day", dom.ageDays).en} ago`, `Ее почтовый домен зарегистрирован ${ruOf(countOf("day", dom.ageDays))} назад`) });
 
   // the papers it gave: each thing found on them
   const papers = check(o, "papers");
@@ -414,8 +355,8 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
     f.push({ risk: PAPER_FINDING[it.finding].fail ? "high" : "medium", on: "papers", text: paperText(it.paper, it.finding, it.detail) });
 
   const risk: Risk = f.some((x) => x.risk === "high") ? "high" : f.length ? "medium" : "low";
-  // a bank with a kept-up LEI and nothing against it: simplified, as a regulated institution
-  const level: DdLevel = risk === "high" ? "enhanced" : risk === "low" && o.kind === "bank" && reg?.lei && reg.entity === "ACTIVE" ? "simplified" : "standard";
+  // a bank the Unified State Register holds and nothing against it: simplified, as a regulated institution
+  const level: DdLevel = risk === "high" ? "enhanced" : risk === "low" && o.kind === "bank" && check(o, "egrul")?.state === "clear" ? "simplified" : "standard";
   return { risk, level, factors: f.sort((x, y) => Number(y.risk === "high") - Number(x.risk === "high")) };
 }
 

@@ -561,7 +561,7 @@ export const readerTypes = pgTable("reader_types", {
 });
 
 /**
- * The sanctions lists Sila screens against (UN, EU, US SDN), as last fetched: when it was published, the hash of the
+ * The sanctions lists Sila screens against (Rosfinmonitoring's, the UN Security Council's, ПП 851), as last fetched: when it was published, the hash of the
  * file, how many it lists, and when it was last checked for a new version (or why the check failed).
  */
 export const sanctionLists = pgTable("sanction_lists", {
