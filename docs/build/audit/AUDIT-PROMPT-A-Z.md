@@ -36,7 +36,7 @@ falls short; never described as a feature of the product.
 - The bodies of control (Россельхознадзор and Роспотребнадзор have desks in code: `web/src/lib/sila/law.ts` `DESKS`,
   seed orgs `rsn`, `rpn`) are off on every server (`web/src/lib/sila/env.ts` `agenciesOn()` is never set by the server):
   no file reaches a body. What the law asks of the trader for them (permits, certificates, state registration) stays as
-  documents on the file. Their desks are read through their page models by script (w5), not on screen.
+  documents on the file. Their desks are read through their page models by script (t7), not on screen.
 - The public site's marketing pages, `/show` and `/analytics` are out. `/verify` was deleted (BC-06): it must stay gone.
 
 ## Rules of the run
@@ -70,48 +70,16 @@ falls short; never described as a feature of the product.
 - **One finding, one defect.** Two causes are two findings; one cause seen in several places is one finding naming every
   place. Name the rule beneath it (the one function whose answer is wrong, `CLAUDE.md` "One function per fact"), not
   only the symptom.
+- **Sweep the class.** A finding on one tariff line, one document, one rule or one party is also run by script over
+  every case of its kind (every tariff line, every row of the list, every party, every mode), and the card gives the
+  count and the list: the real shipments' run found a household row asked on code alone, and the script found 469
+  lines; a railway row, and it found 336. The sweep is added to the step's own check by hand, never in its place.
 - **Every sentence is a catalogue message.** A sentence on a screen, in an e-mail or a PDF that no entry of
   `web/src/lib/sila/msg-catalogue.ts`, of the UI tables (`web/src/lib/sila/*-ui.ts`) or of a refusal's pair in
   `web/src/lib/sila/actions.ts` (`need(…, "<code>", "<en>", "<ru>")`) produces is itself a finding (text written by hand
   in a screen). Keycloak's pages read the realm's theme (`infra/keycloak`).
 - **No invented numbers.** An amount is worked from the line, the rate, the value and the day, or not given. A
   consequence goes only as far as the norm says: "may" stays "may".
-
-## How the run spends its agents and tokens
-Six workstreams and a verifier, not more. What each costs is the pages it reads, the pictures it opens and the steps it
-walks by hand; so:
-- **Each agent reads its brief, not this prompt.** The lead writes `agents/<ws>/BRIEF.md` for each: "The job", "Rules of
-  the run", this section, "Settled", "The finding", the stages and set-up rows it owns, its card below, its earlier cards
-  and the commands. No agent reads the earlier audits' PDFs or videos, or the repository beyond the files its card names
-  and the ones a finding leads to.
-- **One stand, one driver.** The lead runs one local stand for w1 to w5 (one PostgreSQL, one Keycloak, one server built
-  from `git archive <commit>`, `SANDBOX=on`, `TEST_ROUTES=true`, `MAIL_TRANSPORT=log`) and one browser driver they all use
-  (a Playwright server with a context per party and helpers to sign in, open a page, read its text, fill, upload and
-  take a picture). Workstreams keep apart by their companies' prefix. Only w6 builds its own stand (the clock, production
-  settings, volume). No agent builds its own Playwright plumbing or its own stand.
-- **The hosted sandbox where it differs.** It runs the same commit; use it for what the local stand can't show: real
-  e-mail to real inboxes (stages A and B, the links a party opens from its own inbox), the deployed build and its
-  settings, the cold start, one file of each payment family and each mode run end to end. Repeats and variations go to
-  the local stand.
-- **Text first, pictures for cause.** Read a screen's text from the page (`innerText` of `main`, the e-mail's text from
-  the mail view or `/api/test/mail`). Open a picture the first time a party sees a screen family, where layout is the
-  question, and for a finding's evidence; not at every step. The 390 px pass is w4's, once, over a fixed list of screens.
-- **Don't walk again what the tests prove.** CI's release run (run `<id>` on the audited commit) passed every walk: every
-  pair of the opening's choices and every turn under every payment and carriage, checking the order of the steps and who
-  acts (`server/test/journeys.test.ts`). The audit looks at what the walks can't: words, screens, e-mails, practice and
-  law, the reader on documents, the time a broker spends. Each set-up row is walked to the end by hand once; its
-  variations (row 22 and the "what if" turns) are reached through the API or by a script on the page models
-  (`web/src/lib/sila/*-page.ts` with a state), with one look at the screen each.
-- **Earlier cards hold by test where they can.** A fixed card whose fix brought its test, and that test passed in the
-  release run, holds by that test (name it); it is re-checked by hand only if it was about a screen, a word or an e-mail.
-- **Sweep the class by script** (the real shipments' lesson: a household row asked on code alone was one case of 469
-  lines, a railway row one of 336). A finding on one line, one document or one rule is run by script over every case of
-  its kind (every tariff line, every row of the list, every party, every mode) and reported with the count and the list;
-  the sweep replaces checking neighbours by hand.
-- **Passes are counted, not told.** A pass is one line of the step log; `FINDINGS.md` gives passes as counts per stage.
-- **Short hand-backs.** An agent's last message is its counts by severity and kind, its five most important cards and
-  what it didn't cover; the files carry the rest. The lead reads the registers, not the agents' transcripts.
-- **The e-mail budget** below stands.
 
 ## Settled: not defects
 The owner's decisions. A step that does something other than these is a finding; a decision that practice shows to be
@@ -158,7 +126,7 @@ costly is a question for the owner with its evidence, never a defect.
   and gets no field of its own (TF-01).
 - What can't run on the hosted sandbox because its clock can't move: a power of attorney running out, a collection's
   D/A maturity, a credit's expiry passing, reminders days away, the daily digest and the retention mail. Note what the
-  screens say about those days; w6 runs them on its own stand.
+  screens say about those days; t8 runs them on the local stack.
 - The real shipments' run (`docs/build/REAL-SHIPMENTS-RUN.md`, 2 January 2027): Sila opens files only for an import
   into Russia; goods delivered to a company in another member state, goods released there and bought as goods of the
   Union, and customs transit on to another member state (RL-04, parked) are not run and not gaps. The supplier's e-mail
@@ -182,39 +150,39 @@ The earlier Russian audits' registers:
 - `docs/build/audit/2026-12-29/` (third audit: `agents/*/REGISTER-*.csv`, 63 cards BC, BS, LM, TF, US; `VF/VERDICTS.csv`;
   `TRIAGE.md`; `OWNER-ANSWERS.md`). Its fixes are commits FX1 to FX6 (`git log --oneline --grep "audit 3"`).
 
-Each workstream re-checks the fixed ones in its area: **holds** (one line: by its test, named, or what you did and saw,
-quoted) or **reopens** (a card with `Повтор: <id>`). Cards marked open or deferred («Отложено», «К запуску») stay open:
-confirm them only if you meet them. The areas: w1 BS-04, BS-07, BS-09, BS-11, BC-06, BC-10, US-01, US-02, US-04, US-05,
-US-07, US-08, US-12, US-13, US-16, US-18, US-20, US-21; w2 BC-02, TF-01, TF-02, TF-03, TF-05, US-03, US-11, US-14,
-US-17; w3 TF-07, TF-08; w4 BC-03, BC-09, BS-08, TF-04, TF-06, TF-09, TF-10, US-15, US-19; w5 BC-01, BC-04, BC-05,
-BC-07, BC-08, BC-11, BC-12, LM-01, LM-03, LM-04, LM-05, LM-06, LM-07; w6 BS-06, BS-10, BS-13. The first two audits'
-cards go to the workstream whose area they touch.
+Each workstream re-checks the fixed ones in its area: **holds** (one line: what you did and saw, quoted) or **reopens**
+(a card with `Повтор: <id>`). Cards marked open or deferred («Отложено», «К запуску») stay open: confirm them only if you
+meet them. The areas: t1 BS-07, BS-09, US-01, US-02, US-04, US-05, US-07, US-08, US-18, US-20, US-21, BC-06; t2 BS-04,
+BS-11, BC-02, BC-10, US-12, US-13, US-16; t3 US-03, US-11, US-14, US-17, TF-01, TF-05; t4 TF-07, TF-08; t5 TF-02, TF-03,
+TF-04, TF-06, TF-09, TF-10, BS-08, US-15, US-19; t6 LM-01, LM-03, LM-04, LM-06, LM-07, BC-01; t7 BC-03, BC-04, BC-05,
+BC-07, BC-08, BC-09, BC-11, BC-12, LM-05; t8 BS-06, BS-10, BS-13. The first two audits' cards go to the workstream
+whose area they touch.
 
 **The real shipments' run** (`docs/build/REAL-SHIPMENTS-RUN.md`: three real document sets run by hand as the broker on
-the local stand; commits `cc96582c`, `eb1524c2`, `14ab72ff`). Its fixes are re-checked on the copied pack (rows 23, 24)
-and where else they reach:
-- w2: the supplier's e-mail optional at opening, the opener adding the supplier's documents and their mark; a plate
+the local stand; commits `cc96582c`, `eb1524c2`, `14ab72ff`). Its fixes are re-checked, by hand on screen, on the copied
+pack (rows 23, 24) and on every other row they reach:
+- t2: the supplier's e-mail optional at opening, the opener adding the supplier's documents and their mark; a plate
   the same plate in Cyrillic and Latin letters, and a field holding the tractor's and the trailer's plate as two; the
   same truck's papers offered on every file on that truck, the broker's alone files included; the post the
   consignment note names read by the place check and the redirect, and a file after arrival brought only to that post;
   «свой документ» only on the actor's own row; no proforma asked of a file opened after the goods left, on open account
-  or by collection; the arrival posts under two headings for each mode.
-- w5, by script over the whole tariff: no household row stands on a mixed-use heading unless the line's name says
+  or by collection; the household and railway questions on the goods step and each choice's own regulation named; the
+  arrival posts under two headings for each mode.
+- t6, by script over the whole tariff: no household row stands on a mixed-use heading unless the line's name says
   «бытов» or «домашн»; no railway row (ТР ТС 001/2011, 002/2011, 003/2011, ТР ЕАЭС 052/2021) stands unless the name
-  says railway or metro; each code choice of a shared act names its own regulation. Then the same question for every
-  other regulation whose list names ordinary goods' codes for a special use: which rows stand on code alone where the
-  line's name doesn't say the use, with the count.
-- The run's reader misses (its "Reader misses": invoices' number, total, buyer, IBAN and Incoterm empty, the totals row
-  read as a line, a line split in two; a packing list almost empty though its text layer holds it, a merged places
-  cell; a consignment note's plates empty, its consignee in Latin letters read as another party) are re-read on the
-  copied pack by w2: still missed is listed, not a card, unless a value is read wrong and marked sure.
+  says railway or metro. Then the same question for every other regulation whose list names ordinary goods' codes for a
+  special use: which rows stand on code alone where the line's name doesn't say the use, with the count and the lines.
+- t2, the run's reader misses (its "Reader misses": invoices' number, total, buyer, IBAN and Incoterm empty, the totals
+  row read as a line, a line split in two; a packing list almost empty though its text layer holds it, a merged places
+  cell; a consignment note's plates empty, its consignee in Latin letters read as another party) re-read on the copied
+  pack: still missed is listed, not a card, unless a value is read wrong and marked sure.
 
 ## Where
 - **The hosted sandbox:** https://sila-ru.onrender.com (Render, Frankfurt; the app, the reader, e-mail, PDFs and the
   evidence ledger in one service; its database on Neon), sign-in at https://sila-ru-signin.onrender.com (Keycloak).
   `GET /api/health` names the commit (`commit`) and the web build: `14ab72ff` on the day this prompt was last edited
-  (2 January 2027, CI's release run 53275899330); newer commits wait on the branch `claude/happy-euler-oet404`, and the
-  owner decides when they go out. The audit judges the commit the sandbox runs: every `path:line` is at that commit
+  (2 January 2027); newer commits wait on the branch `claude/happy-euler-oet404`, and the owner decides when they go
+  out. The audit judges the commit the sandbox runs: every `path:line` is at that commit
   (`git show <commit>:<path>`); a finding the branch head already fixes says so.
 - **Its switches:** `SANDBOX=on`, `SCREENING=on` (Rosfinmonitoring's list, the UN Security Council's, ПП № 851's:
   `SanctionList` `rfm`, `un`, `pp851`), `CLAMAV=off` (PDFs with active content are still refused), `MAIL_TRANSPORT=gmail`,
@@ -232,13 +200,12 @@ and where else they reach:
   e-mail in the mail view (subject, recipient, id, status, text) and take a party's link from the asker's file page
   («Скопировать ссылку», `components/sila/file-view.tsx`); the steps that need an account e-mail's link or code
   (confirming a registration, a password reset, a seat invitation, a link's code) go to the local stack.
-- **The local stack** (one stand for w1 to w5, run by the lead; w6's own; see "How the run spends its agents"; the
-  previous Russian audits ran there: `AUDIT-PROMPT-3.md` §9 and Appendix C;
+- **The local stack** (the previous Russian audits ran there: `AUDIT-PROMPT-3.md` §9 and Appendix C;
   `docs/build/audit/2026-12-29/BRIEF.md` "Your stand"): PostgreSQL 16 on `127.0.0.1:5432`, Keycloak 26.8.0 in a container
   (realm `sila_test`; start it with `SILA_PUBLIC_URL=http://localhost:8080` for the database tests, BASELINE 29.12), the
   screens built in live mode, the server with `SANDBOX=on`, `TEST_ROUTES=true` (`TEST_ROUTES_SECRET`, header
   `x-sila-test`), `MAIL_TRANSPORT=log` (every e-mail with its links: `GET /api/test/mail?to=<address>`), chain anchoring
-  off, the eBL off, built from `git archive <commit>` in the lead's stand folder. It carries what the hosted
+  off, the eBL off, built from `git archive <commit>` in the workstream's stand folder. It carries what the hosted
   sandbox can't: the clock, volume beyond the free plan, the fee switched on, production settings (`SANDBOX=off`),
   bans published and lifted, the link's code, load. Time: this code has no clock route; move time with a saved state
   whose dates lie in the past (`POST /api/test/reset` with `state`, `server/src/routes/test.ts`), with libfaketime where
@@ -265,7 +232,7 @@ and where else they reach:
 - The lead's inbox helper (in the lead's scratch folder; the workstreams use it, never build their own): `new <name>`
   makes a real mailbox with a random suffix and prints its address, `addr <name>`, `list <name>`, `read <name> <id>`
   (the text, headers and every link), `wait <name> <subject-regex> [seconds]`. One inbox per party, named with the
-  workstream's prefix (`w1-importer`, `w2-supplier`). Never a real company's address; never `.example` (Sila keeps those
+  workstream's prefix (`t1-importer`, `t3-supplier`). Never a real company's address; never `.example` (Sila keeps those
   as addresses no mailbox can have, and sends them nothing).
 - Sila sends news about a file in one e-mail per company every five minutes (`server/src/mail/burst.ts`), at most 30 an
   hour to one address (the 31st brings the hour's-end mail «heldHour»), 300 an hour per company. The Gmail sender carries
@@ -320,18 +287,17 @@ each planted defect beside its corrected copy; `kit.cjs` refuses a pack without 
   waybill, the agent's delivery order; d2 polyethylene made in the UAE, Jebel Ali, sea, CIF, letter of credit, paper bill
   (the anti-dumping duty on Uzbekistan's HDPE makes the origin certificate count); d3 LED bulbs, FOB, advance, the
   forwarder's house bill.
-
-- `ru-17-18.cjs`, the real shipments' shapes with invented parties, built by the lead before the run (through `kit.cjs`,
-  with its «00 Что выбрать.pdf» and each planted defect beside its corrected copy; nothing of the real sets in it: no
-  name, number, figure or layout copied from them): 17 a groupage truck from Türkiye under a TIR carnet, four suppliers
-  with one invoice each (c64), four files on the one truck, the broker alone for its clients, no supplier e-mail, every
-  document uploaded by the broker; the tractor's plate in Latin letters on the CMR and in Cyrillic on the carnet, one
-  field holding the tractor's and the trailer's plates; one CMR's box 13 naming another post than the one chosen at
-  opening (planted, then corrected); one file's goods an industrial controller under 8537 and a pump under 8413. 18 one
-  truck, one invoice, the file opened after the goods left, open account, run to the declaration sheet. Their invoices,
-  packing lists and CMRs are laid out as the trade prints them, with the features the real run's reader missed: a
-  bilingual invoice with a totals row and a line running over two rows, a packing list with a merged places cell, the
-  consignee on the CMR in Latin letters.
+- `ru-17-18.cjs`, the real shipments' shapes with invented parties, written by the lead before the run (through
+  `kit.cjs`, with its «00 Что выбрать.pdf» and each planted defect beside its corrected copy; nothing of the real sets in
+  it: no name, number, figure or layout copied from them): 17 a groupage truck from Türkiye under a TIR carnet, four
+  suppliers with one invoice each (c64), four files on the one truck, the broker alone for its clients, no supplier
+  e-mail, every document uploaded by the broker; the tractor's plate in Latin letters on the CMR and in Cyrillic on the
+  carnet, one field holding the tractor's and the trailer's plates; one CMR's box 13 naming another post than the one
+  chosen at opening (planted, then corrected); one file's goods an industrial controller under 8537 and a pump under
+  8413. 18 one truck, one invoice, the file opened after the goods left, open account, run to the declaration sheet.
+  Their invoices, packing lists and CMRs are laid out as the trade prints them, with the features the real run's reader
+  missed: a bilingual invoice with a totals row and a line running over two rows, a packing list with a merged places
+  cell, the consignee on the CMR in Latin letters.
 
 The packs print fixed buyers (ООО «Балтика Фудс Трейдинг» and ООО «Оазис Таможенный Брокер», or the demo's). Copy the
 pack script into your own folder and change only its parties block to your own companies (names with your prefix, your
@@ -346,11 +312,8 @@ second run in one account.
   of `COMMANDS` today, 114 document types, 88 pages, 112 server routes, 43 checks, 7 customs signals), recounted at the
   audited commit.
 - The inbox addresses sent to the owner for `SANDBOX_MAIL_TO`, and the owner's answer noted; the staff seat for the run.
-- The release run's id on the audited commit (`gh api` `actions/runs`), named in every brief.
-- `ru-17-18.cjs` written and printed; a fresh pack set per workstream, with its own companies.
-- The one local stand for w1 to w5 up and healthy, and the browser driver with its helpers tried once by the lead;
-  w6's stand is its own.
-- `agents/<ws>/BRIEF.md` for each workstream, as "How the run spends its agents" says.
+- `ru-17-18.cjs` written and printed; a fresh pack set per workstream, with its own companies; the local stacks up (each workstream its own ports, database
+  names and Keycloak container, as `2026-12-29/BRIEF.md` laid them out).
 - After the run: the audit's companies on the sandbox listed (`COMPANIES.md`), for the owner to keep or remove.
 
 ## What to ask at every step (besides now against should be)
@@ -432,7 +395,7 @@ the owner asked for ("traceable to quote etc like in our other audits") and the 
 
 | Поле | Что в нём |
 |---|---|
-| **ID** | `<ws>-NN` (`w2-07`); the verifier's verdict is added, never a new ID |
+| **ID** | `<ws>-NN` (`t3-07`); the verifier's verdict is added, never a new ID |
 | **Вид** | ошибка (Sila doesn't do what it says), закон, практика, нет (a gap), мешает, риск, системы, заявление, консолидация |
 | **Тяжесть** | критично, высокая, средняя, низкая (below) |
 | **Повтор** | the earlier card or decision it concerns (`Повтор: BS-04`), or «новое» |
@@ -499,7 +462,7 @@ representative those and «Свидетельство о включении в �
 агента перевозчиком»; a line also «Условия перевозки»; a bank «Банковская лицензия» and «Полномочия на подписание»; a
 foreign company «Выписка из торгового реестра (иностранная)». Uploaded, read, corrected; Sila's reviewer decides at
 `/admin/verifications` («Проверка компаний»), with a reason when refused (US-05) and the e-mail `verification`; the
-promise up to one working day (A1). A power of attorney runs to its date (`PAPER_RUNS_TO`): its reminder waits for w6's
+promise up to one working day (A1). A power of attorney runs to its date (`PAPER_RUNS_TO`): its reminder waits for t8's
 clock. Before verification only the commands in `BEFORE_VERIFIED` (`actions.ts`) work: try to open a file, appoint a
 broker, accept an appointment, ask for an invoice to top up, and see each refused with «Sila проверяет вашу компанию:
 работать с поставками можно будет после проверки». What does the first sign-in show each kind of company?
@@ -609,48 +572,39 @@ Across rows 1 to 24 every Incoterms 2020 family appears: the buyer carrying (EXW
 document asked only here), delivered (DAP 5, 10, DPU 22, DDP 16). For each: who books the carriage, who insures, what the
 importer is asked for, and what customs adds to the value (ТК ЕАЭС ст. 40 п. 1 пп. 4, the freight to the Union's border).
 
-## Six workstreams and the verifier
-One agent each, with its own companies (named with its prefix: «ООО «W2 …»»), inboxes and browser contexts on the
-lead's stand and driver. At most **four agents on the hosted sandbox at once** (its free plan, the Gmail budget). Each
-writes at the top of its findings what it covered and what it didn't, with why.
+## Eight workstreams and the verifier
+One agent each, with its own companies (named with its prefix: «ООО «Т3 …»»), inboxes, browsers and local stack. At most
+**five agents on the hosted sandbox at once** (its free plan, the Gmail budget). Each writes at the top of its findings
+what it covered and what it didn't, with why.
 
-- **w1, joining, the company, its people, brokers' clients and money (stages A to E, G).** An importer and a customs
-  representative from cold, good and bad input, on the hosted sandbox with real inboxes; every other way in (invited by
-  a broker, invited on a file, a supplier, forwarder, line and agent claiming from their links, a customs officer by
-  `/join`, a bank opened by Sila's team); the papers, Sila's check and its e-mail; colleagues, roles, the handler; the
-  account page; leaving; `/workspaces`; the consent and what 152-ФЗ asks of it. A brokerage's clients (added, invited,
-  recorded off Sila, appointed by an importer on Sila, declined, ended mid-file), its desk and its lists; every money
-  case of stage E (the fee off on the hosted sandbox, on at the local stand); two seats at once; c106 on every path.
-  Inboxes: w1-importer, w1-broker, w1-colleague, w1-supplier, w1-officer.
-- **w2, files outside the banks, the broker's own files and the reader (rows 1, 2, 6, 7, 8, 9, 12, 14, 15, 16, 20, 22,
-  23, 24).** Open account and advance, sea waybill, telex release, the importer's forwarder, bulk, DDP, no commercial
-  value, two suppliers, a file opened late, cancelled, deleted, clearance left to another party, products picked; the
-  broker for its client on Sila and alone for a client off Sila; the real shipments' shapes and their re-checks; the
-  reader on each pack's documents as the sender would correct them, and the real run's misses re-read.
-- **w3, the banks (rows 3, 4, 5, 10, 11, 18, 21).** Collections paid, unpaid, held, returned, protested; credits issued,
-  presented, refused, waived, amended, drawn twice, financed; the broker alone on a credit; «Тестовый банк Sila» by its
-  link and a bank with its own account and administrator; the bank set's PDF; who examines and who only presents
-  (UCP 600 art. 14 and 16, URC 522); the eBL off and the paper bill in its place; a shipping guarantee or letter of
-  indemnity before the originals.
-- **w4, other modes, transit, customs' windows, access and the phone (rows 13, 17; stages H, I).** Rail with the gauge
-  change, road with transit to an inland post, multimodal. Customs at the post, with an officer of your own there (added
-  at `/admin/desks` by the staff seat or by a head's `/join` link), for w5's sample and the files the others shared
-  (`/customs`, `/customs/arrivals`, `/customs/pack/?id=`, `/customs/questions`): what the officer sees before arrival,
-  the checks, the declared values, the signals, the questions and documents asked, against w5's expected table; can
-  they tell in ten seconds what is in, what is missing and what the law asks, with the law behind «?»; what customs is
-  never shown (the owner's removals: import prices, the export declaration's card, the post's notice settings, the
-  look-up by number, the package screen) gone from every customs screen, e-mail and PDF. Access
-  between companies and inside one, by address and API; the link pages; the one 390 px pass over every screen family and
-  every e-mail kind met, in Russian as a Russian declarant and importer read it, and in English as a foreign supplier
-  reads its link page.
+- **t1, joining, the company and its people (stages A, B, C).** An importer and a customs representative from cold,
+  good and bad input; every other way in (invited by a broker, invited on a file, a supplier, forwarder, line and agent
+  claiming from their links, a customs officer by `/join`, a bank opened by Sila's team); the papers, Sila's check and its
+  e-mail; colleagues, roles, the handler; the account page; leaving; `/workspaces`; the consent and what 152-ФЗ asks of it.
+  Inboxes: t1-importer, t1-broker, t1-colleague, t1-supplier, t1-officer.
+- **t2, brokers, clients and money (stages D, E, G).** A brokerage's clients (added, invited, recorded off Sila, appointed
+  by an importer on Sila, declined, ended mid-file), its desk and its lists; every money case of stage E (the fee off on
+  the hosted sandbox, on at the local stack); two seats at once; c106 on every path. Rows 2, 7, 14, 23, 24: the real
+  shipments' shapes, their re-checks and the reader's misses re-read ("Earlier findings").
+- **t3, importer files outside the banks (rows 1, 6, 8, 12, 15, 16, 20, 22).** Open account and advance, sea waybill,
+  telex release, the importer's forwarder, bulk, DDP, no commercial value, two suppliers, a file opened late, cancelled,
+  deleted, clearance left to another party, products picked, the reader on each pack's documents as the sender would
+  correct them.
+- **t4, the banks (rows 3, 4, 5, 10, 11, 18).** Collections paid, unpaid, held, returned, protested; credits issued,
+  presented, refused, waived, amended, drawn twice, financed; «Тестовый банк Sila» by its link and a bank with its own
+  account and administrator; the bank set's PDF; who examines and who only presents (UCP 600 art. 14 and 16, URC 522);
+  the eBL off and the paper bill in its place; a shipping guarantee or letter of indemnity before the originals.
+- **t5, other modes, transit, broker-run files and access (rows 9, 13, 17, 21; stages H, I).** Rail with the gauge
+  change, road with transit to an inland post, multimodal, the broker alone for a client off Sila on a credit; access between companies and inside one, by address and API; the link pages; one full pass over
+  every screen family and every e-mail kind met at 390 px, in Russian as a Russian declarant and importer read it, and
+  in English as a foreign supplier reads its link page.
 
-Across w2, w3 and w4 every mode is met: sea (paper bill, sea waybill, telex, charter party), air, road, rail,
+Across t2, t3, t4 and t5 every mode is met: sea (paper bill, sea waybill, telex, charter party), air, road, rail,
 multimodal, customs transit.
 
-**w5, the law, the tariff, what customs sees for given goods, the values and the ДТ sheet (scripts on data and code,
-the page models and the local stand; no writes on the hosted sandbox, no e-mail).** Scripts in your own folder, never in
-the repository. Grade every row: Текст (the official text), Копия (an unofficial copy), Практика, Не найдено. First the
-sweeps the real shipments' run asks for ("Earlier findings"), then:
+**t6, the legal database and the tariff (reading data and code against sources; no writes on the hosted sandbox, no
+e-mail).** Scripts in your own folder, never in the repository. Grade every row: Текст (the official text), Копия (an
+unofficial copy), Практика, Не найдено. First the sweeps the real shipments' run asks for ("Earlier findings"), then:
 1. **The tariff** (`web/public/data/ru-tariff.json`: 13,294 lines of 10 digits, built from the Commission's chapters as
    of 01.11.2026, notes to 23.11.2026). (a) By script, every line: ten digits, a unit, a duty (ad valorem, specific,
    combined), each body's mark one of the 16 the file names (`agencies`) and mapped to its body in `law-ru.ts`, each mark
@@ -679,32 +633,43 @@ sweeps the real shipments' run asks for ("Earlier findings"), then:
    and ПП № 1187 of 2026; the 42 posts against the classifier of customs bodies (`scripts/customs/kto.py`) and their
    UN/LOCODEs; the customs fee's scale (ПП № 1637 as amended by ПП № 1638), VAT rates, excise for 2027 (363-ФЗ), the
    Bank of Russia's rates as the server stores them.
-7. **The sample for customs.** For each of the 11 test groups one tariff line inside it; one line per body that has
-   requirements and no desk (Росаккредитация, Минпромторг, Роскомнадзор, Росздравнадзор, ФСРАР, the Assay Chamber,
-   Гохран, ФСБ, Росгвардия, Росприроднадзор, the labelling operator); goods under a ban, under an anti-dumping duty,
-   under a national rate; about 30 lines, a few per file, opened on the local stand and shared with customs for w4.
-8. **The expected table,** by script from `regulation/` and `conformity.ts`: for each line the documents the trader is
-   asked, by whom and when, the body, the checks, and the line each party reads (the page models, not the browser).
-   You judge the law in it; w4 proves customs' screens show it. The bodies' desks, being off, are read through their
-   page models (`agency.ts` and the desk's page model) for the same files: what an inspector of Россельхознадзор or
-   Роспотребнадзор would see when the owner switches them on, listed, never built.
-9. **Bans and measures on a file:** goods and origin under a ban found in force (the file says so with its act); after a
-   lift, it goes; anti-dumping by a named producer and by another; a national rate on an origin from an unfriendly state
-   and one from a friendly one.
-10. **Worked examples** (a script on the core first, then one sheet each on the stand): every Incoterms rule; invoices in
-    USD, EUR and CNY, and one in two currencies; freight and insurance in another currency; a D rule with costs after
-    import shown apart; DDP; a preference with its certificate and with the claim failing; a VAT exemption; excise; a
-    customs fee at each band's edge. Each: the customs value, duty, VAT and fee worked by hand at the sheet's rate and
-    day, against the sheet, to the kopeck. Approve on one day and file the next: which rate the sheet keeps.
-11. **The declaration sheet against the ДТ form** (Решение Комиссии ТС № 257, the form and its instruction, as the
-    library holds them, and the classifiers of Решение № 378): box by box, every графа Sila fills (`filing.ts`
-    `sheetRows`, `SHEET_GROUPS`), every one it leaves, the values, box 44's documents and their codes, ДТС-1 against
-    Решение Коллегии № 160; «Скачать товары» opened in Russian Excel and set against box 31, 33, 35, 38, 42.
-Hand back `w5.md` and `w5/*.csv` (one per item, a row per unit, its grade and source; `w5/expected.csv` with each line's
-result).
+Hand back `t6.md` and `t6/*.csv` (one per item, a row per unit, its grade and source).
 
-**w6, volume, time, every message and production settings (the hosted sandbox for a small volume step; its own local
-stand for the rest).** On the hosted sandbox, once, at a quiet hour (outside 09:00 to 19:00 Moscow time, never while the owner
+**t7, what customs sees for given goods, the values and the ДТ sheet (the hosted sandbox for customs; scripts and the
+local stack for the rest).** One importer and one broker of your own on the hosted sandbox, every sample file shared
+with customs, and a customs officer of your own at the file's post (added at `/admin/desks` by the staff seat or by a
+head's `/join` link).
+1. **The sample.** For each of the 11 test groups one tariff line inside it; one line per body that has requirements
+   and no desk (Росаккредитация, Минпромторг, Роскомнадзор, Росздравнадзор, ФСРАР, the Assay Chamber, Гохран, ФСБ,
+   Росгвардия, Росприроднадзор, the labelling operator); goods under a ban, under an anti-dumping duty, under a national
+   rate; about 30 lines, a few per file.
+2. **The expected table,** by script from `regulation/` and `conformity.ts`: for each line the documents the trader is
+   asked, by whom and when, the body, the checks, and the line each party reads. t6 judges the law in it; you prove the
+   screens show it.
+3. **The screens.** Customs at the post (`/customs`, `/customs/arrivals`, `/customs/pack/?id=`, `/customs/questions`):
+   what the officer sees before arrival, the checks, the declared values, the signals, the questions and documents
+   asked, at 1360 and 390 px; can they tell in ten seconds what is in, what is missing and what the law asks, with the law
+   behind «?». The bodies' desks, being off, are read through their page models by script (`agency.ts` and the desk's
+   page model) for the same files: what an inspector of Россельхознадзор or Роспотребнадзор would see when the owner
+   switches them on, listed, never built.
+4. **Bans and measures on a file:** goods and origin under a ban t6 found in force (the file says so with its act); on
+   the local stack, after a lift, it goes; anti-dumping by a named producer and by another; a national rate on an origin
+   from an unfriendly state and one from a friendly one.
+5. **Worked examples** (a local script, then the hosted sandbox): every Incoterms rule; invoices in USD, EUR and CNY, and
+   one in two currencies; freight and insurance in another currency; a D rule with costs after import shown apart; DDP;
+   a preference with its certificate and with the claim failing; a VAT exemption; excise; a customs fee at each band's
+   edge. Each: the customs value, duty, VAT and fee worked by hand at the sheet's rate and day, against the sheet, to the
+   kopeck. On the local stack, approve on one day and file the next: which rate the sheet keeps.
+6. **The declaration sheet against the ДТ form** (Решение Комиссии ТС № 257, the form and its instruction, as the library
+   holds them, and the classifiers of Решение № 378): box by box, every графа Sila fills (`filing.ts` `sheetRows`,
+   `SHEET_GROUPS`), every one it leaves, the values, box 44's documents and their codes, ДТС-1 against Решение Коллегии
+   № 160; «Скачать товары» opened in Russian Excel and set against box 31, 33, 35, 38, 42.
+7. **What customs is never shown:** the owner's removals (import prices, the export declaration's card, the post's
+   notice settings, the look-up by number, the package screen) gone from every customs screen, e-mail and PDF.
+Hand back `t7.md` and `t7/expected.csv` with each line's result.
+
+**t8, volume, time, every message and production settings (the hosted sandbox for a small volume step; the local stack
+for the rest).** On the hosted sandbox, once, at a quiet hour (outside 09:00 to 19:00 Moscow time, never while the owner
 demos): one volume brokerage and one volume importer of your own, every address on `.example` (kept, never sent), 25
 then 50 files built through the API at a steady pace, each list and the biggest file opened and timed; stop where a page
 takes over 3 seconds (after the first, cold request) or errors appear. Then on the local stack:
@@ -719,7 +684,7 @@ takes over 3 seconds (after the first, cold request) or errors appear. Then on t
 4. **Every message once:** the mail register from `mail.ts` (42 kinds, link and seat forms) and `templates.ts` (15
    account e-mails: confirm, reset, invitation, claim, join confirm, join invitation, join refused, signing code, e-mail
    change, e-mail changed, someone registering with your address, password changed, retention, the hour's limit,
-   two-step sign-in), in Russian and English; mark what w1 to w5 met; meet the rest here through
+   two-step sign-in), in Russian and English; mark what t1 to t7 met; meet the rest here through
    `GET /api/test/mail?to=<address>`, its HTML at 390 px too.
 5. **The clock forward** (the ways of "Where"): a power of attorney running out and its reminder; D/A maturity and
    protest; a credit's expiry passing and one falling on a day off (the January holidays, 20 February 2027 worked); a
@@ -731,9 +696,9 @@ takes over 3 seconds (after the first, cold request) or errors appear. Then on t
    (`TRUST_PROXY`, `HOST_COUNTRY=RU` or `RU_PROXY`, `STORAGE_LIMIT_MB`, `MAIL_TRANSPORT=smtp`, `CLAMAV` given): the test
    bank gone, a link used by someone else refused, the link's code asked, the mail view without texts, an upload with
    active content refused; and what the configuration refuses (gmail in production, `TEST_ROUTES`).
-Hand back `w6.md` with the measurements as tables and the mail register, each row met or not.
+Hand back `t8.md` with the measurements as tables and the mail register, each row met or not.
 
-**The verifier** (a seventh agent, after the six hand in) takes every критично and высокая card and tries to refute it
+**The verifier** (a ninth agent, after the eight hand in) takes every критично and высокая card and tries to refute it
 from its text alone (`AUDIT-PROMPT-3.md` §8.10): the screen or e-mail quote retaken on a clean file, the catalogue key
 found by `grep`, the norm re-read at its source in the edition in force, the `path:line` opened at the audited commit
 and at the branch head, the rule confirmed as the rule and not one symptom of it. Verdict per card: подтверждено,
@@ -746,7 +711,7 @@ branch (`audit/ru-az-<date>`) with `[skip render]`; nothing else is committed.
 - Per workstream, `agents/<ws>/`: `FINDINGS.md` (at the top what was covered and not, then the cards most severe first,
   the proposals for the owner, the passes, "Не охвачено и почему", at most five questions for the owner),
   `REGISTER-<ws>.csv` (one row per card, every field), `STEPS-<ws>.csv` (the step log), `shots/` (numbered, the place
-  outlined in red), `mail/` (each e-mail as received), `repro/`; w5 and w6 their tables.
+  outlined in red), `mail/` (each e-mail as received), `repro/`; t6, t7 and t8 their tables.
 - Consolidated by the lead:
   1. `REPORT.html`: one self-contained page with the screenshots inside, searchable and filtered by kind, severity,
      party, workstream, set-up row and window. The cover: the commit audited and the branch head, what the sandbox ran,
