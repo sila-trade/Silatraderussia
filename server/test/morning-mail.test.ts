@@ -5,7 +5,8 @@ import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
-import { handlerOf, seesOwnFile } from "@core/policy";
+import { fileTeam, handlerOf, seesOwnFile } from "@core/policy";
+import { filesOf } from "@core/list-page";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { withProducts } from "./products";
 
@@ -68,6 +69,18 @@ describe("each person's morning e-mail, about their own work", () => {
     expect(ownFile(st, file(b), st.people["p-sokolova"])).toBe(true);
   });
 
+  it("whom a company's file can be given to: its named colleagues still on the team (c106)", () => {
+    const team = () => fileTeam(st, "gorizont").map((p) => p.id);
+    expect([team().includes("p-volkov"), team().every((id) => st.people[id].org === "gorizont")]).toEqual([true, true]);
+    st.people["p-volkov"].left = AT;
+    expect(team()).not.toContain("p-volkov");
+  });
+  it("a seat's «Поставки»: its own files and those nobody handles yet; an administrator's, every one (c106)", () => {
+    const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
+    const b = as(volkov, () => COMMANDS.createShipment(st, volkov, withProducts(FILE)) as string);
+    const seat = (who: typeof sokolova) => filesOf({ ws: "trade", st, org: st.orgs[who.org], actor: who }).map((s) => s.id).filter((id) => id === a || id === b).sort();
+    expect([seat(volkov), seat(sokolova)]).toEqual([[b], [a, b].sort()]);
+  });
   it("who answers for a file there: the one its administrator names, else who opened or first worked it; its administrators see every file (c106)", () => {
     const a = as(sokolova, () => COMMANDS.createShipment(st, sokolova, withProducts(FILE)) as string);
     as(volkov, () => COMMANDS.updateDates(st, volkov, a, "2026-10-05T09:00:00.000Z", "2026-10-25T09:00:00.000Z"), a);

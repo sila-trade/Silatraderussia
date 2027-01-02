@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { blDraft, deliveredAgainst, docOf, endorsedOnHandIn, tripFiles } from "@core/engine";
-import { tripDocFor } from "@core/policy";
+import { redirectTo, tripDocFor } from "@core/policy";
 import type { Confirmed } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { planFor } from "@core/plan";
@@ -136,6 +136,24 @@ describe("one truck for several buyers (QA RD-07)", () => {
       { number: `CMR-${id}`, plate, onBoard: "2026-09-28" });
     return id;
   };
+
+  it("the posts a road file may be brought to: any until the goods arrive; after, only the one its CMR delivers at, for the importer's side", () => {
+    const at = (eta: string, pod: string) => {
+      const id = COMMANDS.createShipment(st, imp, withProducts({ mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
+        incoterm: "DAP", codes: ["1006302100"], share: false, broker: "tpartner", payment: "open" }) as never) as string;
+      COMMANDS.acceptShipment(st, broker, id);
+      const cmr = file(id).checklist.find((i) => i.type === "CMR")!;
+      FORM.submitDocument(st, supplier, id, cmr.key, { name: "cmr.pdf", size: 900 }, "member", { dates: { etd: "2026-09-28T06:00:00.000Z", eta } },
+        { number: `CMR-${id}`, plate: "А417ВС 77", onBoard: "2026-09-28", pod });
+      return file(id);
+    };
+    setEnv({ now: () => Date.parse(AT) });
+    const eta = "2026-10-20T06:00:00.000Z";
+    const come = at(eta, "Pogranichny road crossing"), same = at(eta, "Lvovsky customs post, Moscow region");
+    const before = redirectTo(st, come, imp);
+    setEnv({ now: () => Date.parse("2026-10-21T09:00:00.000Z") });
+    expect([before, redirectTo(st, come, imp), redirectTo(st, come, supplier), redirectTo(st, same, imp)]).toEqual(["any", ["pogranichny"], [], []]);
+  });
 
   it("the truck's papers sent on one buyer's file serve the others on the same truck, each seeing only its own", () => {
     const a = road(imp), b = road(other, "A417BC77 / EK2205 50");
