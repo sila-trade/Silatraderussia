@@ -426,10 +426,12 @@ the owner asked for ("traceable to quote etc like in our other audits") and the 
 | **Цитата с экрана / из письма** | the exact words Sila shows or sends, verbatim in «…», with the window's route, the party, the file and the step; for an e-mail its subject, recipient, the inbox's message id or the mail view's id (`#1234`), the time |
 | **Ключ сообщения** | the catalogue key that produced the sentence (`grep -rn "<the words>" web/src/lib/sila/msg-catalogue.ts web/src/lib/sila/*-ui.ts`): `lead.planOf.9`, `SHELL_NAV_UI.shipments`; for a refusal its code and `actions.ts:<line>` (`not_verified`); for a sign-in page the theme's key; «нет ключа» is itself a finding |
 | **Как должно быть** | the behaviour a practitioner would accept, so a developer can build it and a tester check it |
-| **Цитата нормы** | the article quoted verbatim; the act, its article, part and point; the edition in force on the step's day; the official source's URL; the day read; official copy or not (Sila's library id where it holds it). Practice sources named and dated. The owner's decision quoted where it is the basis |
+| **Цитата нормы** | the expected walk it departs from (`PRACTICE.md` §9 row, or the §2–§8 point); the article quoted verbatim; the act, its article, part and point; the edition in force on the step's day; the official source's URL; the day read; official copy or not (Sila's library id where it holds it). Practice sources named and dated. The owner's decision quoted where it is the basis |
 | **Почему это важно** | the consequence for the company in time, money, liability or risk, only as far as the norm says |
 | **Правило в коде** | the one function whose answer is wrong (`path:line` at the audited commit), and every place that reads it (`grep`) |
+| **Корень** | why the rule gives that answer: wrong data (a list, a rate, a code, with its source), a wrong rule (the condition or the formula), a missing rule, a wrong model (the flow itself isn't practice's), or words on a screen not read from the rule; and which of the checks in `scripts/check.sh` let it through |
 | **Исправление** | the change at that rule; or, where the model is wrong, the model it should become |
+| **Защита** | what keeps it from coming back: the guard that holds the rule over every case of its kind (a check in `scripts/check.sh`, a fact's one test of its outcomes), never a test of this one example (`CLAUDE.md`) |
 | **Воспроизведение** | steps from a clean state on the hosted sandbox or the local stack, or a script in `repro/` anyone can rerun |
 | **Уверенность** | проверено, средняя, под вопросом, and why |
 
@@ -733,7 +735,8 @@ branch (`audit/ru-az-<date>`) with `[skip render]`; nothing else is committed.
      party, workstream, set-up row and window. The cover: the commit audited and the branch head, what the sandbox ran,
      the cards by kind and severity, the rows run to the end, what was left out. Then, **as if launching**: each area
      (joining, company and people, brokers and clients, money, each payment, each mode, customs, the admin, the law and
-     the tariff, messages, access, production settings) ready or not ready, with the card IDs that stop it; the ten most
+     the tariff, messages, access, production settings) ready or not ready, with the card IDs that stop it; and the verdict for
+     industrial shipments against `PRACTICE.md` §10, each criterion met or not, with the card IDs; the ten most
      important findings; the gaps; what was re-checked (holds, reopens); the proposals; the questions for the owner (at
      most five, each one plain line with an example); not covered and why.
   2. `REGISTER.csv`: one row per card, every field of the card in the order of the table above, then three blank columns
