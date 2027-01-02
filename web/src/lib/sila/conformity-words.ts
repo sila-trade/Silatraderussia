@@ -15,7 +15,12 @@ export const choiceName = (c: Pick<CodeChoice, "reg" | "doc">): Bi => {
   const doc = fragment(msg(`choice.doc.${c.doc}` as "choice.doc.certificate"));
   if (!c.reg) return fragment(msg("choice.device", { doc: { text: doc } }));
   const law = TECH_REGS.find(([no]) => no === c.reg)?.[1];
-  return fragment(msg("check.place.same", { doc: { text: (law && INSTRUMENT[law]?.title) || regName(c.reg) }, here: { text: doc } }));
+  // (an instrument holding several regulations, ТР ТС 001/2011, 002/2011 and 003/2011 in one act, gives each choice its
+  // own regulation's part of its title, not all three: the real shipments' run)
+  const title = law ? INSTRUMENT[law]?.title : undefined, shared = TECH_REGS.filter(([, l]) => l === law).length > 1;
+  const own = (t?: string) => { const parts = (t ?? "").split(/,\s*(?=(?:ТР|TR)\s)/); return parts.length > 1 ? parts.find((part) => part.includes(c.reg ?? "")) : undefined; };
+  const named = title && (shared ? { ...title, en: own(title.en) ?? regName(c.reg).en, ru: own(title.ru) ?? regName(c.reg).ru } : title);
+  return fragment(msg("check.place.same", { doc: { text: named || regName(c.reg) }, here: { text: doc } }));
 };
 /** The words around a code's choices: its question, the pick of none, the rows a choice stands for, and the goods step's note. */
 export const CHOICE_WORDS = {

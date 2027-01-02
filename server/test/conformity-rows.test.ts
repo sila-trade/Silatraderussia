@@ -199,6 +199,8 @@ describe("conformity by the lists' rows, each naming its products", () => {
 describe("what the goods under a code are, asked at setup, in the words of the lists and the regulations", () => {
   it("names each choice by its regulation's title and document, a medical device by its registration certificate", () => {
     expect(choiceName({ reg: "004/2011", doc: "declaration" } as never)).toEqual({ en: "TR CU 004/2011 on the safety of low-voltage equipment: declaration of conformity", ru: "ТР ТС 004/2011 «О безопасности низковольтного оборудования»: декларация о соответствии" });
+    // (one act holding three regulations: each choice its own)
+    expect(choiceName({ reg: "002/2011", doc: "certificate" } as never)).toEqual({ en: "TR CU 002/2011: certificate of conformity", ru: "ТР ТС 002/2011 «О безопасности высокоскоростного железнодорожного транспорта»: сертификат соответствия" });
     // (a regulation the library doesn't hold yet: by its number, the EAEU's from 036)
     expect(choiceName({ reg: "999/2099", doc: "certificate" } as never).en).toBe("TR EAEU 999/2099: certificate of conformity");
     expect(choiceName({ doc: "registration" } as never).ru).toBe("Медицинское изделие: регистрационное удостоверение Росздравнадзора");
