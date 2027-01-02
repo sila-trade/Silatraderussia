@@ -1,4 +1,4 @@
-# A to Z audit of the Russian platform on its hosted sandbox: every step, what Sila does now against what it should do
+# A to Z audit of the Russian platform on local stands at the commit its hosted sandbox runs: every step, what Sila does now against what it should do
 
 **Run <N> (<day>).** Sandbox commit at the start: `<commit from /api/health>`; branch head: `<git rev-parse HEAD of
 claude/happy-euler-oet404>`. The lead fills these in before any agent starts.
@@ -6,7 +6,7 @@ claude/happy-euler-oet404>`. The lead fills these in before any agent starts.
 The owner (1 January 2027): "test everything as if we are launching the platform". The platform is the subject, not the
 public site: the marketing pages are out of scope, and only the pages a user passes through to get in (sign-in,
 registration, the terms they accept) are in. Every party, every window, every e-mail, by hand in a real browser, from
-the first visit to the release mark and the file closed, with real inboxes where the sandbox writes to them.
+the first visit to the release mark and the file closed, with every e-mail read from the stand's mail log.
 
 The lead reviews every finding against the owner's decisions (below and `docs/build/audit/2026-12-29/OWNER-ANSWERS.md`)
 before anything is fixed: report what you see, quote it, and quote the rule you judge it by.
@@ -188,6 +188,21 @@ pack (rows 23, 24) and on every other row they reach:
   pack: still missed is listed, not a card, unless a value is read wrong and marked sure.
 
 ## Where
+**This run: local stands only (the owner, 2 January 2027).** Every step runs on the workstream's local stand, built from
+`14ab72ff`, the commit the hosted sandbox runs. There are no real inboxes and no staff seat on the hosted sandbox: this
+overrides every mention below of the hosted sandbox as the place a step runs, of inboxes, `SANDBOX_MAIL_TO`, the Gmail
+budget and the owner's staff seat. Instead:
+- **E-mail:** every address is the workstream's own on `.test` (`t3-importer@t3.az.test`, one per party). The stand keeps
+  every e-mail it would send, with its text and its links (`TEST_ROUTES` keeps them): read it with `mail(to)` or
+  `GET /api/test/mail?to=<address>` (`&all=1` for the last fifty), keep it in `mail/` as read, and act on its link as
+  the party would, signed out. An account e-mail (confirmation, reset, invitation, signing code) is read the same way.
+- **Sila's staff:** the stand's own staff seat (`STAFF_EMAIL` in the stand's `secrets.env`), used only on the
+  workstream's companies.
+- **The hosted sandbox** is read only and only by the lead: `GET /api/health` (the commit) and the crawl already in
+  `CHANGED-WINDOWS.md`. No workstream signs in there, registers there or writes there.
+- **At most four stands up at once** (memory): the workstreams run in waves (`BRIEF.md`).
+The rest of this section describes both places; where it says the hosted sandbox, read the local stand.
+
 - **The hosted sandbox:** https://sila-ru.onrender.com (Render, Frankfurt; the app, the reader, e-mail, PDFs and the
   evidence ledger in one service; its database on Neon), sign-in at https://sila-ru-signin.onrender.com (Keycloak).
   `GET /api/health` names the commit (`commit`) and the web build: `14ab72ff` on the day this prompt was last edited
@@ -237,7 +252,7 @@ pack (rows 23, 24) and on every other row they reach:
 - **Real browser:** Playwright (`require('playwright')`, `chromium.launch()`), one browser context per party, so each
   party is its own person; Russian first, English where a foreign party reads.
 
-## Inboxes and the e-mail budget
+## Inboxes and the e-mail budget (not in this run: the stand's mail log, above)
 - The lead's inbox helper (in the lead's scratch folder; the workstreams use it, never build their own): `new <name>`
   makes a real mailbox with a random suffix and prints its address, `addr <name>`, `list <name>`, `read <name> <id>`
   (the text, headers and every link), `wait <name> <subject-regex> [seconds]`. One inbox per party, named with the
@@ -320,7 +335,7 @@ second run in one account.
   by script as the third audit's `FUNCTIONS.csv` was made (1,240 rows at `e1c14a69`: 279 commands by that count, 218 keys
   of `COMMANDS` today, 114 document types, 88 pages, 112 server routes, 43 checks, 7 customs signals), recounted at the
   audited commit.
-- The inbox addresses sent to the owner for `SANDBOX_MAIL_TO`, and the owner's answer noted; the staff seat for the run.
+- No inboxes and no hosted staff seat in this run (the owner, 2 January 2027): the stands' mail logs and staff seats.
 - `ru-17-18.cjs` written and printed; a fresh pack set per workstream, with its own companies; the local stacks up (each workstream its own ports, database
   names and Keycloak container, as `2026-12-29/BRIEF.md` laid them out).
 - `CHANGED-WINDOWS.md`: both web builds, `94660a28` and the audited commit, served in turn on the local stand after
@@ -593,7 +608,7 @@ importer is asked for, and what customs adds to the value (ТК ЕАЭС ст. 4
 
 ## Nine workstreams and the verifier
 One agent each, with its own companies (named with its prefix: «ООО «Т3 …»»), inboxes, browsers and local stack. At most
-**five agents on the hosted sandbox at once** (its free plan, the Gmail budget). Each writes at the top of its findings
+**four stands up at once** (memory; `BRIEF.md` "The waves"). Each writes at the top of its findings
 what it covered and what it didn't, with why.
 
 - **t1, joining, the company and its people (stages A, B, C).** An importer and a customs representative from cold,
