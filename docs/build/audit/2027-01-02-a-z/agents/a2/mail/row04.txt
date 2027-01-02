@@ -34,7 +34,7 @@ Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&la
 Hello Mekong Delta Spice Export JSC,
 
 Bank Saint Petersburg: draft paid
-Set BDS-27-01018-[id] · reference BNK-PAI-047
+Set BDS-27-01018-[id] · reference BNK-047
 File: SF-27-01018
 Goods: Pepper, neither crushed nor ground
 Arrived: Big Port of Saint Petersburg · 2 Jan 2027
@@ -48,7 +48,7 @@ Sila is the platform this shipment's documents are handled on, and you need no a
 Здравствуйте, Mekong Delta Spice Export JSC!
 
 ПАО «Банк «Санкт-Петербург»: тратта оплачена
-Комплект BDS-27-01018-[id] · номер BNK-PAI-047
+Комплект BDS-27-01018-[id] · номер BNK-047
 Досье: SF-27-01018
 Товары: Перец рода Piper: недробленый и немолотый
 Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
@@ -654,7 +654,7 @@ You get this e-mail because you work on this in Sila. Sila carries documents ins
 Здравствуйте, Ирина Соколова-Т3!
 
 ПАО «Банк «Санкт-Петербург»: тратта оплачена
-Комплект BDS-27-01018-[id] · номер BNK-PAI-047
+Комплект BDS-27-01018-[id] · номер BNK-047
 Досье: SF-27-01018
 Товары: Перец рода Piper: недробленый и немолотый
 Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
@@ -668,7 +668,7 @@ You get this e-mail because you work on this in Sila. Sila carries documents ins
 Hello Ирина Соколова-Т3,
 
 Bank Saint Petersburg: draft paid
-Set BDS-27-01018-[id] · reference BNK-PAI-047
+Set BDS-27-01018-[id] · reference BNK-047
 File: SF-27-01018
 Goods: Pepper, neither crushed nor ground
 Arrived: Big Port of Saint Petersburg · 2 Jan 2027
