@@ -28,6 +28,17 @@ their rows, as they should.
 - **A lead says «свой документ»** only when the row is the actor's own.
 - **A file opened after the goods left asks for no proforma** on open account or by collection.
 
+- **A household or railway row is the code's own only where the line says so** (the owner's word, 2 January). On the
+  mixed-use headings (pumps, hoists, textile machines, transformers, welding machines, switchgear, sockets,
+  controllers: 8413, 8425, 8447, 8504, 8515, 8535, 8536, 8537), a row for household goods becomes a question unless the
+  line's name says «бытов» or «домашн»: about 120 lines. The railway regulations (ТР ТС 001/2011, 002/2011, 003/2011,
+  ТР ЕАЭС 052/2021) stand on a line only when its name says it is for the railway or the metro; elsewhere they are a
+  question: 336 lines no longer ask a railway certificate on code alone (sawn wood, bolts, motors, cables among them).
+- **Each choice of a shared act names its own regulation**: ТР ТС 001/2011, 002/2011 and 003/2011 are one act, and a
+  choice now carries its own regulation's title, not all three.
+- **The arrival post list** has two headings: border crossing points first, then customs posts inland. No new click,
+  no new choice.
+
 Each fix has its one test, and the walks pass on it.
 
 ## Reader misses (listed only, no fixes)
@@ -55,15 +66,12 @@ No wrong value was read as sure. The misses:
 
 ## For the owner
 
-- **The delivery country on a consignment note.** A client can be recorded by name alone (c30), and nothing flags a
-  note delivering outside Russia on an import file. Closing that needs a delivery-country field on the note, which is a
-  screen change.
+- **The delivery country on a consignment note**: closed. Sila handles only imports into Russia (the owner), so no
+  field is added.
 - **Shipped before opening.** The opening form has no departure date or "already shipped" choice, so a file opened
   after shipping learns it from the dates alone.
-- **The arrival post list** mixes road crossings (МАПП) and inland posts in one list.
-- **A household row for industrial goods.** ТР ТС 004/2011's certification rows are named for household appliances.
-  An industrial controller under the same code is asked for the household certificate, and the declarant answers it.
-  A rule that asks instead broke the declaration for ordinary LED lighting, so it was taken back.
+- **An industrial declaration under ТР ТС 004/2011**: whether the Commission's list wants one for an industrial
+  controller under 8537 is not settled by its rows; the controller's question offers the certificate and "none".
 - **Still open from earlier:**
   - the certificate of origin's reason on one file;
   - whom «Запросить документ» can ask;
