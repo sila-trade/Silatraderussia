@@ -48,3 +48,12 @@ and demands, the delivery order, conformity documents).
   transit through Russia to another member state, which Sila doesn't open); cosmetics by air on open account (ТР ТС
   009/2011 picked at the goods step); rapid flu tests by air paid in advance (the medical device pick). Everything in it
   is made up.
+- `ru-17-18.cjs`: the shapes of the real shipments' run (`docs/build/REAL-SHIPMENTS-RUN.md`) with invented parties, run by
+  ООО «Оазис Таможенный Брокер» alone for its clients off Sila: 17 a groupage truck from Türkiye under a TIR carnet to the
+  Львовский post, CPT, open account, four suppliers with one invoice each and no e-mail, four files on the one truck, every
+  document uploaded by the broker; the plates in Cyrillic on the carnet and typed in Latin letters on the CMR, the tractor's
+  and the trailer's in one field; one CMR's box 13 naming the Черноголовский post (planted, then corrected); an
+  industrial controller under 8537 and a pump under 8413 on one file. 18 one truck, FCA, open account, the file opened
+  after the goods left, run to the declaration sheet. Their invoices carry the totals as the table's last row and a line
+  running over two rows, a packing list merges one places cell over two lines, the CMR names the consignee in Latin
+  letters. Nothing of the real sets is in it; everything is made up.
