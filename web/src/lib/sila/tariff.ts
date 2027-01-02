@@ -237,7 +237,7 @@ const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
   return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], ...(d.hs6en?.[code.slice(0, 6)] ? { subEn: d.hs6en[code.slice(0, 6)] } : {}), group: d.groups[code.slice(0, 5)], rate, note, ...(until ? { until } : {}), ...(pending ? { pending } : {}), unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
     ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}),
-    ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code], [...h, d.subheadings[code.slice(0, 6)] ?? "", en, ...(full ?? [])].join(" ")) } : {}),
+    ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code], [...h, d.subheadings[code.slice(0, 6)] ?? "", en, ...(full ?? [])].join(" "), code) } : {}),
     ...ftaMarks(d, code, rate, note, d.pref?.[code]) };
 };
 
@@ -334,8 +334,8 @@ export function ftaOn(t: Pick<TnvedLine, "code" | "fta"> | undefined, country: s
 // (a row by its regulation, item, document and products: an item's own rows each name theirs, ТР ТС 025/2012's item 1
 // "мебель для учебных заведений" and "мебель для административных помещений", one key each)
 const nameKey = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
-const rowsOf = (rows: NonNullable<TariffData["conformityRows"]>, at: string, named: string): ListedRow[] => at.split(",").map((i) => rows[Number(i)]).filter(Boolean)
-  .map(([reg, item, name, doc, part, act]) => ({ key: `${reg}#${item ?? ""}#${doc}#${nameKey(name)}`, reg, ...(item != null ? { item } : {}), name, doc, part: rowInPart({ reg, name }, !!part, named), act }));
+const rowsOf = (rows: NonNullable<TariffData["conformityRows"]>, at: string, named: string, code: string): ListedRow[] => at.split(",").map((i) => rows[Number(i)]).filter(Boolean)
+  .map(([reg, item, name, doc, part, act]) => ({ key: `${reg}#${item ?? ""}#${doc}#${nameKey(name)}`, reg, ...(item != null ? { item } : {}), name, doc, part: rowInPart({ reg, name }, !!part, named, code), act }));
 
 /** How many digits a full code of the home tariff has (ТН ВЭД ЕАЭС: 10). */
 export const TARIFF_DIGITS = HOME.tariff.digits;

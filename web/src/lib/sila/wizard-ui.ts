@@ -26,6 +26,8 @@ export const WIZARD_UI = {
   approximateValue: b("Approximate value", "Приблизительная стоимость"),
   approximateValueAll: b("Approximate value of the whole shipment", "Приблизительная стоимость всей поставки"),
   arrivingAt: b("Arriving at", "Место прибытия"),
+  atTheBorder: b("Border crossing points", "Пункты пропуска на границе"),
+  inlandPosts: b("Customs posts inland", "Таможенные посты внутри страны"),
   asAgreedWithTheSupplier: b("As agreed with the supplier. You ask the carrier or your forwarder for it when booking.", "Как согласовано с поставщиком. Вы запрашиваете его у перевозчика или экспедитора при бронировании."),
   asInTheClientsContract: b("As on the supplier's proforma or the client's contract (Incoterms 2020). They decide who books and pays the transport.", "Как в проформе-инвойсе поставщика или в контракте клиента (Инкотермс 2020). Условия поставки определяют, кто бронирует и оплачивает перевозку."),
   asOnTheSupplierS: b("As on the supplier's proforma or your contract (Incoterms 2020). They decide who books and pays the transport.", "Как в проформе-инвойсе поставщика или в вашем контракте (Инкотермс 2020). Условия поставки определяют, кто бронирует и оплачивает перевозку."),

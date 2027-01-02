@@ -31,9 +31,40 @@ export const BY_PURPOSE = ["007/2011", "019/2011", "027/2012", "043/2017", "050/
 export const componentRow = (r: { reg: string; name: string }) => r.reg === "018/2011" || (r.reg === "031/2012" && /^компоненты/i.test(r.name.trim()));
 /** A tariff line's name (its heading, subheading and own text) that says its goods are for vehicles. */
 export const FOR_VEHICLES = /транспортн|автомобил|мотоцикл|мопед|трактор|прицеп|велосипед|шасси|кузов/i;
-/** Whether a list row names the line's goods only in part: the list says «из», or the row's products are vehicles'
- * components and the line's name doesn't say its goods are for vehicles (`named`: the line's tariff name). */
-export const rowInPart = (r: { reg: string; name: string }, listedInPart: boolean, named: string) => listedInPart || (componentRow(r) && !FOR_VEHICLES.test(named));
+/**
+ * The rows of the railway regulations: ТР ТС 001/2011 (rolling stock), 002/2011 (high-speed rail), 003/2011 (railway
+ * infrastructure), ТР ЕАЭС 052/2021 (the metro's rolling stock). Their products are rolling stock, its components and the infrastructure's, each the regulation's only
+ * where it is for the railway (ТР ТС 001/2011 ст. 1, 003/2011 ст. 1), while their lists name the codes of ordinary goods:
+ * sawn wood under the sleepers' row, bolts under the rail fastenings', electric motors, switchgear and control panels
+ * under the traction equipment's (the real shipments' run: 336 lines asked a railway certificate on code alone). The code
+ * settles it only where the line's tariff name says its goods are for the railway (`FOR_RAIL`).
+ */
+export const railRow = (r: { reg: string }) => ["001/2011", "002/2011", "003/2011", "052/2021"].includes(r.reg);
+/** A line's name (its heading, subheading and own text) that says its goods are for the railway. */
+export const FOR_RAIL = /железнодорож|метрополит|трамва|локомотив|вагон|рельс|шпал|путев/i;
+/**
+ * The rows whose products are household appliances: ТР ТС 004/2011's, 020/2011's, ТР ЕАЭС 037/2016's and 048/2019's
+ * «Электрические аппараты и приборы бытового назначения» (not the rows «бытового и офисного назначения», which name office
+ * equipment too). The same codes hold the equipment made for industry, trade and building services, which these
+ * regulations ask in another form or not at all (ТР ТС 004/2011 ст. 7, its certification list naming household
+ * appliances; ТР ЕАЭС 048/2019 ст. 1, household appliances only): a control panel under the household switchgear row
+ * (the real shipments' run).
+ */
+export const householdRow = (r: { reg: string; name: string }) => ["004/2011", "020/2011", "037/2016", "048/2019"].includes(r.reg) && /бытового назначения/i.test(r.name);
+/** The headings whose goods are made for industry and building services as much as for the home, so their code doesn't
+ * say a household row names them: pumps, hoists and winches, knitting machines, transformers and converters, welding
+ * machines, switchgear and control panels (of the 469 lines a household row reads on code alone, those the home isn't
+ * their usual buyer; lamps, light fittings, sound and picture, fridges keep the row). */
+export const MIXED_USE = ["8413", "8425", "8447", "8504", "8515", "8535", "8536", "8537"];
+/** A line's name (its heading, subheading and own text) that says its goods are for the home. */
+export const FOR_HOME = /бытов|домашн/i;
+/** Whether a list row names the line's goods only in part: the list says «из»; the row's products are vehicles'
+ * components and the line's name doesn't say its goods are for vehicles, or the railway's and it doesn't say they are
+ * for the railway; or the row's are household appliances, on a
+ * line of a mixed-use heading whose name doesn't say its goods are for the home (`named`: the line's tariff name, `code`
+ * its code). */
+export const rowInPart = (r: { reg: string; name: string }, listedInPart: boolean, named: string, code = "") => listedInPart
+  || (componentRow(r) && !FOR_VEHICLES.test(named)) || (railRow(r) && !FOR_RAIL.test(named)) || (householdRow(r) && MIXED_USE.includes(code.slice(0, 4)) && !FOR_HOME.test(named));
 
 /** A row the code alone doesn't settle: named «из», or of a regulation whose products are what they are for. The
  * declarant says whether the goods are its products; until then it asks nothing. */

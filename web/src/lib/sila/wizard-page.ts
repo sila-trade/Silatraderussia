@@ -21,6 +21,11 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 /** The transport document as the form has it so far: by sea, the bill the importer chose (a sea waybill is not a bill of lading). */
 /** The transport document by name: a sea waybill, a charter party bill in bulk, a multimodal bill by road, as the file
  * will ask it (catalog.ts docOn); else the mode's own. */
+/** The arrival posts a file may name, in two groups where it has both: the border's (the crossings, the ports and the
+ * airports, where the goods enter the Union) first, then the posts inland the goods come on to under customs transit
+ * (catalog.ts POSTS `inland`; the real shipments' run: one list of crossings and inland posts together). */
+export const postGroups = (keys: string[]) => [false, true].map((inland) => ({ inland, keys: keys.filter((k) => !!POSTS[k]?.inland === inland) })).filter((g) => g.keys.length);
+
 export const transportDoc = (m: Mode, bill?: string, kind: { bulk?: boolean; multimodal?: boolean } = {}): Bi => {
   // (each mode's document and its name from the catalogue, never a copy of its own: "CMR consignment note" beside "Road
   // consignment note (CMR)" on one screen, manual run 6, M79)

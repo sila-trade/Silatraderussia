@@ -4,7 +4,7 @@ import { seed } from "@core/seed";
 import { codeChoices, NONE_CHOSEN, supplierChoices } from "@core/engine";
 import { POSTS, postChoiceName } from "@core/catalog";
 import type { State } from "@core/types";
-import { emptyForm, type WizardForm, wizardModel } from "@core/wizard-page";
+import { emptyForm, postGroups, type WizardForm, wizardModel } from "@core/wizard-page";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The new-file form as data (wizard-page.ts): what each step asks and whether it is answered, from the importer's
@@ -31,6 +31,13 @@ describe("what the goods are, said with their code at setup", () => {
 });
 
 describe("the new-file form's steps", () => {
+  it("the arrival posts in two groups where a mode has both: the border's first, then those inland; one group alone is the list", () => {
+    const road = Object.keys(POSTS).filter((k) => POSTS[k].mode === "land"), air = Object.keys(POSTS).filter((k) => POSTS[k].mode === "air");
+    const groups = postGroups(road);
+    expect(groups.map((g) => [g.inland, g.keys.every((k) => !!POSTS[k].inland === g.inland)])).toEqual([[false, true], [true, true]]);
+    expect(groups.flatMap((g) => g.keys).sort()).toEqual([...road].sort());
+    expect(postGroups(air).map((g) => g.inland)).toEqual([false]);
+  });
   it("each step is answered only once what it asks is given", () => {
     const sup = supplierChoices(st, "gorizont").find((o) => o.country === "CN")!;
     const m0 = wizardModel(st, "gorizont", form({}), "");

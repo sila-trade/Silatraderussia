@@ -22,7 +22,7 @@ import { clearDraft, draftKey, loadDraft, saveDraft } from "@/lib/drafts";
 import { pinKey } from "@/lib/live/keys";
 import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg, signedAct } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
-import { emptyForm, isEmail, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
+import { emptyForm, isEmail, type Other, postGroups, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
 import { financeable, MAX_OTHER_SUPPLIERS, throughBanks } from "@/lib/sila/types";
 import { autoRoute, clientOffSila } from "@/lib/sila/view";
@@ -517,7 +517,8 @@ function Wizard({ client }: { client: string }) {
               {mode && <>
                 <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
-                  {!noPost && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k]) => <option key={k} value={k}>{L(postChoiceName(k, mode))}</option>)}</Select></div>}
+                  {!noPost && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{(() => { const groups = postGroups(posts.map(([k]) => k)), opt = (k: string) => <option key={k} value={k}>{L(postChoiceName(k, mode))}</option>;
+                    return groups.length > 1 ? groups.map((g) => <optgroup key={String(g.inland)} label={say(g.inland ? WIZARD_UI.inlandPosts : WIZARD_UI.atTheBorder)}>{g.keys.map(opt)}</optgroup>) : posts.map(([k]) => opt(k)); })()}</Select></div>}
                 </div>
               </>}
             </div>

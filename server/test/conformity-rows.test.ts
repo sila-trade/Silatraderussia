@@ -6,6 +6,8 @@ import { resetEnv, setEnv } from "@core/env";
 import { canAnswerListed } from "@core/policy";
 import { seed } from "@core/seed";
 import { DEVICE_ROW, lineOf } from "@core/tariff";
+import { FOR_RAIL } from "@core/regulation/rows";
+import { readFileSync } from "node:fs";
 import { CHOICE_WORDS, choiceName, listedRowRef, neededByWords, picksName } from "@core/conformity-words";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -100,8 +102,8 @@ describe("conformity by the lists' rows, each naming its products", () => {
   // steering and tractor gauges, the declarant's «none of these» taking none off: the real shipments' run)
   it("a vehicle component's row is the code's own only where the line's tariff name is for vehicles; elsewhere the declarant says whether the goods are for one", () => {
     const standing = (hs: string) => [...new Set(lineOf(hs)!.listed!.filter((r) => !r.part).map((r) => r.reg))];
-    expect(standing("8536699008")).toEqual(["004/2011", "037/2016"]);
-    expect(codeChoices("8536699008").map((c) => c.key)).toEqual(["018/2011#declaration"]);
+    expect(standing("8536699008")).toEqual([]);
+    expect(codeChoices("8536699008").map((c) => c.key)).toEqual(expect.arrayContaining(["018/2011#declaration"]));
     expect(standing("9032890000")).not.toContain("018/2011");
     expect(codeChoices("9032890000").map((c) => c.key)).toEqual(expect.arrayContaining(["018/2011#certificate", "031/2012#certificate"]));
     // (parts of motor vehicles are a vehicle's by their code; a tractor is a tractor)
@@ -109,6 +111,21 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(standing("8701921000")).toContain("031/2012");
   });
 
+  it("a household appliances' row is the code's own except on a mixed-use heading whose line doesn't say it is for the home, a railway row only where the line is for the railway: elsewhere the declarant says", () => {
+    const standing = (hs: string) => [...new Set(lineOf(hs)!.listed!.filter((r) => !r.part).map((r) => r.reg))];
+    const RAIL = ["001/2011", "002/2011", "003/2011", "052/2021"], HOUSE = ["004/2011", "020/2011", "037/2016", "048/2019"];
+    // (a programmable controller and a centrifugal pump: questions; a washing machine and lamps keep their rows asked)
+    expect(["8537109100", "8413702100"].flatMap((hs) => lineOf(hs)!.listed!.filter((r) => !r.part && (/бытового назначения/.test(r.name) || RAIL.includes(r.reg))))).toEqual([]);
+    expect(codeChoices("8537109100").map((c) => c.key)).toEqual(expect.arrayContaining(["004/2011#certificate", "001/2011#declaration"]));
+    expect(standing(WASHER)).toEqual(expect.arrayContaining(HOUSE));
+    expect(standing("8539520009").length).toBeGreaterThan(0);
+    // (sawn wood asks no railway certificate; a railway's own line keeps its row)
+    const d = JSON.parse(readFileSync(tariffPath(), "utf8")) as { conformityOf: Record<string, string>; headings: Record<string, string[]>; subheadings: Record<string, string>; lines: [string, string][] };
+    const own = new Map(d.lines.map(([hs, name]) => [hs, name])), named = (hs: string) => [d.headings[hs.slice(0, 4)]?.[0], d.subheadings[hs.slice(0, 6)], own.get(hs)].join(" ");
+    const rail = Object.keys(d.conformityOf).filter((hs) => standing(hs).some((r) => RAIL.includes(r)));
+    expect([rail.length > 0, rail.filter((hs) => !FOR_RAIL.test(named(hs)))]).toEqual([true, []]);
+    expect(standing("4407111601")).not.toEqual(expect.arrayContaining(["003/2011"]));
+  });
   it("shoes: ordinary shoes ask the declaration to ТР ТС 017/2011, none of these asks nothing; what was said stays, with who said it", () => {
     expect(asked(open())).toEqual([]);
     const id = open(SHOES, ["017/2011#declaration"]);
