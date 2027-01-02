@@ -49,11 +49,13 @@ falls short; never described as a feature of the product.
   sender would; a field read wrong and marked as sure is a finding, one read wrong and sent to the sender to confirm is
   not.
 - **Don't stop at a blocker:** log it, work around it if a real company could, else go on with the next step.
-- **No screenshots.** The windows, their layout and the owner's approved screens were checked already (the screen
-  audit of 23 December, `docs/build/SCREENS-LOCK.md`, the capture of every window in SA1 to SA3). The browser is driven
-  to act as each party; each window's words are read from the page (`innerText` of `main`, the dialogs, the e-mail's
-  text) and quoted. Layout is out of scope; what the owner removed is checked by text and by
-  `server/scripts/check-screens.mjs`.
+- **Pictures only of what changed since the owner approved the screens.** The windows were approved up to `94660a28`
+  (1 January 2027: the owner's screen comments held by the formulas; `docs/build/SCREENS-LOCK.md`). Every other window
+  is read, not pictured: its words from the page (`innerText` of `main`, the dialogs, the e-mail's text), quoted. The
+  windows changed since (`CHANGED-WINDOWS.md`, below) are pictured at 1360 px by the agent at the step where it meets
+  them, the file named in the step log's `shot` column; the agent doesn't judge the picture. The lead opens every one,
+  beside the approved build's picture of the same window, and a change the owner didn't decide is a finding. What the
+  owner removed stays checked by `server/scripts/check-screens.mjs`.
 - **The law only at its source, in the edition in force on the step's day.** Russia's acts: pravo.gov.ru
   (actual.pravo.gov.ru for the wording in force, publication.pravo.gov.ru for the official publication). The EAEU's:
   docs.eaeunion.org (legal portal) and eec.eaeunion.org (the Commission's lists, the ЕТТ, the technical regulations).
@@ -318,6 +320,16 @@ second run in one account.
 - The inbox addresses sent to the owner for `SANDBOX_MAIL_TO`, and the owner's answer noted; the staff seat for the run.
 - `ru-17-18.cjs` written and printed; a fresh pack set per workstream, with its own companies; the local stacks up (each workstream its own ports, database
   names and Keycloak container, as `2026-12-29/BRIEF.md` laid them out).
+- `CHANGED-WINDOWS.md`: both web builds, `94660a28` and the audited commit, served in turn on the local stand after
+  the crawl suite's world and pictured (`SNAP=<dir> node web/tests/e2e-live/screens-snap.cjs`, laptop and phone), then
+  `python3 web/tests/e2e-live/screens-diff.py <approved> <audited>`: each page that differs, with its change. Beside it,
+  the windows the commits since `94660a28` change that the crawl's world doesn't reach, named from their diffs
+  (`git log 94660a28..<commit> -- web/src server/src`): as this prompt was edited, the new-shipment form's supplier step
+  without an e-mail and its goods step's household and railway questions, each choice of a shared act by its own
+  regulation, the arrival posts in two groups, a document added for its sender («получен вне Sila, добавлен за
+  отправителя»), the same truck's papers offered on another file, the post named on the road document, the declaration
+  waiting for the importer's ИНН (boxes 8 and 14), the proforma not asked once the goods shipped or the supplier's
+  invoice is in. Each with the workstream and set-up row that meets it.
 - After the run: the audit's companies on the sandbox listed (`COMPANIES.md`), for the owner to keep or remove.
 
 ## What to ask at every step (besides now against should be)
@@ -429,7 +441,7 @@ the owner asked for ("traceable to quote etc like in our other audits") and the 
 was checked against (the norm or the decision)`.
 
 **The step log.** Every step of every row is one line of `STEPS-<ws>.csv`:
-`row,file,step,party,route,now_quote,msg_key,should_be,basis,result`, where `result` is `pass` or the card's ID. It
+`row,file,step,party,route,now_quote,msg_key,should_be,basis,result,shot`, where `result` is `pass` or the card's ID. It
 is what makes the audit traceable step by step, pass or fail.
 
 ## Stages
@@ -711,7 +723,8 @@ In `docs/build/audit/<date>-a-z/`, in Russian (code, paths and commands as they 
 branch (`audit/ru-az-<date>`) with `[skip render]`; nothing else is committed.
 - Per workstream, `agents/<ws>/`: `FINDINGS.md` (at the top what was covered and not, then the cards most severe first,
   the proposals for the owner, the passes, "Не охвачено и почему", at most five questions for the owner),
-  `REGISTER-<ws>.csv` (one row per card, every field), `STEPS-<ws>.csv` (the step log), `mail/` (each e-mail as received), `repro/`; t6, t7 and t8 their tables.
+  `REGISTER-<ws>.csv` (one row per card, every field), `STEPS-<ws>.csv` (the step log), `shots/` (only the
+  changed windows), `mail/` (each e-mail as received), `repro/`; t6, t7 and t8 their tables.
 - Consolidated by the lead:
   1. `REPORT.html`: one self-contained page, searchable and filtered by kind, severity,
      party, workstream, set-up row and window. The cover: the commit audited and the branch head, what the sandbox ran,
@@ -723,7 +736,8 @@ branch (`audit/ru-az-<date>`) with `[skip render]`; nothing else is committed.
   2. `REGISTER.csv`: one row per card, every field of the card in the order of the table above, then three blank columns
      for the developers: `status`, `fixed_in`, `note`.
   3. `BY-FILE.csv`: `path`, `function`, the card IDs.
-  4. `STEPS.csv`: every workstream's step log together; `VERDICTS.csv`: the verifier's.
+  4. `STEPS.csv`: every workstream's step log together; `CHANGED-WINDOWS.md` with the lead's verdict on each, the
+     approved and the audited picture side by side; `VERDICTS.csv`: the verifier's.
   5. `COMPANIES.md`: the audit's companies, people and files on the hosted sandbox, for the owner to keep or remove.
   6. `BASELINE.md`.
 - End with: rows run to the end, counts by severity and kind, the ten most important findings.
@@ -742,5 +756,7 @@ npx tsx server/scripts/sim/corpus.ts --rescore                  # the reader on 
 PACK_DAY=<day> node <your folder>/ru-01-05.cjs <out dir>         # a pack with your own parties
 npm run scale -- prepare --files 500 --people 50                # local test database only
 npm run load                                                    # local
+SNAP=<dir> node web/tests/e2e-live/screens-snap.cjs             # every page pictured, laptop and phone (local, lead)
+python3 web/tests/e2e-live/screens-diff.py <approved> <audited>  # the pages that differ, side by side (lead)
 git log --oneline --grep "audit 3"                              # the third audit's fixes
 ```
