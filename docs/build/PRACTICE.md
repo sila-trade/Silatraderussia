@@ -14,8 +14,7 @@ How to read it:
   audit.
 - The sources are at the end (§11), each with its date. A source older than 2024 was checked against a newer one.
 
-What this document cannot give: filed ДТ from real shipments and a customs representative's review of the walks in §9.
-Both would make it stronger (§12).
+Real filed declarations and the pilots with brokers are the owner's, outside the audit (§12).
 
 ## 1. Who does what
 
@@ -291,9 +290,7 @@ groupage (20.07.2026); Волтим Global on Türkiye road (2026); trans.ru on 
 NoWall, Финикс, FlowPay, tnved-spravochnik (2026) on paying Türkiye; importflow.ru on documents, the ДТС and
 certificates of origin (October 2026); kugno.ru on form A (07.03.2026).
 
-## 12. What would make it stronger
+## 12. Outside the audit
 
-- **Filed ДТ from real shipments** (with their ДО-1, ДТС where filed, the bank's ведомость and the line's release order)
-  for each mode: the walks in §9 checked against what was actually filed.
-- **A customs representative's review** of §9: one working broker reads each walk and marks what is wrong or missing.
-- **A bank's currency-control officer** on §5: the agent, the credit to the agent, section I(1).
+Real filed declarations and pilots with working brokers are arranged by the owner, outside the audit; where they
+show a walk in §9 wrong, §9 is corrected and the audit's cards on it are read again.

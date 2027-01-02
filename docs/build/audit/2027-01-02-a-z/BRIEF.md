@@ -50,9 +50,9 @@ mail and shots while you work; copy what you hand in to your output folder at th
 
 ## The waves
 The hosted sandbox carries at most five workstreams at once. First wave: t1, t2, t3, t4, t5. Second wave, as the first
-hands in: t6, t7, t8. Then the verifier, on every критично and высокая card.
+hands in: t6, t7, t8, t9. Then the verifier, on every критично and высокая card.
 
 ## What you hand in
 In `docs/build/audit/2027-01-02-a-z/agents/<ws>/`, as the prompt's "What to hand back" says: `FINDINGS.md`,
-`REGISTER-<ws>.csv`, `STEPS-<ws>.csv`, `shots/` (only the changed windows), `mail/`, `repro/`; t6, t7 and t8 their tables.
+`REGISTER-<ws>.csv`, `STEPS-<ws>.csv`, `shots/` (only the changed windows), `mail/`, `repro/`; t6 to t9 their tables.
 Your last message to the lead is short: what you covered and didn't, the cards by severity, the three that matter most.

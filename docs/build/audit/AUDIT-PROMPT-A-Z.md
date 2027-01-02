@@ -591,7 +591,7 @@ Across rows 1 to 24 every Incoterms 2020 family appears: the buyer carrying (EXW
 document asked only here), delivered (DAP 5, 10, DPU 22, DDP 16). For each: who books the carriage, who insures, what the
 importer is asked for, and what customs adds to the value (ТК ЕАЭС ст. 40 п. 1 пп. 4, the freight to the Union's border).
 
-## Eight workstreams and the verifier
+## Nine workstreams and the verifier
 One agent each, with its own companies (named with its prefix: «ООО «Т3 …»»), inboxes, browsers and local stack. At most
 **five agents on the hosted sandbox at once** (its free plan, the Gmail budget). Each writes at the top of its findings
 what it covered and what it didn't, with why.
@@ -716,7 +716,31 @@ takes over 3 seconds (after the first, cold request) or errors appear. Then on t
    active content refused; and what the configuration refuses (gmail in production, `TEST_ROUTES`).
 Hand back `t8.md` with the measurements as tables and the mail register, each row met or not.
 
-**The verifier** (a ninth agent, after the eight hand in) takes every критично and высокая card and tries to refute it
+**t9, ready for real work: the product's side (the local stack; the hosted sandbox only to confirm).** Not the
+infrastructure: where Sila is hosted, backups, uptime and the move to hosting in Russia are out of scope (the owner, 2
+January 2027). What a broker and an importer meet when they run their real trade through Sila every day:
+1. **The handoff to the broker's declaration software.** The broker files in its own program (Альта-ГТД,
+   ВЭД-Декларант and the like) from Sila's declaration sheet. For rows 1, 5, 17, 23 and 24: box by box, whether the
+   sheet gives each value in a form the broker can take over as it is (copy, «Скачать товары», the PDF), or whether it
+   has to be retyped; against the FCS's published electronic format of the ДТ, whether the goods' boxes could be taken
+   in by file. Count the boxes retyped and time it. A box retyped is `Вид: мешает` or a gap.
+2. **A broker's day at real volume.** One broker with 30 clients and 20 open files: the desk shows what to do now and in
+   what order; the same supplier across clients; the mail and notifications each seat gets in a day (counted: a flood is
+   a finding); finding one file by its ДТ number, invoice number, container or plate.
+3. **After release.** A correction of the ДТ after release (КДТ, Решение Коллегии ЕЭК № 289): what Sila lets the broker
+   record and who is told; customs' request for documents after release (ТК ЕАЭС ст. 325, customs control after
+   release): can the file give every document, the history and who confirmed each value, for the years the law keeps
+   them (find and cite the period)?
+4. **What a sign-off weighs.** Every act Sila records as confirmed, approved or signed: what it is in law (a click under
+   the account's sign-in, or a qualified signature under 63-ФЗ), and that no screen calls a click a signature.
+5. **A company's data out.** An importer leaving, a client changing broker, a broker ending a client: the files, the
+   documents and the history handed over or downloaded; what the other party keeps.
+6. **When something fails.** An upload refused, the reader not answering, a link expired, a page erroring: what the
+   party sees, whether it knows what to do, and how it reaches Sila's team.
+
+Hand back `t9.md` with the handoff table (box, taken over or retyped, seconds) and the counts.
+
+**The verifier** (a tenth agent, after the nine hand in) takes every критично and высокая card and tries to refute it
 from its text alone (`AUDIT-PROMPT-3.md` §8.10): the screen or e-mail quote retaken on a clean file, the catalogue key
 found by `grep`, the norm re-read at its source in the edition in force, the `path:line` opened at the audited commit
 and at the branch head, the rule confirmed as the rule and not one symptom of it. Verdict per card: подтверждено,
@@ -729,7 +753,7 @@ branch (`audit/ru-az-<date>`) with `[skip render]`; nothing else is committed.
 - Per workstream, `agents/<ws>/`: `FINDINGS.md` (at the top what was covered and not, then the cards most severe first,
   the proposals for the owner, the passes, "Не охвачено и почему", at most five questions for the owner),
   `REGISTER-<ws>.csv` (one row per card, every field), `STEPS-<ws>.csv` (the step log), `shots/` (only the
-  changed windows), `mail/` (each e-mail as received), `repro/`; t6, t7 and t8 their tables.
+  changed windows), `mail/` (each e-mail as received), `repro/`; t6 to t9 their tables.
 - Consolidated by the lead:
   1. `REPORT.html`: one self-contained page, searchable and filtered by kind, severity,
      party, workstream, set-up row and window. The cover: the commit audited and the branch head, what the sandbox ran,
