@@ -23,6 +23,9 @@ admin. At every step write two things:
 - **what it should do:** by the law in force (ТК ЕАЭС, 289-ФЗ, the Commission's decisions, Russia's acts), by Russian
   import practice, by the trade's rules (UCP 600, URC 522, ISBP 821, Incoterms 2020, CMR, СМГС, the Hague-Visby Rules as
   КТМ РФ takes them, the Montreal Convention), and by Sila's own rules (`CLAUDE.md`).
+  The practice, dated, and the expected walk of each set-up row are in `docs/build/PRACTICE.md` (§9 the walks, §10
+  the go/no-go criteria): a step's "should do" starts there and `TRADE-FLOWS.md`, and a card that departs from them
+  says why, with a newer dated source.
 
 A step where the two agree is a pass, one line naming what was seen. A step where they differ is a finding. A step
 where Russian practice needs something Sila doesn't have is a **gap** (`Вид: нет`): what practice needs, where Sila

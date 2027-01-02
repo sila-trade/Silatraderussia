@@ -299,7 +299,7 @@ The law as Sila's library holds it, each text from its official source (`web/pub
 - The Commission's decisions: 257 (the declaration's form), 160/2018 (the customs value declaration), 30/2015
   (non-tariff measures), 130/2021 (importing goods under conformity assessment), 44/2018 (the schemes), 299 (sanitary
   measures), 317 (veterinary measures), 318 (plant quarantine), 607 (veterinary certificates), 157/2016 (quarantine
-  requirements), 60/2018 (the rules of origin for the preferences), 56/2018 and 62/2018 (preliminary information),
+  requirements), 60/2018 (the rules of origin for the preferences), 56/2018 and 62/2018 (preliminary information by road and air; rail's 57/2018 and sea's 51/2018 aren't held yet: `PRACTICE.md` §3),
   80/2021 (ТН ВЭД ЕАЭС).
 - Government Decrees 1637/2024 (customs fees) and 515/2019 (labelling); Minselkhoz Order 862.
 - Bank of Russia Instruction 181-I (held by its official link: cbr.ru).
@@ -312,18 +312,20 @@ The law as Sila's library holds it, each text from its official source (`web/pub
 
 ## 10. Could not confirm
 
+How the trade works today, dated, and the expected walk of each audit row: `PRACTICE.md`.
+
 **Settled** means a source answers it; **narrowed** means a source answers part of it; **open** means no published
 source says it, and a customs representative or the body has to.
 
 | # | Point | Status | What the sources say |
 |---|---|---|---|
-| 1 | The currency control threshold for putting an import contract on record | Open | Instruction 181-I sets it; its text isn't held in the library (published by the Bank of Russia, not as consolidated text here). Sila doesn't depend on the figure. |
-| 2 | Which documents the declarant attaches to the electronic declaration and which it keeps to give on request | Narrowed | ТК ЕАЭС ст. 108 lists the documents that confirm the declared information; ст. 80 п. 2 lets the declarant not submit those customs can get from information systems; which are asked at each post in practice isn't published. |
-| 3 | The delivery order at Russian ports: its name and what each line's agent asks for | Open | КТМ РФ ст. 147, 158 and 160 set the rule (delivery on the original, the charges, the lien); the lines' own requirements (a power of attorney, a container deposit) aren't published as one. |
+| 1 | The currency control threshold for putting an import contract on record | Settled | 3 million roubles at the rate on the contract's day, by the first payment or, with no amount, by the ДТ that reaches it (181-И пп. 5.7.1, 5.7.4; `PRACTICE.md` §2). |
+| 2 | Which documents the declarant attaches to the electronic declaration and which it keeps to give on request | Narrowed | In general the ДТ is filed without its documents (ТК ЕАЭС ст. 109 п. 7); those customs asks for are placed once in the declarant's electronic archive (ЭАДД) and cited by number (Приказ Минфина № 150н п. 2); which a post asks for isn't published (`PRACTICE.md` §2). |
+| 3 | The delivery order at Russian ports: its name and what each line's agent asks for | Settled (practice) | The line's or its agent's electronic release order (релиз-ордер) to the terminal, after the local charges are paid; a terminal may ask for the nomination by ИНН (`PRACTICE.md` §4, Sea). |
 | 4 | Shipping guarantees at Russian banks | Open | No bank publishes its form or terms. |
 | 5 | The eBL as a document of title under Russian law | Open | КТМ РФ speaks of the bill on paper; electronic documents have legal effect under 63-ФЗ and ГК РФ ст. 160, but nothing gives an electronic bill the paper bill's title. |
 | 6 | Which checkpoints have customs make the veterinary and plant quarantine documentary check for Rosselkhoznadzor | Open | It differs by checkpoint; no list is held. |
-| 7 | Automatic registration and release | Narrowed | Customs registers and releases some declarations automatically by risk; which ones isn't published as a rule. |
+| 7 | Automatic registration and release | Narrowed | FTS 2025: registration automatic for 86 % of import declarations, release for 22 %; which ones is customs' risk system (`PRACTICE.md` §3). |
 | 8 | The packing list as a declaration document | Open | Practice differs by post. |
 | 9 | The telex release fee | Settled | It is charged where the bill is surrendered, at origin: on an import it is the origin office's fee, nothing Sila records. |
 | 10 | Incoterms 2020 | Open | ICC sells the publication; checked against summaries only. |
