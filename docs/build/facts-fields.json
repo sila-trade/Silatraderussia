@@ -161,6 +161,7 @@
         "clearance": "stage",
         "sentAway": "stage",
         "shippedAtOpening": "stage",
+        "supplierOff": "stage",
         "proformaPending": "stage",
         "wentAhead": "stage",
         "clearance.by": "stage",

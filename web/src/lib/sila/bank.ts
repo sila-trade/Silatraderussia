@@ -9,6 +9,7 @@ import { PERIODS } from "./periods";
 import { closedOn, isHome } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
 import { bankReleaseOf, bankSettledAt, collectingAnswer, releasedToImporter } from "./money";
+import { dealBehind } from "./stage";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 /** The transport documents a file's carriage is shown by, any of which a credit's call for one accepts (UCP 600, Art. 19–25). */
@@ -160,7 +161,7 @@ export const creditPending = (st: Pick<State, "docs" | "orgs">, s: Shipment) => 
  */
 export const BEFORE_PAYMENT: DocType[] = ["PROFORMA"];
 export const advancePending = (s: Shipment) => s.advancePending
-  ?? (s.payment === "advance" && !s.advanceReceived && !isDeclared(s) && !s.shippedAtOpening && s.checklist.some((x) => x.rule === "P-PROFORMA"));
+  ?? (s.payment === "advance" && !s.advanceReceived && !isDeclared(s) && !dealBehind(s) && s.checklist.some((x) => x.rule === "P-PROFORMA"));
 export const heldForAdvance = (s: Shipment, i: { owner: string; type: string; rule?: string }) =>
   ((i.owner === s.exporter && !BEFORE_PAYMENT.includes(i.type as DocType)) || (!!s.forwarder && s.forwarder !== s.exporter && i.owner === s.forwarder) || buyersCarriage(s, i)) && advancePending(s);
 /**
@@ -172,7 +173,7 @@ export const heldForAdvance = (s: Shipment, i: { owner: string; type: string; ru
  * papers asked "once the proforma invoice is in" under its signed consignment note, and overdue).
  */
 export const proformaPending = (s: Shipment) => s.proformaPending
-  ?? ((s.payment === "cad" || s.payment === "open") && !isDeclared(s) && !s.shippedAtOpening && !shipped(s) && s.checklist.some((x) => x.rule === "P-PROFORMA" && !x.doc));
+  ?? ((s.payment === "cad" || s.payment === "open") && !isDeclared(s) && !dealBehind(s) && !shipped(s) && s.checklist.some((x) => x.rule === "P-PROFORMA" && !x.doc));
 /**
  * The credit is applied for with the supplier's proforma invoice or the contract, signed by it: until one is in, the
  * importer's request to its bank waits, and its bank card says so in one line (the owner, c49; TRADE-FLOWS P4.2). A file

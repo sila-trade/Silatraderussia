@@ -59,5 +59,14 @@ export const turnedDownBy = (s: Pick<Shipment, "turnedDown">, org: string, as: "
 export const wentAheadOf = (s: Pick<Shipment, "wentAhead">) => s.wentAhead ?? [];
 /** In a party's view: a document of the file went to someone in a release or a bank's set it doesn't see. */
 export const sentOutOfView = (s: Pick<Shipment, "sentAway">) => !!s.sentAway;
-/** The order not answered yet by the supplier it went to (a file opened once the goods had left has none to wait for). */
-export const orderAwaited = (s: Shipment) => !!s.exporter && !orderOf(s) && !s.shippedAtOpening;
+/**
+ * The deal is struck outside Sila: the file was opened once the goods had left, or with the supplier named without an
+ * e-mail, its papers in the opener's hands. No order goes to the supplier and nothing waits for its proforma or the
+ * payment (bank.ts proformaPending, advancePending).
+ */
+export const dealBehind = (s: Pick<Shipment, "shippedAtOpening" | "supplierOff">) => !!s.shippedAtOpening || !!s.supplierOff;
+/** The supplier is asked nothing on the file: named without its e-mail, its documents are in the opener's hands, who adds
+ * them for it (the real shipments' run). */
+export const supplierUnasked = (s: Pick<Shipment, "supplierOff">) => !!s.supplierOff;
+/** The order not answered yet by the supplier it went to (a file whose deal is behind it has none to wait for). */
+export const orderAwaited = (s: Shipment) => !!s.exporter && !orderOf(s) && !dealBehind(s);

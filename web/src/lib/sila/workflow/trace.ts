@@ -17,7 +17,7 @@ import { refusals } from "../refuse";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
 import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
 import { bankReleasedAt, betweenTheSale, billsOut, DAY, declaredFromRow, declStage, fromFiling, gateOf, isOpen, isReleased, preparable } from "../engine";
-import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, isCancelled, openedShipped, orderAnswer } from "../stage";
+import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, dealBehind, isCancelled, orderAnswer, supplierUnasked } from "../stage";
 import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, instructionOf, instructionKind, holdInstruction, holdingBank, adviceOf, replacementOf, bankHoldOf, holdReleased, paysAtMaturity, advanceReceivedOf, advanceSentOf, amendmentOf, amendmentState, bankReleaseOf, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, creditCancelOf, paperInOf, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "../money";
 
 /** The orders of what the seller ships against (TRADE-FLOWS P4.9, P1.3). */
@@ -75,7 +75,7 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // deal struck before)
   // (or one of its documents in, unless it declined: a supplier that sends its documents took the deal on, as the old lead
   // read it, and a file seeded or opened before suppliers answered orders has no answer to wait for)
-  if (orderAnswer(s) === "accepted" || openedShipped(s) || (orderAnswer(s) !== "declined" && s.checklist.some((i) => i.owner === s.exporter && docIn(i)))) e.add("order:accepted");
+  if (orderAnswer(s) === "accepted" || dealBehind(s) || (orderAnswer(s) !== "declined" && s.checklist.some((i) => i.owner === s.exporter && docIn(i)))) e.add("order:accepted");
   const transport = (t: string) => CARRIAGE_TYPES.includes(t as never);
   // (the seller's shipping documents the declaration is made from: not one asked of it beyond the law, which the broker
   // declares without, engine.ts betweenTheSale; by rail the seller's own note can come before it, simulated runs 29 Nov)
@@ -91,6 +91,9 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     // refusal is the bank's act, BANK_ACTS)
     if (sentBack(i) && sentBackBy(i) && sentBackAt(i) && !refusingBank(i)) e.add(`back:${i.key}@${sentBackAt(i)}`);
   }
+  // (the supplier named without its e-mail is asked nothing: its shipping documents are in the hands of whoever opened
+  // the file, who adds them for it at once, as though asked; stage.ts dealBehind, the real shipments' run)
+  if (supplierUnasked(s) && shipping.length) e.add("asked:seller-docs");
   // (a file its checklist asks no proforma of, its order accepted: nothing waits for one; before then the proforma
   // follows the order's acceptance, flows.ts proforma-after-order)
   if (e.has("order:accepted") && !s.checklist.some((i) => i.type === "PROFORMA")) e.add("in:PROFORMA");

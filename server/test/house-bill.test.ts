@@ -59,7 +59,7 @@ describe("the delivery order under a forwarder's house bill", () => {
     expect(unnamedIssuer(st, file(id), dlv())).toEqual(agentOf(st, file(id)));
     file(id).agent = "severput";
     expect(unnamedIssuer(st, file(id), dlv())).toBeUndefined();
-    expect(unnamedIssuer(st, file(id), item(id, "PROFORMA"))).toBeUndefined();
+    expect(unnamedIssuer(st, file(id), item(id, "INV"))).toBeUndefined();
   });
 
   it("puts the forwarder on the file first where it is in Russia, and the carrier on the bill first otherwise", () => {

@@ -148,7 +148,9 @@ export const autoSendWords = (listed: number) => (listed
  * The opening form's first line of "What happens when you open the file" (new-shipment.tsx): the order goes to the
  * supplier now, and what it is asked for once it accepts, naming the supplier with its e-mail.
  */
-export function orderGoesWords(o: { name: string; email?: string; payment: string; credit?: string; docs: number; client?: boolean }): Bi {
+export function orderGoesWords(o: { name: string; email?: string; payment: string; credit?: string; docs: number; client?: boolean; off?: boolean }): Bi {
+  // (named without an e-mail: nothing goes to it, its documents are added for it)
+  if (o.off) return renderBi(msg("order.none", { client: { key: o.client ? "yes" : "no" }, name: { text: b(o.name) } }));
   const who = b(o.name ? `, ${o.name}${o.email ? ` (${o.email})` : ""},` : "", o.name ? `, ${o.name}${o.email ? ` (${o.email})` : ""},` : "");
   const how = o.payment === "lc" && o.credit ? "credit" : o.payment === "lc" || o.payment === "advance" || o.payment === "cad" ? o.payment : "other";
   return renderBi(msg("order.goes", { client: { key: o.client ? "yes" : "no" }, who: { text: who }, how: { key: how }, docs: { n: o.docs }, others: { n: o.docs - 1 }, credit: { text: b(o.credit ?? "") }, proforma: { docType: "PROFORMA" }, lc: { docType: "LC" } }));
@@ -160,7 +162,7 @@ export function orderGoesWords(o: { name: string; email?: string; payment: strin
  * financing, how the bill reaches the importer, and bulk or multimodal carriage. `supplier`: its name once chosen.
  */
 export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; collection?: "dp" | "da"; drawing?: { ref: string }; financing?: Financing;
-  mode?: Mode | ""; bill?: BlKind | ""; telex?: boolean; multimodal?: boolean; bulk?: boolean }, supplier?: Bi, forClient?: boolean): Bi[] {
+  mode?: Mode | ""; bill?: BlKind | ""; telex?: boolean; multimodal?: boolean; bulk?: boolean }, supplier?: Bi, forClient?: boolean, off?: boolean): Bi[] {
   const sup = supplier?.en.trim() ? supplier : b("the supplier", "поставщик");
   // (said to the importer, or to its customs representative opening the file for it: then the client is the buyer, and
   // the broker files in its name; wizard-page.ts byBroker)
@@ -172,7 +174,10 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
       b("Your client books and pays the main transport.", "Клиент бронирует и оплачивает основную перевозку."))
     : d.incoterm === "DDP" ? renderBi(msg("goods.ddpCleared", { sup: { text: { en: upperFirst(sup.en), ru: upperFirst(ruOf(sup)) } }, client: { key: forClient ? "yes" : "no" } }))
     : b(`${upperFirst(sup.en)} books and pays the transport to Russia${d.incoterm === "CIF" || d.incoterm === "CIP" ? " and insures the goods" : ""}.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России${d.incoterm === "CIF" || d.incoterm === "CIP" ? " и страхует товары" : ""}.`));
-  if (d.payment === "lc" && d.drawing) out.push(renderBi(msg("goods.lcDrawing", { lc: { docType: "LC" }, ref: { code: d.drawing.ref }, proforma: { docType: "PROFORMA" }, sup: { text: { en: upperFirst(sup.en), ru: upperFirst(ruOf(sup)) } }, client: { key: forClient ? "yes" : "no" } })));
+  // (the supplier named without its e-mail: no order goes and no proforma is asked, its papers are added for it, as the
+  // opening says (orderGoesWords); the deal is behind the file, stage.ts dealBehind)
+  if (off && d.payment !== "lc") { /* nothing said of an order */ }
+  else if (d.payment === "lc" && d.drawing) out.push(renderBi(msg("goods.lcDrawing", { lc: { docType: "LC" }, ref: { code: d.drawing.ref }, proforma: { docType: "PROFORMA" }, sup: { text: { en: upperFirst(sup.en), ru: upperFirst(ruOf(sup)) } }, client: { key: forClient ? "yes" : "no" } })));
   else if (d.payment === "lc") out.push(to(b("The supplier accepts the order and sends its proforma invoice. Your bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.", "Поставщик принимает заказ и направляет проформу-инвойс. На ее основании ваш банк открывает аккредитив. Перед платежом банки проверяют документы поставщика на соответствие условиям аккредитива."),
     b("The supplier accepts the order and sends its proforma invoice. The client's bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.", "Поставщик принимает заказ и направляет проформу-инвойс. На ее основании банк клиента открывает аккредитив. Перед платежом банки проверяют документы поставщика на соответствие условиям аккредитива.")));
   // the deal first under every payment: the supplier's proforma states it, and its shipping documents follow
@@ -232,9 +237,10 @@ export const openingWords = {
   },
   /** the sailing dates come with the booking, from whoever books: the importer's forwarder, the importer itself with
    * none (manual run 7, M101: "your forwarder adds them" with "None, or not yet" chosen), or the supplier's side */
-  bookingDates: (doc: Bi, youBook: boolean, supplier?: Bi, forwarder = true, mode = "sea"): Bi => {
+  bookingDates: (doc: Bi, youBook: boolean, supplier?: Bi, forwarder = true, mode = "sea", off = false): Bi => {
     const sup = supplier?.en.trim() ? supplier : b("the supplier", "поставщик");
-    return renderBi(msg("wizard.bookingDates", { who: { key: !youBook ? "supplier" : forwarder ? "forwarder" : "you" }, sup: { text: sup }, doc: { text: doc }, mode: { key: mode } }));
+    // (a supplier named without its e-mail adds nothing: whoever opened the file adds its dates, from its papers)
+    return renderBi(msg("wizard.bookingDates", { who: { key: !youBook && !off ? "supplier" : forwarder ? "forwarder" : "you" }, sup: { text: sup }, doc: { text: doc }, mode: { key: mode } }));
   },
   /** what the importer needn't send: its company papers, from its account, and the broker's appointment, signed before
    * or signed now as the file opens (never "already signed" before it is: run K, 10 November) */

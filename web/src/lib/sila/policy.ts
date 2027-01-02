@@ -6,7 +6,7 @@ import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billR
 import { carriageBooker } from "./incoterms";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { openWith, amendmentsWaiting, preferenceRows, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
+import { openWith, postNamed, amendmentsWaiting, preferenceRows, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
@@ -17,11 +17,11 @@ import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, RegChange, Shipment, State, Verification, Ws } from "./types";
 import { DUTY_BASES, financeable, throughBanks } from "./types";
-import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, runsForClient, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
+import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, importerSide, othersSent, runsForClient, seesDoc, sendsAsOwner, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
-import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
+import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, dealBehind, isCancelled, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
 import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, collectionRecordedForBank, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
 /** A party in the trade chain outside the importer's side and the government: a supplier, forwarder, line, agent or bank. */
@@ -348,7 +348,7 @@ export const partDone = (s: Shipment, org: string) => {
   if (s.checklist.some((i) => sentForSeller(s, org, i) && isOpen(i))) return false;
   // (an order it hasn't answered while it has sent nothing, or a change to it the importer put to it)
   const order = orderOf(s);
-  if ((!order && !openedShipped(s) && !s.checklist.some((i) => i.owner === org && docIn(i))) || !!orderChange(s)) return false;
+  if ((!order && !dealBehind(s) && !s.checklist.some((i) => i.owner === org && docIn(i))) || !!orderChange(s)) return false;
   if (s.payment === "advance" && advancePending(s)) return false;
   return !(throughBanks(s) && !bankSettledAt(s));
 };
@@ -391,7 +391,8 @@ export const canRecordAfterFiling = (st: St, a: Actor, s: Shipment) => afterFili
 export const tripDocFor = (st: St & Pick<State, "shipments">, s: Shipment, a: Actor, it?: ChecklistItem) =>
   // (the importer's side adds a document for a party in the chain as procedure.ts addsFor lets it)
   !it || rowDocId(it) || !isOpen(it) || isCancelled(s) || !onImporterSide(s, a.org) || !person(st, a)
-  || (it.owner !== a.org && (it.owner === s.importer || it.owner === s.broker || !inChain(st, it.owner))) ? undefined
+  // (a broker running its client's file off Sila takes the truck's papers for the client's rows, as it sends them: view.ts sendsAsOwner)
+  || (!sendsAsOwner(st, s, a.org, it.owner) && (it.owner === s.importer || it.owner === s.broker || !inChain(st, it.owner))) ? undefined
     : tripDocs(st, s, it.type).find((x) => seesDoc(st, x.file, a.org, x.doc.id));
 /** The importer fills an open contract row from its contract on an earlier file with the same supplier (QA RL-09). */
 export const canReuseContract = (st: Pick<State, "docs" | "shipments" | "orgs" | "mandates">, s: Shipment, a: Actor, it?: ChecklistItem) =>
@@ -557,7 +558,7 @@ export const onBanksSide = (s: Shipment, org: string) =>
 
 /** The supplier takes on the order on its file (on its link or in its account), while it hasn't answered it. Not on a
  *  file opened once the goods had shipped: the sale stands, and nothing is left to accept. */
-export const canAcceptOrder = (s: Shipment, a: Actor) => isLive(s) && a.org === s.exporter && !orderOf(s) && !openedShipped(s);
+export const canAcceptOrder = (s: Shipment, a: Actor) => isLive(s) && a.org === s.exporter && !orderOf(s) && !dealBehind(s);
 /** The supplier declines the order, with its reason, while it has sent nothing on the file (it may have taken it on). */
 export const canDeclineOrder = (s: Shipment, a: Actor) =>
   isLive(s) && a.org === s.exporter && orderAnswer(s) !== "declined" && !s.checklist.some((i) => i.owner === s.exporter && docIn(i));
@@ -638,6 +639,15 @@ export const canMarkHandover = (st: St, s: Shipment, a: Actor) => !!person(st, a
 /** Re-forwards goods whose transport document is in to another post: the importer's side, until the goods arrive (СМГС ст. 25;
  * a sea consignment diverted to another port through the carrier). */
 export const canRedirect = (st: Pick<State, "mandates">, s: Shipment, a: Actor) => amends(st, s, a) && !hasArrived(s);
+/** The posts a file whose transport document is in may be brought to, the way the goods travel unchanged: any post while
+ * they may be redirected (canRedirect); after that, only the one the document names, where the file names another, the
+ * file being the importer's side to correct (engine.ts postNamed; the real shipments' run: a consignment note delivering
+ * at another post than the file's could only be sent back to its carrier). "any", or the posts allowed. */
+export const redirectTo = (st: Pick<State, "mandates" | "docs"> & Partial<Pick<State, "papers">>, s: Shipment, a: Actor): "any" | string[] => {
+  if (canRedirect(st, s, a)) return "any";
+  const named = postNamed(st, s);
+  return named && named !== s.post && amends(st, s, a) ? [named] : [];
+};
 /**
  * Whoever holds a paper bill's originals, no bank holding title through them, has it released by telex at origin in
  * place of sending them: by sea, while they are still with it.

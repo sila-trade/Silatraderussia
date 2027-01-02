@@ -1,4 +1,4 @@
-import { COUNTRY, DOC_GROUPS, entryKind, PACKAGE_KINDS, packageKindOf, UNION_MEMBERS, type EntryKind } from "@core/catalog";
+import { COUNTRY, DOC_GROUPS, entryKind, PACKAGE_KINDS, packageKindOf, POSTS, UNION_MEMBERS, type EntryKind } from "@core/catalog";
 import { validIban } from "@core/parties";
 import type { DocType } from "@core/types";
 import { awbOk, containerOk, wagonOk } from "@core/engine";
@@ -25,7 +25,7 @@ import { isWorkbook, workbookCells } from "../lib/workbook";
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r70";
+export const RULES_VERSION = "r71";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -2520,6 +2520,13 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   }
   // (an insurance document words the voyage it covers "from" and "to", in two boxes or in one)
   const voyage = kind === "charges" ? labeled(rows, VOYAGE_ONE, true, (x) => !!voyageSplit(x)) : undefined, both = voyage && voyageSplit(voyage.s);
+  // (a road document that names the customs post of destination by its code, "customs post Tsentralny code 10000000" in a
+  // CMR's sender's instructions: that post, as the classifier names it; to confirm, the code being read off
+  // a box of prose. The real shipments' run: a file opened at another post went unnoticed while the form kept the file's)
+  if (kind === "transport" && asked("pod")) {
+    const at = Object.values(POSTS).find((p) => p.mode === "land" && p.inland && !!p.code && new RegExp(`(code|код|т/п|t/p|customs|таможн)[^\\n]{0,80}?\\b${p.code}\\b`, "i").test(text));
+    if (at) put("pod", at.name.en, "prose", 0.85);
+  }
   for (const k of ["pol", "pod"] as const) if (asked(k)) {
     // (a bill that prints both a place of receipt and a port of loading loads at the port: the place of receipt is where
     // the carrier took the goods in, a CMR's "taking over" its only place; B2, 8 Nov: "Ningbo CFS" was read for the port)

@@ -4,7 +4,7 @@ import { PAYMENT_KINDS, throughBanks, type ActsSeen, type ChecklistItem, type Do
 import { CARRIAGE_TYPES } from "../catalog";
 import { carriageBooker, sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, heldForAdvance, heldForCredit, heldForProforma, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
-import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
+import { brokerAwaited, clearanceOf, clearanceParty, dealBehind } from "../stage";
 import { byDue, carriageRow, isApproval, type StepKey } from "../process";
 import { AGENT_ISSUES, declaredFromRow, declStage, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
@@ -633,7 +633,10 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     const by = row ? askedOf ?? rowSender(s, row) : act.who?.(st, s) ?? orgIn(s, act.by), off = !!by && !!st.orgs[by] && !reachableOn(st, by, s);
     // (the importer off Sila on a file its broker runs for it: the broker does what falls to the importer, view.ts
     // importerSide; before any asker, which is never the importer's stand-in)
-    const stands = off && by === s.importer && importerSide({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) !== s.importer ? s.broker : undefined;
+    const stands = (off && by === s.importer && importerSide({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) !== s.importer ? s.broker : undefined)
+      // (the supplier named without its e-mail: its papers are in the hands of whoever opened the file, who adds them for
+      // it, the importer or the broker running the file for it; stage.ts dealBehind, the real shipments' run)
+      ?? (off && by === s.exporter && s.supplierOff ? importerSide({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) : undefined);
     const asker = act.asks ? orgIn(s, act.asks) : undefined;
     // (a document sent back is corrected whenever its sender can: what came before it in the order was passed when it was
     // first sent; owner-answers 9. Not a paper bill whose originals were out: its correction waits for the full set to
@@ -755,7 +758,7 @@ export function leadAct(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // manual run 7, M105)
   const due = (a: ActNow) => { const row = a.row ? s.checklist.find((i) => i.key === a.row) : undefined, at = row ? dueOf(row) : undefined;
     // (a document customs or an agency asked for leads the party's documents: it holds the file's review; manual run M5)
-    return !row ? "1" : fromQuestion(row) ? "0" : row.type === "PROFORMA" && openedShipped(s) ? "4" : at && Date.parse(at) < now ? `0${at}` : at ? `2${at}` : "3"; };
+    return !row ? "1" : fromQuestion(row) ? "0" : row.type === "PROFORMA" && dealBehind(s) ? "4" : at && Date.parse(at) < now ? `0${at}` : at ? `2${at}` : "3"; };
   // (a fix first: something on the file is wrong, as the goods consigned to a bank that declined them)
   // (then what it can do now before what it may take up ahead of a time, as the booking before the bill issued once
   // the goods are loaded)

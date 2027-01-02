@@ -51,7 +51,7 @@ export function PlacePicker({ id, country, mode, value, onChange, label, seed, o
     <button type="button" onClick={() => { onChange({ code: p.code, name: p.name }); setQ(""); }} className="flex w-full items-baseline gap-2 px-3 py-2 text-start hover:bg-ice-100/60">
       <span className="min-w-0 flex-1">{p.name} <span className="ltr font-mono text-[12px] text-muted">{p.code}</span>
         {(p.aliases?.length || (region && p.region)) ? <span className="block text-[12px] text-faint">{[...(region && p.region ? [p.region] : []), ...(p.aliases ?? [])].join(" · ")}</span> : null}</span>
-      <span className="shrink-0 text-[12px] text-muted">{serves(p.fn)}</span>
+      <span className="max-w-[45%] text-end text-[12px] text-muted">{serves(p.fn)}</span>
     </button>
   );
   if (value) return (

@@ -6,6 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { correctable, submitWhy } from "@core/plan";
 import { addsFor } from "@core/procedure";
 import { seed } from "@core/seed";
+import { orderAwaited } from "@core/stage";
 import type { Doc, State } from "@core/types";
 import { seesDoc } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -30,6 +31,29 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("a document added for a party that won't use its link", () => {
+  it("a supplier named without its e-mail is sent nothing: no order, no request, no mail; its documents are added for it", () => {
+    const sup = COMMANDS.inviteOrg(st, imp, "Dalnie Postavki Ltd", "TR", "") as string;
+    const mails = st.mails.length;
+    const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, exporter: sup, share: false, broker: "tpartner" })) as string);
+    expect(file(id).supplierOff).toBe(true);
+    // (the deal is behind the file: no order is awaited, no proforma asked on open account, and its papers are the opener's)
+    expect(file(id).checklist.some((i) => i.type === "PROFORMA")).toBe(false);
+    expect(orderAwaited(file(id))).toBe(false);
+    expect(st.requests.filter((r) => r.shipment === id && r.to === sup)).toEqual([]);
+    expect(st.mails.slice(0, st.mails.length - mails).filter((m) => m.to === sup)).toEqual([]);
+    const inv = file(id).checklist.find((i) => i.type === "INV")!;
+    expect(addsFor(st, file(id), imp, inv)).toBe(true);
+    FORM.submitDocument(st, imp, id, inv.key, { name: "inv.pdf", size: 1000 }, "member", undefined, { number: "DP-INV-1" });
+    expect(st.docs[file(id).checklist.find((i) => i.key === inv.key)!.doc!]).toMatchObject({ issuer: sup, addedFor: sup });
+    // its address given later: still no order goes to it
+    COMMANDS.changeEmail(st, imp, sup, "sales@dalnie.example");
+    expect(st.mails.filter((m) => m.to === sup && m.kind === "order")).toEqual([]);
+    // a letter of credit is opened against the supplier's signed proforma: it is named by its e-mail (decision c49)
+    const other = COMMANDS.inviteOrg(st, imp, "Bez Pochty Ltd", "TR", "") as string;
+    expect(() => COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, exporter: other, payment: "lc", share: false, broker: "tpartner" }))).toThrow(/e-mail/);
+    // (a forwarder books on its link: it always has one)
+    expect(() => COMMANDS.inviteOrg(st, imp, "Bez Pochty Freight", "RU", "", "forwarder")).toThrow();
+  });
   it("is added by the importer as received outside Sila: issued by the supplier, unsigned by it, and the checks say so", () => {
     const id = take(COMMANDS.createShipment(st, imp, withProducts({ ...OPEN, share: false, broker: "tpartner" })) as string);
     const inv = file(id).checklist.find((i) => i.type === "INV")!;

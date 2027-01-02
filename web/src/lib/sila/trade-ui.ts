@@ -95,12 +95,12 @@ export const T_NAME_SUPPLIER_UI = {
   aNewSupplier: b("A new supplier", "Новый поставщик"),
   country: b("Country", "Страна"),
   itGetsASecureLink: b("It gets a secure link and registers on Sila from it to take part in the electronic bill of lading", "Он получает защищенную ссылку и регистрируется по ней в Sila, чтобы участвовать в оформлении электронного коносамента"),
-  itGetsASecureLink2: b("It gets a secure link. No account needed", "Он получает защищенную ссылку. Учетная запись не нужна"),
+  itGetsASecureLink2: b("By its e-mail it gets a secure link. No account needed", "По электронной почте он получает защищенную ссылку. Учетная запись не нужна"),
   nameItAndSendThe: b("Name it and send the request", "Указать поставщика и направить запрос"),
   nameYourSupplier: b("Name your supplier", "Укажите поставщика"),
   notOnSilaYet: b(" · not on Sila yet", " · еще нет в Sila"),
   supplierSCompanyName: b("Supplier's company name", "Наименование компании-поставщика"),
-  theCompanySellingYouThe: b("The company selling you the goods. It gets one request for exactly the documents this shipment needs.", "Компания-продавец. Она получит один запрос ровно на те документы, которые нужны для этой поставки."),
+  theCompanySellingYouThe: b("The company selling you the goods. Given its e-mail, it gets one request for exactly the documents this shipment needs; without it, you add its documents yourself.", "Компания-продавец. Если указать ее электронную почту, она получит один запрос ровно на те документы, которые нужны для этой поставки; без почты ее документы добавляете вы."),
 } as const;
 
 export const T_APPOINT_UI = {

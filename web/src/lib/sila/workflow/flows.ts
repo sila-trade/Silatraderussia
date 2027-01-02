@@ -2,7 +2,7 @@ import { HOME } from "../home";
 import { sellerCarries } from "../incoterms";
 import { PAYMENT_KINDS, throughBanks, type Mode, type Payment, type Shipment } from "../types";
 import { guaranteeOf } from "../bills";
-import { openedShipped } from "../stage";
+import { dealBehind } from "../stage";
 
 /**
  * The order an import runs in, as the trade runs it (docs/build/TRADE-FLOWS.md): for each step, what must have
@@ -16,7 +16,8 @@ import { openedShipped } from "../stage";
 /** (`guarantee`: the goods were taken against the bank's shipping guarantee, before the original bills: an exception to
  * the order a file paid through the banks runs in, taken as the file goes) */
 /** (`drawn`: a further shipment under a letter of credit already on another file, the deal and the credit standing there) */
-/** (`late`: the file opened once the goods had shipped: the deal struck, paid where it was paid in advance, the goods loaded) */
+/** (`late`: the deal is behind the file: opened once the goods had shipped, or with the supplier named without its e-mail,
+ * its papers in the opener's hands (stage.ts dealBehind): the deal struck, paid where it was paid in advance) */
 export type Choices = { payment?: Payment; collection?: "dp" | "da"; mode?: Mode; bill?: "paper" | "swb" | "ebl"; books?: "seller" | "buyer"; guarantee?: boolean; drawn?: boolean; late?: boolean; multimodal?: boolean };
 /** The choices an order holds under (each list: any of them; absent: any). `guarantee`, `drawn`: with it, or without (absent: either). */
 export type When = { payment?: Payment[]; collection?: ("dp" | "da")[]; mode?: Mode[]; bill?: ("paper" | "swb" | "ebl")[]; books?: ("seller" | "buyer")[]; guarantee?: boolean; drawn?: boolean; late?: boolean; multimodal?: boolean };
@@ -319,7 +320,7 @@ export const choicesOf = (s: Shipment): Choices => ({
   bill: s.mode === "sea" ? (s.billKind ?? "paper") as Choices["bill"] : undefined, books: sellerCarries(s.incoterm) ? "seller" : "buyer",
   ...(guaranteeOf(s) ? { guarantee: true } : {}),
   ...(s.drawnUnder ? { drawn: true } : {}),
-  ...(openedShipped(s) ? { late: true } : {}),
+  ...(dealBehind(s) ? { late: true } : {}),
   ...(s.multimodal ? { multimodal: true } : {}),
 });
 

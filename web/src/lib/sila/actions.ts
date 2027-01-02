@@ -38,7 +38,7 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { answersForFile, invitationOpensAccount, canSayNoChange, canNameFile, canAssignFile, handlerOf, canRecordCollectionAnswer, canDropPartner, canMarkHandover, payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
+import { answersForFile, invitationOpensAccount, canSayNoChange, canNameFile, canAssignFile, handlerOf, canRecordCollectionAnswer, canDropPartner, canMarkHandover, redirectTo, payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canEditDeclaration, canReuseContract, canUndoFiling, movesArrival, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, confirmsReading, verifiedAsSupplier, actsAsImporter, standsForImporter, actsAsSeller, ownsBill, namesLine, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canClaimPreference, canForgoPreference, canSetPurpose, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei, validOgrn, shortFromName } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, clientOffSila, commercialSet, CUSTOMS, docsOn, importerSide, inForce, othersSent, needsDoc, releasePlan, seesChecklist, seesDoc, sendsAsOwner, toRelease, usersOf, getsLater } from "./view";
@@ -59,7 +59,7 @@ import { rowQuestion } from "./regulation/rows";
 import { wentAheadAudience, wentAheadSaid } from "./went-ahead";
 import { type Acts, actsNow, fromRow } from "./workflow/acts";
 import { readyByArrival } from "./readiness";
-import { orderAwaited } from "./stage";
+import { dealBehind, orderAwaited } from "./stage";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, releaseHow } from "./bank-words";
 import { actNotices, askBrokerLine, billsInLine, eblMoved, originalsVia } from "./workflow/act-words";
 import { CONSENT_VERSION, consentGiven } from "./consent";
@@ -535,7 +535,8 @@ const askedLines = (s: Shipment, keys: string[]): Bi[] => s.checklist.filter((i)
 const upperBi = (x: Bi): Bi => b(upperFirst(x.en), upperFirst(ruOf(x)));
 /** What a party owes on the file goes on its one request. */
 function askOwner(st: State, s: Shipment, to: string, keys: string[], from: string) {
-  if (!st.orgs[to] || !keys.length) return;
+  // (a supplier named without its e-mail is asked nothing: its documents are added for it, stage.ts dealBehind)
+  if (!st.orgs[to] || !keys.length || (s.supplierOff && to === s.exporter)) return;
   requestOf(st, s, to, from, keys);
 }
 /**
@@ -793,8 +794,8 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
     // for a document that waits for the credit, the payment or the proforma: the forwarder on a credit file was handed
     // its link when the dates were set, before the bank had issued, release run of 8 December)
     const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1] ?? (on && on.checklist.some((i) => rowSender(on, i) === org && isOpen(i) && !heldBack(st, on, i)) ? requestOf(st, on, org, on.importer) : undefined);
-    // nothing is asked of it: no link to give it, so no news by e-mail
-    if (!req) return;
+    // nothing is asked of it: no link to give it, so no news by e-mail; nor to a company named without an address
+    if (!req || !contactOf(st, org)) return;
     st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req.token, ...(lines?.length ? { lines } : {}),
       // a bank: its act to take (documents presented, a collection to take on, a draft falling due), news of the file, or
       // else its exchange space; anyone else: what it is asked, or news (the link opens from either), or else its request
@@ -827,6 +828,8 @@ function mailPeople(st: State, org: string, subject: Bi, body: Bi, href: string,
   return people.length > 0;
 }
 export { byLink };
+/** A company off Sila named without an e-mail: nothing can be sent to it (inviteOrg). */
+const unreachable = (st: State, org: string) => !!st.orgs[org] && !st.orgs[org].member && !st.orgs[org].email.trim() && !contactOf(st, org);
 const contactOf = (st: State, org: string) => Object.values(st.people).find((p) => p.org === org && !p.left && p.admin)?.email ?? st.orgs[org]?.email ?? "";
 
 /** Documents added to a request: when it was last asked, so that an e-mail or an opening from before reads as before. */
@@ -1213,6 +1216,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const drawn = d.credit ? creditsToDraw(st, importer, d.exporter ?? "").find((x) => x.file === d.credit) : undefined;
   need(!d.credit || (d.payment === "lc" && importer === a.org && !!drawn), "no_credit_to_draw",
     "Pick a letter of credit on one of your files to this supplier that allows partial shipments and hasn't expired", "Выберите аккредитив из ваших досье с этим поставщиком, который допускает частичные отгрузки и не истек");
+  // a supplier named without its e-mail can't sign the proforma a letter of credit is opened against (decision c49)
+  need(!(d.payment === "lc" && d.exporter && unreachable(st, d.exporter)), "supplier_email_lc",
+    "Under a letter of credit the supplier signs its proforma on Sila: give its e-mail", "При аккредитиве поставщик подписывает проформу в Sila: укажите его электронную почту");
   // Sila's fee, once, from the importer's balance, by the value stated at the rate of the day: a file the balance doesn't
   // cover isn't opened (the draft stays with the importer), and nothing after this changes or returns the fee (decision В-41)
   let fee: Shipment["fee"];
@@ -1248,6 +1254,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...(d.telex ? { originals: { how: "telex" as const } } : {}),
     // (opened once the goods had left: the deal and its payment are behind it)
     ...((d.etd && homeDay(d.etd) < homeDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
+    ...(d.exporter && unreachable(st, d.exporter) ? { supplierOff: true as const } : {}),
     ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && financeable(d) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
     ...(d.bulk && d.mode === "sea" ? { bulk: true as const } : {}),
     ...(d.multimodal && multimodalTo(d.mode) ? { multimodal: true as const } : {}),
@@ -1309,7 +1316,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   if (s.clearance) clearanceAsked(st, s, a);
   const underCredit = s.payment === "lc" && !fabricating();
   // (paid in advance, on a file opened once the goods had shipped: paid already, nothing waits for it)
-  const inAdvance = s.payment === "advance" && !fabricating() && !s.shippedAtOpening;
+  const inAdvance = s.payment === "advance" && !fabricating() && !dealBehind(s);
   // the forwarder gets its own request for the transport document (and, by sea, the arrival notice and delivery order);
   // under a credit, once the credit is in, as the credit sets what it issues (askUnderCredit); paid in advance, once the
   // seller has the money (confirmPayment); otherwise once the seller's proforma is in (askAfterProforma)
@@ -1339,10 +1346,12 @@ const creditEntered = (k: Doc): Entered => ({
  * the buyer checks before paying; the rest once the seller confirms the money reached it (confirmPayment asks it then).
  */
 function askSupplier(st: State, s: Shipment, a: Actor) {
+  // (named without its e-mail: its documents are added for it by whoever holds them, and nothing is sent to it)
+  if (s.supplierOff) { addEvent(s, now(), renderBi(msg("history.supplierOff", { org: { org: s.exporter } }), { st }), nameOf(st, a)); return; }
   // (a further shipment under a credit already in: asked for everything as it came in, askUnderCredit)
   if (s.payment === "lc" && creditConfirmed(st, s)) return;
   const underCredit = s.payment === "lc" && !fabricating();
-  const inAdvance = s.payment === "advance" && !fabricating() && !s.shippedAtOpening;
+  const inAdvance = s.payment === "advance" && !fabricating() && !dealBehind(s);
   // by collection or on open account the proforma comes first too: the rest follows it (askAfterProforma)
   const dealFirst = proformaPending(s) && !fabricating();
   // (the order comes first: the supplier reads it, and is asked for its proforma once it accepts it)
@@ -1403,8 +1412,11 @@ export function nameSupplier(st: State, a: Actor, shipId: string, pick: string |
     : pick.name.trim() && pick.email.includes("@") && pick.country ? inviteOrg(st, a, pick.name.trim(), pick.country, pick.email.trim()) : undefined;
   need(id && id !== a.org, "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "Выберите поставщика из своего списка или пригласите его по электронной почте");
   // what the supplier sends (and, with no forwarder, the transport document) is now its own
+  need(!(s.payment === "lc" && unreachable(st, id)), "supplier_email_lc",
+    "Under a letter of credit the supplier signs its proforma on Sila: give its e-mail", "При аккредитиве поставщик подписывает проформу в Sila: укажите его электронную почту");
   swapParty(st, s, "", id);
   s.exporter = id;
+  if (unreachable(st, id)) s.supplierOff = true;
   addEvent(s, now(), renderBi(msg("history.nameSupplier.1", { id: { org: id } }), { st }), nameOf(st, a));
   askSupplier(st, s, a);
   recheck(st, s);
@@ -3120,7 +3132,7 @@ export function answerOrder(st: State, a: Actor, shipId: string, accept: boolean
   stillOpen(s);
   need(a.org === s.exporter, "not_supplier", "Only the file's supplier answers its order", "Ответить на заказ может только поставщик по досье");
   if (accept) {
-    need(!s.shippedAtOpening, "shipped", "The goods have shipped: the order stands", "Товары отгружены: заказ остается в силе");
+    need(!dealBehind(s), "shipped", "The goods have shipped: the order stands", "Товары отгружены: заказ остается в силе");
     need(canAcceptOrder(s, a), "answered", "You have answered this order already", "Вы уже ответили на этот заказ");
   }
   else {
@@ -3835,7 +3847,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   // (answerOrderChange); another supplier named takes the order with any change waiting, as it reads it before accepting
   const order = orderOf(s), waiting = order?.change, swapping = !!c.exporter && c.exporter !== s.exporter;
   if (waiting && swapping) { c = { ...waiting.c, ...c }; delete s.order!.change; }
-  const put = via !== "agreed" && !swapping && order?.answer === "accepted" && !s.shippedAtOpening ? orderChanges(st, s, c) : undefined;
+  const put = via !== "agreed" && !swapping && order?.answer === "accepted" && !dealBehind(s) ? orderChanges(st, s, c) : undefined;
   if (put) {
     const sup = orgName(st, s.exporter);
     need(!waiting, "change_pending", `${sup.en} hasn't answered the last change to the order: withdraw it, or wait for its answer`, `${ruOf(sup)} еще не ответил на последнее изменение заказа: отзовите его или дождитесь ответа`);
@@ -4131,7 +4143,9 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);
   need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Поручить таможенное оформление судоходной линии можно только при морской перевозке");
   const bulk = c.bulk ?? (mode === "sea" && !!s.bulk), multimodal = c.multimodal ?? (multimodalTo(mode) && !!s.multimodal);
-  need(!inDoc || onlyHandover || (canRedirect(st, s, a) && mode === s.mode && bulk === !!s.bulk && multimodal === !!s.multimodal), "transport_in", `The ${lowerFirst(transportName(s).en)} is in: the goods travel as it says`, `Документ «${ruOf(transportName(s))}» получен: товары перевозятся так, как в нем указано`);
+  // (or brought to the post the document names, policy.ts redirectTo)
+  const to = redirectTo(st, s, a), sameWay = mode === s.mode && bulk === !!s.bulk && multimodal === !!s.multimodal;
+  need(!inDoc || onlyHandover || (sameWay && (to === "any" || to.includes(post))), "transport_in", `The ${lowerFirst(transportName(s).en)} is in: the goods travel as it says`, `Документ «${ruOf(transportName(s))}» получен: товары перевозятся так, как в нем указано`);
   need(!c.multimodal || multimodalTo(mode), "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "Мультимодальный коносамент охватывает перевозку морем до порта за рубежом и далее автотранспортом: досье прибывает автотранспортом");
   need(!bulk || (mode === "sea" && (s.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   const handover = (c.handover ?? !!s.handover) && mode === "land" && !multimodal;
@@ -6363,18 +6377,21 @@ export function inviteOrg(st: State, a: Actor, name: string, country: string, em
   need(namesCompany(st, a), "not_member", "Only someone working at a company on Sila names another by its e-mail", "Указать другую компанию по электронной почте может только сотрудник компании, работающей в Sila");
   // the same company, by its e-mail, is invited once: its later files go to the same record
   const e = email.trim().toLowerCase(), same = (o?: Org) => !!o && o.kind === "trading" && (o.profile ?? null) === profile && !o.removed;
-  const known = Object.values(st.orgs).find((o) => o.email.trim().toLowerCase() === e && same(o));
+  // (a supplier may be named without its e-mail: whoever names it holds its papers, and Sila writes to it never; a
+  // forwarder books the carriage on its link, so it always has one)
+  need(!!e || profile === "exporter", "bad_email", "Give a valid e-mail address", "Укажите действующий адрес электронной почты");
+  const known = e ? Object.values(st.orgs).find((o) => o.email.trim().toLowerCase() === e && same(o)) : undefined;
   if (known) return known.id;
   // an address someone works at a company on Sila under (a colleague named for a file) names that company: its people
   // work the file from their account, and no second record is made for it
-  const at = Object.values(st.people).find((p) => !p.left && p.email?.trim().toLowerCase() === e && same(st.orgs[p.org]) && st.orgs[p.org].member);
+  const at = e ? Object.values(st.people).find((p) => !p.left && p.email?.trim().toLowerCase() === e && same(st.orgs[p.org]) && st.orgs[p.org].member) : undefined;
   if (at) return at.org;
   const id = newOrgId();
   {
     st.orgs[id] = { id, kind: "trading", ...(profile ? { profile } : {}), ...partyNames({ en: name }), country, city: { en: "", ru: "" }, verified: "unverified", member: false, email, ids: {},
       // a foreign supplier is verified and monitored from the start: its three checks wait for Sila to make them
       ...(profile === "exporter" && !isHome(country) ? { kyb: { checks: UNCHECKED(), alerts: [] } } : {}) };
-    st.people[`p-${id}`] = { id: `p-${id}`, org: id, name: { en: email.split("@")[0] }, admin: true, email, unnamed: true,
+    if (e) st.people[`p-${id}`] = { id: `p-${id}`, org: id, name: { en: email.split("@")[0] }, admin: true, email, unnamed: true,
       // (a company asked for a document on a file, of no profile yet: an inspection company, an insurer)
       role: profile === "forwarder" ? b("Forwarder contact", "Контактное лицо экспедитора") : profile ? b("Supplier contact", "Контактное лицо поставщика") : b("Contact", "Контактное лицо") };
     audit(st, a, "trade", renderBi(msg("audit.inviteOrg.1", { name: { code: `${name}` }, email: { code: `${email}` } })));
@@ -6530,6 +6547,9 @@ export function changeEmail(st: State, a: Actor, org: string, email: string): st
   o.email = e;
   // its people are placeholders until it registers: the contact Sila writes to takes the new address
   for (const p of Object.values(st.people)) if (p.org === org && !p.left) { p.email = e; if (p.unnamed) p.name = { en: e.split("@")[0] }; }
+  // (one named without an e-mail has no contact yet: it gets one at the address given)
+  if (!was.trim() && !Object.values(st.people).some((p) => p.org === org && !p.left))
+    st.people[`p-${org}`] = { id: `p-${org}`, org, name: { en: e.split("@")[0] }, admin: true, email: e, unnamed: true, role: b("Supplier contact", "Контактное лицо поставщика") };
   // the links that went to the old address stop working; nothing goes out again until it is asked for, on the shipment
   // it is for (requestItems) or as the invitation again (inviteBroker)
   for (const r of st.requests.filter((x) => x.to === org && x.state === "open")) {

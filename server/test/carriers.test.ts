@@ -126,18 +126,19 @@ describe("the agent at arrival", () => {
 describe("one truck for several buyers (QA RD-07)", () => {
   const broker = { org: "tpartner", person: "p-orlov" }, other = { org: "dalprodukt", person: "p-slebedev" };
   const WHEN = { dates: { etd: "2026-09-28T06:00:00.000Z", eta: "2026-10-03T06:00:00.000Z" } };
-  const road = (by: typeof imp) => {
+  // (a Russian plate typed in Cyrillic on one note and in Latin, with the trailer's, on another is the same truck)
+  const road = (by: typeof imp, plate = "А417ВС 77") => {
     const id = COMMANDS.createShipment(st, by, withProducts({ mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
       incoterm: "DAP", codes: ["1006302100"], share: false, broker: "tpartner", payment: "open" }) as never) as string;
     COMMANDS.acceptShipment(st, broker, id);
     const cmr = file(id).checklist.find((i) => i.type === "CMR")!;
     FORM.submitDocument(st, supplier, id, cmr.key, { name: "cmr.pdf", size: 900 }, "member", WHEN,
-      { number: `CMR-${id}`, plate: "34 TR 0417", trailer: "34 AB 220", onBoard: "2026-09-28" });
+      { number: `CMR-${id}`, plate, onBoard: "2026-09-28" });
     return id;
   };
 
   it("the truck's papers sent on one buyer's file serve the others on the same truck, each seeing only its own", () => {
-    const a = road(imp), b = road(other);
+    const a = road(imp), b = road(other, "A417BC77 / EK2205 50");
     expect(tripFiles(st, file(a)).map((s) => s.id)).toEqual([b]);
     const row = (id: string) => file(id).checklist.find((i) => i.type === "ENTRYDECL")!;
     FORM.submitDocument(st, broker, a, row(a).key, { name: "td.pdf", size: 900 }, "member", undefined, { number: "10216100/280926/0012345" });
@@ -151,7 +152,7 @@ describe("one truck for several buyers (QA RD-07)", () => {
     const c = road(imp);
     const cmr = file(c).checklist.find((i) => i.type === "CMR")!;
     FORM.submitDocument(st, supplier, c, cmr.key, { name: "cmr.pdf", size: 900 }, "member", WHEN,
-      { number: `CMR-${c}`, plate: "34 TR 0417", trailer: "34 AB 220", onBoard: "2026-10-05" });
+      { number: `CMR-${c}`, plate: "А417ВС 77", onBoard: "2026-10-05" });
     expect(tripFiles(st, file(c)).map((s) => s.id)).toEqual([]);
   });
 });

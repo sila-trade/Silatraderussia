@@ -26,7 +26,7 @@ import { brokerageAt } from "@/lib/sila/actions";
 import { assignFile, arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
-import { canAssignFile, fileTeam, handlerOf, paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive } from "@/lib/sila/policy";
+import { canAssignFile, fileTeam, handlerOf, paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canChangeSupplier, canClose, canDate as mayDate, canReplace, canShare as mayShare, canNameLine, isLive, redirectTo } from "@/lib/sila/policy";
 import { INCOTERM_RULES } from "@/lib/sila/incoterms";
 import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, type Payment, type Shipment } from "@/lib/sila/types";
 import { LedgerTimeline } from "../ledger";
@@ -688,7 +688,12 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
     ? say(aw.seaOnly) : undefined;
   const leaves = s.origin.from ?? s.origin.country;
   const firstPost = (m: Mode) => Object.entries(POSTS).find(([k, p]) => p.mode === m && postTakes(k, leaves))?.[0] ?? "";
-  const wayChanged = !wayFixed && (way.mode !== s.mode || way.post !== s.post || way.bulk !== !!s.bulk || way.multimodal !== !!s.multimodal);
+  // (the transport document in, the goods still on their way: the post they are delivered to moves to the one it names,
+  // the way they travel staying as it says; policy.ts canRedirect, actions.ts setCarriage. The real shipments' run: a CMR
+  // to another post than the file's was sent back to its carrier while the file could not be brought to it)
+  const redirect = shipped(s) || billStage(s) === "issued" ? redirectTo(st, s, me.actor) : [];
+  const postFixed = redirect === "any" || redirect.length ? undefined : wayFixed;
+  const wayChanged = (!wayFixed && (way.mode !== s.mode || way.post !== s.post || way.bulk !== !!s.bulk || way.multimodal !== !!s.multimodal)) || (!postFixed && !!wayFixed && way.post !== s.post);
   // where the goods come from, as the supplier's invoice states it
   const [origin, setOrigin] = useState(s.origin.country);
   // a paper bill no bank holds title through: its originals by courier, or released by telex at origin, until it is in
@@ -750,7 +755,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
           {sel("cd-origin", say(FILE_UI.countryOfOrigin), origin, setOrigin, countriesBy(L).map(([k, v]) => ({ v: k, l: L(v) })))}
           {sel("cd-mode", say(FILE_UI.howTheGoodsTravel), way.mode, (v) => setWay({ mode: v as Mode, post: v === s.mode ? s.post : firstPost(v as Mode), bulk: false, multimodal: false }), MODES.map((m) => ({ v: m, l: L(MODE[m]) })), wayFixed ?? modeFixed)}
           {/* (by road, the border the goods come in at from where they leave: none other is offered, as Sila holds it) */}
-          {!withinUnion(s) && sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), [...(way.post ? [] : [{ v: "", l: "—" }]), ...Object.entries(POSTS).filter(([k]) => postBy(k, way.mode) && postTakes(k, leaves)).map(([k, p]) => ({ v: k, l: L(p.name) }))], wayFixed)}
+          {!withinUnion(s) && sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), [...(way.post ? [] : [{ v: "", l: "—" }]), ...Object.entries(POSTS).filter(([k]) => postBy(k, way.mode) && postTakes(k, leaves) && (!wayFixed || redirect === "any" || k === s.post || redirect.includes(k))).map(([k, p]) => ({ v: k, l: L(p.name) }))], postFixed)}
           {way.mode === "sea" && (bill || "paper") === "paper" && sel("cd-bulk", say(FILE_UI.cargo), way.bulk ? "bulk" : "containers", (v) => setWay({ ...way, bulk: v === "bulk" }), [{ v: "containers", l: say(FILE_UI.inContainers) }, { v: "bulk", l: say(BULK_CARGO) }], wayFixed)}
           {multimodalTo(way.mode) && sel("cd-multimodal", say(FILE_UI.transportDocument), way.multimodal ? "fbl" : "cmr", (v) => setWay({ ...way, multimodal: v === "fbl" }), [{ v: "cmr", l: say(DOC.CMR.name) }, { v: "fbl", l: say(FILE_UI.multimodalBillOfLadingFrom) }], wayFixed)}
           {way.mode === "sea" && sel("cd-bill", say(FILE_UI.transportDocument), bill, (v) => setBill(v as BlKind), [...(s.billKind ? [] : [{ v: "", l: "—" }]), ...billChoices(s.billKind).map((k) => ({ v: k.k, l: L(k.name), off: !!k.off }))], billFixed ? say(FILE_UI.itSInTheFile) : undefined)}

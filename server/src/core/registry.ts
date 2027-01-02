@@ -443,7 +443,8 @@ export const TYPED = {
   endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and decl_state not in ${FILED} and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] })),
   renewPaper: spec(t(docType, file.optional(), entered.optional(), paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] })),
   addPaper: spec(t(docType, file, stated, paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] })),
-  inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string })),
+  // (a supplier may be named without its e-mail: actions.ts inviteOrg refuses it for a forwarder)
+  inviteOrg: spec(t(text(200), country, z.union([email, z.literal("")]), z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: (a[2] as string) || undefined })),
   inviteClient: spec(t(text(200), email), () => ({})),
   // a client the brokerage holds a contract with, signed outside Sila: the companies of its ИНН decide whether it is recorded already
   recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/).optional(), kpp: text(12).optional(), ogrn: z.string().regex(/^\s*\d{13}(\d{2})?\s*$/).optional(), address: text(300).optional(), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict().optional() }).strict()),

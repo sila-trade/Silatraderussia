@@ -512,7 +512,7 @@ export const MESSAGES = {
   "wizard.stepOf": { en: "Step {n} of {total} · {name}", ru: "Шаг {n} из {total} · {name}", p: { n: "code", total: "code", name: "text" } },
   // the new-file form: who adds the sailing dates, from the booking
   "wizard.bookingDates": {
-    en: "Dates and where the goods leave from come with {mode, select, road {the transport order} rail {the transport order} other {the booking}}: {who, select, forwarder {your forwarder adds them} you {you add them} other {{sup} or its forwarder adds them}} to the file, and the {doc} confirms them.", ru: "Даты и место отправки товаров поступают вместе с {mode, select, road {заявкой на перевозку} rail {заявкой на перевозку} other {букингом}}: {who, select, forwarder {их вносит в досье ваш экспедитор} you {их вносите в досье вы} other {их вносит в досье поставщик {sup} или его экспедитор}}, а документ «{doc}» их подтверждает.",
+    en: "Dates and where the goods leave from come with {mode, select, land {the transport order} rail {the transport order} other {the booking}}: {who, select, forwarder {your forwarder adds them} you {you add them} other {{sup} or its forwarder adds them}} to the file, and the {doc} confirms them.", ru: "Даты и место отправки товаров поступают вместе с {mode, select, land {заявкой на перевозку} rail {заявкой на перевозку} other {букингом}}: {who, select, forwarder {их вносит в досье ваш экспедитор} you {их вносите в досье вы} other {их вносит в досье поставщик {sup} или его экспедитор}}, а документ «{doc}» их подтверждает.",
     p: { who: "key", sup: "text", doc: "text", mode: "key" },
   },
   "file.switchSends": {
@@ -620,6 +620,12 @@ export const MESSAGES = {
     p: { n: "n" },
   },
 
+  "order.none": {
+    en: "Nothing is sent to {client, select, yes {your client's supplier} other {your supplier}} {name}: without its e-mail, you add its documents for it yourself",
+    ru: "{client, select, yes {Поставщику клиента} other {Поставщику}} {name} ничего не направляется: без его электронной почты его документы вы добавляете сами",
+    p: { client: "key", name: "text" },
+    note: "Said when the supplier is named without an e-mail (wizard-page.ts supplierOff): no order and no request go to it.",
+  },
   "order.goes": {
     en: "{client, select, yes {Your client's supplier} other {Your supplier}}{who} is sent the order now. Once it accepts, it is asked for {how, select, credit {the {docs, plural, one {# document} other {# documents}} it ships and presents under {lc} {credit}} lc {its {proforma}, and for its {others, plural, one {other document} other {# other documents}} once the {lc} is in} advance {its {proforma}, and for its shipping documents once {client, select, yes {the client's payment} other {your payment}} reaches it} cad {its {proforma}, and for its {others, plural, one {other document} other {# other documents}} and its collection instruction once that is in} other {its {proforma}, and for its {others, plural, one {other document} other {# other documents}} once that is in}}.", ru: "{client, select, yes {Поставщику клиента} other {Вашему поставщику}}{who} сейчас направляется заказ. Когда он примет заказ, у него запросят {how, select, credit {{docs, plural, one {# документ} few {# документа} many {# документов} other {# документа}} для отгрузки и представления на условиях, которые устанавливает {lc} {credit}} lc {документ «{proforma}», а когда поступит {lc}, — еще {others, plural, one {# документ} few {# документа} many {# документов} other {# документа}}} advance {документ «{proforma}», а после поступления {client, select, yes {платежа клиента} other {вашего платежа}} — отгрузочные документы} cad {документ «{proforma}», а после его поступления — еще {others, plural, one {# документ} few {# документа} many {# документов} other {# документа}} и инкассовое поручение} other {документ «{proforma}», а после его поступления — еще {others, plural, one {# документ} few {# документа} many {# документов} other {# документа}}}}.",
     p: { client: "key", who: "text", how: "key", docs: "n", others: "n", credit: "text", proforma: "docType", lc: "docType" },
@@ -1413,6 +1419,7 @@ export const MESSAGES = {
   "history.askSupplier.2": { en: "{head}, and for its shipping documents once it confirms the payment reached it", ru: "{head}, а после того как поставщик подтвердит поступление платежа, — его отгрузочные документы", p: { head: "text" }, moved: true },
   "history.askSupplier.3": { en: "{head}, and for its shipping documents and its collection instruction once it is in", ru: "{head}, а после ее поступления — его отгрузочные документы и инкассовое поручение", p: { head: "text" }, moved: true },
   "history.askSupplier.4": { en: "{head}, and for its shipping documents once it is in", ru: "{head}, а после ее поступления — его отгрузочные документы", p: { head: "text" }, moved: true },
+  "history.supplierOff": { en: "{org} was named without an e-mail: nothing is sent to it, and its documents are added for it", ru: "{org} указан без электронной почты: ему ничего не направляется, его документы добавляются за него", p: { org: "org" } },
   "history.nameSupplier.1": { en: "{id} named as the supplier", ru: "Указан поставщик: {id}", p: { id: "org" } },
   "history.askForOrder.1": { en: "{order} asked of {next}", ru: "{order}: запрос направлен компании {next}", p: { next: "org", order: "docType" } },
   "history.loadedAt.1": { en: "Leaves from {pol}, as the transport document says", ru: "Место отправки — {pol}, по данным транспортного документа", p: { pol: "text" }, moved: true },

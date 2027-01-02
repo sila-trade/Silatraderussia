@@ -36,7 +36,9 @@ export function checklistCard(st: State, s: Shipment, org: string, now: number, 
   const surrender = party && rowDocId(blItem) && holdsActiveEbl(rowDoc(st, blItem), org) ? rowDocId(blItem) : undefined;
   // (left to another party, the forwarder, the line or the supplier, the appointment waits on it to name the brokerage)
   const ownerOf = (i: ChecklistItem) => (brokerTurn(st, s, i) ? brokerAwaited(s)! : i.type === "MANDATE" && isOpen(i) && clearanceOpen(s) ? clearanceParty(s) ?? i.owner : i.owner);
-  const mine = (i: ChecklistItem) => ownerOf(i) === org || (!!surrender && i.type === "DO" && i.owner === s.agent);
+  // (its own, or what it sends for a company it stands in for: its client off Sila, or a supplier named without its e-mail;
+  // view.ts sendsAsOwner, the real shipments' run)
+  const mine = (i: ChecklistItem) => sendsAsOwner(st, s, org, ownerOf(i)) || (!!surrender && i.type === "DO" && i.owner === s.agent);
   const mineNow = party ? [...answering, ...open.filter((i) => mine(i) && isActionable(i, s, now) && !notYet(st, s, i, now)).sort((x, y) => Number(sentBack(y)) - Number(sentBack(x)) || cmpDate(dueOf(x), dueOf(y)) || Number(y.type === "INV") - Number(x.type === "INV"))] : [];
   const othersNow = [...open.filter((i) => !mineNow.includes(i) && isActionable(i, s, now) && !notYet(st, s, i, now)), ...confirming.filter((i) => !toConfirm.includes(i))].sort((x, y) => cmpDate(dueOf(x), dueOf(y)) || Number(y.type === "INV") - Number(x.type === "INV"));
   const later = open.filter((i) => notYet(st, s, i, now)).sort((x, y) => cmpDate(dueOf(x), dueOf(y)));

@@ -34,6 +34,8 @@ export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "Поста
 /** The payments a shipment from several suppliers goes under: no credit or collection (one beneficiary, one drawer). */
 export const SEVERAL: string[] = ["open", "advance", "ncv"];
 export const isEmail = (x: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim());
+/** A supplier's e-mail, which may be left out: whoever opens the file then adds its documents for it (actions.ts supplierOff). */
+const emailOrNone = (x: string) => !x.trim() || isEmail(x);
 
 /** The form's answers: kept in this browser until the file opens (lib/drafts.ts). */
 export type WizardForm = {
@@ -165,7 +167,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // (a supplier in a country using the EAEU's tariff preferences: its goods' origin is a claim, stated as for the first)
   const otherHome = (o: Other) => (o.exporter === "__new" ? o.newCountry : st.orgs[o.exporter]?.country ?? "");
   const othersOk = others.every((o) => o.codes.length > 0 && (!!o.origin || originGroup(otherHome(o)) === "other") && tariffLines(o.codes.map((hs) => ({ hs })))?.every((l) => !l.prohibited.length) !== false
-    && (o.exporter === "__new" ? !!o.newName.trim() && isEmail(o.newEmail) && !!o.newCountry : !!o.exporter && o.exporter !== f.exporter && others.filter((x) => x.exporter === o.exporter).length === 1));
+    && (o.exporter === "__new" ? !!o.newName.trim() && emailOrNone(o.newEmail) && !!o.newCountry : !!o.exporter && o.exporter !== f.exporter && others.filter((x) => x.exporter === o.exporter).length === 1));
   const category: Goods = kw ? goodsOf(kw) : "general";
   const goods: Bi = kw ? goodsName(kw) : { en: "", ru: "" };
   // goods of an origin the law bars outright open no file either
@@ -206,6 +208,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const fwdOk = fwdPick !== "__new" || (!!f.fwdName.trim() && isEmail(f.fwdEmail) && !!f.fwdCountry);
   // where the request goes, for a supplier not on Sila: the address shows before the file opens
   const supplierEmail = f.exporter === "__new" ? f.newEmail.trim() : st.orgs[f.exporter]?.member ? "" : st.orgs[f.exporter]?.email ?? "";
+  // (named without an e-mail: nothing is sent to it, and a letter of credit, opened against its signed proforma, is out)
+  const supplierOff = !!f.exporter && !supplierEmail && (f.exporter === "__new" || !st.orgs[f.exporter]?.member);
 
   // goods that may come disassembled: asked with the codes; several consignments only where customs gives the decision
   const partsQ = partsAsked(f.codes);
@@ -227,6 +231,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     // (what the goods are, as picked with their codes: the preview asks the documents the picks do)
     ...(f.products?.length ? { unlisted: f.products.filter((p) => validPicks(p.hs, p.picks)).flatMap((p) => choicesSaid(p.hs, p.picks, "", "")) } : {}),
     // a further shipment under a credit already issued: no proforma of its own (engine.ts wanted)
+    // (the supplier named without its e-mail: the deal is behind the file, as it will open; stage.ts dealBehind)
+    ...(supplierOff ? { supplierOff: true as const } : {}),
     ...(f.payment === "lc" && f.credit && credits.some((k) => k.file === f.credit) ? { drawnUnder: { file: f.credit, ref: credits.find((k) => k.file === f.credit)!.ref } } : {}),
   };
   const kindKnown = !!kw;
@@ -284,13 +290,13 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // Sila's fee for opening the file, while it is on: by the value, which it then asks for (payments.ts openingFee)
   const fee = openingFee(st, opener ?? importer, amount > 0 ? amount : undefined, f.currency);
   const ok: Record<Step, boolean> = {
-    supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
+    supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && emailOrNone(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
     goods: codesOk && othersOk && !valueBad && !(fee && "missing" in fee && fee.missing === "value"),
     transport: !!mode && (noPost || !!post),
-    deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill) && fwdOk,
+    deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && !(supplierOff && f.payment === "lc") && (mode !== "sea" || !!f.bill) && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, required, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
+  return { supplierOff, union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, required, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

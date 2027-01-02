@@ -14,7 +14,7 @@ import { byDue } from "../process";
 import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
-import { hadEarlier, importerSide, releasePlan, seesDoc, usersOf } from "../view";
+import { hadEarlier, importerSide, releasePlan, seesDoc, sendsAsOwner, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
 import { customsQuestions, declarationOf, declStage, draftDropped, filedInCustoms } from "../declared";
 import { declarationGaps, declItems, dutyOnFiling, gapsSaid } from "../filing";
@@ -23,7 +23,7 @@ import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
 import { modeTerms } from "../mode-words";
 import { originalsOwed, originalsWhat, sentSet } from "../originals";
-import { brokerDeclinedOf, brokerLeft, cancellationOf, clearanceParty, isCancelled, lastTurnedDown, namedBroker, openedShipped, orderAnswer, orderOf } from "../stage";
+import { brokerDeclinedOf, brokerLeft, cancellationOf, clearanceParty, isCancelled, lastTurnedDown, namedBroker, dealBehind, orderAnswer, orderOf } from "../stage";
 import { eblReady, kybStatus } from "../kyb";
 import { awaitsVerification, bankJoined, bankKeepsGoods, byLink, canReclassify, papersMissing, remindable } from "../policy";
 import { fmtDate, homeDay, sentences } from "../../format";
@@ -63,9 +63,11 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   // (the carriers, the agents and the banks issue the documents they send; any other company sends what it was given)
   // (a document another company sends for its owner, handed to it: "Send the commercial invoice for Ningbo Everbright
   // Lighting"; seller-forwarder)
+  // (its own only where it owes it: the supplier's invoice that whoever opened the file adds for a supplier named without
+  // its e-mail is sent, never "its own"; the real shipments' run)
   const forOwner = row && a.org && row.owner !== a.org && rowSender(s, row) === a.org ? row.owner : undefined;
   if (a.row && a.act.doc) {
-    const send = { form: { key: form }, org: { org: a.org ?? s.importer, role: true as const }, verb: { key: form !== "done" && row && sentBack(row) ? "correct" : forOwner ? "for" : ["line", "forwarder", "agent", "bank"].includes(a.act.by) ? "issue" : a.act.by === "supplier" && SUPPLIER_OWN.includes(a.act.doc) ? "own" : "send" }, owner: { org: forOwner ?? s.importer } };
+    const send = { form: { key: form }, org: { org: a.org ?? s.importer, role: true as const }, verb: { key: form !== "done" && row && sentBack(row) ? "correct" : forOwner ? "for" : ["line", "forwarder", "agent", "bank"].includes(a.act.by) ? "issue" : a.act.by === "supplier" && SUPPLIER_OWN.includes(a.act.doc) && (!row || !a.org || row.owner === a.org) ? "own" : "send" }, owner: { org: forOwner ?? s.importer } };
     // (a row of no document type of its own, a rule's: by the row's name, never "the other document")
     return msg("plan.send", { ...send, doc: { text: row && row.type === "OTHER" ? askedName(row) : docOn(s, a.act.doc), noun: true } });
   }
@@ -1252,7 +1254,7 @@ const NOTICE: Record<string, (s: Shipment, st: St) => Form | undefined | null> =
     mail: "appointment_asked", href: "/broker/requests/", lines: [askBrokerLine(st, s)] }),
   // (the party the clearance is left to, asked to name the brokerage; the seller whose order is still to be read hears of
   // it with the order)
-  "broker.name": (s) => clearanceParty(s) === s.exporter && !!s.exporter && !orderOf(s) && !openedShipped(s) ? null : { title: msg("notice.clearanceAsked.1", { org: { org: s.importer } }), mail: "clearance_asked" },
+  "broker.name": (s) => clearanceParty(s) === s.exporter && !!s.exporter && !orderOf(s) && !dealBehind(s) ? null : { title: msg("notice.clearanceAsked.1", { org: { org: s.importer } }), mail: "clearance_asked" },
   // (the draft eBL to check, from its issuer; asked again with a change, to its issuer, with the shipper's note)
   "bl.check": (s) => { const bl = draftBill(s); return bl ? { title: msg("notice.sendBlForCheck.1", { file: { code: s.id } }), body: msg("notice.sendBlForCheck.2", { org: { org: bl.issuer } }), mail: "bill_of_lading" } : undefined; },
   // (or sent back because the goods on the file changed: revised to them, and checked again)
@@ -1745,7 +1747,9 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
     const row = rowOf(a);
     // (a document newly asked of a company other than the importer: its request)
     // (or open still, and passed to another company: the forwarder the supplier named, the company it handed its documents to)
-    if (row && a.state === "open" && (w?.state !== "open" || w.org !== a.org) && !!a.org && a.org !== s.importer && !a.offline && (!acted.has(a.org) || sent.has(a.org))) asked.set(a.org, [...(asked.get(a.org) ?? []), a]);
+    // (never a company adding what it sends for another it stands in for, its client off Sila or a supplier named without
+    // its e-mail: nobody asks it, view.ts sendsAsOwner; the real shipments' run, "the client asks you for the contract")
+    if (row && a.state === "open" && (w?.state !== "open" || w.org !== a.org) && !!a.org && a.org !== s.importer && !(a.org !== row.owner && sendsAsOwner(st, s, a.org, row.owner)) && !a.offline && (!acted.has(a.org) || sent.has(a.org))) asked.set(a.org, [...(asked.get(a.org) ?? []), a]);
     else if (row && a.state === "open" && acted.has(a.org)) continue;
     // (open now, or open to another company than before: a new supplier named in place of one that declined)
     // (an act done outside Sila, the carriage booked with the carrier, is told on opening to a doer that is on Sila where it

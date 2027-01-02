@@ -16,7 +16,7 @@ import { underLead } from "./file-page";
 import { pageNames, pageSeen, pageThings } from "./page";
 import { leftToSay } from "./workflow/text-props";
 import { amendmentAsked, askedByBank, brokerAskOpen, brokerRequest, askingBank, docIn, refusingBank, rowAskedAt, rowAskedBy, rowDoc, rowDocId, rowReason, sentBack, sentBackAt, toSend } from "./rows";
-import { brokerAskedOn, brokerAwaited, isCancelled, openedShipped, orderChange } from "./stage";
+import { brokerAskedOn, brokerAwaited, dealBehind, isCancelled, orderChange } from "./stage";
 import { actsOf, lastAct as lastActOf, advanceReceivedOf, advanceSentOf, financingAnswer, financingOf, maturityAnswer, presentedOn, replacementOf } from "./money";
 import { flagsFor } from "./open";
 import { flagLine } from "./flag-words";
@@ -242,7 +242,7 @@ function asksOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Ask[]
   }
   // the order, until the supplier answers it: the file moves on once it accepts
   // (the importer's own: its broker's step doesn't wait on it)
-  if (mine === s.importer && !orderOf(s) && !openedShipped(s) && st.orgs[s.exporter] && !s.checklist.some((i) => i.owner === s.exporter && docIn(i))) {
+  if (mine === s.importer && !orderOf(s) && !dealBehind(s) && st.orgs[s.exporter] && !s.checklist.some((i) => i.owner === s.exporter && docIn(i))) {
     const order = inLang(tx, msg("lead.asksOf.10"));
     add(s.createdAt, inLang(tx, msg("lead.asksOf.11", { name: { code: `${name(s.exporter)}` }, order: { code: `${order}` } })),
       inLang(tx, msg("lead.asksOf.12", { onDay: { code: `${onDay(s.createdAt)}` } })),

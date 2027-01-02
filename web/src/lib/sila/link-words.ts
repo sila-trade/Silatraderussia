@@ -14,7 +14,7 @@ import { CUSTOMS } from "./gov";
 import { bookedOn } from "./desk-card";
 import type { ChecklistItem, Doc, Org, Shipment, State } from "./types";
 import { creditCalls, fromQuestion, refusingBank, rowAskedAt, rowDoc, rowDocId, rowQuestion, sentBack, sentBackBy, toSend } from "./rows";
-import { cancellationOf, clearanceNaming, clearanceParty, isCancelled, namedBroker, openedShipped, orderAnswer } from "./stage";
+import { cancellationOf, clearanceNaming, clearanceParty, dealBehind, isCancelled, namedBroker, orderAnswer } from "./stage";
 import { amendmentOf } from "./money";
 
 // What a party's page on a file says (party-screen.tsx), as functions of the file and of the party reading it: the
@@ -473,5 +473,5 @@ export function withdrawnWords(): { title: Bi; sub: Bi } {
  * its acceptance, so nothing more is offered to send; undefined where the order isn't what waits.
  */
 export function emailCorrectedWords(s: Shipment | undefined, org: string): Bi | undefined {
-  return s && s.exporter === org && !orderOf(s) && !openedShipped(s) ? b("The order went to the new address.", "Заказ направлен на новый адрес.") : undefined;
+  return s && s.exporter === org && !orderOf(s) && !dealBehind(s) ? b("The order went to the new address.", "Заказ направлен на новый адрес.") : undefined;
 }

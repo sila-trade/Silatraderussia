@@ -55,8 +55,8 @@ export const clientOffSila = (st: Pick<State, "mandates" | "orgs">, org: string)
  * "the importer" refused the broker in turn). */
 export const importerSide = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) => (runsForClient(st, s) ? s.broker! : s.importer);
 /** Whether `org` sends what `owner` owes on the file: its own, or its client's off Sila it runs the file for (importerSide). */
-export const sendsAsOwner = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">, org: string, owner: string) =>
-  owner === org || (owner === s.importer && importerSide(st, s) === org);
+export const sendsAsOwner = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker"> & Partial<Pick<Shipment, "exporter" | "supplierOff">>, org: string, owner: string) =>
+  owner === org || ((owner === s.importer || (!!s.supplierOff && owner === s.exporter)) && importerSide(st, s) === org);
 
 /**
  * Released to `org` by the importer (or by the broker, to customs and the agencies). A release into a bank's exchange

@@ -165,6 +165,7 @@ export const releasedAbroad = (st: Pick<State, "docs">, s: Shipment): boolean | 
 };
 export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf, reviewStale, reviewStands, reviewedInTime, reviewChanges, draftDropped } from "./declared";
 export { orderOf } from "./stage";
+import { dealBehind } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
 const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agencies || r.when.hs || r.when.conformity);
@@ -752,7 +753,7 @@ export const termsWhy = (s: Pick<Shipment, "incoterm">, it: Pick<ChecklistItem, 
  */
 export const invoiceIn = (s: Pick<Shipment, "checklist">) => { const xs = s.checklist.filter((i) => i.type === "INV" && !i.question); return xs.some((i) => !i.part) && xs.every((i) => !!i.doc || !!i.held); };
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
-export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes" | "payment">>) => !s.exemptions?.some((x) => x.rule === r.id)
+export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes" | "payment" | "shippedAtOpening" | "supplierOff">>) => !s.exemptions?.some((x) => x.rule === r.id)
   && (!r.optional || !!s.asked?.includes(r.id) || s.checklist.some((i) => i.rule === r.id))
   // (a truck under a TIR carnet: the carnet, with the transport and commercial documents, is the transit declaration, so
   // none is asked beside it; ТК ЕАЭС ст. 105 п. 3, the rule's own note; audit R2-78)
@@ -764,7 +765,8 @@ export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemp
   // ship on the contract's terms, and the invoice, not the proforma, is what customs, the bank and the collection work on;
   // under a credit or paid in advance the proforma came first, what the credit was opened or the payment made against;
   // the real shipments' run: a truck's supplier was still asked for its proforma with its invoice and CMR in)
-  && !(r.id === "P-PROFORMA" && (s.payment === "open" || s.payment === "cad") && invoiceIn(s));
+  // (nor once the deal is behind the file, opened after the goods left or with the supplier's papers in the opener's hands)
+  && !(r.id === "P-PROFORMA" && (s.payment === "open" || s.payment === "cad") && (invoiceIn(s) || dealBehind(s)));
 
 /**
  * The requirement a body may lift behind an item, where it may: every requirement asking the item's document of these
@@ -1810,13 +1812,12 @@ export function amendmentChanges(st: Pick<State, "docs">, s: Shipment, d: Doc, n
 /** The documents of the truck rather than of one buyer's goods (QA RD-07): its registration papers, its TIR carnet and
  * the certificate of approval, and the transit declaration it runs inland under, which covers every consignment on it. */
 export const TRIP_DOCS: readonly DocType[] = ["VEHDOC", "TIR", "TIRAPPR", "ENTRYDECL"];
-const tripRef = (x?: string) => x?.replace(/[\s-]/g, "").toUpperCase() || undefined;
 /** What ties a file to its truck: the TIR carnet's or the transit declaration's number, and the tractor's plate with the
  * day the carrier took the goods over, as its consignment note states them. */
 function tripKeys(st: Pick<State, "docs">, s: Shipment): string[] {
   const out: string[] = [];
-  for (const t of ["TIR", "ENTRYDECL"] as DocType[]) { const n = tripRef(docOf(st, s, t)?.number); if (n) out.push(`${t}:${n}`); }
-  const cmr = docOf(st, s, "CMR"), plate = tripRef(cmr?.plate);
+  for (const t of ["TIR", "ENTRYDECL"] as DocType[]) { const n = paperRef(docOf(st, s, t)?.number); if (n) out.push(`${t}:${n}`); }
+  const cmr = docOf(st, s, "CMR"), plate = paperRef(platesOf(cmr?.plate)[0]);
   if (plate && cmr?.onBoard) out.push(`truck:${plate}:${cmr.onBoard.slice(0, 10)}`);
   return out;
 }
@@ -2073,6 +2074,14 @@ export const checkMeaning = (k: CheckKey) => MEANING[k] ?? {};
  * checked under an earlier release) means the same. */
 export const meant = (c: Check): Check => ({ ...checkMeaning(c.key as CheckKey), ...c });
 
+/** The customs post the file's transport document delivers the goods to, where it names one of the posts (by its
+ * LOCODE or its name): the port a bill discharges at, the airport a waybill arrives at, the post a consignment note or a
+ * multimodal bill delivers at. A place that is none of the posts names none. */
+export const postNamed = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): string | undefined => {
+  const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
+  return tr ? Object.keys(POSTS).find((k) => (!!tr.podCode && POSTS[k].locode === tr.podCode) || (!!tr.pod?.en && POSTS[k].name.en === tr.pod.en)) : undefined;
+};
+
 export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "papers">, s: Shipment): Check[] {
   const inv = docOf(st, s, "INV");
   const pl = docOf(st, s, "PL");
@@ -2257,14 +2266,13 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const badPlates = [tr.plate, tr.trailer].filter((p): p is string => !!p?.trim()).filter((p) => !p.split(/[,;/]+/).every((x) => /\d/.test(x) && /^[\p{L}\d\s.-]+$/u.test(x.trim())));
     // (the vehicle's papers name the plates the consignment note does, QA RL-06; shortcut: letters as typed, a Latin A is no
     // Cyrillic А, until plates are read in the reader's own form)
-    const plateSet = (x?: string) => (x ?? "").split(/[,;/]+/).map((p) => p.replace(/[\s.-]/g, "").toUpperCase()).filter(Boolean);
     // (the TIR approval is the load compartment's: a semi-trailer's own, never its tractor's, so one of the note's plates on
     // it is enough, TIR Convention 1975 Annex 3; audit R2-83)
-    const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...plateSet(d?.plate), ...plateSet(d?.trailer)]);
-      const mine = [...plateSet(tr.plate), ...plateSet(tr.trailer)];
+    const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...platesOf(d?.plate), ...platesOf(d?.trailer)].map(paperRef));
+      const mine = [...platesOf(tr.plate), ...platesOf(tr.trailer)];
       if (!d || !has.size) return [];
-      if (t === "TIRAPPR") return mine.some((p) => has.has(p)) ? [] : mine.slice(-1).map((p) => ({ p, d }));
-      return mine.filter((p) => !has.has(p)).map((p) => ({ p, d })); });
+      if (t === "TIRAPPR") return mine.some((p) => has.has(paperRef(p))) ? [] : mine.slice(-1).map((p) => ({ p, d }));
+      return mine.filter((p) => !has.has(paperRef(p))).map((p) => ({ p, d })); });
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
     const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(containerNo).filter((c) => !/^\d+$/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
@@ -2315,7 +2323,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     (manual run 8, M122). By sea on to a station inland, the bill discharges at an EAEU port, or delivers at the
   //     station itself: either is the file's way in (catalog.ts onByRail)
   if (tr) {
-    const at = Object.keys(POSTS).find((k) => (!!tr.podCode && POSTS[k].locode === tr.podCode) || (!!tr.pod?.en && POSTS[k].name.en === tr.pod.en));
+    const at = postNamed(st, s);
     if (at) {
       const same = at === s.post || (onByRail(s) && POSTS[at].mode === "sea");
       const doc = { text: docOn(s, tr.type, "short") }, there = { text: POSTS[at].name }, here = { text: POSTS[s.post]?.name ?? b(s.post) };
@@ -2871,6 +2879,13 @@ const LOOKALIKE: Record<string, string> = { А: "A", В: "B", Е: "E", К: "K", 
  */
 export const paperRef = (x?: string) => (x ?? "").toUpperCase().replace(/[^0-9A-ZА-ЯЁ]/g, "").replace(/[АВЕКМНОРСТУХ]/g, (c) => LOOKALIKE[c]);
 const refOf = paperRef;
+/**
+ * The plates a document's plate field names, each as it is compared: a field may hold the tractor's and the trailer's
+ * («А417ВС 77 / ЕК2205 50»), the tractor first, and a Russian plate's letters are the twelve Cyrillic ones that print as
+ * Latin (ГОСТ Р 50577-2018), typed in Cyrillic on one document and in Latin on a foreign one: the same plate either way
+ * (the real shipments' run). Each as written, for the sender to see; compared as paperRef has it.
+ */
+export const platesOf = (x?: string): string[] => (x ?? "").split(/[,;/]+/).map((p) => p.trim()).filter((p) => !!paperRef(p));
 /**
  * Each paper on the file issued for one consignment that an earlier live file already carries: the same kind and number,
  * from the same supplier, or from the same issuer where both name it (a chamber's certificate, a carrier's bill). Another
