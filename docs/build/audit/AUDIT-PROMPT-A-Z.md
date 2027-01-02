@@ -49,6 +49,12 @@ falls short; never described as a feature of the product.
   sender would; a field read wrong and marked as sure is a finding, one read wrong and sent to the sender to confirm is
   not.
 - **Don't stop at a blocker:** log it, work around it if a real company could, else go on with the next step.
+- **Look at every picture you take, critically.** A screenshot saved is not a screen checked. Open each one and write in
+  the step log what it shows beyond the page's text: what leads and what the one thing to do is, what repeats, what is
+  cut off, overlapping, empty or out of order, English on a Russian screen, a status shown twice, and anything that
+  differs from the screen the owner approved (`docs/build/SCREENS-LOCK.md`,
+  `docs/build/audit/2026-12-23/Sila-screens-decisions.pdf`). The page's text alone misses these: the real shipments' run
+  found a choice labelled with three regulations' titles at once, four times over, only on the picture.
 - **The law only at its source, in the edition in force on the step's day.** Russia's acts: pravo.gov.ru
   (actual.pravo.gov.ru for the wording in force, publication.pravo.gov.ru for the official publication). The EAEU's:
   docs.eaeunion.org (legal portal) and eec.eaeunion.org (the Commission's lists, the ЕТТ, the technical regulations).
@@ -314,6 +320,9 @@ second run in one account.
 - The inbox addresses sent to the owner for `SANDBOX_MAIL_TO`, and the owner's answer noted; the staff seat for the run.
 - `ru-17-18.cjs` written and printed; a fresh pack set per workstream, with its own companies; the local stacks up (each workstream its own ports, database
   names and Keycloak container, as `2026-12-29/BRIEF.md` laid them out).
+- After the run, before the report: the lead opens the pictures of every screen family for every party itself, at
+  1360 and 390 px, against the screens the owner approved; a screen changed from them without the owner's decision is a
+  finding, whether or not an agent logged it.
 - After the run: the audit's companies on the sandbox listed (`COMPANIES.md`), for the owner to keep or remove.
 
 ## What to ask at every step (besides now against should be)
@@ -703,7 +712,9 @@ from its text alone (`AUDIT-PROMPT-3.md` §8.10): the screen or e-mail quote ret
 found by `grep`, the norm re-read at its source in the edition in force, the `path:line` opened at the audited commit
 and at the branch head, the rule confirmed as the rule and not one symptom of it. Verdict per card: подтверждено,
 исправлено (rewritten), опровергнуто (with what it saw), уже исправлено на ветке. Only confirmed cards reach the report
-as defects; it also checks a tenth of the passes.
+as defects. It also opens the pictures of every card and of a tenth of the passes, drawn across every workstream and
+party, and looks for what the agent missed; a defect on a pass's picture is a new card, and that workstream's other
+pass pictures are then all opened again.
 
 ## What to hand back
 In `docs/build/audit/<date>-a-z/`, in Russian (code, paths and commands as they are), committed by the lead on its own
