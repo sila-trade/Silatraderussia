@@ -1,0 +1,22 @@
+To: t1-supplier@t1.az.test
+Template/kind: claim
+Status: skipped
+Subject: Your Sila account for Ningbo Haishu Office Furniture Co., Ltd. · Ваша учетная запись Sila для Ningbo Haishu Office Furniture Co., Ltd.
+
+Your Sila account for Ningbo Haishu Office Furniture Co., Ltd.
+
+Someone asked for a Sila account for your company from one of its request links. Open the link to set your password, and every shipment you are asked to work on in Sila then comes to one place. The link works for 7 days.
+
+Set up the account: http://localhost:8211/accept/?token=<masked>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+— — —
+
+Ваша учетная запись Sila для Ningbo Haishu Office Furniture Co., Ltd.
+
+Кто-то запросил учетную запись Sila для вашей компании по одной из ее ссылок на запросы. Откройте ссылку, чтобы задать пароль: все поставки, по которым вас попросят работать в Sila, будут собраны в одном месте. Ссылка действует 7 дней.
+
+Настроить учетную запись: http://localhost:8211/accept/?token=<masked>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.

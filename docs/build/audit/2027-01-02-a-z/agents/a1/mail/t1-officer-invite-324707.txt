@@ -1,0 +1,22 @@
+To: t1-officer@t1.az.test
+Template/kind: invite
+Status: skipped
+Subject: Sila staff t1 приглашает вас в ФТС России на Sila · Sila staff t1 added you to FTS of Russia on Sila
+
+Sila staff t1 приглашает вас в ФТС России на Sila
+
+Чтобы начать, задайте пароль. Ссылка действует 7 дней.
+
+Принять и задать пароль: http://localhost:8211/accept/?token=<masked>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Sila staff t1 added you to FTS of Russia on Sila
+
+Set your password to start. The link works for 7 days.
+
+Accept and set a password: http://localhost:8211/accept/?token=<masked>
+
+If you didn't ask for this, you can ignore this e-mail.

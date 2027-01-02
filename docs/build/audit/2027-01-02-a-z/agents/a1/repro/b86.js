@@ -1,0 +1,10 @@
+const o = {};
+const imp = "org-py37n3cz3njd3m20", off = "org-s0enameypjrtheac";
+o.sup2 = await cmd("brk", "inviteOrg", ["Shenzhen Linkwave Networks Co., Ltd.", "CN", "t1-supplier2@t1.az.test", "exporter"]);
+const s2 = JSON.parse(o.sup2.body).result;
+o.row2 = await cmd("brk", "createShipment", [{ importer: imp, mode: "air", country: "CN", post: "airport", exporter: s2, currency: "USD", incoterm: "FCA", codes: ["8517620009"], value: 43760, share: true, payment: "advance", autoRelease: true }]);
+o.sup9 = await cmd("brk", "inviteOrg", ["Medtech Leipzig GmbH", "DE", "", "exporter"]);
+const s9 = JSON.parse(o.sup9.body).result;
+o.six = await cmd("brk", "createShipment", [{ importer: off, mode: "air", country: "DE", post: "airport", exporter: s9, currency: "EUR", incoterm: "EXW", codes: ["901890"], share: false, payment: "open" }]);
+o.row9 = await cmd("brk", "createShipment", [{ importer: off, mode: "air", country: "DE", post: "airport", exporter: s9, currency: "EUR", incoterm: "EXW", codes: ["9018908409"], value: 18400, share: false, payment: "open" }]);
+return o;

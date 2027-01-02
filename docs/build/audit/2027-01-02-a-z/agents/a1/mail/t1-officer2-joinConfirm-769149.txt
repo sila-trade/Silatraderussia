@@ -1,0 +1,22 @@
+To: t1-officer2@t1.az.test
+Template/kind: joinConfirm
+Status: skipped
+Subject: Подтвердите запрос на присоединение к ФТС России на Sila · Confirm your request to join FTS of Russia on Sila
+
+Подтвердите запрос на присоединение к ФТС России на Sila
+
+Откройте ссылку, чтобы подтвердить этот адрес. Затем ваш запрос получит руководитель в ФТС России, который одобрит или отклонит его. Если запрос одобрят, Sila пришлет письмо для настройки входа. Ссылка действует 24 часа.
+
+Подтвердить и отправить запрос: http://localhost:8211/join/?confirm=<masked>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your request to join FTS of Russia on Sila
+
+Open the link to confirm this address. Your request then goes to a head at FTS of Russia, who approves or refuses it. If it is approved, Sila e-mails you to set your sign-in. The link works for 24 hours.
+
+Confirm and send the request: http://localhost:8211/join/?confirm=<masked>
+
+If you didn't ask for this, you can ignore this e-mail.

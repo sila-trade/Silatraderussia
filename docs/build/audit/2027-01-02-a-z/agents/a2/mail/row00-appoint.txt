@@ -1,0 +1,147 @@
+
+=== to: t3-broker@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Олег Орлов-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Олег Орлов-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Олег Орлов-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную.
+
+Открыть Sila: http://localhost:8213/broker/team/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified.
+
+Open Sila: http://localhost:8213/broker/team/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Здравствуйте, Олег Орлов-Т3!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Ирина Соколова-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Ирина Соколова-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Повторная регистрация вашей компании · Someone registered your company again
+Здравствуйте, Ирина Соколова-Т3!
+
+Повторная регистрация вашей компании
+Ирина Соколова-Т3 (t3-importer@t3.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8213/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Someone registered your company again
+Ирина Соколова-Т3 (t3-importer@t3.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8213/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания удалена из Sila · Your company was removed from Sila
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания удалена из Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Открыть Sila: http://localhost:8213/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company was removed from Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Open Sila: http://localhost:8213/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.
+
+Открыть Sila: http://localhost:8213/trade/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.
+
+Open Sila: http://localhost:8213/trade/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

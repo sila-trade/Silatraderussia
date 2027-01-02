@@ -1,0 +1,24 @@
+To: t1-broker@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Компания Общество с ограниченной ответственностью «Т1 Горизонт Трейд» зарегистрировалась в Sila · Общество с ограниченной ответственностью «Т1 Горизонт Трейд» registered on Sila
+
+Здравствуйте, Алексей Викторович!
+
+Компания Общество с ограниченной ответственностью «Т1 Горизонт Трейд» зарегистрировалась в Sila
+Компания подпишет ваше назначение таможенным представителем после проверки в Sila.
+
+Открыть Sila: http://localhost:8211/broker/clients/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Смирнов Алексей Викторович,
+
+Общество с ограниченной ответственностью «Т1 Горизонт Трейд» registered on Sila
+It signs your appointment as its broker once Sila has verified it.
+
+Open Sila: http://localhost:8211/broker/clients/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

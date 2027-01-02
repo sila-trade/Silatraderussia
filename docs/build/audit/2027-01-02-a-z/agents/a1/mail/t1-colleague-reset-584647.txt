@@ -1,0 +1,18 @@
+To: t1-colleague@t1.az.test
+Template/kind: reset
+Status: skipped
+Subject: Задайте новый пароль · Set a new password
+
+Задайте новый пароль
+
+Ваша учетная запись Sila снова привязана к этому адресу, все сеансы завершены. Задайте новый пароль сейчас: тот, кто изменил ваш адрес, может знать старый. Ссылка действует один час и только один раз.
+
+Задать новый пароль: http://localhost:8211/reset-password/?token=<masked>
+
+— — —
+
+Set a new password
+
+Your Sila account is back on this address, and every session was signed out. Set a new password now: whoever changed your address may know the old one. The link works for one hour, once.
+
+Set a new password: http://localhost:8211/reset-password/?token=<masked>

@@ -1,0 +1,405 @@
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+Sberbank: documents released to the importer
+Set BDS-27-01026-B1FT8G2JC8FX5V8B · reference BNK-REL-219
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ПАО Сбербанк: документы выданы импортеру
+Комплект BDS-27-01026-B1FT8G2JC8FX5V8B · номер BNK-REL-219
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+Sberbank: complying presentation, honoured
+Set BDS-27-01026-B1FT8G2JC8FX5V8B · reference BNK-COM-218
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ПАО Сбербанк: соответствующее представление, аккредитив исполнен
+Комплект BDS-27-01026-B1FT8G2JC8FX5V8B · номер BNK-COM-218
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+Sberbank received the originals
+Set BDS-27-01026-B1FT8G2JC8FX5V8B, reference BNK-IN-217. It examines them by 15 Jan 2027, five banking days after receipt (UCP 600 Art. 14(b)).
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ПАО Сбербанк получил оригиналы
+Комплект BDS-27-01026-B1FT8G2JC8FX5V8B, номер BNK-IN-217. Банк проверяет их до 15 янв. 2027 г. — в течение пяти банковских дней после получения (UCP 600, ст. 14(b)).
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+ООО «Т3 ВЭД Партнер» doesn't waive the discrepancies
+Sberbank decides what it does with the documents. You may present corrected documents while the credit allows.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ООО «Т3 ВЭД Партнер» не отказывается от возражений по расхождениям
+ПАО Сбербанк решает, как поступить с документами. Вы можете представить исправленные документы, пока это позволяет аккредитив.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+Sberbank refused the documents
+Инвойс ссылается на аккредитив SKB-ILC-26-001970 вместо SKB-ILC-26-001907 (UCP 600, ст. 14 d). Holding the documents pending further instructions from the presenter.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ПАО Сбербанк отказал в принятии документов
+Инвойс ссылается на аккредитив SKB-ILC-26-001970 вместо SKB-ILC-26-001907 (UCP 600, ст. 14 d). Документы удерживаются до дальнейших указаний представляющего лица.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+Sberbank received the originals
+Set BDS-27-01026-P16A4AWVBNE754Y3, reference BNK-IN-213. It examines them by 15 Jan 2027, five banking days after receipt (UCP 600 Art. 14(b)).
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ПАО Сбербанк получил оригиналы
+Комплект BDS-27-01026-P16A4AWVBNE754Y3, номер BNK-IN-213. Банк проверяет их до 15 янв. 2027 г. — в течение пяти банковских дней после получения (UCP 600, ст. 14(b)).
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+ООО «Т3 Полимер Импорт» needs 0 documents, under letter of credit SKB-ILC-26-001907
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ООО «Т3 Полимер Импорт» запрашивает 0 документов, по аккредитиву SKB-ILC-26-001907
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-supplier@t3.az.test · skipped · Shipment SF-27-01026 to ООО «Т3 Полимер Импорт» · Поставка SF-27-01026 для ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Jebel Ali Distribution FZE,
+
+ООО «Т3 Полимер Импорт» sends you an order
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Jebel Ali Distribution FZE. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Jebel Ali Distribution FZE!
+
+ООО «Т3 Полимер Импорт» направляет вам заказ
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Jebel Ali Distribution FZE. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r21-bank@t3.az.test · skipped · Поставка SF-27-01026 · ООО «Т3 Полимер Импорт» · Shipment SF-27-01026 · ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО Сбербанк!
+
+Компания ООО «Т3 Полимер Импорт» отметила ваше требование BNK-ADV-219 как исполненное
+2 янв. 2027 г. Выдайте документы после расчета с вами и отметьте это.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО Сбербанк. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Sberbank,
+
+ООО «Т3 Полимер Импорт» marked your request BNK-ADV-219 as settled
+On 2 Jan 2027. Release the documents once it has settled with you, and record it.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Sberbank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r21-bank@t3.az.test · skipped · Поставка SF-27-01026 · ООО «Т3 Полимер Импорт» · Shipment SF-27-01026 · ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО Сбербанк!
+
+Компания Jebel Ali Distribution FZE направила оригиналы
+Комплект BDS-27-01026-B1FT8G2JC8FX5V8B, курьерской службой DHL Express, номер отслеживания DHL-S217. Отметьте получение, когда оригиналы поступят: проверьте их в течение пяти банковских дней с даты получения.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО Сбербанк. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Sberbank,
+
+Jebel Ali Distribution FZE sent the originals
+Set BDS-27-01026-B1FT8G2JC8FX5V8B, by DHL Express, tracking number DHL-S217. Record them received once they reach you: you examine them within five banking days of receipt.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Sberbank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r21-bank@t3.az.test · skipped · Поставка SF-27-01026 · ООО «Т3 Полимер Импорт» · Shipment SF-27-01026 · ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО Сбербанк!
+
+ООО «Т3 ВЭД Партнер» не отказывается от возражений по расхождениям
+Комплект BDS-27-01026-P16A4AWVBNE754Y3. Примите документы или верните их, указав свой номер.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО Сбербанк. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Sberbank,
+
+ООО «Т3 ВЭД Партнер» doesn't waive the discrepancies
+Set BDS-27-01026-P16A4AWVBNE754Y3. Take up the documents or return them, under your reference.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Sberbank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r21-bank@t3.az.test · skipped · Поставка SF-27-01026 · ООО «Т3 Полимер Импорт» · Shipment SF-27-01026 · ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО Сбербанк!
+
+Компания Jebel Ali Distribution FZE направила оригиналы
+Комплект BDS-27-01026-P16A4AWVBNE754Y3, курьерской службой DHL Express, номер отслеживания DHL-S213. Отметьте получение, когда оригиналы поступят: проверьте их в течение пяти банковских дней с даты получения.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО Сбербанк. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Sberbank,
+
+Jebel Ali Distribution FZE sent the originals
+Set BDS-27-01026-P16A4AWVBNE754Y3, by DHL Express, tracking number DHL-S213. Record them received once they reach you: you examine them within five banking days of receipt.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Sberbank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r21-bank@t3.az.test · skipped · Поставка SF-27-01026 · ООО «Т3 Полимер Импорт» · Shipment SF-27-01026 · ООО «Т3 Полимер Импорт»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО Сбербанк!
+
+Документы представлены по документу «аккредитив»
+От компании Jebel Ali Distribution FZE: 4 документа, сканы для предварительной проверки. Отметьте получение оригиналов, когда они поступят.
+Досье: SF-27-01026
+Товары: Полиэтилен линейный и полиэтилен с удельным весом 0,94 или более
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО Сбербанк. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Sberbank,
+
+Documents presented under the letter of credit
+From Jebel Ali Distribution FZE: 4 documents, as scans to check ahead. Record the originals received once they reach you.
+File: SF-27-01026
+Goods: Ethylene polymers, in primary forms
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Sberbank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.

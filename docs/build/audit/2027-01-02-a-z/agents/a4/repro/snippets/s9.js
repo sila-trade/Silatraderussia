@@ -1,0 +1,11 @@
+const o = {};
+o.future = await call("S", "recordTopUp", ["INV-8TKWF4NV21WRVST0", { order: "777", paidOn: "2027-01-03", rub: 1000 }]);
+o.kop3 = await call("S", "recordTopUp", ["INV-8TKWF4NV21WRVST0", { order: "777", paidOn: "2027-01-02", rub: 1000.555 }]);
+o.ok = await call("S", "recordTopUp", ["INV-8TKWF4NV21WRVST0", { order: "777", paidOn: "2027-01-02", rub: 1000, payerInn: "7816442302" }]);
+o.again = await call("S", "recordTopUp", ["INV-8TKWF4NV21WRVST0", { order: "778", paidOn: "2027-01-02", rub: 1000 }]);
+o.big = await call("S", "recordTopUp", ["INV-SDRXYDBARG70PDWM", { order: "779", paidOn: "2027-01-02", rub: 24999.99, payerInn: "7705482363" }]);
+o.refundOver = await call("S", "recordRefund", ["t4imp", { order: "R-1", paidOn: "2027-01-02", rub: 999999 }]);
+o.imp = await call("I", "recordTopUp", ["INV-V12DN5JPVEB1N32C", { order: "1", paidOn: "2027-01-02", rub: 1234 }]);
+await go("I", "/trade/balance/"); o.page = (await text("I")).slice(0, 1600);
+const m = await mail("t4-imp@t4.az.test"); o.mail = m && m.payload && m.payload.rendered ? { s: m.payload.rendered.subject, t: m.payload.rendered.text.slice(0, 700), st: m.status } : m;
+return o;

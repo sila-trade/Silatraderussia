@@ -1,0 +1,294 @@
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Shipment SF-27-01004 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01004 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Wuhu Everstar Automobile Export Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01004
+Goods: Vehicles, with only spark-ignition internal combustion reciprocating piston engine, cylinder capacity over 1500 but not over 3000cc
+Arrives: Port of Vladivostok
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Wuhu Everstar Automobile Export Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Wuhu Everstar Automobile Export Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01004
+Товары: Транспортные средства только с поршневым двигателем внутреннего…
+Прибытие: Морской порт Владивосток
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Wuhu Everstar Automobile Export Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Wuhu Everstar Automobile Export Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Wuhu Everstar Automobile Export Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Shipment SF-27-01004 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01004 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Wuhu Everstar Automobile Export Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» paid against your proforma invoice
+It sent the bank transfer confirmation BSPB-MT103-26-30771, for USD 316,800.
+File: SF-27-01004
+Goods: Vehicles, with only spark-ignition internal combustion reciprocating piston engine, cylinder capacity over 1500 but not over 3000cc
+Arrives: Port of Vladivostok
+
+Confirm in Sila once the money reaches your account. You are then asked for your shipping documents.
+
+Confirm the payment: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Wuhu Everstar Automobile Export Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Wuhu Everstar Automobile Export Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» произвела оплату по документу «проформа-инвойс»
+Компания направила документ «подтверждение банковского перевода» BSPB-MT103-26-30771 на сумму 316 800 USD.
+Досье: SF-27-01004
+Товары: Транспортные средства только с поршневым двигателем внутреннего…
+Прибытие: Морской порт Владивосток
+
+Подтвердите в Sila поступление денег на ваш счет. После этого у вас будут запрошены отгрузочные документы.
+
+Подтвердить платеж: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Wuhu Everstar Automobile Export Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Shipment SF-27-01004 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01004 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Wuhu Everstar Automobile Export Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01004
+Goods: Vehicles, with only spark-ignition internal combustion reciprocating piston engine, cylinder capacity over 1500 but not over 3000cc
+Arrives: Port of Vladivostok
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Wuhu Everstar Automobile Export Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Wuhu Everstar Automobile Export Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01004
+Товары: Транспортные средства только с поршневым двигателем внутреннего…
+Прибытие: Морской порт Владивосток
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Wuhu Everstar Automobile Export Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Wuhu Everstar Automobile Export Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Wuhu Everstar Automobile Export Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Shipment SF-27-01004 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01004 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Wuhu Everstar Automobile Export Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» paid against your proforma invoice
+It sent the bank transfer confirmation BSPB-MT103-26-30771, for USD 316,800.
+File: SF-27-01004
+Goods: Vehicles, with only spark-ignition internal combustion reciprocating piston engine, cylinder capacity over 1500 but not over 3000cc
+Arrives: Port of Vladivostok
+
+Confirm in Sila once the money reaches your account. You are then asked for your shipping documents.
+
+Confirm the payment: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Wuhu Everstar Automobile Export Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Wuhu Everstar Automobile Export Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» произвела оплату по документу «проформа-инвойс»
+Компания направила документ «подтверждение банковского перевода» BSPB-MT103-26-30771 на сумму 316 800 USD.
+Досье: SF-27-01004
+Товары: Транспортные средства только с поршневым двигателем внутреннего…
+Прибытие: Морской порт Владивосток
+
+Подтвердите в Sila поступление денег на ваш счет. После этого у вас будут запрошены отгрузочные документы.
+
+Подтвердить платеж: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Wuhu Everstar Automobile Export Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Wuhu Everstar Automobile Export Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Wuhu Everstar Automobile Export Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Shipment SF-27-01004 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01004 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Wuhu Everstar Automobile Export Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01004
+Goods: Vehicles, with only spark-ignition internal combustion reciprocating piston engine, cylinder capacity over 1500 but not over 3000cc
+Arrives: Port of Vladivostok
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Wuhu Everstar Automobile Export Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Wuhu Everstar Automobile Export Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01004
+Товары: Транспортные средства только с поршневым двигателем внутреннего…
+Прибытие: Морской порт Владивосток
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Wuhu Everstar Automobile Export Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Wuhu Everstar Automobile Export Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Wuhu Everstar Automobile Export Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Shipment SF-27-01004 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01004 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Wuhu Everstar Automobile Export Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» paid against your proforma invoice
+It sent the bank transfer confirmation BSPB-MT103-26-30771, for USD 316,800.
+File: SF-27-01004
+Goods: Vehicles, with only spark-ignition internal combustion reciprocating piston engine, cylinder capacity over 1500 but not over 3000cc
+Arrives: Port of Vladivostok
+
+Confirm in Sila once the money reaches your account. You are then asked for your shipping documents.
+
+Confirm the payment: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Wuhu Everstar Automobile Export Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Wuhu Everstar Automobile Export Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» произвела оплату по документу «проформа-инвойс»
+Компания направила документ «подтверждение банковского перевода» BSPB-MT103-26-30771 на сумму 316 800 USD.
+Досье: SF-27-01004
+Товары: Транспортные средства только с поршневым двигателем внутреннего…
+Прибытие: Морской порт Владивосток
+
+Подтвердите в Sila поступление денег на ваш счет. После этого у вас будут запрошены отгрузочные документы.
+
+Подтвердить платеж: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Wuhu Everstar Automobile Export Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Wuhu Everstar Automobile Export Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Wuhu Everstar Automobile Export Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r08-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Wuhu Everstar Automobile Export Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Wuhu Everstar Automobile Export Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.

@@ -1,0 +1,496 @@
+
+=== to: t3-r18-supplier@t3.az.test · skipped · Shipment SF-27-01024 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01024 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Everbright Lighting Co., Ltd.,
+
+VTB Bank: documents released to the importer
+Set BDS-27-01024-HKFTEA9QRJ1M0A41 · reference BNK-REL-1811
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Everbright Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Everbright Lighting Co., Ltd.!
+
+Банк ВТБ (ПАО): документы выданы импортеру
+Комплект BDS-27-01024-HKFTEA9QRJ1M0A41 · номер BNK-REL-1811
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Everbright Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r18-supplier@t3.az.test · skipped · Shipment SF-27-01024 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01024 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Everbright Lighting Co., Ltd.,
+
+VTB Bank: complying presentation, honoured
+Set BDS-27-01024-HKFTEA9QRJ1M0A41 · reference BNK-COM-1810
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Everbright Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Everbright Lighting Co., Ltd.!
+
+Банк ВТБ (ПАО): соответствующее представление, аккредитив исполнен
+Комплект BDS-27-01024-HKFTEA9QRJ1M0A41 · номер BNK-COM-1810
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Everbright Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r18-supplier@t3.az.test · skipped · Shipment SF-27-01024 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01024 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Everbright Lighting Co., Ltd.,
+
+VTB Bank received the originals
+Set BDS-27-01024-HKFTEA9QRJ1M0A41, reference BNK-IN-189. It examines them by 15 Jan 2027, five banking days after receipt (UCP 600 Art. 14(b)).
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Everbright Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Everbright Lighting Co., Ltd.!
+
+Банк ВТБ (ПАО) получил оригиналы
+Комплект BDS-27-01024-HKFTEA9QRJ1M0A41, номер BNK-IN-189. Банк проверяет их до 15 янв. 2027 г. — в течение пяти банковских дней после получения (UCP 600, ст. 14(b)).
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Everbright Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r18-supplier@t3.az.test · skipped · Shipment SF-27-01024 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01024 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Everbright Lighting Co., Ltd.,
+
+Amendment 1 to letter of credit SKB-ILC-26-002116
+Accept or reject it on the shipment: the credit stands as it was until you do
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the amendment: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Everbright Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Everbright Lighting Co., Ltd.!
+
+Изменение 1 к аккредитиву SKB-ILC-26-002116
+Примите или отклоните его в поставке: до этого аккредитив остается прежним
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Открыть изменение: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Everbright Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r18-supplier@t3.az.test · skipped · Shipment SF-27-01024 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01024 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Everbright Lighting Co., Ltd.,
+
+ООО «Т3 Горизонт Трейд» needs 0 documents, under letter of credit SKB-ILC-26-002116
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Everbright Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Everbright Lighting Co., Ltd.!
+
+ООО «Т3 Горизонт Трейд» запрашивает 0 документов, по аккредитиву SKB-ILC-26-002116
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Everbright Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r18-supplier@t3.az.test · skipped · Shipment SF-27-01024 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01024 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Everbright Lighting Co., Ltd.,
+
+ООО «Т3 Горизонт Трейд» sends you an order
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrives: Moscow railway stations
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Everbright Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Everbright Lighting Co., Ltd.!
+
+ООО «Т3 Горизонт Трейд» направляет вам заказ
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибытие: Железнодорожные станции Москвы
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Everbright Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r18-bank@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, Банк ВТБ (ПАО)!
+
+Компания ООО «Т3 Горизонт Трейд» отметила ваше требование BNK-ADV-1811 как исполненное
+2 янв. 2027 г. Выдайте документы после расчета с вами и отметьте это.
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Банк ВТБ (ПАО). Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello VTB Bank,
+
+ООО «Т3 Горизонт Трейд» marked your request BNK-ADV-1811 as settled
+On 2 Jan 2027. Release the documents once it has settled with you, and record it.
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for VTB Bank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-bank@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, Банк ВТБ (ПАО)!
+
+Компания Ningbo Everbright Lighting Co., Ltd. направила оригиналы
+Комплект BDS-27-01024-HKFTEA9QRJ1M0A41, курьерской службой DHL Express, номер отслеживания DHL-S189. Отметьте получение, когда оригиналы поступят: проверьте их в течение пяти банковских дней с даты получения.
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Банк ВТБ (ПАО). Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello VTB Bank,
+
+Ningbo Everbright Lighting Co., Ltd. sent the originals
+Set BDS-27-01024-HKFTEA9QRJ1M0A41, by DHL Express, tracking number DHL-S189. Record them received once they reach you: you examine them within five banking days of receipt.
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for VTB Bank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-bank@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, Банк ВТБ (ПАО)!
+
+Документы представлены по документу «аккредитив»
+От компании Ningbo Everbright Lighting Co., Ltd.: 3 документа, сканы для предварительной проверки. Отметьте получение оригиналов, когда они поступят.
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Банк ВТБ (ПАО). Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello VTB Bank,
+
+Documents presented under the letter of credit
+From Ningbo Everbright Lighting Co., Ltd.: 3 documents, as scans to check ahead. Record the originals received once they reach you.
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for VTB Bank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-bank@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, Банк ВТБ (ПАО)!
+
+Ningbo Everbright Lighting Co., Ltd.: изменение № 1 принято
+Аккредитив SKB-ILC-26-002116
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Банк ВТБ (ПАО). Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello VTB Bank,
+
+Ningbo Everbright Lighting Co., Ltd. accepted amendment 1
+Letter of credit SKB-ILC-26-002116
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for VTB Bank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-bank@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, Банк ВТБ (ПАО)!
+
+ООО «Т3 Горизонт Трейд» просит изменить документ «аккредитив»
+Продлите последнюю дату отгрузки на одну неделю
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Банк ВТБ (ПАО). Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello VTB Bank,
+
+ООО «Т3 Горизонт Трейд» asks for an amendment to the letter of credit
+Extend the latest shipment date by one week
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for VTB Bank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-bank@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, Банк ВТБ (ПАО)!
+
+ООО «Т3 Горизонт Трейд» просит изменить документ «аккредитив»
+Продлите последнюю дату отгрузки на две недели
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Банк ВТБ (ПАО). Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello VTB Bank,
+
+ООО «Т3 Горизонт Трейд» asks for an amendment to the letter of credit
+Extend the latest shipment date by two weeks
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for VTB Bank. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-forwarder@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ООО «Т3 Невский Экспедитор»!
+
+ООО «Т3 Горизонт Трейд» запрашивает у вас документ «деливери-ордер»
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ООО «Т3 Невский Экспедитор». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello ООО «Т3 Невский Экспедитор»,
+
+ООО «Т3 Горизонт Трейд» needs your delivery order
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for ООО «Т3 Невский Экспедитор». Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-forwarder@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ООО «Т3 Невский Экспедитор»!
+
+ООО «Т3 Горизонт Трейд» запрашивает у вас документ «транзитная декларация»
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибыло: Железнодорожные станции Москвы · 2 янв. 2027 г.
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ООО «Т3 Невский Экспедитор». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello ООО «Т3 Невский Экспедитор»,
+
+ООО «Т3 Горизонт Трейд» needs your transit declaration
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrived: Moscow railway stations · 2 Jan 2027
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for ООО «Т3 Невский Экспедитор». Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-forwarder@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ООО «Т3 Невский Экспедитор»!
+
+Компания ООО «Т3 Горизонт Трейд» направила вам документ «упаковочный лист»
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибытие: Железнодорожные станции Москвы
+
+Документы доступны вам в досье.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ООО «Т3 Невский Экспедитор». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello ООО «Т3 Невский Экспедитор»,
+
+ООО «Т3 Горизонт Трейд» sent you the packing list
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrives: Moscow railway stations
+
+The documents are in the file for you now.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for ООО «Т3 Невский Экспедитор». Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r18-forwarder@t3.az.test · skipped · Поставка SF-27-01024 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01024 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ООО «Т3 Невский Экспедитор»!
+
+Компания ООО «Т3 Горизонт Трейд» направила вам документ «коммерческий инвойс»
+Досье: SF-27-01024
+Товары: Светильники и осветительное оборудование и лампы светодиодные (LED)
+Прибытие: Железнодорожные станции Москвы
+
+Документы доступны вам в досье.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ООО «Т3 Невский Экспедитор». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello ООО «Т3 Невский Экспедитор»,
+
+ООО «Т3 Горизонт Трейд» sent you the commercial invoice
+File: SF-27-01024
+Goods: Luminaires and light fittings, electric and light-emitting diode light sources
+Arrives: Moscow railway stations
+
+The documents are in the file for you now.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for ООО «Т3 Невский Экспедитор». Sila carries documents inside the platform only: this e-mail holds the link, never a document.

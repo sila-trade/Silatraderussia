@@ -1,0 +1,41 @@
+{
+ "t2-broker@t2.az.test": [
+  {
+   "subject": "Поставка SF-27-01001 · ООО «Т2 АлюмСтрой Профиль» · Shipment SF-27-01001 · ООО «Т2 АлюмСтрой Профиль»",
+   "text": "Здравствуйте, Кирилл Морозов!\n\nГотово к декларированию\nВсе документы получены и проверены\nДосье: SF-27-01001\nТовары: Профили\nПрибытие: Львовский таможенный пост, Московская область · 5 янв. 2027 г.\n\nПодготовьте декларацию по проекту декларации досье, затем подайте ее в информационную систему таможни.\n\nОткрыть проект декларации: http://localhost:8212/broker/declaration/?id=SF-27-01001\n\nВы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.\n\n— — —\n\nHello Кирилл Морозов,\n\nReady to declare\nEvery document is in and checked\nFile: SF-27-01001\nGoods: Alloys, bars, rods and profiles, other than hollow\nArrives: Lvovsky customs post, Moscow region · 5 Jan 2027\n\nPrepare the declaration from the file's declaration sheet, then file it in the customs system.\n\nOpen the declaration sheet: http://localhost:8212/broker/declaration/?id=SF-27-01001\n\nYou get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.",
+   "status": "skipped"
+  },
+  {
+   "subject": "Компания ООО «Т2 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т2 Балтика Фудс Трейдинг» asks you to be its customs broker",
+   "text": "Здравствуйте, Кирилл Морозов!\n\nКомпания ООО «Т2 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем\nПримите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.\n\nКлиент получит ваш ответ.\n\nОтветить на запрос: http://localhost:8212/broker/requests/\n\nВы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.\n\n— — —\n\nHello Кирилл Морозов,\n\nООО «Т2 Балтика Фудс Трейдинг» asks you to be its customs broker\nAccept or decline in Sila. Its shipments reach you once you accept.\n\nYour client hears your answer.\n\nAnswer the request: http://localhost:8212/broker/requests/\n\nYou get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.",
+   "status": "skipped"
+  },
+  {
+   "subject": "Ваша компания проверена · Your company is verified",
+   "text": "Здравствуйте, Кирилл Морозов!\n\nВаша компания проверена\nТеперь ваши документы и досье показывают вашу компанию как проверенную.\n\nОткрыть Sila: http://localhost:8212/broker/team/\n\nВы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.\n\n— — —\n\nHello Кирилл Морозов,\n\nYour company is verified\nYour documents and files now show your company as verified.\n\nOpen Sila: http://localhost:8212/broker/team/\n\nYou get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.",
+   "status": "skipped"
+  },
+  {
+   "subject": "Подтвердите адрес электронной почты · Confirm your e-mail address",
+   "text": "Подтвердите адрес электронной почты\n\nЗдравствуйте, Кирилл Морозов! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.\n\nПодтвердить адрес: http://localhost:8212/verify-email/?token=[скрыт]\n\nЕсли вы этого не запрашивали, просто проигнорируйте это письмо.\n\n— — —\n\nConfirm your e-mail address\n\nHello Кирилл Морозов, confirm this address to finish setting up your Sila account. The link works for 24 hours.\n\nConfirm e-mail: http://localhost:8212/verify-email/?token=[скрыт]\n\nIf you didn't ask for this, you can ignore this e-mail.",
+   "status": "skipped"
+  }
+ ],
+ "t2-importer@t2.az.test": [
+  {
+   "subject": "Компания ООО «Т2 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т2 Оазис Таможенный Брокер» accepted your appointment",
+   "text": "Здравствуйте, Раиса Кондратьева!\n\nКомпания ООО «Т2 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем\nТеперь ваши поставки поступают к нему.\n\nОткрыть Sila: http://localhost:8212/trade/partners/\n\nВы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.\n\n— — —\n\nHello Раиса Кондратьева,\n\nООО «Т2 Оазис Таможенный Брокер» accepted your appointment\nYour shipments reach it from now.\n\nOpen Sila: http://localhost:8212/trade/partners/\n\nYou get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.",
+   "status": "skipped"
+  },
+  {
+   "subject": "Ваша компания проверена · Your company is verified",
+   "text": "Здравствуйте, Раиса Кондратьева!\n\nВаша компания проверена\nТеперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.\n\nОткрыть Sila: http://localhost:8212/trade/\n\nВы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.\n\n— — —\n\nHello Раиса Кондратьева,\n\nYour company is verified\nYour documents and files now show your company as verified. You can open shipments and appoint your customs broker.\n\nOpen Sila: http://localhost:8212/trade/\n\nYou get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.",
+   "status": "skipped"
+  },
+  {
+   "subject": "Подтвердите адрес электронной почты · Confirm your e-mail address",
+   "text": "Подтвердите адрес электронной почты\n\nЗдравствуйте, Раиса Кондратьева! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.\n\nПодтвердить адрес: http://localhost:8212/verify-email/?token=[скрыт]\n\nЕсли вы этого не запрашивали, просто проигнорируйте это письмо.\n\n— — —\n\nConfirm your e-mail address\n\nHello Раиса Кондратьева, confirm this address to finish setting up your Sila account. The link works for 24 hours.\n\nConfirm e-mail: http://localhost:8212/verify-email/?token=[скрыт]\n\nIf you didn't ask for this, you can ignore this e-mail.",
+   "status": "skipped"
+  }
+ ]
+}

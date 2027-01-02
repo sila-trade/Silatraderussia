@@ -1,0 +1,22 @@
+To: t1-importer@t1.az.test
+Template/kind: verify
+Status: skipped
+Subject: Подтвердите адрес электронной почты · Confirm your e-mail address
+
+Подтвердите адрес электронной почты
+
+Здравствуйте, Мария Петровна! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8211/verify-email/?token=<masked>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Иванова Мария Петровна, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8211/verify-email/?token=<masked>
+
+If you didn't ask for this, you can ignore this e-mail.

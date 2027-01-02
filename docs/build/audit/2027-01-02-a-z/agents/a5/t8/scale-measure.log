@@ -1,0 +1,6 @@
+state of one of tpartner's people: 500 files, 2562 documents, 300 notices, 1000 messages, 0 history
+  9159 KB as JSON, 228 KB compressed; built in 1372 ms (median of 7, slowest 2997 ms)
+a command:
+  a message on one file to its importer: 22 ms (median of 5, slowest 30 ms)
+  a message to that importer, not on a file (277 files shared): 185 ms (median of 5, slowest 207 ms)
+the day's reminders: 503 files in 3 pages, 168 files reminded, in 1507 ms

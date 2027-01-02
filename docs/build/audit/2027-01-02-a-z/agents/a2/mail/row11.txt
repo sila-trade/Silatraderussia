@@ -1,0 +1,538 @@
+
+=== to: t3-r11-supplier@t3.az.test · skipped · Shipment SF-27-01020 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01020 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Karadeniz Fındık İhracat A.Ş.,
+
+Bank Saint Petersburg: documents released to the importer
+Set BDS-27-01020-NYWNPWJMWWDE0XEA · reference BNK-REL-115
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Karadeniz Fındık İhracat A.Ş. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Karadeniz Fındık İhracat A.Ş.!
+
+ПАО «Банк «Санкт-Петербург»: документы выданы импортеру
+Комплект BDS-27-01020-NYWNPWJMWWDE0XEA · номер BNK-REL-115
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Karadeniz Fındık İhracat A.Ş. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r11-supplier@t3.az.test · skipped · Shipment SF-27-01020 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01020 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Karadeniz Fındık İhracat A.Ş.,
+
+Bank Saint Petersburg: complying presentation, honoured
+Set BDS-27-01020-NYWNPWJMWWDE0XEA · reference BNK-COM-114
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Karadeniz Fındık İhracat A.Ş. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Karadeniz Fındık İhracat A.Ş.!
+
+ПАО «Банк «Санкт-Петербург»: соответствующее представление, аккредитив исполнен
+Комплект BDS-27-01020-NYWNPWJMWWDE0XEA · номер BNK-COM-114
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Karadeniz Fındık İhracat A.Ş. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r11-supplier@t3.az.test · skipped · Shipment SF-27-01020 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01020 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Karadeniz Fındık İhracat A.Ş.,
+
+ООО «Т3 Балтика Фудс Трейдинг» needs 2 documents, 1 of them called for by letter of credit BSPB-ILC-26-005641
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+- Certificate of origin
+- Packing list
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Karadeniz Fındık İhracat A.Ş. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Karadeniz Fındık İhracat A.Ş.!
+
+ООО «Т3 Балтика Фудс Трейдинг» запрашивает 2 документа, из них 1 требуются по аккредитиву BSPB-ILC-26-005641
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+- Сертификат о происхождении товара
+- Упаковочный лист
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Karadeniz Fındık İhracat A.Ş. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r11-supplier@t3.az.test · skipped · Shipment SF-27-01020 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01020 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Karadeniz Fındık İhracat A.Ş.,
+
+New dates
+By ООО «Т3 Балтика Фудс Трейдинг»: arrived 2 Jan
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Karadeniz Fındık İhracat A.Ş. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Karadeniz Fındık İhracat A.Ş.!
+
+Новые даты
+Даты изменила компания ООО «Т3 Балтика Фудс Трейдинг»: товары прибыли 2 янв.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Karadeniz Fındık İhracat A.Ş. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r11-supplier@t3.az.test · skipped · Shipment SF-27-01020 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01020 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Karadeniz Fındık İhracat A.Ş.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrives: Port of Novorossiysk
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Karadeniz Fındık İhracat A.Ş. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Karadeniz Fındık İhracat A.Ş.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибытие: Морской порт Новороссийск
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Karadeniz Fındık İhracat A.Ş. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r11-bank@t3.az.test · skipped · Поставка SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит изменить документ «аккредитив»
+Продлите последнюю дату отгрузки на одну неделю
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks for an amendment to the letter of credit
+Extend the latest shipment date by one week
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r11-bank@t3.az.test · skipped · Поставка SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» отметила ваше требование BNK-ADV-115 как исполненное
+2 янв. 2027 г. Выдайте документы после расчета с вами и отметьте это.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» marked your request BNK-ADV-115 as settled
+On 2 Jan 2027. Release the documents once it has settled with you, and record it.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r11-bank@t3.az.test · skipped · Поставка SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания Karadeniz Fındık İhracat A.Ş. направила оригиналы
+Комплект BDS-27-01020-NYWNPWJMWWDE0XEA, курьерской службой DHL Express, номер отслеживания DHL-S114: бумажные оригиналы к документам, представленным в Sila по eUCP. Отметьте их получение, когда они поступят: с этого момента отсчитываются ваши пять банковских дней на проверку.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Karadeniz Fındık İhracat A.Ş. sent the originals
+Set BDS-27-01020-NYWNPWJMWWDE0XEA, by DHL Express, tracking number DHL-S114: paper originals beside the documents presented in Sila under eUCP. Record them received once they reach you: your five banking days to examine run from then.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r11-bank@t3.az.test · skipped · Поставка SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит изменить документ «аккредитив»
+Продлите последнюю дату отгрузки на две недели
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks for an amendment to the letter of credit
+Extend the latest shipment date by two weeks
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r11-bank@t3.az.test · skipped · Поставка SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Документы представлены по документу «аккредитив»
+От компании Karadeniz Fındık İhracat A.Ş.: 5 документов, представлены в электронном виде по eUCP. Проверьте их: оригиналы курьером не направляются.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Documents presented under the letter of credit
+From Karadeniz Fındık İhracat A.Ş.: 5 documents, presented electronically under eUCP. Examine them: nothing follows by courier.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01020 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01020
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибытие: Морской порт Новороссийск
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01020
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrives: Port of Novorossiysk
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» отметила выпуск товаров
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» marked the goods released by customs
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+ООО «Т3 Оазис Таможенный Брокер»: декларация подана в таможенную систему
+Декларация на товары № 10323020/020127/3100011. По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» filed the declaration in the customs system
+Goods declaration 10323020/020127/3100011. Sila's estimate puts no import duty on these goods; import VAT and the customs fee are still due. Customs assesses the payments and draws them from your single personal account at the FCS before release.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: документы выданы импортеру
+Комплект BDS-27-01020-NYWNPWJMWWDE0XEA · номер BNK-REL-115
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: documents released to you
+Set BDS-27-01020-NYWNPWJMWWDE0XEA · reference BNK-REL-115
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» исполняет аккредитив по документам компании Karadeniz Fındık İhracat A.Ş.: возместите банку 336 000 USD
+ПАО «Банк «Санкт-Петербург» принял 5 документов компании Karadeniz Fındık İhracat A.Ş. и направил документ «требование об оплате» BNK-ADV-115. Оплатите 336 000 USD через банк ПАО «Банк «Санкт-Петербург» — в отделении или в интернет-банке, как указано в его запросе. Затем отметьте требование исполненным в Sila, и банк выдаст вам документы после поступления средств.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Откройте документы, затем ответьте своему банку в Sila. Он действует по вашему ответу и записывает свои действия.
+
+Открыть документы: http://localhost:8213/trade/bank-set/?id=SF-27-01020&set=BDS-27-01020-NYWNPWJMWWDE0XEA
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg honours Karadeniz Fındık İhracat A.Ş.'s documents under the credit: settle USD 336,000
+Bank Saint Petersburg took up Karadeniz Fındık İhracat A.Ş.'s 5 documents and sent its request for payment BNK-ADV-115. Pay USD 336,000 through Bank Saint Petersburg, at the branch or in its online banking, as its request says. Then mark it settled in Sila, and the bank releases the documents to you once it has the funds.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.
+
+Open the documents: http://localhost:8213/trade/bank-set/?id=SF-27-01020&set=BDS-27-01020-NYWNPWJMWWDE0XEA
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» отклонил изменение условий документа «аккредитив»
+Вы запросили: Продлите последнюю дату отгрузки на две недели. Номер BNK-AD-11: Новая дата выходит за срок кредитной линии приказодателя. Аккредитив остается в силе на прежних условиях.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg declined the amendment to the letter of credit
+You asked: Extend the latest shipment date by two weeks. Reference BNK-AD-11: Новая дата выходит за срок кредитной линии приказодателя. The credit stands as issued.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+Аккредитив BSPB-ILC-26-005641 открыт банком ПАО «Банк «Санкт-Петербург»
+Сверьте его со своим заявлением и сообщите банку ПАО «Банк «Санкт-Петербург» о любых расхождениях.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибыло: Морской порт Новороссийск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Letter of credit BSPB-ILC-26-005641 issued by Bank Saint Petersburg
+Check it against your application and tell Bank Saint Petersburg of any difference.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrived: Port of Novorossiysk · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01020 от Karadeniz Fındık İhracat A.Ş. · Shipment SF-27-01020 from Karadeniz Fındık İhracat A.Ş.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01020 к оформлению
+Досье передано ей.
+Досье: SF-27-01020
+Товары: Орех лесной, или лещина (Corylus spp.): очищенный от скорлупы
+Прибытие: Морской порт Новороссийск
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01020
+The file is with it now.
+File: SF-27-01020
+Goods: Hazelnuts or filberts, fresh or dried, shelled
+Arrives: Port of Novorossiysk
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01020
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

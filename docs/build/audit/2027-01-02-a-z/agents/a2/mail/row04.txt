@@ -1,0 +1,875 @@
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg: proceeds remitted to you
+Set BDS-27-01018-[id] · reference BNK-REM-040
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург»: выручка переведена продавцу
+Комплект BDS-27-01018-[id] · номер BNK-REM-040
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg: draft paid
+Set BDS-27-01018-[id] · reference BNK-PAI-047
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург»: тратта оплачена
+Комплект BDS-27-01018-[id] · номер BNK-PAI-047
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg: draft accepted, documents released to the importer
+Set BDS-27-01018-[id] · reference BNK-ACC-046, maturing 3 Mar 2027
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург»: тратта акцептована, документы выданы импортеру
+Комплект BDS-27-01018-[id] · номер BNK-ACC-046, срок платежа 3 мар. 2027 г.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg: draft not accepted by the importer
+Reference BNK-U-04. ООО «Т3 Балтика Фудс Трейдинг»'s reason: Цена выше согласованной. Your collection instruction tells the bank to hold the documents while the importer may still pay. Tell Bank Saint Petersburg what to do now: keep holding the documents while ООО «Т3 Балтика Фудс Трейдинг» may still pay, present them again on new terms, release them to a party you name, or have them returned. If you give no instruction by 3 Mar 2027, Bank Saint Petersburg may return the documents.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург»: импортер не акцептовал тратту
+Номер BNK-U-04. Причина (ООО «Т3 Балтика Фудс Трейдинг»): Цена выше согласованной. Ваше инкассовое поручение предписывает банку: хранить документы, пока импортер еще может заплатить. Сообщите банку ПАО «Банк «Санкт-Петербург», что делать: продолжать хранить документы, пока компания ООО «Т3 Балтика Фудс Трейдинг» еще может оплатить, повторно представить их на новых условиях, выдать указанной вами стороне или вернуть. Если указаний не будет до 3 Mar 2027, ПАО «Банк «Санкт-Петербург» может вернуть документы.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg: presented to the importer for acceptance
+Set BDS-27-01018-[id] · reference BNK-ADV-042
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург»: представлено импортеру для акцепта
+Комплект BDS-27-01018-[id] · номер BNK-ADV-042
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg received the originals
+Set BDS-27-01018-[id], reference BNK-IN-042. It presents them to ООО «Т3 Балтика Фудс Трейдинг».
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург» получил оригиналы
+Комплект BDS-27-01018-[id], номер BNK-IN-042. Банк представит их компании ООО «Т3 Балтика Фудс Трейдинг».
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Your documents are sent for collection to Bank Saint Petersburg
+All 6 for collection, as scans. Send Bank Saint Petersburg the originals and record the courier.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+Ваши документы направлены на инкассо в банк ПАО «Банк «Санкт-Петербург»
+Все документы (6) на инкассо, в виде сканов. Направьте оригиналы в банк ПАО «Банк «Санкт-Петербург» и отметьте отправку курьером.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+Bank Saint Petersburg agreed to handle the collection
+Your documents go to it.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ПАО «Банк «Санкт-Петербург» принял инкассо к исполнению
+Ваши документы поступят в банк.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+6 documents to send, with your collection instruction to Bank Saint Petersburg: they go to it for collection.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Certificate of origin, form EAV
+- Bill of lading
+- Insurance certificate
+- Bill of exchange
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+Направьте 6 документов вместе с инкассовым поручением в банк ПАО «Банк «Санкт-Петербург»: документы поступят к нему на инкассо.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Сертификат о происхождении товара формы EAV
+- Коносамент
+- Страховой сертификат
+- Переводной вексель
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+ООО «Т3 Балтика Фудс Трейдинг»'s bank: Bank Saint Petersburg
+Send your proforma invoice first. Your shipping documents and your collection instruction follow it, and go to this bank for collection.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+Банк компании ООО «Т3 Балтика Фудс Трейдинг»: ПАО «Банк «Санкт-Петербург»
+Сначала направьте проформу-инвойс, затем отгрузочные документы и инкассовое поручение: они поступят в этот банк на инкассо.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-supplier@t3.az.test · skipped · Shipment SF-27-01018 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01018 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Mekong Delta Spice Export JSC,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Mekong Delta Spice Export JSC. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Mekong Delta Spice Export JSC!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Mekong Delta Spice Export JSC. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» отметила акцептованную тратту как оплаченную
+2 янв. 2027 г. Когда средства поступят к вам, отметьте платеж и перечислите выручку.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» marked the accepted draft paid
+On 2 Jan 2027. Once the funds are with you, record the payment and remit the proceeds.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» отметила акцепт тратты
+Акцепт подписан 2 янв. 2027 г. Отметьте акцепт с датой платежа по тратте и выдайте документы.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» marked the draft accepted
+It signed its acceptance on 2 Jan 2027. Record the acceptance with the draft's maturity date, and release the documents.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Mekong Delta Spice Export JSC: хранить документы, пока импортер еще может заплатить
+Комплект BDS-27-01018-[id]. Храните документы: покупатель еще может акцептовать Исполните поручение и отметьте в Sila принятые меры, указав свой номер.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Mekong Delta Spice Export JSC: hold the documents while the importer may still pay
+Set BDS-27-01018-[id]. Храните документы: покупатель еще может акцептовать Act on it and record what you do, under your reference.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» отказывается акцептовать тратту
+Причина, указанная компанией ООО «Т3 Балтика Фудс Трейдинг»: Цена выше согласованной. Отметьте тратту как неакцептованную, указав свой номер. Затем компания Mekong Delta Spice Export JSC получит уведомление с этой причиной.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» refuses to accept the draft
+ООО «Т3 Балтика Фудс Трейдинг»'s reason: Цена выше согласованной. Record the draft as not accepted, with your reference. Mekong Delta Spice Export JSC is then told, with this reason.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания Mekong Delta Spice Export JSC направила оригиналы
+Комплект BDS-27-01018-[id], курьерской службой DHL Express, номер отслеживания DHL-S042. Отметьте получение, когда оригиналы поступят, затем представьте их.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Mekong Delta Spice Export JSC sent the originals
+Set BDS-27-01018-[id], by DHL Express, tracking number DHL-S042. Record them received once they reach you, then present them.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Документы направлены на инкассо
+От компании Mekong Delta Spice Export JSC: 6 документов, сканы для предварительной проверки. Отметьте получение оригиналов, когда они поступят.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Documents sent for collection
+From Mekong Delta Spice Export JSC: 6 documents, as scans to check ahead. Record the originals received once they reach you.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r04-bank@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» указала вас своим банком по инкассо
+Документы компании Mekong Delta Spice Export JSC поступят к вам на инкассо, когда вы дадите согласие на инкассо.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Примите инкассо к исполнению, указав ваш номер, или откажитесь, указав причину.
+
+Открыть: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» names you as its bank for the collection
+Mekong Delta Spice Export JSC's documents come to you for collection once you agree to handle it.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Agree to handle the collection under your reference, or decline it with your reason.
+
+Open: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01018 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01018
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01018
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» отметила выпуск товаров
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» marked the goods released by customs
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: выручка переведена продавцу
+Комплект BDS-27-01018-[id] · номер BNK-REM-040
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: proceeds remitted to the seller
+Set BDS-27-01018-[id] · reference BNK-REM-040
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: тратта оплачена
+Комплект BDS-27-01018-[id] · номер BNK-PAI-047
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: draft paid
+Set BDS-27-01018-[id] · reference BNK-PAI-047
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: тратта акцептована: получите оригиналы документов в банке
+Комплект BDS-27-01018-[id] · номер BNK-ACC-046, срок платежа 3 мар. 2027 г.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: draft accepted: collect the original documents at the bank
+Set BDS-27-01018-[id] · reference BNK-ACC-046, maturing 3 Mar 2027
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: импортер не акцептовал тратту
+Комплект BDS-27-01018-[id] · номер BNK-U-04 · Плательщик отказал в акцепте
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: draft not accepted by you
+Set BDS-27-01018-[id] · reference BNK-U-04 · Плательщик отказал в акцепте
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» просит вас акцептовать тратту на сумму 249 600 USD
+Новое требование вместо предыдущего. ПАО «Банк «Санкт-Петербург» представил 6 документов компании Mekong Delta Spice Export JSC с документом «требование об акцепте» BNK-ADV-043, тратта сроком 60 дней после предъявления. Подпишите акцепт тратты в банке ПАО «Банк «Санкт-Петербург», затем отметьте акцепт в Sila — банк выдаст вам документы. Если вы не акцептуете тратту, откажите в Sila с указанием причин.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте документы, затем ответьте своему банку в Sila. Он действует по вашему ответу и записывает свои действия.
+
+Открыть документы: http://localhost:8213/trade/bank-set/?id=SF-27-01018&set=BDS-27-01018-[id]
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg asks you to accept the draft for USD 249,600
+A new request in place of the last. Bank Saint Petersburg presented Mekong Delta Spice Export JSC's 6 documents with its request for acceptance BNK-ADV-043, the draft at 60 days after sight. Sign your acceptance on the draft at Bank Saint Petersburg, then mark it accepted in Sila, and the bank releases the documents to you. If you won't accept it, refuse it in Sila with your reasons.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.
+
+Open the documents: http://localhost:8213/trade/bank-set/?id=SF-27-01018&set=BDS-27-01018-[id]
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ООО «Т3 Оазис Таможенный Брокер»: декларация подана в таможенную систему
+Декларация на товары № 10228020/020127/3100004. По оценке Sila ввозной пошлины на эти товары нет; НДС при ввозе и таможенный сбор уплачиваются. Платежи исчисляет таможенный орган и списывает с вашего единого лицевого счета в ФТС России до выпуска товаров.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» filed the declaration in the customs system
+Goods declaration 10228020/020127/3100004. Sila's estimate puts no import duty on these goods; import VAT and the customs fee are still due. Customs assesses the payments and draws them from your single personal account at the FCS before release.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» просит вас акцептовать тратту на сумму 249 600 USD
+ПАО «Банк «Санкт-Петербург» представил 6 документов компании Mekong Delta Spice Export JSC с документом «требование об акцепте» BNK-ADV-042, тратта сроком 60 дней после предъявления. Подпишите акцепт тратты в банке ПАО «Банк «Санкт-Петербург», затем отметьте акцепт в Sila — банк выдаст вам документы. Если вы не акцептуете тратту, откажите в Sila с указанием причин.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибыло: Большой порт Санкт-Петербург · 2 янв. 2027 г.
+
+Откройте документы, затем ответьте своему банку в Sila. Он действует по вашему ответу и записывает свои действия.
+
+Открыть документы: http://localhost:8213/trade/bank-set/?id=SF-27-01018&set=BDS-27-01018-[id]
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg asks you to accept the draft for USD 249,600
+Bank Saint Petersburg presented Mekong Delta Spice Export JSC's 6 documents with its request for acceptance BNK-ADV-042, the draft at 60 days after sight. Sign your acceptance on the draft at Bank Saint Petersburg, then mark it accepted in Sila, and the bank releases the documents to you. If you won't accept it, refuse it in Sila with your reasons.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrived: Big Port of Saint Petersburg · 2 Jan 2027
+
+Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.
+
+Open the documents: http://localhost:8213/trade/bank-set/?id=SF-27-01018&set=BDS-27-01018-[id]
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» принял инкассо к исполнению
+Документы компании Mekong Delta Spice Export JSC поступят в банк.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg agreed to handle the collection
+Mekong Delta Spice Export JSC's documents go to it.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01018 от Mekong Delta Spice Export JSC · Shipment SF-27-01018 from Mekong Delta Spice Export JSC
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01018 к оформлению
+Досье передано ей.
+Досье: SF-27-01018
+Товары: Перец рода Piper: недробленый и немолотый
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01018
+The file is with it now.
+File: SF-27-01018
+Goods: Pepper, neither crushed nor ground
+Arrives: Big Port of Saint Petersburg
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01018
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

@@ -1,0 +1,26 @@
+To: t1-client@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Компания ООО «Т1 Оазис Таможенный Брокер» приглашает вас в Sila, чтобы вы назначили ее своим таможенным представителем · ООО «Т1 Оазис Таможенный Брокер» invites you to Sila, to appoint it as your customs broker
+
+Здравствуйте, ООО «Т1 Горизонт Трейд»!
+
+Компания ООО «Т1 Оазис Таможенный Брокер» приглашает вас в Sila, чтобы вы назначили ее своим таможенным представителем
+
+Зарегистрируйте свою компанию в Sila, затем подпишите договор. Таможенный представитель увидит ваши досье после подписания договора.
+
+Зарегистрироваться и подписать договор: http://localhost:8211/register/?invite=gIta-AH_BKdKoVO7C2vto2Qaxumrv8RLhjH_fzr9crA
+
+Вы получили это письмо, так как компания указала вас в Sila. Если вы ее не знаете, просто проигнорируйте письмо.
+
+— — —
+
+Hello ООО «Т1 Горизонт Трейд»,
+
+ООО «Т1 Оазис Таможенный Брокер» invites you to Sila, to appoint it as your customs broker
+
+Register your company on Sila, then sign the appointment. Your broker sees your files once you appoint it.
+
+Register and appoint: http://localhost:8211/register/?invite=gIta-AH_BKdKoVO7C2vto2Qaxumrv8RLhjH_fzr9crA
+
+You get this e-mail because a company named you on Sila. If you don't know it, you can ignore this e-mail.

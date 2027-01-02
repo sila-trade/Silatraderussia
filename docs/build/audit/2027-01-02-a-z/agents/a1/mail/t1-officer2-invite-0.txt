@@ -1,0 +1,6 @@
+To: t1-officer2@t1.az.test
+Template/kind: invite
+Status: pending
+Subject: None
+
+None

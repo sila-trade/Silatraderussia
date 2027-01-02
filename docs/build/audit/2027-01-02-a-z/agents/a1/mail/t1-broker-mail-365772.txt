@@ -1,0 +1,28 @@
+To: t1-broker@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Компания ООО «Т1 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т1 Балтика Фудс Трейдинг» asks you to be its customs broker
+
+Здравствуйте, Алексей Викторович!
+
+Компания ООО «Т1 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8211/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Смирнов Алексей Викторович,
+
+ООО «Т1 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8211/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

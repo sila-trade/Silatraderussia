@@ -1,0 +1,22 @@
+To: t1-importer@t1.az.test
+Template/kind: registerExisting
+Status: skipped
+Subject: Кто-то пытался зарегистрироваться с вашим адресом · Someone tried to register with your address
+
+Кто-то пытался зарегистрироваться с вашим адресом
+
+Кто-то пытался зарегистрировать компанию в Sila с этим адресом электронной почты, у которого уже есть учетная запись. Ничего не изменено. Если это были вы, войдите или сбросьте пароль на странице входа.
+
+Войти: http://localhost:8211/login/
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Someone tried to register with your address
+
+Someone tried to register a company on Sila with this e-mail address, which already has an account. Nothing was changed. If it was you, sign in, or reset your password from the sign-in page.
+
+Sign in: http://localhost:8211/login/
+
+If you didn't ask for this, you can ignore this e-mail.

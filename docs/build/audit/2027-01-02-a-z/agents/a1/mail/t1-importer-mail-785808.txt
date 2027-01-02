@@ -1,0 +1,24 @@
+To: t1-importer@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Повторная регистрация вашей компании · Someone registered your company again
+
+Здравствуйте, Мария Петровна!
+
+Повторная регистрация вашей компании
+Тестов Тест Тестович (t1-twinp@t1.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8211/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Иванова Мария Петровна,
+
+Someone registered your company again
+Тестов Тест Тестович (t1-twinp@t1.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8211/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

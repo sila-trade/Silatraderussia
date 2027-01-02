@@ -1,0 +1,129 @@
+
+=== to: t3-r20b-supplier@t3.az.test · skipped · Shipment SF-27-01011 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01011 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Hangzhou Clearview Biotech Co., Ltd.,
+
+ООО «Т3 Горизонт Трейд» sends you an order
+File: SF-27-01011
+Goods: Diagnostic or laboratory reagents on a backing
+Arrives: Sheremetyevo Airport
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Hangzhou Clearview Biotech Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Hangzhou Clearview Biotech Co., Ltd.!
+
+ООО «Т3 Горизонт Трейд» направляет вам заказ
+Досье: SF-27-01011
+Товары: Реагенты диагностические или лабораторные на подложке, готовые…
+Прибытие: Аэропорт Шереметьево
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Hangzhou Clearview Biotech Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r20b-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Hangzhou Clearview Biotech Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Hangzhou Clearview Biotech Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r20b-supplier@t3.az.test · skipped · Shipment SF-27-01011 to ООО «Т3 Горизонт Трейд» · Поставка SF-27-01011 для ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Hangzhou Clearview Biotech Co., Ltd.,
+
+ООО «Т3 Горизонт Трейд» paid against your proforma invoice
+It sent the bank transfer confirmation SKB-MT103-26-08104, for USD 23,000.
+File: SF-27-01011
+Goods: Diagnostic or laboratory reagents on a backing
+Arrives: Sheremetyevo Airport
+
+Confirm in Sila once the money reaches your account. You are then asked for your shipping documents.
+
+Confirm the payment: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Hangzhou Clearview Biotech Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Hangzhou Clearview Biotech Co., Ltd.!
+
+Компания ООО «Т3 Горизонт Трейд» произвела оплату по документу «проформа-инвойс»
+Компания направила документ «подтверждение банковского перевода» SKB-MT103-26-08104 на сумму 23 000 USD.
+Досье: SF-27-01011
+Товары: Реагенты диагностические или лабораторные на подложке, готовые…
+Прибытие: Аэропорт Шереметьево
+
+Подтвердите в Sila поступление денег на ваш счет. После этого у вас будут запрошены отгрузочные документы.
+
+Подтвердить платеж: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Hangzhou Clearview Biotech Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r20b-forwarder@t3.az.test · skipped · Поставка SF-27-01011 · ООО «Т3 Горизонт Трейд» · Shipment SF-27-01011 · ООО «Т3 Горизонт Трейд»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ООО «Т3 Северный путь»!
+
+Компания ООО «Т3 Горизонт Трейд» направила вам документ «коммерческий инвойс»
+Досье: SF-27-01011
+Товары: Реагенты диагностические или лабораторные на подложке, готовые…
+Прибытие: Аэропорт Шереметьево
+
+Документы доступны вам в досье.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ООО «Т3 Северный путь». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello ООО «Т3 Северный путь»,
+
+ООО «Т3 Горизонт Трейд» sent you the commercial invoice
+File: SF-27-01011
+Goods: Diagnostic or laboratory reagents on a backing
+Arrives: Sheremetyevo Airport
+
+The documents are in the file for you now.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for ООО «Т3 Северный путь». Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r20b-forwarder@t3.az.test · skipped · Ваш код подписи Sila · Your Sila signing code
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени ООО «Т3 Северный путь» в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+— — —
+
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for ООО «Т3 Северный путь» in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.

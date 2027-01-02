@@ -1,0 +1,43 @@
+== --c 20 --s 30
+20 at once for 38 s: 149 requests, 3.9/s, 0 errors
+  state      76  p50 7509 ms  p95 9677 ms  p99 10167 ms
+  me         65  p50 1109 ms  p95 3777 ms  p99 7899 ms
+  write       8  p50 5666 ms  p95 10406 ms  p99 10406 ms
+== --c 50 --s 30 --changed
+50 at once for 30 s: 1835 requests, 61.6/s, 0 errors
+  state    1317  p50 825 ms  p95 1324 ms  p99 3444 ms
+  me        303  p50 343 ms  p95 520 ms  p99 974 ms
+  write     215  p50 700 ms  p95 1422 ms  p99 5075 ms
+== --rate 10 --s 60 --changed --p95 300
+10 a second for 60 s: 600 requests, 10.0/s, 0 errors
+  state     457  p50 51 ms  p95 65 ms  p99 73 ms
+  me         87  p50 5 ms  p95 7 ms  p99 9 ms
+  write      56  p50 18 ms  p95 22 ms  p99 31 ms
+met: every kind's p95 under 300 ms, no errors
+== --burst 100 --times 3 --changed
+3 bursts of 100 at once: 300 requests, 42.0/s, 0 errors
+  state     214  p50 813 ms  p95 1100 ms  p99 1187 ms
+  me         48  p50 97 ms  p95 106 ms  p99 109 ms
+  write      38  p50 946 ms  p95 1262 ms  p99 1267 ms
+== --rate 100 --s 30 --changed --p95 300
+100 a second for 30 s: 3000 requests, 94.5/s, 0 errors
+  state    2263  p50 2359 ms  p95 3561 ms  p99 3693 ms
+  me        440  p50 1346 ms  p95 2207 ms  p99 2288 ms
+  write     297  p50 2394 ms  p95 3568 ms  p99 3631 ms
+not met: state p95 over 300 ms; me p95 over 300 ms; write p95 over 300 ms
+== --c 10 --s 20
+10 at once for 24 s: 105 requests, 4.3/s, 0 errors
+  state      45  p50 4740 ms  p95 5660 ms  p99 5806 ms
+  me         53  p50 129 ms  p95 1507 ms  p99 2183 ms
+  write       7  p50 184 ms  p95 2555 ms  p99 2555 ms
+== rerun --rate 100 --s 30 --changed --p95 300 (load 1.17)
+100 a second for 30 s: 3000 requests, 90.4/s, 0 errors
+  state    2282  p50 3137 ms  p95 4411 ms  p99 4517 ms
+  me        425  p50 1876 ms  p95 2558 ms  p99 2936 ms
+  write     293  p50 3179 ms  p95 4352 ms  p99 4455 ms
+not met: state p95 over 300 ms; me p95 over 300 ms; write p95 over 300 ms
+== rerun --c 10 --s 20 (load 4.91)
+10 at once for 25 s: 105 requests, 4.2/s, 0 errors
+  state      45  p50 4580 ms  p95 7574 ms  p99 7964 ms
+  me         50  p50 72 ms  p95 1901 ms  p99 2858 ms
+  write      10  p50 156 ms  p95 1719 ms  p99 1719 ms

@@ -1,0 +1,28 @@
+To: t1-broker@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Назначен компанией ООО «Т1 Горизонт Трейд» · Appointed by ООО «Т1 Горизонт Трейд»
+
+Здравствуйте, Алексей Викторович!
+
+Назначен компанией ООО «Т1 Горизонт Трейд»
+Договор с клиентом подписан; документы компании направлены
+
+Документы компании вашего клиента — в Sila; туда же к вам поступают досье его поставок.
+
+Открыть клиента: http://localhost:8211/broker/clients/?id=org-bwr8wcsn0e5cmrb0
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Смирнов Алексей Викторович,
+
+Appointed by ООО «Т1 Горизонт Трейд»
+Client mandate signed; company papers sent
+
+Your client's company papers are in Sila, and its shipment files reach you there.
+
+Open your client: http://localhost:8211/broker/clients/?id=org-bwr8wcsn0e5cmrb0
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

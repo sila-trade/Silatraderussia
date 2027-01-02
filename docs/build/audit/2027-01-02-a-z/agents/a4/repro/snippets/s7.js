@@ -1,0 +1,10 @@
+const o = {};
+await go("I", "/trade/balance/"); o.page = (await text("I")).slice(0, 1500);
+o.r999 = await call("I", "requestInvoice", [999]);
+o.r1000_5 = await call("I", "requestInvoice", [1000.5]);
+o.ok = await call("I", "requestInvoice", [1000]);
+o.big = await call("I", "requestInvoice", [250000]);
+o.brk = await call("K", "requestInvoice", [5000]);
+await go("K", "/trade/balance/"); o.brkPage = (await text("K")).slice(0, 300);
+await go("I", "/trade/balance/"); o.after = (await text("I")).slice(0, 1500);
+return o;

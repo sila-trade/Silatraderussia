@@ -1,0 +1,34 @@
+To: t1-broker@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Поставка SF-27-01001 · ООО «Т1 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т1 Балтика Фудс Трейдинг»
+
+Здравствуйте, Алексей Викторович!
+
+ООО «Т1 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8211/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Смирнов Алексей Викторович,
+
+ООО «Т1 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8211/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

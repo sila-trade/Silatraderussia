@@ -1,0 +1,22 @@
+To: t1-colleague@t1.az.test
+Template/kind: invite
+Status: skipped
+Subject: Кузнецов Дмитрий Олегович приглашает вас в ООО «Т1 Горизонт Трейд» на Sila · Кузнецов Дмитрий Олегович added you to ООО «Т1 Горизонт Трейд» on Sila
+
+Кузнецов Дмитрий Олегович приглашает вас в ООО «Т1 Горизонт Трейд» на Sila
+
+Чтобы начать, задайте пароль. Ссылка действует 7 дней.
+
+Принять и задать пароль: http://localhost:8211/accept/?token=<masked>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Кузнецов Дмитрий Олегович added you to ООО «Т1 Горизонт Трейд» on Sila
+
+Set your password to start. The link works for 7 days.
+
+Accept and set a password: http://localhost:8211/accept/?token=<masked>
+
+If you didn't ask for this, you can ignore this e-mail.

@@ -1,0 +1,10 @@
+const base = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "FOB Ningbo", codes: ["9405420039"], share: false, payment: "open", billKind: "swb", etd: "2027-01-20T00:00:00.000Z", eta: "2027-02-20T00:00:00.000Z" };
+const o = {};
+o.noValue = await call("I", "createShipment", [{ ...base }]);
+o.changed = await call("I", "createShipment", [{ ...base, value: 200000.01, fee: 1000 }]);
+o.edge = await call("I", "createShipment", [{ ...base, value: 200000, fee: 1000 }]);
+o.usd = await call("I", "createShipment", [{ ...base, currency: "USD", value: 5000 }]);
+o.xxx = await call("I", "createShipment", [{ ...base, currency: "TRY", value: 5000 }]);
+o.short = await call("I", "createShipment", [{ ...base, value: 20_000_000 }]);
+await go("I", "/trade/balance/"); o.page = (await text("I")).split("Журнал")[1]?.slice(0, 900);
+return o;

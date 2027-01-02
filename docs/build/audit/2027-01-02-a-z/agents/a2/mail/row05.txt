@@ -1,0 +1,1026 @@
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01017 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01017 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg: documents returned to the presenter
+Set BDS-27-01017-RS2S6D2TRFPFV18E · reference BNK-RET-1 · Документы возвращены по отказу
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург»: документы возвращены представляющему лицу
+Комплект BDS-27-01017-RS2S6D2TRFPFV18E · номер BNK-RET-1 · Документы возвращены по отказу
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01017 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01017 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» doesn't waive the discrepancies
+Bank Saint Petersburg decides what it does with the documents. You may present corrected documents while the credit allows.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» не отказывается от возражений по расхождениям
+ПАО «Банк «Санкт-Петербург» решает, как поступить с документами. Вы можете представить исправленные документы, пока это позволяет аккредитив.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01017 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01017 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg refused the documents
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Holding the documents pending further instructions from the presenter.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург» отказал в принятии документов
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Документы удерживаются до дальнейших указаний представляющего лица.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01017 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01017 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg received the originals
+Set BDS-27-01017-RS2S6D2TRFPFV18E, reference BNK-IN-050. It examines them by 15 Jan 2027, five banking days after receipt (UCP 600 Art. 14(b)).
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург» получил оригиналы
+Комплект BDS-27-01017-RS2S6D2TRFPFV18E, номер BNK-IN-050. Банк проверяет их до 15 янв. 2027 г. — в течение пяти банковских дней после получения (UCP 600, ст. 14(b)).
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01017 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01017 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» needs 1 document, called for by letter of credit BSPB-ILC-26-005512
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+- Packing list
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» запрашивает 1 документ по аккредитиву BSPB-ILC-26-005512
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+- Упаковочный лист
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01017 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01017 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg: documents released to the importer
+Set BDS-27-01016-FMBQ0GJ7WSKY25FP · reference BNK-REL-055
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург»: документы выданы импортеру
+Комплект BDS-27-01016-FMBQ0GJ7WSKY25FP · номер BNK-REL-055
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg: honoured on the applicant's waiver
+Set BDS-27-01016-FMBQ0GJ7WSKY25FP · reference BNK-COM-054
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург»: исполнено после отказа приказодателя от возражений
+Комплект BDS-27-01016-FMBQ0GJ7WSKY25FP · номер BNK-COM-054
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg refused the documents
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Holding the documents pending further instructions from the presenter.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Send a corrected version to the file. The earlier one stays on the record.
+
+Send the correction: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург» отказал в принятии документов
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Документы удерживаются до дальнейших указаний представляющего лица.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Направьте в досье исправленную версию. Прежняя сохраняется в истории.
+
+Направить исправление: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+Bank Saint Petersburg received the originals
+Set BDS-27-01016-FMBQ0GJ7WSKY25FP, reference BNK-IN-052. It examines them by 15 Jan 2027, five banking days after receipt (UCP 600 Art. 14(b)).
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ПАО «Банк «Санкт-Петербург» получил оригиналы
+Комплект BDS-27-01016-FMBQ0GJ7WSKY25FP, номер BNK-IN-052. Банк проверяет их до 15 янв. 2027 г. — в течение пяти банковских дней после получения (UCP 600, ст. 14(b)).
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» needs your packing list
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» запрашивает у вас документ «упаковочный лист»
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+New dates
+By ООО «Т3 Балтика Фудс Трейдинг»: arrived 2 Jan
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+Новые даты
+Даты изменила компания ООО «Т3 Балтика Фудс Трейдинг»: товары прибыли 2 янв.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01016 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01016 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01015 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01015 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» needs your rail consignment note (CIM / SMGS)
+File: SF-27-01015
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» запрашивает у вас документ «железнодорожная накладная (ЦИМ / СМГС)»
+Досье: SF-27-01015
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-supplier@t3.az.test · skipped · Shipment SF-27-01015 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01015 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Brightway Lighting Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01015
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Brightway Lighting Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Brightway Lighting Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01015
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Brightway Lighting Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r05-bank@t3.az.test · skipped · Поставка SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+ООО «Т3 Балтика Фудс Трейдинг» не отказывается от возражений по расхождениям
+Комплект BDS-27-01017-RS2S6D2TRFPFV18E. Примите документы или верните их, указав свой номер.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» doesn't waive the discrepancies
+Set BDS-27-01017-RS2S6D2TRFPFV18E. Take up the documents or return them, under your reference.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r05-bank@t3.az.test · skipped · Поставка SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания Ningbo Brightway Lighting Co., Ltd. направила оригиналы
+Комплект BDS-27-01017-RS2S6D2TRFPFV18E, курьерской службой DHL Express, номер отслеживания DHL-S050. Отметьте получение, когда оригиналы поступят: проверьте их в течение пяти банковских дней с даты получения.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Ningbo Brightway Lighting Co., Ltd. sent the originals
+Set BDS-27-01017-RS2S6D2TRFPFV18E, by DHL Express, tracking number DHL-S050. Record them received once they reach you: you examine them within five banking days of receipt.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r05-bank@t3.az.test · skipped · Поставка SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Документы представлены по документу «аккредитив»
+От компании Ningbo Brightway Lighting Co., Ltd.: 3 документа, сканы для предварительной проверки. Отметьте получение оригиналов, когда они поступят.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Documents presented under the letter of credit
+From Ningbo Brightway Lighting Co., Ltd.: 3 documents, as scans to check ahead. Record the originals received once they reach you.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r05-bank@t3.az.test · skipped · Поставка SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» отметила ваше требование BNK-ADV-055 как исполненное
+2 янв. 2027 г. Выдайте документы после расчета с вами и отметьте это.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+ООО «Т3 Балтика Фудс Трейдинг» marked your request BNK-ADV-055 as settled
+On 2 Jan 2027. Release the documents once it has settled with you, and record it.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r05-bank@t3.az.test · skipped · Поставка SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Компания Ningbo Brightway Lighting Co., Ltd. направила оригиналы
+Комплект BDS-27-01016-FMBQ0GJ7WSKY25FP, курьерской службой DHL Express, номер отслеживания DHL-S052. Отметьте получение, когда оригиналы поступят: проверьте их в течение пяти банковских дней с даты получения.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Ningbo Brightway Lighting Co., Ltd. sent the originals
+Set BDS-27-01016-FMBQ0GJ7WSKY25FP, by DHL Express, tracking number DHL-S052. Record them received once they reach you: you examine them within five banking days of receipt.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-r05-bank@t3.az.test · skipped · Поставка SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Здравствуйте, ПАО «Банк «Санкт-Петербург»!
+
+Документы представлены по документу «аккредитив»
+От компании Ningbo Brightway Lighting Co., Ltd.: 3 документа, сканы для предварительной проверки. Отметьте получение оригиналов, когда они поступят.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте представленные вам документы и отметьте свои действия по ним, указав ваш номер.
+
+Открыть документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для ПАО «Банк «Санкт-Петербург». Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+— — —
+
+Hello Bank Saint Petersburg,
+
+Documents presented under the letter of credit
+From Ningbo Brightway Lighting Co., Ltd.: 3 documents, as scans to check ahead. Record the originals received once they reach you.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents presented to you and record what you do with them, with your reference.
+
+Open the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Bank Saint Petersburg. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01017 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01017
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01017
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01016 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01016
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01016
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01015 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01015 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01015
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01015
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01015
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01015
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01017 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01017 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: документы возвращены представляющему лицу
+Комплект BDS-27-01017-RS2S6D2TRFPFV18E · номер BNK-RET-1 · Документы возвращены по отказу
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: documents returned to the presenter
+Set BDS-27-01017-RS2S6D2TRFPFV18E · reference BNK-RET-1 · Документы возвращены по отказу
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01017 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01017 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» отметила выпуск товаров
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» marked the goods released by customs
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01017 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01017 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» отказал в принятии документов
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Документы удерживаются до дальнейших указаний представляющего лица. Номер BNK-R-05. Сообщите банку, согласны ли вы с расхождениями.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте документы, затем ответьте своему банку в Sila. Он действует по вашему ответу и записывает свои действия.
+
+Открыть документы: http://localhost:8213/trade/bank-set/?id=SF-27-01017&set=BDS-27-01017-RS2S6D2TRFPFV18E
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg refused the documents
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Holding the documents pending further instructions from the presenter. Reference BNK-R-05. Tell your bank whether you waive the discrepancies.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.
+
+Open the documents: http://localhost:8213/trade/bank-set/?id=SF-27-01017&set=BDS-27-01017-RS2S6D2TRFPFV18E
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01017 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01017 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+ООО «Т3 Оазис Таможенный Брокер»: декларация подана в таможенную систему
+Декларация на товары № 10719100/020127/3100005. Таможенные платежи списываются с вашего единого лицевого счета в ФТС России до выпуска товаров; пополните его заранее.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» filed the declaration in the customs system
+Goods declaration 10719100/020127/3100005. Customs payments are drawn from your single personal account at the FCS before release: fund it in advance.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01017 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01017 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Аккредитив BSPB-ILC-26-005512 открыт банком ПАО «Банк «Санкт-Петербург»
+Сверьте его со своим заявлением и сообщите банку ПАО «Банк «Санкт-Петербург» о любых расхождениях.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Letter of credit BSPB-ILC-26-005512 issued by Bank Saint Petersburg
+Check it against your application and tell Bank Saint Petersburg of any difference.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01017 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01017 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01017 к оформлению
+Досье передано ей.
+Досье: SF-27-01017
+Товары: Светильники и осветительное оборудование
+Прибытие: ЖДПП Забайкальск
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01017
+The file is with it now.
+File: SF-27-01017
+Goods: Luminaires and light fittings, electric
+Arrives: Zabaikalsk rail crossing
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01017
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01016 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01016 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург»: документы выданы импортеру
+Комплект BDS-27-01016-FMBQ0GJ7WSKY25FP · номер BNK-REL-055
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01016
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg: documents released to you
+Set BDS-27-01016-FMBQ0GJ7WSKY25FP · reference BNK-REL-055
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01016
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01016 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01016 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» исполняет аккредитив по документам компании Ningbo Brightway Lighting Co., Ltd.: возместите банку 46 800 USD
+ПАО «Банк «Санкт-Петербург» принял 3 документа компании Ningbo Brightway Lighting Co., Ltd. и направил документ «требование об оплате» BNK-ADV-055. Оплатите 46 800 USD через банк ПАО «Банк «Санкт-Петербург» — в отделении или в интернет-банке, как указано в его запросе. Затем отметьте требование исполненным в Sila, и банк выдаст вам документы после поступления средств.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте документы, затем ответьте своему банку в Sila. Он действует по вашему ответу и записывает свои действия.
+
+Открыть документы: http://localhost:8213/trade/bank-set/?id=SF-27-01016&set=BDS-27-01016-FMBQ0GJ7WSKY25FP
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg honours Ningbo Brightway Lighting Co., Ltd.'s documents under the credit: settle USD 46,800
+Bank Saint Petersburg took up Ningbo Brightway Lighting Co., Ltd.'s 3 documents and sent its request for payment BNK-ADV-055. Pay USD 46,800 through Bank Saint Petersburg, at the branch or in its online banking, as its request says. Then mark it settled in Sila, and the bank releases the documents to you once it has the funds.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.
+
+Open the documents: http://localhost:8213/trade/bank-set/?id=SF-27-01016&set=BDS-27-01016-FMBQ0GJ7WSKY25FP
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01016 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01016 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+ПАО «Банк «Санкт-Петербург» отказал в принятии документов
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Документы удерживаются до дальнейших указаний представляющего лица. Номер BNK-R-05. Сообщите банку, согласны ли вы с расхождениями.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Откройте документы, затем ответьте своему банку в Sila. Он действует по вашему ответу и записывает свои действия.
+
+Открыть документы: http://localhost:8213/trade/bank-set/?id=SF-27-01016&set=BDS-27-01016-FMBQ0GJ7WSKY25FP
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Bank Saint Petersburg refused the documents
+Сумма инвойса USD 47 880,00 превышает сумму аккредитива USD 46 800,00 (UCP 600, ст. 18 b). Holding the documents pending further instructions from the presenter. Reference BNK-R-05. Tell your bank whether you waive the discrepancies.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the documents, then answer your bank in Sila. It acts on your answer and records what it does.
+
+Open the documents: http://localhost:8213/trade/bank-set/?id=SF-27-01016&set=BDS-27-01016-FMBQ0GJ7WSKY25FP
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01016 от Ningbo Brightway Lighting Co., Ltd. · Shipment SF-27-01016 from Ningbo Brightway Lighting Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Аккредитив BSPB-ILC-26-005512 открыт банком ПАО «Банк «Санкт-Петербург»
+Сверьте его со своим заявлением и сообщите банку ПАО «Банк «Санкт-Петербург» о любых расхождениях.
+Досье: SF-27-01016
+Товары: Светильники и осветительное оборудование
+Прибыло: ЖДПП Забайкальск · 2 янв. 2027 г.
+
+Открыть досье: http://localhost:8213/trade/shipment/?id=SF-27-01016
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Letter of credit BSPB-ILC-26-005512 issued by Bank Saint Petersburg
+Check it against your application and tell Bank Saint Petersburg of any difference.
+File: SF-27-01016
+Goods: Luminaires and light fittings, electric
+Arrived: Zabaikalsk rail crossing · 2 Jan 2027
+
+Open the file: http://localhost:8213/trade/shipment/?id=SF-27-01016
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

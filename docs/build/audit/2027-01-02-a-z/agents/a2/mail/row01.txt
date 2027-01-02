@@ -1,0 +1,1903 @@
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем
+Теперь ваши поставки поступают к нему.
+
+Открыть Sila: http://localhost:8213/trade/partners/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Your shipments reach it from now.
+
+Open Sila: http://localhost:8213/trade/partners/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+3 documents to send: 2 before the goods ship, and 1 before they arrive.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+3 документа к отправке: 2 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-broker@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Олег Орлов-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Олег Орлов-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Олег Орлов-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную.
+
+Открыть Sila: http://localhost:8213/broker/team/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified.
+
+Open Sila: http://localhost:8213/broker/team/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Здравствуйте, Олег Орлов-Т3!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Ирина Соколова-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Ирина Соколова-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Повторная регистрация вашей компании · Someone registered your company again
+Здравствуйте, Ирина Соколова-Т3!
+
+Повторная регистрация вашей компании
+Ирина Соколова-Т3 (t3-importer@t3.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8213/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Someone registered your company again
+Ирина Соколова-Т3 (t3-importer@t3.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8213/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания удалена из Sila · Your company was removed from Sila
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания удалена из Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Открыть Sila: http://localhost:8213/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company was removed from Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Open Sila: http://localhost:8213/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.
+
+Открыть Sila: http://localhost:8213/trade/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.
+
+Open Sila: http://localhost:8213/trade/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем
+Теперь ваши поставки поступают к нему.
+
+Открыть Sila: http://localhost:8213/trade/partners/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Your shipments reach it from now.
+
+Open Sila: http://localhost:8213/trade/partners/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01001 от Ningbo Haishu Office Furniture Co., Ltd. · Shipment SF-27-01001 from Ningbo Haishu Office Furniture Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01001 к оформлению
+Досье передано ей.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01001
+The file is with it now.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+3 documents to send: 2 before the goods ship, and 1 before they arrive.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+3 документа к отправке: 2 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-broker@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Олег Орлов-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Олег Орлов-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Олег Орлов-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную.
+
+Открыть Sila: http://localhost:8213/broker/team/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified.
+
+Open Sila: http://localhost:8213/broker/team/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Здравствуйте, Олег Орлов-Т3!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Ирина Соколова-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Ирина Соколова-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Повторная регистрация вашей компании · Someone registered your company again
+Здравствуйте, Ирина Соколова-Т3!
+
+Повторная регистрация вашей компании
+Ирина Соколова-Т3 (t3-importer@t3.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8213/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Someone registered your company again
+Ирина Соколова-Т3 (t3-importer@t3.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8213/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания удалена из Sila · Your company was removed from Sila
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания удалена из Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Открыть Sila: http://localhost:8213/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company was removed from Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Open Sila: http://localhost:8213/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.
+
+Открыть Sila: http://localhost:8213/trade/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.
+
+Open Sila: http://localhost:8213/trade/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем
+Теперь ваши поставки поступают к нему.
+
+Открыть Sila: http://localhost:8213/trade/partners/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Your shipments reach it from now.
+
+Open Sila: http://localhost:8213/trade/partners/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01001 от Ningbo Haishu Office Furniture Co., Ltd. · Shipment SF-27-01001 from Ningbo Haishu Office Furniture Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01001 к оформлению
+Досье передано ей.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01001
+The file is with it now.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+3 documents to send: 2 before the goods ship, and 1 before they arrive.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+3 документа к отправке: 2 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-broker@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Олег Орлов-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Олег Орлов-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Олег Орлов-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную.
+
+Открыть Sila: http://localhost:8213/broker/team/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified.
+
+Open Sila: http://localhost:8213/broker/team/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Здравствуйте, Олег Орлов-Т3!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Ирина Соколова-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Ирина Соколова-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Повторная регистрация вашей компании · Someone registered your company again
+Здравствуйте, Ирина Соколова-Т3!
+
+Повторная регистрация вашей компании
+Ирина Соколова-Т3 (t3-importer@t3.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8213/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Someone registered your company again
+Ирина Соколова-Т3 (t3-importer@t3.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8213/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания удалена из Sila · Your company was removed from Sila
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания удалена из Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Открыть Sila: http://localhost:8213/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company was removed from Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Open Sila: http://localhost:8213/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.
+
+Открыть Sila: http://localhost:8213/trade/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.
+
+Open Sila: http://localhost:8213/trade/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем
+Теперь ваши поставки поступают к нему.
+
+Открыть Sila: http://localhost:8213/trade/partners/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Your shipments reach it from now.
+
+Open Sila: http://localhost:8213/trade/partners/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01001 от Ningbo Haishu Office Furniture Co., Ltd. · Shipment SF-27-01001 from Ningbo Haishu Office Furniture Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01001 к оформлению
+Досье передано ей.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01001
+The file is with it now.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+3 documents to send: 2 before the goods ship, and 1 before they arrive.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+3 документа к отправке: 2 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-broker@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Олег Орлов-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Олег Орлов-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Олег Орлов-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную.
+
+Открыть Sila: http://localhost:8213/broker/team/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified.
+
+Open Sila: http://localhost:8213/broker/team/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Здравствуйте, Олег Орлов-Т3!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Ирина Соколова-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Ирина Соколова-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Повторная регистрация вашей компании · Someone registered your company again
+Здравствуйте, Ирина Соколова-Т3!
+
+Повторная регистрация вашей компании
+Ирина Соколова-Т3 (t3-importer@t3.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8213/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Someone registered your company again
+Ирина Соколова-Т3 (t3-importer@t3.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8213/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания удалена из Sila · Your company was removed from Sila
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания удалена из Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Открыть Sila: http://localhost:8213/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company was removed from Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Open Sila: http://localhost:8213/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.
+
+Открыть Sila: http://localhost:8213/trade/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.
+
+Open Sila: http://localhost:8213/trade/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем
+Теперь ваши поставки поступают к нему.
+
+Открыть Sila: http://localhost:8213/trade/partners/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Your shipments reach it from now.
+
+Open Sila: http://localhost:8213/trade/partners/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01001 от Ningbo Haishu Office Furniture Co., Ltd. · Shipment SF-27-01001 from Ningbo Haishu Office Furniture Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01001 к оформлению
+Досье передано ей.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01001
+The file is with it now.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Shipment SF-27-01001 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+3 documents to send: 2 before the goods ship, and 1 before they arrive.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+3 документа к отправке: 2 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r01-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Ningbo Haishu Office Furniture Co., Ltd. in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Ningbo Haishu Office Furniture Co., Ltd. в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-broker@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Олег Орлов-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Олег Орлов-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Олег Орлов-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную.
+
+Открыть Sila: http://localhost:8213/broker/team/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified.
+
+Open Sila: http://localhost:8213/broker/team/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем · ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Здравствуйте, Олег Орлов-Т3!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» просит вас стать ее таможенным представителем
+Примите или отклоните в Sila. Поставки клиента будут поступать к вам после принятия.
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to be its customs broker
+Accept or decline in Sila. Its shipments reach you once you accept.
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-broker@t3.az.test · skipped · Поставка SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг» · Shipment SF-27-01001 · ООО «Т3 Балтика Фудс Трейдинг»
+Здравствуйте, Олег Орлов-Т3!
+
+ООО «Т3 Балтика Фудс Трейдинг» просит вас оформить поставку SF-27-01001
+Примите или отклоните запрос в Sila. После принятия досье перейдет к вам.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Клиент получит ваш ответ.
+
+Ответить на запрос: http://localhost:8213/broker/requests/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Олег Орлов-Т3,
+
+ООО «Т3 Балтика Фудс Трейдинг» asks you to clear shipment SF-27-01001
+Accept or decline it in Sila. The file goes to you once you accept.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Your client hears your answer.
+
+Answer the request: http://localhost:8213/broker/requests/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Подтвердите адрес электронной почты · Confirm your e-mail address
+Подтвердите адрес электронной почты
+
+Здравствуйте, Ирина Соколова-Т3! Подтвердите этот адрес, чтобы завершить настройку учетной записи Sila. Ссылка действует 24 часа.
+
+Подтвердить адрес: http://localhost:8213/verify-email/?token=<скрыто>
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your e-mail address
+
+Hello Ирина Соколова-Т3, confirm this address to finish setting up your Sila account. The link works for 24 hours.
+
+Confirm e-mail: http://localhost:8213/verify-email/?token=<скрыто>
+
+If you didn't ask for this, you can ignore this e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Повторная регистрация вашей компании · Someone registered your company again
+Здравствуйте, Ирина Соколова-Т3!
+
+Повторная регистрация вашей компании
+Ирина Соколова-Т3 (t3-importer@t3.az.test) зарегистрировал вашу компанию в Sila. Если это ваш сотрудник, добавьте его в команду.
+
+Открыть Sila: http://localhost:8213/trade/settings/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Someone registered your company again
+Ирина Соколова-Т3 (t3-importer@t3.az.test) registered your company on Sila. If they work with you, add them to your team.
+
+Open Sila: http://localhost:8213/trade/settings/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания удалена из Sila · Your company was removed from Sila
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания удалена из Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Открыть Sila: http://localhost:8213/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company was removed from Sila
+Регистрация без учётной записи (аудит a2, повтор US-01)
+
+Open Sila: http://localhost:8213/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Ваша компания проверена · Your company is verified
+Здравствуйте, Ирина Соколова-Т3!
+
+Ваша компания проверена
+Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.
+
+Открыть Sila: http://localhost:8213/trade/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+Your company is verified
+Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.
+
+Open Sila: http://localhost:8213/trade/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем · ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» согласилась стать вашим таможенным представителем
+Теперь ваши поставки поступают к нему.
+
+Открыть Sila: http://localhost:8213/trade/partners/
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted your appointment
+Your shipments reach it from now.
+
+Open Sila: http://localhost:8213/trade/partners/
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.
+
+=== to: t3-importer@t3.az.test · skipped · Поставка SF-27-01001 от Ningbo Haishu Office Furniture Co., Ltd. · Shipment SF-27-01001 from Ningbo Haishu Office Furniture Co., Ltd.
+Здравствуйте, Ирина Соколова-Т3!
+
+Компания ООО «Т3 Оазис Таможенный Брокер» приняла поставку SF-27-01001 к оформлению
+Досье передано ей.
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Открыть Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.
+
+— — —
+
+Hello Ирина Соколова-Т3,
+
+ООО «Т3 Оазис Таможенный Брокер» accepted shipment SF-27-01001
+The file is with it now.
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Open Sila: http://localhost:8213/trade/shipment/?id=SF-27-01001
+
+You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.

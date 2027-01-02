@@ -1,0 +1,34 @@
+To: t1-supplier@t1.az.test
+Template/kind: None
+Status: skipped
+Subject: Shipment SF-27-01001 to ООО «Т1 Балтика Фудс Трейдинг» · Поставка SF-27-01001 для ООО «Т1 Балтика Фудс Трейдинг»
+
+Read in English: http://localhost:8211/request/?t=<masked>&lang=en · Читать по-русски: http://localhost:8211/request/?t=<masked>&lang=ru
+
+Hello Ningbo Haishu Office Furniture Co., Ltd.,
+
+ООО «Т1 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01001
+Goods: Metal, for office use and wooden, for office use
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8211/request/?t=<masked>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Ningbo Haishu Office Furniture Co., Ltd. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Ningbo Haishu Office Furniture Co., Ltd.!
+
+ООО «Т1 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01001
+Товары: Столы письменные
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8211/request/?t=<masked>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Ningbo Haishu Office Furniture Co., Ltd. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.

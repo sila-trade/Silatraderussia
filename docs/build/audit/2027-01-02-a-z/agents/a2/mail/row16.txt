@@ -1,0 +1,249 @@
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Shipment SF-27-01009 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01009 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Rheinwerk Wälzlager GmbH,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01009
+Goods: Ball bearings
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Rheinwerk Wälzlager GmbH. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Rheinwerk Wälzlager GmbH!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01009
+Товары: Подшипники шариковые
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Rheinwerk Wälzlager GmbH. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Rheinwerk Wälzlager GmbH in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Rheinwerk Wälzlager GmbH в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Shipment SF-27-01009 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01009 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Rheinwerk Wälzlager GmbH,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+4 documents to send: 3 before the goods ship, and 1 before they arrive.
+File: SF-27-01009
+Goods: Ball bearings
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Certificate of origin
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Rheinwerk Wälzlager GmbH. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Rheinwerk Wälzlager GmbH!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+4 документа к отправке: 3 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01009
+Товары: Подшипники шариковые
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Сертификат о происхождении товара
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Rheinwerk Wälzlager GmbH. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Shipment SF-27-01009 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01009 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Rheinwerk Wälzlager GmbH,
+
+New dates
+By ООО «Т3 Балтика Фудс Трейдинг»: arrived 2 Jan
+File: SF-27-01009
+Goods: Ball bearings
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Rheinwerk Wälzlager GmbH. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Rheinwerk Wälzlager GmbH!
+
+Новые даты
+Даты изменила компания ООО «Т3 Балтика Фудс Трейдинг»: товары прибыли 2 янв.
+Досье: SF-27-01009
+Товары: Подшипники шариковые
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Rheinwerk Wälzlager GmbH. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Shipment SF-27-01009 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01009 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Rheinwerk Wälzlager GmbH,
+
+ООО «Т3 Балтика Фудс Трейдинг» sends you an order
+File: SF-27-01009
+Goods: Ball bearings
+Arrives: Big Port of Saint Petersburg
+
+Read the order in Sila, then accept it or decline it. Your documents are asked once you accept it.
+
+Read the order: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Rheinwerk Wälzlager GmbH. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Rheinwerk Wälzlager GmbH!
+
+ООО «Т3 Балтика Фудс Трейдинг» направляет вам заказ
+Досье: SF-27-01009
+Товары: Подшипники шариковые
+Прибытие: Большой порт Санкт-Петербург
+
+Ознакомьтесь с заказом в Sila и примите или отклоните его. После принятия у вас запросят документы.
+
+Открыть заказ: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Rheinwerk Wälzlager GmbH. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Rheinwerk Wälzlager GmbH in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Rheinwerk Wälzlager GmbH в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Shipment SF-27-01009 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01009 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Rheinwerk Wälzlager GmbH,
+
+ООО «Т3 Балтика Фудс Трейдинг» has your proforma
+4 documents to send: 3 before the goods ship, and 1 before they arrive.
+File: SF-27-01009
+Goods: Ball bearings
+Arrives: Big Port of Saint Petersburg
+- Commercial invoice
+- Packing list
+- Certificate of origin
+- Sea waybill
+
+Upload what is asked above to the file in Sila. Sila checks each document as it comes in.
+
+Send the documents: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Rheinwerk Wälzlager GmbH. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Rheinwerk Wälzlager GmbH!
+
+Компания ООО «Т3 Балтика Фудс Трейдинг» получила вашу проформу-инвойс
+4 документа к отправке: 3 — до отгрузки товаров, 1 — до их прибытия.
+Досье: SF-27-01009
+Товары: Подшипники шариковые
+Прибытие: Большой порт Санкт-Петербург
+- Коммерческий инвойс
+- Упаковочный лист
+- Сертификат о происхождении товара
+- Морская накладная
+
+Загрузите в досье в Sila документы, запрошенные выше. Sila проверяет каждый документ при поступлении.
+
+Направить документы: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Rheinwerk Wälzlager GmbH. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Shipment SF-27-01009 to ООО «Т3 Балтика Фудс Трейдинг» · Поставка SF-27-01009 для ООО «Т3 Балтика Фудс Трейдинг»
+Read in English: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=en · Читать по-русски: http://localhost:8213/request/?t=<ссылка-скрыта>&lang=ru
+
+Hello Rheinwerk Wälzlager GmbH,
+
+New dates
+By ООО «Т3 Балтика Фудс Трейдинг»: arrived 2 Jan
+File: SF-27-01009
+Goods: Ball bearings
+
+Open the file: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila is the platform this shipment's documents are handled on, and you need no account. This link is for Rheinwerk Wälzlager GmbH. Sila carries documents inside the platform only: this e-mail holds the link, never a document.
+
+— — —
+
+Здравствуйте, Rheinwerk Wälzlager GmbH!
+
+Новые даты
+Даты изменила компания ООО «Т3 Балтика Фудс Трейдинг»: товары прибыли 2 янв.
+Досье: SF-27-01009
+Товары: Подшипники шариковые
+
+Открыть досье: http://localhost:8213/request/?t=<ссылка-скрыта>
+
+Sila — платформа, на которой ведутся документы этой поставки; учетная запись вам не нужна. Эта ссылка предназначена для Rheinwerk Wälzlager GmbH. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.
+
+=== to: t3-r16-supplier@t3.az.test · skipped · Your Sila signing code · Ваш код подписи Sila
+Your Sila signing code
+
+Code: <код-скрыт>
+Someone signing for Rheinwerk Wälzlager GmbH in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.
+
+If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.
+
+— — —
+
+Ваш код подписи Sila
+
+Код: <код-скрыт>
+Его запросил сотрудник, подписывающий от имени Rheinwerk Wälzlager GmbH в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.
+
+Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.

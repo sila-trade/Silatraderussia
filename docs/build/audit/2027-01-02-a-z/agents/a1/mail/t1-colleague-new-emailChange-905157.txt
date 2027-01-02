@@ -1,0 +1,22 @@
+To: t1-colleague-new@t1.az.test
+Template/kind: emailChange
+Status: skipped
+Subject: Подтвердите новый адрес электронной почты · Confirm your new e-mail address
+
+Подтвердите новый адрес электронной почты
+
+Здравствуйте, Петров Петр! Откройте ссылку, чтобы сделать этот адрес адресом вашей учетной записи Sila. До этого ничего не изменится. Ссылка действует 24 часа.
+
+Подтвердить новый адрес: http://localhost:8211/verify-email/?change=iW2NZ9RWC3JDNu3eeyXVBh4U1FDxyUDqNW6LGDqR_TI
+
+Если вы этого не запрашивали, просто проигнорируйте это письмо.
+
+— — —
+
+Confirm your new e-mail address
+
+Hello Петров Петр, open the link to make this your Sila address. Until then nothing changes. The link works for 24 hours.
+
+Confirm the new address: http://localhost:8211/verify-email/?change=iW2NZ9RWC3JDNu3eeyXVBh4U1FDxyUDqNW6LGDqR_TI
+
+If you didn't ask for this, you can ignore this e-mail.

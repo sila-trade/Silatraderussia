@@ -1,0 +1,20 @@
+To: t1-colleague@t1.az.test
+Template/kind: emailChanged
+Status: skipped
+Subject: Адрес электронной почты в Sila изменен · Your Sila e-mail was changed
+
+Адрес электронной почты в Sila изменен
+
+Теперь ваша учетная запись Sila использует адрес t1-colleague-new@t1.az.test. С этого момента Sila пишет вам туда.
+Если это были не вы, верните учетную запись на этот адрес: все сеансы завершатся, и вы зададите новый пароль. Ссылка действует 7 дней.
+
+Вернуть учетную запись: http://localhost:8211/verify-email/?revert=<masked>
+
+— — —
+
+Your Sila e-mail was changed
+
+Your Sila account now uses t1-colleague-new@t1.az.test. Sila writes to you there from now on.
+If this wasn't you, take the account back to this address: every session ends and you set a new password. The link works for 7 days.
+
+Take the account back: http://localhost:8211/verify-email/?revert=<masked>

@@ -1,0 +1,12 @@
+row,file,step,party,route,now_quote,msg_key,should_be,basis,result,shot
+1,W08c,лист ДТ после гр. 41 (литры),представитель,stateDeclarationBoxes,"Пошлина, оценка Sila (гр. 47): 125 887,16 ₽",—,"140 924,16 ₽","ПП № 2240, 2204 21",a5-02,
+2,W08b,"лист ДТ, литры не заявлены",представитель,sheetRows,"Пошлина, оценка Sila (гр. 47): 125 887,16 ₽",filing.dutyAtLeast,"не менее 125 887,16 ₽","ПП № 2240, 2204 21",a5-03,
+3,W08,лист ДТ,представитель,sheetRows,"140 924,16 ₽ (ЕТТ ЕАЭС на 23 нояб. 2026 г.)",filing.tariffAsOf,(ПП № 2240 …),ПП № 2240,a5-04,
+4,W10,лист ДТ,представитель,sheetRows,"Пошлина, оценка Sila (гр. 47): 113 069,56 ₽",—,"246 281,07 ₽",ПП № 1807 от 26.12.2026,a5-05,
+5,W12,"лист ДТ, сертификата нет",представитель,sheetRows,"Иначе около 12 918,13 ₽",filing.prefPending,"Иначе около 13 309,50 ₽",Договор о ЕАЭС ст. 36; ТК ЕАЭС ст. 40,a5-06,
+6,"W01-W07, W09, W11, W13","лист ДТ, ДТС-1",представитель,"sheetRows, dts1",суммы совпадают до копейки,—,—,"ТК ЕАЭС ст. 39-40, 51-52; НК ст. 160, 164, 193; ПП № 1637",pass,
+7,big-3000,отправка инвойса 3 000 позиций,продавец,FORM.submitDocument,Sila takes up to 500 lines on one document: add the rest as a further invoice.,limits.overLimit.1,"путь, допустимый правилами","Решение КТС № 257 п. 2, 3",a5-08,
+8,scale-500,чтение состояния сотрудника брокера,брокер,GET /api/state,p95 5 660-7 574 мс (10 одновременно),—,p95 < 300 мс,ARCHITECTURE §12,a5-07,
+9,config,запуск production с HOST_COUNTRY=DE,оператор площадки,loadConfig,accepted,—,refused,152-ФЗ ст. 18 ч. 5,a5-09,
+10,config,запуск production с MAIL_TRANSPORT=log,оператор площадки,loadConfig,accepted,—,refused,config.ts:274,a5-10,
+11,lawvol-503,"запрет опубликован и снят, правило добавлено и выключено",Sila (проверяющий),"publishBan, liftBan, addRule, toggleRule",111 из 111 досье; после снятия 0; после выключения 503 как было,—,—,ADR 0016,pass,
