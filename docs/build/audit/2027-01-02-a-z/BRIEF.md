@@ -48,12 +48,14 @@ mail and shots while you work; copy what you hand in to your output folder at th
 - **Sila's staff:** your stand's own staff seat (`STAFF_EMAIL`), only on your own companies. The hosted sandbox is the
   lead's, read only: you never sign in there.
 
-## The waves
-Everything runs on the local stands (the owner, 2 January 2027); at most four stands are up at once. First wave: t1,
-t2, t3, t4. Second wave, as each of the first hands in: t5, t6, t7, t8. Then t9, and last the verifier, on every
-критично and высокая card.
+## The five agents
+The prompt's "This run: five agents" says what each carries. Your stand is the one named there (its row in the table
+above: ports, database, packs printed with that stand's companies); you write to `agents/a<N>/` and your run folder is
+`$AZ/runs/<stand>/`. a1 to a4 start together; the t1 stand is already up. a5 works by script first and brings its stand
+up only for the volume step, once another agent has put its stand `down` (at most four stands up at once). The lead
+verifies every критично and высокая card after you hand in.
 
 ## What you hand in
-In `docs/build/audit/2027-01-02-a-z/agents/<ws>/`, as the prompt's "What to hand back" says: `FINDINGS.md`,
+In `docs/build/audit/2027-01-02-a-z/agents/a<N>/`, as the prompt's "What to hand back" says: `FINDINGS.md`,
 `REGISTER-<ws>.csv`, `STEPS-<ws>.csv`, `shots/` (only the changed windows), `mail/`, `repro/`; t6 to t9 their tables.
 Your last message to the lead is short: what you covered and didn't, the cards by severity, the three that matter most.

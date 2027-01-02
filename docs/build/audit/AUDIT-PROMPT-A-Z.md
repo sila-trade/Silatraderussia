@@ -606,6 +606,27 @@ Across rows 1 to 24 every Incoterms 2020 family appears: the buyer carrying (EXW
 document asked only here), delivered (DAP 5, 10, DPU 22, DDP 16). For each: who books the carriage, who insures, what the
 importer is asked for, and what customs adds to the value (ТК ЕАЭС ст. 40 п. 1 пп. 4, the freight to the Union's border).
 
+## This run: five agents (the owner, 2 January 2027)
+The nine workstreams below are run by five agents, and the lead verifies (it does the verifier's work itself). Each agent
+reads the sections of the workstreams it carries, the rules above and the finding card; its cards are `a<N>-NN`.
+
+| Agent | Carries | Set-up rows | Stand (BRIEF) |
+|---|---|---|---|
+| **a1, people and access** | t1 whole; t2's brokers and clients (not money); t8 items 4 (every message) and 5 (the clock) | 1 (its opening), 2, 9 (the openings only) | t1 |
+| **a2, shipments by sea, air and rail** | t3 and t5 for its rows; t7 items on what customs sees | 1, 2, 4, 5, 6, 8, 9, 11, 12, 13, 15, 16, 18, 20, 21 | t3 |
+| **a3, shipments by road, and changes mid-file** | t3 and t5 for its rows; t9 whole | 3, 7, 10, 14, 17, 22, 23, 24 | t2 |
+| **a4, money and banks** | t4 whole; t2's money (stage E) | every row's payment; 5, 10, 11, 18, 21 in full | t4 |
+| **a5, law, tariff and values** | t6 whole; t7's values, worked examples and the ДТ sheet's sums; t8 items 1 to 3, 6 and 7 (volume, production settings) | the values of every row | t7 (scripts first; the stand only for volume) |
+
+Efficiency, in this run:
+- Drive steps by the API and the driver's `text(who)`; open a browser window only where a screen is judged (a window in
+  `CHANGED-WINDOWS.md`, or one a card quotes).
+- A window the crawl found unchanged since the approved build is judged by its words, not its picture.
+- An earlier card is re-checked only where `git diff e1c14a69 14ab72ff -- <its files>` touches its rule; otherwise it is
+  listed as holding, unchecked, with the diff's answer.
+- A class is swept by script (every tariff line, list row, rule), never one case at a time by hand.
+- Read only your own workstreams' sections, the rules and the card; the rest on need.
+
 ## Nine workstreams and the verifier
 One agent each, with its own companies (named with its prefix: «ООО «Т3 …»»), inboxes, browsers and local stack. At most
 **four stands up at once** (memory; `BRIEF.md` "The waves"). Each writes at the top of its findings
