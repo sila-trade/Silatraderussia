@@ -49,12 +49,11 @@ falls short; never described as a feature of the product.
   sender would; a field read wrong and marked as sure is a finding, one read wrong and sent to the sender to confirm is
   not.
 - **Don't stop at a blocker:** log it, work around it if a real company could, else go on with the next step.
-- **Look at every picture you take, critically.** A screenshot saved is not a screen checked. Open each one and write in
-  the step log what it shows beyond the page's text: what leads and what the one thing to do is, what repeats, what is
-  cut off, overlapping, empty or out of order, English on a Russian screen, a status shown twice, and anything that
-  differs from the screen the owner approved (`docs/build/SCREENS-LOCK.md`,
-  `docs/build/audit/2026-12-23/Sila-screens-decisions.pdf`). The page's text alone misses these: the real shipments' run
-  found a choice labelled with three regulations' titles at once, four times over, only on the picture.
+- **No screenshots.** The windows, their layout and the owner's approved screens were checked already (the screen
+  audit of 23 December, `docs/build/SCREENS-LOCK.md`, the capture of every window in SA1 to SA3). The browser is driven
+  to act as each party; each window's words are read from the page (`innerText` of `main`, the dialogs, the e-mail's
+  text) and quoted. Layout is out of scope; what the owner removed is checked by text and by
+  `server/scripts/check-screens.mjs`.
 - **The law only at its source, in the edition in force on the step's day.** Russia's acts: pravo.gov.ru
   (actual.pravo.gov.ru for the wording in force, publication.pravo.gov.ru for the official publication). The EAEU's:
   docs.eaeunion.org (legal portal) and eec.eaeunion.org (the Commission's lists, the ЕТТ, the technical regulations).
@@ -231,8 +230,7 @@ pack (rows 23, 24) and on every other row they reach:
   docs.eaeunion.org for the Commission's), then Sila's library copy checked against its `sha256`, marked as a copy;
   what still can't be read goes under "Not covered, and why" with what it would have checked. Never fill it from memory.
 - **Real browser:** Playwright (`require('playwright')`, `chromium.launch()`), one browser context per party, so each
-  party is its own person. Desktop 1360 px; key screens also at 390 px; Russian first, English where a foreign party
-  reads.
+  party is its own person; Russian first, English where a foreign party reads.
 
 ## Inboxes and the e-mail budget
 - The lead's inbox helper (in the lead's scratch folder; the workstreams use it, never build their own): `new <name>`
@@ -320,9 +318,6 @@ second run in one account.
 - The inbox addresses sent to the owner for `SANDBOX_MAIL_TO`, and the owner's answer noted; the staff seat for the run.
 - `ru-17-18.cjs` written and printed; a fresh pack set per workstream, with its own companies; the local stacks up (each workstream its own ports, database
   names and Keycloak container, as `2026-12-29/BRIEF.md` laid them out).
-- After the run, before the report: the lead opens the pictures of every screen family for every party itself, at
-  1360 and 390 px, against the screens the owner approved; a screen changed from them without the owner's decision is a
-  finding, whether or not an agent logged it.
 - After the run: the audit's companies on the sandbox listed (`COMPANIES.md`), for the owner to keep or remove.
 
 ## What to ask at every step (besides now against should be)
@@ -368,9 +363,8 @@ second run in one account.
 9. Wrong input: is it caught, in the screen's language, naming the field («Неверные контрольные цифры ИНН: укажите его,
    как в свидетельстве о постановке на учет», «Неверная контрольная цифра ОГРН…»; a КПП for an ИП; a document dated ahead
    of today; an amount with three decimals; a 6-digit code)?
-10. Layout at 1360 and 390 px: the one light theme, Inter, sentence case, badges only for real status, lucide line icons;
-    nothing overlapping, cut off or scrolling sideways, with a long Russian company name («Общество с ограниченной
-    ответственностью …») in every place that shortens one.
+10. A long Russian company name («Общество с ограниченной ответственностью …») in every place that shortens one: is
+    the text read from the page whole, or cut where it matters (a party named wrongly)?
 11. Holds: where Sila stops a party (opening, sending, approval, filing, release, a bank's act), which law makes it a
     hold? Only a full prohibition blocks (Решение № 30's bans, the food embargo of Указ № 560 and ПП № 778 as the library
     holds them); everything else flags, and everyone concerned is told at once. A hold no law justifies, or a flag where
@@ -422,7 +416,6 @@ the owner asked for ("traceable to quote etc like in our other audits") and the 
 | **Правило в коде** | the one function whose answer is wrong (`path:line` at the audited commit), and every place that reads it (`grep`) |
 | **Исправление** | the change at that rule; or, where the model is wrong, the model it should become |
 | **Воспроизведение** | steps from a clean state on the hosted sandbox or the local stack, or a script in `repro/` anyone can rerun |
-| **Снимок** | numbered screenshots (`shots/<ws>-NN-1.png`), the place outlined in red, at 1360 and 390 px where layout matters |
 | **Уверенность** | проверено, средняя, под вопросом, and why |
 
 | Тяжесть | Значит |
@@ -430,13 +423,13 @@ the owner asked for ("traceable to quote etc like in our other audits") and the 
 | критично | a company may lose goods, be fined, be refused release, pay wrongly, breach sanctions or the law, or lose data; another company's data reachable; Sila shown deciding what a body or a bank decides |
 | высокая | money wrong, a document asked of the wrong party, too late or not at all, a step practice can't follow, a wrong party told, data retyped into a system the party must use |
 | средняя | extra work, a step out of practice's order, a confusing name, an error in part of the cases, a wrong citation |
-| низкая | wording, layout, small things |
+| низкая | wording, small things |
 
 **A pass** is one line, and it too names what was seen: `<ws>-P-NN · route · file · step · «the quoted line» · what it
 was checked against (the norm or the decision)`.
 
 **The step log.** Every step of every row is one line of `STEPS-<ws>.csv`:
-`row,file,step,party,route,now_quote,msg_key,should_be,basis,result,shot`, where `result` is `pass` or the card's ID. It
+`row,file,step,party,route,now_quote,msg_key,should_be,basis,result`, where `result` is `pass` or the card's ID. It
 is what makes the audit traceable step by step, pass or fail.
 
 ## Stages
@@ -604,9 +597,8 @@ what it covered and what it didn't, with why.
   account and administrator; the bank set's PDF; who examines and who only presents (UCP 600 art. 14 and 16, URC 522);
   the eBL off and the paper bill in its place; a shipping guarantee or letter of indemnity before the originals.
 - **t5, other modes, transit, broker-run files and access (rows 9, 13, 17, 21; stages H, I).** Rail with the gauge
-  change, road with transit to an inland post, multimodal, the broker alone for a client off Sila on a credit; access between companies and inside one, by address and API; the link pages; one full pass over
-  every screen family and every e-mail kind met at 390 px, in Russian as a Russian declarant and importer read it, and
-  in English as a foreign supplier reads its link page.
+  change, road with transit to an inland post, multimodal, the broker alone for a client off Sila on a credit; access between companies and inside one, by address and API; the link pages, in
+  Russian as a Russian declarant and importer read them, and in English as a foreign supplier reads its link page.
 
 Across t2, t3, t4 and t5 every mode is met: sea (paper bill, sea waybill, telex, charter party), air, road, rail,
 multimodal, customs transit.
@@ -657,7 +649,7 @@ head's `/join` link).
    screens show it.
 3. **The screens.** Customs at the post (`/customs`, `/customs/arrivals`, `/customs/pack/?id=`, `/customs/questions`):
    what the officer sees before arrival, the checks, the declared values, the signals, the questions and documents
-   asked, at 1360 and 390 px; can they tell in ten seconds what is in, what is missing and what the law asks, with the law
+   asked; can they tell in ten seconds what is in, what is missing and what the law asks, with the law
    behind «?». The bodies' desks, being off, are read through their page models by script (`agency.ts` and the desk's
    page model) for the same files: what an inspector of Россельхознадзор or Роспотребнадзор would see when the owner
    switches them on, listed, never built.
@@ -685,7 +677,7 @@ takes over 3 seconds (after the first, cold request) or errors appear. Then on t
 1. **Data at size:** `npm run scale -- prepare --files 500 --people 50`, the same grown for an importer (500 files, 200
    suppliers), a customs post (2,000 shared files), Sila's admin (300 companies waiting); `npm run scale -- measure` and a
    load run as the nightly job does it (`npm run load`).
-2. **Every list at size,** as its party at 1360 and 390 px: time, paging, sort, search, filters, the counts against the
+2. **Every list at size,** as its party: time, paging, sort, search, filters, the counts against the
    list.
 3. **One big file:** 3,000 goods lines by the API, one of 5,000 with 500-character
    descriptions: the file, the sheet, the checks, «Скачать товары», the PDFs; a 40-page invoice PDF through the reader; a
@@ -694,7 +686,7 @@ takes over 3 seconds (after the first, cold request) or errors appear. Then on t
    account e-mails: confirm, reset, invitation, claim, join confirm, join invitation, join refused, signing code, e-mail
    change, e-mail changed, someone registering with your address, password changed, retention, the hour's limit,
    two-step sign-in), in Russian and English; mark what t1 to t7 met; meet the rest here through
-   `GET /api/test/mail?to=<address>`, its HTML at 390 px too.
+   `GET /api/test/mail?to=<address>`.
 5. **The clock forward** (the ways of "Where"): a power of attorney running out and its reminder; D/A maturity and
    protest; a credit's expiry passing and one falling on a day off (the January holidays, 20 February 2027 worked); a
    request link expiring; the daily digest at its hour; the retention mail; a deadline at Moscow's midnight and at a
@@ -712,19 +704,16 @@ from its text alone (`AUDIT-PROMPT-3.md` §8.10): the screen or e-mail quote ret
 found by `grep`, the norm re-read at its source in the edition in force, the `path:line` opened at the audited commit
 and at the branch head, the rule confirmed as the rule and not one symptom of it. Verdict per card: подтверждено,
 исправлено (rewritten), опровергнуто (with what it saw), уже исправлено на ветке. Only confirmed cards reach the report
-as defects. It also opens the pictures of every card and of a tenth of the passes, drawn across every workstream and
-party, and looks for what the agent missed; a defect on a pass's picture is a new card, and that workstream's other
-pass pictures are then all opened again.
+as defects; it also checks a tenth of the passes.
 
 ## What to hand back
 In `docs/build/audit/<date>-a-z/`, in Russian (code, paths and commands as they are), committed by the lead on its own
 branch (`audit/ru-az-<date>`) with `[skip render]`; nothing else is committed.
 - Per workstream, `agents/<ws>/`: `FINDINGS.md` (at the top what was covered and not, then the cards most severe first,
   the proposals for the owner, the passes, "Не охвачено и почему", at most five questions for the owner),
-  `REGISTER-<ws>.csv` (one row per card, every field), `STEPS-<ws>.csv` (the step log), `shots/` (numbered, the place
-  outlined in red), `mail/` (each e-mail as received), `repro/`; t6, t7 and t8 their tables.
+  `REGISTER-<ws>.csv` (one row per card, every field), `STEPS-<ws>.csv` (the step log), `mail/` (each e-mail as received), `repro/`; t6, t7 and t8 their tables.
 - Consolidated by the lead:
-  1. `REPORT.html`: one self-contained page with the screenshots inside, searchable and filtered by kind, severity,
+  1. `REPORT.html`: one self-contained page, searchable and filtered by kind, severity,
      party, workstream, set-up row and window. The cover: the commit audited and the branch head, what the sandbox ran,
      the cards by kind and severity, the rows run to the end, what was left out. Then, **as if launching**: each area
      (joining, company and people, brokers and clients, money, each payment, each mode, customs, the admin, the law and
@@ -753,6 +742,5 @@ npx tsx server/scripts/sim/corpus.ts --rescore                  # the reader on 
 PACK_DAY=<day> node <your folder>/ru-01-05.cjs <out dir>         # a pack with your own parties
 npm run scale -- prepare --files 500 --people 50                # local test database only
 npm run load                                                    # local
-SNAP=<dir> node web/tests/e2e-live/screens-snap.cjs             # every page pictured, laptop and phone (local)
 git log --oneline --grep "audit 3"                              # the third audit's fixes
 ```
